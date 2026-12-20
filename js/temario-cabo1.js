@@ -54,7 +54,7 @@ window.TEMARIO_CABO1 = {
             "Participación y representación.",
             "Limitaciones específicas derivadas de la condición militar."
           ],
-          banco: [],
+          banco: ["Derechos y deberes"],
           teoria: null
         },
         {
