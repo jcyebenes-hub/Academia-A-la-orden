@@ -56,6 +56,21 @@ function aplicaVisibilidad() {
   if (ocultar && abierto) { abierto = false; const w = document.getElementById("chatWin"); if (w) w.classList.remove("on"); }
 }
 window.__chatAplicaVisibilidad = aplicaVisibilidad;
+
+/* v283: abrir el chat desde cualquier pantalla, con la pregunta ya puesta (o enviada).
+   Lo usa el botón «Preguntar una duda» de la convocatoria. */
+window.abrirChat = function (texto) {
+  const w = document.getElementById("chatWin");
+  if (!w) return;
+  abierto = true;
+  w.classList.add("on");
+  const inp = document.getElementById("chatIn");
+  if (texto && inp) {
+    inp.value = texto;
+    const f = document.getElementById("chatForm");
+    if (f) f.dispatchEvent(new Event("submit"));
+  } else if (inp) setTimeout(() => inp.focus(), 60);
+};
 window.addEventListener("hashchange", aplicaVisibilidad);
 
 function burbuja(quien, html) {

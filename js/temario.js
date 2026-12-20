@@ -430,6 +430,22 @@ window.bloquesDeCurso = function () {
 
 /* QR embebido como data URI: el documento descargado lo lleva dentro y
    funciona sin conexión y sin la carpeta de imágenes al lado. */
+window.logoDataURI = async function () {
+  if (window.__logoCache) return window.__logoCache;
+  try {
+    const img = new Image();
+    img.src = "img/logo-doc.png";
+    if (img.decode) { await img.decode(); }
+    else { await new Promise((ok, ko) => { img.onload = ok; img.onerror = ko; }); }
+    const L = 200;
+    const c = document.createElement("canvas");
+    c.width = L; c.height = L;
+    c.getContext("2d").drawImage(img, 0, 0, L, L);
+    window.__logoCache = c.toDataURL("image/png");
+    return window.__logoCache;
+  } catch (e) { return ""; }
+};
+
 window.qrDataURI = async function () {
   try {
     const img = new Image();
@@ -449,7 +465,8 @@ window.qrDataURI = async function () {
   } catch (e) { return ""; }
 };
 
-window.temarioDoc = function (bloques, titulo, sub, qr) {
+window.temarioDoc = function (bloques, titulo, sub, qr, logo) {
+  window.__logoDoc = logo || window.__logoDoc || "";
   const hoy = new Date().toLocaleDateString("es-ES");
   const sec = bloques.map(b => {
     /* temario por temas: cada tema con sus contenidos en viñetas */
@@ -473,26 +490,29 @@ window.temarioDoc = function (bloques, titulo, sub, qr) {
       (b.fuentes && b.fuentes.length ? "<h3>Fuentes</h3><p class='muted'>" + b.fuentes.map(f => f.t + " — " + f.u).join("<br>") + "</p>" : "") + "</section>";
   }).join("");
   return "<!doctype html><html lang='es'><head><meta charset='utf-8'><title>" + titulo + "</title>" +
-    "<style>body{font-family:system-ui,Arial;max-width:760px;margin:24px auto;padding:0 16px;color:#1d2a21;line-height:1.45}h1{color:#143d26}h2{border-bottom:2px solid #c9971f;padding-bottom:4px;margin-top:30px}h3{color:#5f6f63;font-size:.95em;margin:14px 0 4px}li{margin:7px 0}.hd{display:flex;gap:16px;align-items:center;justify-content:space-between}.qrbox{flex:0 0 auto;text-align:center;font-size:.62em;color:#5f6f63;line-height:1.25}.qrbox img{width:96px;height:96px;display:block;margin:0 auto 3px}.t{page-break-inside:avoid;margin-bottom:10px}.t h3{margin:16px 0 2px;color:#143d26;font-size:1em}.teo{border-left:3px solid #c9971f;background:#faf7ee;padding:8px 12px;margin:8px 0}.muted{color:#5f6f63;font-size:.85em}header{border:2px solid #143d26;border-radius:10px;padding:10px 14px;margin-bottom:8px}@media print{body{margin:8mm auto}}</style></head><body>" +
+    "<style>body{font-family:system-ui,Arial;max-width:760px;margin:24px auto;padding:0 16px;color:#1d2a21;line-height:1.45}h1{color:#143d26;font-size:1.4em;line-height:1.2;margin:0 0 5px}h2{border-bottom:2px solid #c9971f;padding-bottom:4px;margin-top:30px}h3{color:#5f6f63;font-size:.95em;margin:14px 0 4px}li{margin:7px 0}.hd{display:flex;gap:14px;align-items:center;justify-content:space-between}.hd>div{flex:1 1 auto;min-width:0}.hd img.logo{width:62px;height:62px;flex:0 0 62px;border-radius:50%}.hd>.qrbox{flex:0 0 84px;width:84px;text-align:center;font-size:.6em;color:#5f6f63;line-height:1.2;overflow:hidden}.qrbox img{width:78px;height:78px;display:block;margin:0 auto 3px}.t{page-break-inside:avoid;margin-bottom:10px}.t h3{margin:16px 0 2px;color:#143d26;font-size:1em}.teo{border-left:3px solid #c9971f;background:#faf7ee;padding:8px 12px;margin:8px 0}.muted{color:#5f6f63;font-size:.85em}header{border:2px solid #143d26;border-radius:10px;padding:10px 14px;margin-bottom:8px;overflow:hidden}@media print{body{margin:8mm auto}}</style></head><body>" +
     "<header><div class='hd'>" +
-      "<div><h1>▲ MICABO · " + titulo + "</h1><p class='muted'>" + (sub || "Temario oficial de ascenso a Cabo (ET) según el temario MADOC del Rincón de Tropa · examen: 50 preguntas + 5 reserva · 70 min · 0,20/acierto − 0,05/error ·") + " generado el " + hoy + "</p></div>" +
+      (window.__logoDoc ? "<img class='logo' src='" + window.__logoDoc + "' alt='MICABO · Academia Mi Cabo'>" : "") +
+      "<div><h1>" + titulo + "</h1><p class='muted'>" + (sub || "Temario oficial de ascenso a Cabo (ET) según el temario MADOC del Rincón de Tropa · examen: 50 preguntas + 5 reserva · 70 min · 0,20/acierto − 0,05/error ·") + " generado el " + hoy + "</p></div>" +
       (qr ? "<div class='qrbox'><img src='" + qr + "' alt='Código QR de MICABO'><span>Escanéalo y entrenas<br>en el móvil</span></div>" : "") +
     "</div></header>" +
     sec +
-    "<p class='muted'>Documento de estudio gratuito generado por MICABO · https://micabo.es · MICABO no es un organismo oficial; las normas citadas se enlazan al BOE.</p>" +
+    "<p class='muted'>Documento de estudio gratuito generado por <b>Academia Mi Cabo</b> · " +
+      "<a href='" + (window.WEBURL || "https://micabo.es") + "'>" + String(window.WEBURL || "micabo.es").replace(/^https?:\/\//, "") + "</a>" +
+      " · No somos un organismo oficial; las normas citadas se enlazan al BOE.</p>" +
     "</body></html>";
 };
 window.descargarTemarioCompleto = async function () {
   const D = window.bloquesDeCurso();
-  const qr = await window.qrDataURI();
-  const html = window.temarioDoc(D.bloques, D.titulo, D.sub, qr);
+  const [qr, logo] = await Promise.all([window.qrDataURI(), window.logoDataURI()]);
+  const html = window.temarioDoc(D.bloques, D.titulo, D.sub, qr, logo);
   if (typeof descargaArchivo === "function") descargaArchivo(D.file + "-completo.html", html, "text/html");
 };
 window.descargarBloque = async function (i) {
   const D = window.bloquesDeCurso();
   const b = D.bloques[i]; if (!b) return;
-  const qr = await window.qrDataURI();
-  const html = window.temarioDoc([b], b.title + " — dossier de examen", D.sub, qr);
+  const [qr, logo] = await Promise.all([window.qrDataURI(), window.logoDataURI()]);
+  const html = window.temarioDoc([b], b.title + " — dossier de examen", D.sub, qr, logo);
   if (typeof descargaArchivo === "function") descargaArchivo(D.file + "-bloque-" + (i + 1) + ".html", html, "text/html");
 };
 

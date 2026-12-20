@@ -1,7 +1,8 @@
 /* MICABO · Academia de Tropa — motor de la app */
 (function () {
 "use strict";
-window.APPV = "278" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
+window.WEBURL = "https://academia-a-la-orden.onrender.com"; /* ← cambiar aquí el día que exista el dominio propio */
+window.APPV = "286" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
 const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -31,8 +32,16 @@ if (store.get("dark", false)) document.documentElement.classList.add("dark");
 /* migración v78: la elección recordada antigua se libera UNA vez (todos vuelven a que se les pregunte tras actualizar) */
 (function () { const o = state.opts || (state.opts = {}); if (!o.v78) { delete o.recordarCurso; o.v78 = 1; save(); } })();
 
+/* v285: curso por enlace — app.html?curso=cabo1  → entra directamente en ese curso */
+(function () {
+  try {
+    const q = new URLSearchParams(location.search).get("curso");
+    if (q && COURSES[q] && state.course !== q) { state.course = q; save(); }
+  } catch (e) {}
+})();
+
 /* ---- preguntas ---- */
-const BANK_ALL = QUESTIONS.concat(window.QUESTIONS2 || [], window.QUESTIONS3 || [], window.QUESTIONS4 || [], window.QUESTIONS5 || [], window.QUESTIONS6 || [], window.QUESTIONS7 || [], window.QUESTIONS8 || [], window.QUESTIONS9 || [], window.QUESTIONS10 || [], window.QUESTIONS11 || [], window.QUESTIONS12 || [], window.QUESTIONS13 || [], window.QUESTIONS14 || [], window.QUESTIONS15 || [], window.QUESTIONS16 || [], window.QUESTIONS17 || [], window.QUESTIONS18 || [], window.QUESTIONS19 || [], window.QUESTIONS20 || [], window.QUESTIONS21 || [], window.QUESTIONS23 || [], window.QUESTIONS24 || [], window.QUESTIONS25 || [], window.QUESTIONS26 || [], window.QUESTIONS27 || [], window.QUESTIONS28 || [], window.QUESTIONS29 || [], window.QUESTIONS30 || [], window.QUESTIONS31 || [], window.QUESTIONS32 || [], window.QUESTIONS33 || [], window.QUESTIONS34 || [], window.QUESTIONS35 || [], window.QUESTIONS36 || [], window.QUESTIONS38 || [], window.QUESTIONS39 || [], window.QUESTIONS40 || [], window.QUESTIONS41 || [], window.QUESTIONS42 || [], window.QUESTIONS43 || [], window.QUESTIONS44 || [], window.QUESTIONS45 || [], window.QUESTIONS46 || [], window.QUESTIONS47 || [], window.QUESTIONS48 || [], window.QUESTIONS49 || [], window.QUESTIONS50 || [], window.QUESTIONS51 || [], window.QUESTIONS52 || [], window.QUESTIONS53 || [], window.QUESTIONS54 || [], window.QUESTIONS55 || [], window.QUESTIONS56 || [], window.QUESTIONS57 || [], window.QUESTIONS58 || [], window.QUESTIONS59 || [], window.QUESTIONS60 || [], window.QUESTIONS61 || [], window.QUESTIONS62 || [], window.QUESTIONS63 || [], window.QUESTIONS64 || [], window.QUESTIONS65 || [], window.QUESTIONS66 || [], window.QUESTIONS67 || [], window.QUESTIONS68 || [], window.QUESTIONS69 || [], window.QUESTIONS70 || [], window.QUESTIONS71 || [], window.QUESTIONS72 || [], window.QUESTIONS73 || [], window.QUESTIONS74 || [], window.QUESTIONS75 || [], window.QUESTIONS76 || [], window.QUESTIONS77 || [], window.QUESTIONS78 || [], window.QUESTIONS79 || [], window.QUESTIONS80 || [], window.QUESTIONS81 || [], window.QUESTIONS82 || [], window.QUESTIONS83 || [], window.QUESTIONS84 || [], window.QUESTIONS85 || [], window.QUESTIONS86 || [], window.QUESTIONS87 || [], window.QUESTIONS88 || [], window.QUESTIONS89 || [], window.QUESTIONS90 || [], window.QUESTIONS91 || [], window.QUESTIONS92 || [], window.QUESTIONS93 || [], window.QUESTIONS94 || [], window.QUESTIONS95 || [], window.QUESTIONS96 || [], window.QUESTIONS97 || [], window.QUESTIONS98 || [], window.QUESTIONS99 || [], window.QUESTIONS100 || [], window.QUESTIONS101 || [], window.QUESTIONS102 || [], window.QUESTIONS103 || [], window.QUESTIONS104 || [], window.QUESTIONS105 || [], window.QUESTIONS106 || [], window.QUESTIONS107 || [], window.QUESTIONS108 || [], window.QUESTIONS109 || [], window.QUESTIONS110 || [], window.QUESTIONS111 || [], window.QUESTIONS112 || [], window.QUESTIONS113 || [], window.QUESTIONS114 || [], window.QUESTIONS115 || [], window.QUESTIONS116 || [], window.QUESTIONS117 || [], window.QUESTIONS118 || [], window.QUESTIONS119 || [], window.QUESTIONS120 || [], window.QUESTIONS121 || [], window.QUESTIONS122 || [], window.QUESTIONS123 || [], window.QUESTIONS124 || [], window.QUESTIONS125 || [], window.QUESTIONS126 || [], window.QUESTIONS127 || [], window.QUESTIONS128 || [], window.QUESTIONS129 || [], window.QUESTIONS130 || [], window.QUESTIONS131 || [], window.QUESTIONS132 || [], window.QUESTIONS133 || [], window.QUESTIONS134 || [], window.QUESTIONS135 || [], window.QUESTIONS136 || [], window.QUESTIONS137 || [], window.QUESTIONS138 || [], window.QUESTIONS139 || [], window.QUESTIONS140 || [], window.QUESTIONS141 || [], window.QUESTIONS142 || [], window.QUESTIONS143 || [], window.QUESTIONS144 || [], window.QUESTIONS145 || [], window.QUESTIONS146 || []);
+const BANK_ALL = QUESTIONS.concat(window.QUESTIONS2 || [], window.QUESTIONS3 || [], window.QUESTIONS4 || [], window.QUESTIONS5 || [], window.QUESTIONS6 || [], window.QUESTIONS7 || [], window.QUESTIONS8 || [], window.QUESTIONS9 || [], window.QUESTIONS10 || [], window.QUESTIONS11 || [], window.QUESTIONS12 || [], window.QUESTIONS13 || [], window.QUESTIONS14 || [], window.QUESTIONS15 || [], window.QUESTIONS16 || [], window.QUESTIONS17 || [], window.QUESTIONS18 || [], window.QUESTIONS19 || [], window.QUESTIONS20 || [], window.QUESTIONS21 || [], window.QUESTIONS23 || [], window.QUESTIONS24 || [], window.QUESTIONS25 || [], window.QUESTIONS26 || [], window.QUESTIONS27 || [], window.QUESTIONS28 || [], window.QUESTIONS29 || [], window.QUESTIONS30 || [], window.QUESTIONS31 || [], window.QUESTIONS32 || [], window.QUESTIONS33 || [], window.QUESTIONS34 || [], window.QUESTIONS35 || [], window.QUESTIONS36 || [], window.QUESTIONS38 || [], window.QUESTIONS39 || [], window.QUESTIONS40 || [], window.QUESTIONS41 || [], window.QUESTIONS42 || [], window.QUESTIONS43 || [], window.QUESTIONS44 || [], window.QUESTIONS45 || [], window.QUESTIONS46 || [], window.QUESTIONS47 || [], window.QUESTIONS48 || [], window.QUESTIONS49 || [], window.QUESTIONS50 || [], window.QUESTIONS51 || [], window.QUESTIONS52 || [], window.QUESTIONS53 || [], window.QUESTIONS54 || [], window.QUESTIONS55 || [], window.QUESTIONS56 || [], window.QUESTIONS57 || [], window.QUESTIONS58 || [], window.QUESTIONS59 || [], window.QUESTIONS60 || [], window.QUESTIONS61 || [], window.QUESTIONS62 || [], window.QUESTIONS63 || [], window.QUESTIONS64 || [], window.QUESTIONS65 || [], window.QUESTIONS66 || [], window.QUESTIONS67 || [], window.QUESTIONS68 || [], window.QUESTIONS69 || [], window.QUESTIONS70 || [], window.QUESTIONS71 || [], window.QUESTIONS72 || [], window.QUESTIONS73 || [], window.QUESTIONS74 || [], window.QUESTIONS75 || [], window.QUESTIONS76 || [], window.QUESTIONS77 || [], window.QUESTIONS78 || [], window.QUESTIONS79 || [], window.QUESTIONS80 || [], window.QUESTIONS81 || [], window.QUESTIONS82 || [], window.QUESTIONS83 || [], window.QUESTIONS84 || [], window.QUESTIONS85 || [], window.QUESTIONS86 || [], window.QUESTIONS87 || [], window.QUESTIONS88 || [], window.QUESTIONS89 || [], window.QUESTIONS90 || [], window.QUESTIONS91 || [], window.QUESTIONS92 || [], window.QUESTIONS93 || [], window.QUESTIONS94 || [], window.QUESTIONS95 || [], window.QUESTIONS96 || [], window.QUESTIONS97 || [], window.QUESTIONS98 || [], window.QUESTIONS99 || [], window.QUESTIONS100 || [], window.QUESTIONS101 || [], window.QUESTIONS102 || [], window.QUESTIONS103 || [], window.QUESTIONS104 || [], window.QUESTIONS105 || [], window.QUESTIONS106 || [], window.QUESTIONS107 || [], window.QUESTIONS108 || [], window.QUESTIONS109 || [], window.QUESTIONS110 || [], window.QUESTIONS111 || [], window.QUESTIONS112 || [], window.QUESTIONS113 || [], window.QUESTIONS114 || [], window.QUESTIONS115 || [], window.QUESTIONS116 || [], window.QUESTIONS117 || [], window.QUESTIONS118 || [], window.QUESTIONS119 || [], window.QUESTIONS120 || [], window.QUESTIONS121 || [], window.QUESTIONS122 || [], window.QUESTIONS123 || [], window.QUESTIONS124 || [], window.QUESTIONS125 || [], window.QUESTIONS126 || [], window.QUESTIONS127 || [], window.QUESTIONS128 || [], window.QUESTIONS129 || [], window.QUESTIONS130 || [], window.QUESTIONS131 || [], window.QUESTIONS132 || [], window.QUESTIONS133 || [], window.QUESTIONS134 || [], window.QUESTIONS135 || [], window.QUESTIONS136 || [], window.QUESTIONS137 || [], window.QUESTIONS138 || [], window.QUESTIONS139 || [], window.QUESTIONS140 || [], window.QUESTIONS141 || [], window.QUESTIONS142 || [], window.QUESTIONS143 || [], window.QUESTIONS144 || [], window.QUESTIONS145 || [], window.QUESTIONS146 || [], window.QUESTIONS147 || [], window.QUESTIONS148 || [], window.QUESTIONS149 || [], window.QUESTIONS150 || [], window.QUESTIONS151 || [], window.QUESTIONS152 || [], window.QUESTIONS153 || [], window.QUESTIONS154 || [], window.QUESTIONS155 || [], window.QUESTIONS156 || [], window.QUESTIONS157 || []);
 const _VERD = window.VERDICTS || {};
 const BANK = (function(){ const _s = new Set(), _o = []; BANK_ALL.forEach(q => { const v = _VERD[q.id]; if ((v && v.v === "ko") || q.status === "borrador" || q.gen === true || _s.has(q.id)) return; _s.add(q.id); _o.push(q); }); return _o; })(); /* dedupe por id (un lote podía estar en dos bancos: pe001-016) · solo preguntas curadas: los borradores del generador esperan validación */
 window.__bancoCurado = BANK.length; /* cifra REAL, la usan las pantallas de acceso y el marketing */
@@ -67,6 +76,7 @@ function startTest(cfg) {
     if (cfg.filter === "tema") pool = pool.filter(q => q.t === cfg.topic);
     if (cfg.filter === "temas") pool = pool.filter(q => (cfg.topics || []).indexOf(q.t) >= 0);
     if (cfg.filter === "bloque") pool = pool.filter(q => q.b === cfg.block);
+    if (cfg.filter === "ids") { const ids = cfg.ids || []; pool = pool.filter(q => ids.indexOf(q.id) >= 0); }
     if (cfg.filter === "fallos") pool = pool.filter(q => (state.fails[q.id] || 0) > 0);
     if (cfg.filter === "blancos") pool = pool.filter(q => state.blanks[q.id] === 1);
     if (cfg.filter === "nuevos") pool = pool.filter(q => !state.seen[q.id]);
@@ -244,80 +254,144 @@ function weakTopics(course) {
   return Object.keys(per).map(t => ({ t, acc: Math.round(100 * per[t].ok / per[t].n) })).filter(x => x.acc < 80).sort((a, b) => a.acc - b.acc);
 }
 
-/* ---- ENTRENAR (modos) ---- */
-function vTrain() {
+/* ---- ENTRENAR · dos niveles: APARTADOS → MODOS -------------------------
+   v284: antes salían los 18 botones de golpe y agobiaba. Ahora la pantalla
+   muestra solo los apartados (6 o 7 filas grandes) y, al pinchar uno, se abre
+   lo que hay dentro. Cada modo conserva exactamente su comportamiento. */
+function trainDefs() {
   const c = COURSES[state.course];
   const n = bank(state.course).length;
   const fails = Object.keys(state.fails).filter(id => (state.fails[id] || 0) > 0 && byId[id] && byId[id].c === state.course).length;
   const simN = Math.min(c.exam.questions, n);
-  view().innerHTML =
-    '<div class="view-head"><h1>Entrenar · ' + esc(c.name) + '</h1></div>' +
-    '<div class="t-sec" style="margin-top:4px"><span>🎖️ Exámenes que cuentan</span></div>' +
-      '<button class="tile hero" id="mSim"><span class="t-ico">🎖️</span><span class="t-main"><b>Simulacro oficial</b><span class="t-sub">' + simN + ' preguntas · ' + c.exam.minutes + ' min · como el de verdad</span></span><span class="t-go">EMPEZAR ▶</span></button>' +
-      '<div class="grid2 tiles">' +
-        '<button class="tile" id="mExam"><span class="t-ico">⏱️</span><b>Modo examen</b><span class="t-sub">25 preg a ciegas</span></button>' +
-        '<button class="tile" id="mExams"><span class="t-ico">📜</span><b>Oficiales</b><span class="t-sub">exámenes reales</span></button>' +
-      '</div>' +
-    (state.course === "cabo1" ? '<div class="t-sec"><span>🇬🇧 Fase a distancia</span></div>' +
-      '<div class="grid2 tiles"><button class="tile hero" id="mIng"><span class="t-ico">🇬🇧</span><span class="t-main"><b>Inglés (ME7-029)</b><span class="t-sub">' + bank("cabo1").filter(q => q.t === "Inglés").length + ' preguntas · solo esta escala</span></span><span class="t-go">EMPEZAR ▶</span></button>' +
-      '<button class="tile" id="mTecMan"><span class="t-ico">🗣️</span><b>Técnicas de mando</b><span class="t-sub">bloque B2</span></button></div>' : "") +
-    '<div class="t-sec"><span>⚡ Ronda rápida</span></div>' +
-      '<div class="grid2 tiles">' +
-        '<button class="tile" id="mQuick"><span class="t-ico">⚡</span><b>Test rápido</b><span class="t-sub">10 preg al instante</span></button>' +
-        '<button class="tile" id="mDiario"><span class="t-ico">🎯</span><b>Reto diario</b><span class="t-sub">10 preg · +50 XP</span></button>' +
-        '<button class="tile" id="mCustom"><span class="t-ico">🎛️</span><b>A la carta</b><span class="t-sub">tú filtras</span></button>' +
-      '</div>' +
-    '<div class="t-sec"><span>🧠 Tu memoria</span></div>' +
-      '<div class="grid2 tiles">' +
-        '<button class="tile" id="mFail"><span class="t-ico">🧠</span><b>Fallos (' + fails + ')</b><span class="t-sub">machácalos</span></button>' +
-        '<button class="tile" id="mSmart"><span class="t-ico">🔮</span><b>Adaptativo</b><span class="t-sub">a tu medida</span></button>' +
-        '<button class="tile" id="mSRS"><span class="t-ico">🧬</span><b>Repaso sáb</b><span class="t-sub">la app decide</span></button>' +
-        '<button class="tile" id="mCards"><span class="t-ico">🃏</span><b>Flashcards</b><span class="t-sub">repaso rápido</span></button>' +
-      '</div>' +
-    '<div class="t-sec"><span>🎯 Duelos y juegos</span></div>' +
-      '<div class="grid2 tiles">' +
-        '<button class="tile" id="mTrivial"><span class="t-ico">🎡</span><b>Trivial</b><span class="t-sub">ruleta de 6 quesitos</span></button>' +
-        '<button class="tile" id="mDuel"><span class="t-ico">⚔️</span><b>Duelo</b><span class="t-sub">reta en línea</span></button>' +
-        '<button class="tile" id="mMaraton"><span class="t-ico">🏃</span><b>Maratón</b><span class="t-sub">3 vidas, infinita</span></button>' +
-      '</div>' +
-    '<div class="t-sec"><span>📚 Temario</span></div>' +
-      '<div class="grid2 tiles">' +
-        '<button class="tile" id="mTopic"><span class="t-ico">📝</span><b>Por tema</b><span class="t-sub">elige y machaca</span></button>' +
-        '<button class="tile" id="mBlock"><span class="t-ico">📦</span><b>Por bloque</b><span class="t-sub">por capítulos</span></button>' +
-        '<button class="tile" id="mBiblio"><span class="t-ico">📚</span><b>Biblioteca</b><span class="t-sub">temarios y cuadernos PDF</span></button>' +
-        '<button class="tile" id="mTem"><span class="t-ico">📖</span><b>Temario</b><span class="t-sub">los temas, uno a uno</span></button>' +
-        '<button class="tile" id="mConv"><span class="t-ico">📅</span><b>Convocatoria</b><span class="t-sub">fechas, plazas y cortes</span></button>' +
-      '</div>' +
-    '<p class="small muted center" style="margin-top:12px">Banco auditado: ' + n + ' preguntas verificadas contra normativa vigente en este curso (acta pública 20-sep-2026).</p>';
-  bindCourses();
-  if (state.course === "cabo1") {
-    const mi = $("#mIng"); if (mi) mi.onclick = () => startTest({ course: "cabo1", filter: "tema", topic: "Inglés", n: 999, mode: "study", label: "Inglés · ME7-029" });
-    const mt = $("#mTecMan"); if (mt) mt.onclick = () => startTest({ course: "cabo1", filter: "tema", topic: "Técnicas de mando", n: 999, mode: "study", label: "Técnicas de mando" });
-  }
-  $("#mQuick").onclick = () => startTest({ course: state.course, filter: "all", n: 10, mode: "study", label: "Test rápido" });
-  $("#mSim").onclick = () => startTest({ course: state.course, filter: "all", n: c.exam.questions, mode: "exam", minutes: c.exam.minutes, label: "Simulacro oficial", simulacro: true });
-  $("#mExam").onclick = () => startTest({ course: state.course, filter: "all", n: 25, mode: "exam", minutes: 30, label: "Modo examen" });
-  $("#mFail").onclick = () => { if (!fails) { toast("Sin fallos: haz un test primero"); return; } startTest({ course: state.course, filter: "fallos", n: 999, mode: "study", label: "Repaso de fallos" }); };
-  $("#mSmart").onclick = () => {
-    if (!window.GalonTutor) { toast("El tutor aún no está disponible · recarga la página (F5)"); return; }
-    const ids = window.GalonTutor.adaptativo(state.course, 20);
-    if (ids.length < 5) { toast("Haz tu primer test y el tutor conocerá tus debilidades"); return; }
-    startTest({ course: state.course, fixed: ids, mode: "study", label: "Test adaptativo" });
-  };
-  $("#mTopic").onclick = () => location.hash = "#/tema";
-  $("#mBlock").onclick = () => location.hash = "#/bloque";
-  $("#mCards").onclick = () => { FC = null; location.hash = "#/cards"; };
-  $("#mExams").onclick = () => location.hash = "#/exams";
-  $("#mDuel").onclick = () => { D = null; location.hash = "#/duelo"; };
-  $("#mTrivial").onclick = () => { if (location.hash === "#/trivial") render(); else location.hash = "#/trivial"; };
-  $("#mDiario").onclick = () => location.hash = "#/diario";
-  $("#mCustom").onclick = () => location.hash = "#/custom";
-  $("#mSRS").onclick = () => { SR = null; location.hash = "#/srs"; };
-  $("#mMaraton").onclick = () => { M = null; location.hash = "#/maraton"; };
-  $("#mBiblio").onclick = () => location.hash = "#/biblio";
-  $("#mTem").onclick = () => location.hash = "#/temario";
-  const mc = $("#mConv"); if (mc) mc.onclick = () => location.hash = "#/convocatoria";
+  const ir = h => () => { location.hash = h; };
+
+  const secciones = [
+    {
+      k: "examen", ico: "🎖️", t: "Simulacro y examen",
+      sub: "Ponte a prueba como el día real",
+      modos: [
+        { ico: "🎖️", t: "Simulacro oficial", sub: simN + " preguntas · " + c.exam.minutes + " min", hero: true, go: "EMPEZAR ▶",
+          act: () => startTest({ course: state.course, filter: "all", n: c.exam.questions, mode: "exam", minutes: c.exam.minutes, label: "Simulacro oficial", simulacro: true }) },
+        { ico: "⏱️", t: "Modo examen", sub: "25 preguntas a ciegas",
+          act: () => startTest({ course: state.course, filter: "all", n: 25, mode: "exam", minutes: 30, label: "Modo examen" }) },
+        { ico: "📜", t: "Exámenes oficiales", sub: "los de verdad, resueltos", act: ir("#/exams") }
+      ]
+    },
+    state.course === "cabo1" ? {
+      k: "distancia", ico: "🇬🇧", t: "Fase a distancia",
+      sub: "Inglés y técnicas de mando",
+      modos: [
+        { ico: "🇬🇧", t: "Inglés (ME7-029)", sub: bank("cabo1").filter(q => q.t === "Inglés").length + " preguntas · solo esta escala", hero: true, go: "EMPEZAR ▶",
+          act: () => startTest({ course: "cabo1", filter: "tema", topic: "Inglés", n: 999, mode: "study", label: "Inglés · ME7-029" }) },
+        { ico: "🗣️", t: "Técnicas de mando", sub: "bloque B2",
+          act: () => startTest({ course: "cabo1", filter: "tema", topic: "Técnicas de mando", n: 999, mode: "study", label: "Técnicas de mando" }) }
+      ]
+    } : null,
+    {
+      k: "rapido", ico: "⚡", t: "Ronda rápida",
+      sub: "Un momento libre, diez preguntas",
+      modos: [
+        { ico: "⚡", t: "Test rápido", sub: "10 preguntas al instante",
+          act: () => startTest({ course: state.course, filter: "all", n: 10, mode: "study", label: "Test rápido" }) },
+        { ico: "🎯", t: "Reto diario", sub: "10 preguntas · +50 XP", act: ir("#/diario") },
+        { ico: "🎛️", t: "A la carta", sub: "tú eliges qué entra", act: ir("#/custom") }
+      ]
+    },
+    {
+      k: "memoria", ico: "🧠", t: "Tu memoria",
+      sub: "Lo que fallas vuelve hasta que lo dominas",
+      aviso: fails > 0 ? fails : 0,
+      modos: [
+        { ico: "🧠", t: "Fallos" + (fails ? " (" + fails + ")" : ""), sub: fails ? "los que se te resisten" : "aún no tienes fallos",
+          act: () => { if (!fails) { toast("Sin fallos: haz un test primero"); return; } startTest({ course: state.course, filter: "fallos", n: 999, mode: "study", label: "Repaso de fallos" }); } },
+        { ico: "🔮", t: "Adaptativo", sub: "solo lo que te cuesta",
+          act: () => {
+            if (!window.GalonTutor) { toast("El tutor aún no está disponible · recarga la página (F5)"); return; }
+            const ids = window.GalonTutor.adaptativo(state.course, 20);
+            if (ids.length < 5) { toast("Haz tu primer test y el tutor conocerá tus debilidades"); return; }
+            startTest({ course: state.course, fixed: ids, mode: "study", label: "Test adaptativo" });
+          } },
+        { ico: "🧬", t: "Repaso espaciado", sub: "la app decide cuándo", act: () => { SR = null; location.hash = "#/srs"; } },
+        { ico: "🃏", t: "Flashcards", sub: "repaso rápido de tarjetas", act: () => { FC = null; location.hash = "#/cards"; } }
+      ]
+    },
+    {
+      k: "juegos", ico: "🎯", t: "Duelos y juegos",
+      sub: "Entrenar también puede ser divertido",
+      modos: [
+        { ico: "🎡", t: "Trivial", sub: "la ruleta de 6 quesitos",
+          act: () => { if (location.hash === "#/trivial") render(); else location.hash = "#/trivial"; } },
+        { ico: "⚔️", t: "Duelo", sub: "reta a otro opositor", act: () => { D = null; location.hash = "#/duelo"; } },
+        { ico: "🏃", t: "Maratón", sub: "3 vidas, preguntas infinitas", act: () => { M = null; location.hash = "#/maraton"; } }
+      ]
+    },
+    {
+      k: "temario", ico: "📚", t: "Estudiar por temario",
+      sub: "Tema a tema, como el programa oficial",
+      modos: [
+        { ico: "📖", t: "Temario", sub: "los 33 temas, uno a uno", hero: true, go: "ABRIR ▶", act: ir("#/temario") },
+        { ico: "📝", t: "Test por tema", sub: "elige el tema y a por él", act: ir("#/tema") },
+        { ico: "📦", t: "Test por bloque", sub: "por capítulos completos", act: ir("#/bloque") }
+      ]
+    },
+    {
+      k: "docs", ico: "📄", t: "Documentos y fechas",
+      sub: "Lo oficial, a mano",
+      modos: [
+        { ico: "📚", t: "Biblioteca", sub: "temarios y cuadernos PDF", act: ir("#/biblio") },
+        { ico: "📅", t: "Convocatoria", sub: "plazos, plazas y cortes", act: ir("#/convocatoria") }
+      ]
+    }
+  ];
+  return { secciones: secciones.filter(Boolean), n, fails };
 }
+
+function vTrain() {
+  const { secciones, n } = trainDefs();
+  const filas = secciones.map(s =>
+    '<button class="ap" data-ap="' + s.k + '">' +
+      '<span class="ap-ico">' + s.ico + '</span>' +
+      '<span class="ap-tx"><b>' + esc(s.t) + '</b><span>' + esc(s.sub) + "</span></span>" +
+      (s.aviso ? '<span class="ap-aviso">' + s.aviso + "</span>" : "") +
+      '<span class="ap-n">' + s.modos.length + " " + (s.modos.length === 1 ? "modo" : "modos") + "</span>" +
+      '<span class="ap-go" aria-hidden="true">›</span>' +
+    "</button>").join("");
+
+  view().innerHTML =
+    '<div class="view-head"><h1>Entrenar</h1><p class="small muted" style="margin:2px 0 0">' + esc(COURSES[state.course].name) + " · elige un apartado</p></div>" +
+    '<div class="ap-list">' + filas + "</div>" +
+    '<p class="small muted center" style="margin-top:14px">Banco auditado: ' + n + " preguntas verificadas contra la normativa vigente de este curso.</p>";
+
+  $$("[data-ap]").forEach(b => b.onclick = () => location.hash = "#/entrenar/" + b.getAttribute("data-ap"));
+}
+
+function vTrainSec(k) {
+  const { secciones } = trainDefs();
+  const s = secciones.filter(x => x.k === k)[0];
+  if (!s) { location.hash = "#/entrenar"; return; }
+  const tiles = s.modos.map((m, i) => {
+    if (m.hero) {
+      return '<button class="tile hero" data-m="' + i + '"><span class="t-ico">' + m.ico + '</span>' +
+        '<span class="t-main"><b>' + esc(m.t) + '</b><span class="t-sub">' + esc(m.sub) + "</span></span>" +
+        '<span class="t-go">' + esc(m.go || "EMPEZAR ▶") + "</span></button>";
+    }
+    return '<button class="tile" data-m="' + i + '"><span class="t-ico">' + m.ico + "</span><b>" + esc(m.t) + "</b>" +
+      '<span class="t-sub">' + esc(m.sub) + "</span></button>";
+  }).join("");
+
+  const soloHero = s.modos.length === 1 && s.modos[0].hero;
+  view().innerHTML =
+    '<div class="view-head"><a class="back" href="#/entrenar" aria-label="Volver a Entrenar">←</a><h1>' + s.ico + " " + esc(s.t) + "</h1>" +
+      '<p class="small muted" style="margin:2px 0 0">' + esc(s.sub) + "</p></div>" +
+    '<div class="' + (soloHero ? "" : "ap-grid tiles") + '">' + tiles + "</div>" +
+    '<p class="small muted center" style="margin:18px 0 6px"><a href="#/entrenar">← Volver a los apartados</a></p>';
+
+  $$("[data-m]").forEach(b => b.onclick = () => {
+    const m = s.modos[parseInt(b.getAttribute("data-m"), 10)];
+    if (m && typeof m.act === "function") m.act();
+  });
+}
+
 function vPick(kind) {
   const c = COURSES[state.course];
   let rows = "";
@@ -593,6 +667,24 @@ const ROMANOS = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
 
 /* Índice del temario: SOLO el temario. Sin contadores, sin convocatoria,
    sin biblioteca, sin descargas sueltas. Cada tema abre su propia ficha. */
+/* ---- v281: contador REAL por tema -------------------------------------
+   El banco etiqueta por "tema de banco" (p. ej. «Reales Ordenanzas», 126 preguntas), pero el
+   temario oficial parte ese tema en 5. Antes se contaban las 126 en cada uno de los 5. Ahora
+   cada pregunta lleva su tema en TEMA_TAGS (tools/clasifica-temas.js) y aquí se cuenta solo
+   lo suyo. Si un curso no tiene etiquetas, se cae al criterio antiguo (temas de banco).      */
+const TAG = window.TEMA_TAGS || {};
+const TAG_CURSO = window.TEMA_TAGS_CURSO || "";
+/* las etiquetas son de UN curso: en los demás se usa el criterio antiguo */
+function tagsDe(courseId) { return courseId === TAG_CURSO ? TAG : null; }
+function pregDeTema(courseId, bloqueKey, temaN, bancoTemas) {
+  const B = bank(courseId);
+  const T = tagsDe(courseId);
+  if (!T) return B.filter(q => (bancoTemas || []).indexOf(q.t) >= 0);
+  const clave = bloqueKey + ":" + temaN;
+  return B.filter(q => T[q.id] === clave);
+}
+function hayTags(courseId) { return !!tagsDe(courseId); }
+
 function vTemarioOficial(courseId, spec) {
   const nTemas = spec.bloques.reduce((s, b) => s + b.temas.length, 0);
   const nombre = (COURSES[courseId] && (COURSES[courseId].name || COURSES[courseId].nombre)) || "tu curso";
@@ -604,9 +696,11 @@ function vTemarioOficial(courseId, spec) {
     const temas = b.temas.map(t => {
       const listo = (IDX[b.teoriaKey] || []).indexOf(t.n) >= 0
         ? '<span class="lec-ok" title="Teoría disponible">📖</span>' : "";
+      const nPreg = hayTags(courseId) ? pregDeTema(courseId, b.key || b.n, t.n, t.banco).length : 0;
       return '<button class="lec-row" data-lec="' + courseId + ":" + (b.key || b.n) + ":" + t.n + '">' +
         '<span class="lec-n">' + t.n + "</span>" +
-        '<span class="lec-t"><b>' + esc(t.titulo) + "</b>" + autor + "</span>" + listo +
+        '<span class="lec-t"><b>' + esc(t.titulo) + "</b>" + autor + "</span>" +
+        (hayTags(courseId) ? '<span class="lec-preg">' + nPreg + " preg.</span>" : "") + listo +
         '<span class="lec-go" aria-hidden="true">›</span></button>';
     }).join("");
     return '<div class="card lec-block"><div class="lec-cap"><span class="lec-rom">' +
@@ -652,7 +746,8 @@ function vLeccion(clave) {
   if (!tema) { location.hash = "#/temario"; return; }
 
   const B = bank(courseId);
-  const nPreg = (tema.banco || []).reduce((s, x) => s + B.filter(q => q.t === x).length, 0);
+  const pregTema = pregDeTema(courseId, bloque.key || bloque.n, tema.n, tema.banco);
+  const nPreg = pregTema.length;
   const norm = tema.normativa ? '<p class="lec-norm"><b>Normativa</b> · ' + esc(tema.normativa) + '</p>' : "";
   const nota = tema.nota ? '<p class="lec-norm" style="font-style:italic">' + esc(tema.nota) + '</p>' : "";
 
@@ -711,9 +806,9 @@ function vLeccion(clave) {
   if (desc) desc.onclick = async () => {
     const temaConTeoria = Object.assign({}, tema, { teoria: textoTeoria || null });
     const uno = { bloques: [{ n: bloque.n, titulo: bloque.titulo, temas: [temaConTeoria] }], fuente: spec.fuente };
-    const qr = await window.qrDataURI();
+    const [qr, logo] = await Promise.all([window.qrDataURI(), window.logoDataURI ? window.logoDataURI() : ""]);
     const html = window.temarioDoc(window.specADoc(uno), "Tema " + tema.n + " · " + tema.titulo,
-      "Bloque " + (ROMANOS[bloque.n] || bloque.n) + " · " + bloque.titulo + " · " + spec.fuente + " ·", qr);
+      "Bloque " + (ROMANOS[bloque.n] || bloque.n) + " · " + bloque.titulo + " · " + spec.fuente + " ·", qr, logo);
     descargaArchivo("a-la-orden-" + courseId + "-tema-" + (bloque.key || bloque.n) + "-" + tema.n + ".html", html, "text/html");
     toast("📄 Tema descargado: ábrelo y, si quieres, imprímelo en PDF");
   };
@@ -723,12 +818,80 @@ function vLeccion(clave) {
     if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
   };
   const test = $("#lecTest");
-  if (test) test.onclick = () => window.galonStart({ course: courseId, filter: "temas", topics: tema.banco, n: 30, mode: "study", label: "Tema " + tema.n + " · " + tema.titulo });
+  if (test) test.onclick = () => window.galonStart(hayTags(courseId)
+    ? { course: courseId, filter: "ids", ids: pregTema.map(q => q.id), n: 30, mode: "study", label: "Tema " + tema.n + " · " + tema.titulo }
+    : { course: courseId, filter: "temas", topics: tema.banco, n: 30, mode: "study", label: "Tema " + tema.n + " · " + tema.titulo });
 }
 
 /* =====================================================================
    CONVOCATORIA — su propia sección, separada del temario
    ===================================================================== */
+/* ---- v283 · ESTADO DE LA CONVOCATORIA, EN GRANDE -------------------------
+   Un panel que dice en cada momento dónde estás: plazo abierto/cerrado,
+   y una cuenta atrás en días hasta la fecha que de verdad importa.
+   Si la fecha es una previsión (no publicada en el BOD) se marca como tal:
+   nunca se hace pasar una estimación por un dato oficial. */
+function diasHasta(iso) {
+  if (!iso) return null;
+  const p = String(iso).split("-").map(Number);
+  if (p.length !== 3 || !p[0]) return null;
+  const hoy = new Date();
+  const a = Date.UTC(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
+  const b = Date.UTC(p[0], p[1] - 1, p[2]);
+  return Math.round((b - a) / 86400000);
+}
+function fechaLarga(iso) {
+  if (!iso) return "";
+  const p = String(iso).split("-").map(Number);
+  const M = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+  return p[2] + " de " + M[p[1] - 1] + " de " + p[0];
+}
+function panelEstado(curso) {
+  const e = curso.estado || {};
+  const clases = { abierto: "conv-abierto", cerrado: "conv-cerrado", en_curso: "conv-curso", pendiente: "conv-pendiente" };
+  const iconos = { abierto: "🟢", cerrado: "🔴", en_curso: "🟡", pendiente: "🟠" };
+  const cl = clases[e.clave] || "conv-pendiente";
+  const ico = iconos[e.clave] || "🟠";
+
+  /* --- cuenta atrás --- */
+  let reloj = "";
+  const cu = curso.cuenta;
+  if (cu && cu.fecha) {
+    const d = diasHasta(cu.fecha);
+    const num = d == null ? "—" : (d > 0 ? d : (d === 0 ? "HOY" : 0));
+    const unidad = d > 0 ? "días" : (d === 0 ? "" : "ya pasó");
+    const etiquetaEst = cu.oficial
+      ? '<span class="conv-ofi">FECHA OFICIAL</span>'
+      : '<span class="conv-est">PREVISIÓN · no oficial</span>';
+    reloj = '<div class="conv-reloj">' +
+      '<div class="conv-reloj-lbl">' + esc(cu.etiqueta) + "</div>" +
+      '<div class="conv-reloj-num">' + num + (unidad ? ' <small>' + unidad + "</small>" : "") + "</div>" +
+      '<div class="conv-reloj-fecha">' + (d > 0 ? "para el " : "el ") + esc(fechaLarga(cu.fecha)) + "</div>" +
+      etiquetaEst +
+      (cu.nota ? '<div class="conv-reloj-nota">' + esc(cu.nota) + "</div>" : "") +
+      "</div>";
+  }
+
+  const pasos = (curso.pasos || []).map((p, i) =>
+    '<li class="conv-paso"><span class="conv-paso-n">' + (i + 1) + "</span>" +
+    "<div><b>" + esc(p.k) + "</b><span>" + esc(p.d) + "</span></div></li>").join("");
+
+  return '<div class="conv-hero ' + cl + '">' +
+      '<div class="conv-hero-top"><span class="conv-estado">' + ico + " " + esc(e.titulo || "Estado") + "</span>" +
+        '<span class="conv-cuando">' + esc(e.cuando || "") + "</span></div>" +
+      '<div class="conv-hero-nom">' + esc(curso.nombre) + "</div>" +
+      (e.detalle ? '<p class="conv-hero-det">' + esc(e.detalle) + "</p>" : "") +
+      '<div class="conv-acciones">' +
+        '<button class="btn btn-gold btn-block" id="convDuda">💬 Preguntar una duda</button>' +
+        '<button class="btn btn-ghost" id="convDocs">📄 Documentos</button>' +
+        '<button class="btn btn-ghost" id="convPasos">✅ Qué tengo que hacer</button>' +
+      "</div>" +
+    "</div>" +
+    (reloj ? reloj : "") +
+    '<div class="card conv-pasos-card" id="convPasosCard"><h3>✅ Qué tienes que hacer</h3><ol class="conv-pasos">' + pasos + "</ol></div>";
+
+  }
+
 function vConvocatoria() {
   const c = state.course;
   const C = window.GALON_CONVOS || { cursos: [] };
@@ -746,11 +909,15 @@ function vConvocatoria() {
         '<span aria-hidden="true">' + ico + '</span><div><b>' + esc(h.k) + '</b>' +
         '<div style="color:' + color + ';font-weight:700;font-size:.92rem">' + esc(h.d) + tilde + "</div>" + ref + extra + "</div></li>";
     }).join("");
-    card = '<div class="card" style="border-color:var(--gold)">' +
-      '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap">' +
-      '<h3 style="margin:0">' + esc(curso.nombre) + '</h3><span class="' + curso.badgeClass + '">' + esc(curso.badge) + '</span></div>' +
-      '<p class="small" style="margin:8px 0 4px;color:var(--muted)">' + esc(curso.resumen) + "</p>" +
-      '<ul style="margin:0;padding:0">' + hitos + "</ul></div>";
+    /* v283: si hay panel de estado, esta tarjeta queda como línea de tiempo (sin repetir
+       nombre y resumen, que ya van arriba) */
+    card = (curso.estado
+      ? '<div class="card" style="margin-top:12px"><h3>📅 Fechas clave</h3><p class="small muted" style="margin:4px 0 6px">' + esc(curso.resumen) + '</p><ul style="margin:0;padding:0">' + hitos + "</ul></div>"
+      : '<div class="card" style="border-color:var(--gold)">' +
+        '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap">' +
+        '<h3 style="margin:0">' + esc(curso.nombre) + '</h3><span class="' + curso.badgeClass + '">' + esc(curso.badge) + '</span></div>' +
+        '<p class="small" style="margin:8px 0 4px;color:var(--muted)">' + esc(curso.resumen) + "</p>" +
+        '<ul style="margin:0;padding:0">' + hitos + "</ul></div>");
   }
 
   const T = window.TEMARIO;
@@ -781,13 +948,36 @@ function vConvocatoria() {
       '<a class="btn btn-sm btn-green" href="/pdf/temarios/' + encodeURIComponent(d.f) + '" download aria-label="Descargar">⬇️</a></span></div>').join("") + "</div>" : "";
 
   view().innerHTML = '<div class="view-head"><h1>Convocatoria</h1></div>' +
+    (curso ? panelEstado(curso) : "") +
     card + examen + docs +
+    '<div class="card" style="margin-top:12px;border-style:dashed;opacity:.92"><div style="display:flex;gap:12px;align-items:flex-start">' +
+      '<span style="font-size:1.6rem" aria-hidden="true">🛠️</span>' +
+      '<div><b>Asistente para rellenar la solicitud</b> <span class="badge">en preparación</span>' +
+      '<p class="small muted" style="margin:4px 0 0">Vamos a montarlo para que te haga las preguntas, te rellene la documentación, la puedas imprimir y, sabiendo tu unidad, te diga dónde y cómo presentarla. De momento, cualquier duda concreta pregúntasela al Sargento.</p></div></div></div>' +
     '<div class="card" style="margin-top:12px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center">' +
     '<div><b>¿Buscas lo que entra?</b><p class="small muted" style="margin:4px 0 0">Los 10 temas del programa están en el temario.</p></div>' +
     '<button class="btn btn-green btn-sm" id="irTemario">📖 Ir al temario</button></div></div>' +
     '<div class="card" style="margin-top:12px"><h3>🔔 Anti-obsoleto</h3><p class="small muted">Las fechas con <b>~</b> son previstas, según convocatorias anteriores. Las oficiales se publican en el BOD. Última revisión: <b>' + esc(C.actualizado || "—") + '</b>. Si sale convocatoria nueva, actualizamos esta ficha y avisamos en el canal del curso.</p></div>';
 
   const it = $("#irTemario"); if (it) it.onclick = () => location.hash = "#/temario";
+
+  /* v283 · botones del panel de estado */
+  const bd = $("#convDuda");
+  if (bd) bd.onclick = () => {
+    const nom = curso ? curso.nombre : "mi curso";
+    const txt = "Tengo una duda sobre la convocatoria de " + nom +
+      ": ¿qué requisitos piden, hasta qué edad puedo presentarme y qué documentación tengo que aportar?";
+    if (typeof window.abrirChat === "function") window.abrirChat(txt);
+    else toast("Abre el chat del Sargento (abajo a la derecha) y pregúntamelo ahí 🎖️");
+  };
+  const bp = $("#convPasos");
+  if (bp) bp.onclick = () => { const el = $("#convPasosCard"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); };
+  const bdocs = $("#convDocs");
+  if (bdocs) bdocs.onclick = () => {
+    const el = [...document.querySelectorAll(".card h3")].find(h => /Documentos oficiales/i.test(h.textContent));
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    else toast("Los documentos oficiales de este curso aún no están cargados");
+  };
 }
 
 /* ---- TEMARIO ---- */
@@ -1593,11 +1783,12 @@ function vEsquemas() {
     descargaArchivo("galon-esquemas-" + state.course + ".txt", txt, "text/plain");
     toast("⬇️ Esquemas descargados");
   };
-  $$("[data-prn]").forEach(btn => btn.onclick = () => {
+  $$("[data-prn]").forEach(btn => btn.onclick = async () => {
     const b = list[parseInt(btn.getAttribute("data-prn"), 10)];
     const w = window.open("", "_blank");
     if (!w) { toast("Permite las ventanas emergentes para imprimir"); return; }
-    w.document.write("<!doctype html><html lang='es'><head><meta charset='utf-8'><title>MICABO · " + b.t + "</title><style>body{font-family:system-ui,Arial;max-width:720px;margin:24px auto;color:#1d2a21}h1{color:#143d26;font-size:1.3rem}li{margin:6px 0}</style></head><body><h1>▲ " + b.t + "</h1><ul>" + b.lines.map(l => "<li>" + l + "</li>").join("") + "</ul><p style='color:#5f6f63'>MICABO · esquema vigente sept-2026 · imprime o guarda como PDF</p><script>window.print()<\/script></body></html>");
+    const logo = await logoParaDoc();
+    w.document.write("<!doctype html><html lang='es'><head><meta charset='utf-8'><title>MICABO · " + b.t + "</title><style>body{font-family:system-ui,Arial;max-width:720px;margin:24px auto;color:#1d2a21}h1{color:#143d26;font-size:1.3rem}li{margin:6px 0}.logo{width:64px;height:64px;border-radius:50%;display:block;margin-bottom:8px}</style></head><body>" + (logo ? "<img class='logo' src='" + logo + "'>" : "") + "<h1>" + b.t + "</h1><ul>" + b.lines.map(l => "<li>" + l + "</li>").join("") + "</ul><p style='color:#5f6f63'>MICABO · esquema vigente sept-2026 · imprime o guarda como PDF</p><script>window.print()<\/script></body></html>");
     w.document.close();
   });
   $$("[data-spk]").forEach(btn => btn.onclick = () => {
@@ -1816,24 +2007,45 @@ function vBiblio() {
 /* ---- MÁS / AJUSTES ---- */
 
 function vMas() {
-  view().innerHTML = '<div class="view-head"><h1>Más</h1></div><div class="grid2">' +
-    '<a class="mode" href="#/ranking"><span class="mi">🏆</span><b>Ranking</b><span>Tu posición en la liga</span></a>' +
-    '<a class="mode" href="#/apoya"><span class="mi">☕</span><b>Apoya</b><span>Meta de la tropa</span></a>' +
-    '<a class="mode" href="#/consulta"><span class="mi">💬</span><b>Consulta</b><span>Pregunta tus dudas</span></a>' +
-    '<a class="mode" href="#/biblio"><span class="mi">📚</span><b>Biblioteca</b><span>Temarios oficiales, cuadernos y BOE</span></a>' +
-    '<a class="mode" href="#/rincon"><span class="mi">📌</span><b>Mi rincón</b><span>Cuaderno, preguntas ⭐, progreso y descargas</span></a>' +
-    '<a class="mode" href="#/tramita"><span class="mi">🧾</span><b>Mi presentación</b><span>Checklist y dossier para la convocatoria</span></a>' +
-    '<a class="mode" href="#/baremo"><span class="mi">🧮</span><b>Baremo</b><span>Calcula tu NCO de Cabo</span></a>' +
-    '<a class="mode" href="#/fisicas"><span class="mi">🏅</span><b>Físicas PFU</b><span>Calcula tus puntos oficiales</span></a>' +
-    '<a class="mode" href="#/cards"><span class="mi">🃏</span><b>Flashcards</b><span>Repasa con tarjetas</span></a>' +
-    '<a class="mode" href="#/exams"><span class="mi">📜</span><b>Exámenes oficiales</b><span>Históricos + convocatorias</span></a>' +
-    '<a class="mode" href="#/duelo"><span class="mi">⚔️</span><b>Duelo 1vs1</b><span>Retar a un rival</span></a>' +
-    '<a class="mode" href="#/logros"><span class="mi">🏅</span><b>Logros</b><span>Tu vitrina de medallas</span></a>' +
-    '<a class="mode" href="#/esquemas"><span class="mi">🗂️</span><b>Esquemas</b><span>Resúmenes por bloque</span></a>' +
-    '<a class="mode" href="#/normas"><span class="mi">⚖️</span><b>Normativa vigente</b><span>Actualizada a sept-2026</span></a>' +
-    '<a class="mode" href="#/plan"><span class="mi">📅</span><b>Plan de estudio</b><span>6 semanas a tu ritmo</span></a>' +
-    '<a class="mode" href="#/cuenta"><span class="mi">👤</span><b>Mi cuenta</b><span>Plan, facturas y sincronización</span></a>' +
-    '<a class="mode" href="#/ajustes"><span class="mi">⚙️</span><b>Ajustes</b><span>Perfil, modo oscuro, reset</span></a></div>' +
+  /* v286 · agrupado: 17 accesos → 5 apartados con su título */
+  const G = [
+    { t: "Tu progreso", sub: "Cómo vas y qué te falta", ico: "📈", modos: [
+      ["#/ranking", "🏆", "Ranking", "Tu posición en la liga"],
+      ["#/logros", "🏅", "Logros", "Tu vitrina de medallas"],
+      ["#/rincon", "📌", "Mi rincón", "Cuaderno, preguntas ⭐ y descargas"],
+      ["#/plan", "📅", "Plan de estudio", "6 semanas a tu ritmo"]
+    ]},
+    { t: "Estudiar", sub: "Repasar sin hacer un test entero", ico: "📚", modos: [
+      ["#/cards", "🃏", "Flashcards", "Repasa con tarjetas"],
+      ["#/exams", "📜", "Exámenes oficiales", "Históricos + convocatorias"],
+      ["#/esquemas", "🗂️", "Esquemas", "Resúmenes por bloque"],
+      ["#/normas", "⚖️", "Normativa vigente", "Actualizada a sept-2026"]
+    ]},
+    { t: "Herramientas", sub: "Números y papeleo", ico: "🧰", modos: [
+      ["#/baremo", "🧮", "Baremo", "Calcula tu NCO de Cabo"],
+      ["#/fisicas", "🏅", "Físicas PFU", "Calcula tus puntos oficiales"],
+      ["#/tramita", "🧾", "Mi presentación", "Checklist y dossier"],
+      ["#/duelo", "⚔️", "Duelo 1vs1", "Retar a un rival"]
+    ]},
+    { t: "Biblioteca y ayuda", sub: "Lo oficial y las dudas", ico: "📄", modos: [
+      ["#/biblio", "📚", "Biblioteca", "Temarios oficiales, cuadernos y BOE"],
+      ["#/consulta", "💬", "Consulta", "Pregunta tus dudas"],
+      ["#/apoya", "☕", "Apoya", "Meta de la tropa"]
+    ]},
+    { t: "Tu cuenta", sub: "Tus datos y la app", ico: "👤", modos: [
+      ["#/cuenta", "👤", "Mi cuenta", "Plan, facturas y sincronización"],
+      ["#/ajustes", "⚙️", "Ajustes", "Perfil, modo oscuro, reset"]
+    ]}
+  ];
+  view().innerHTML = '<div class="view-head"><h1>Más</h1></div>' +
+    G.map(g =>
+      '<section class="mas-group">' +
+        '<div class="mas-h"><span class="mas-ico">' + g.ico + '</span>' +
+          '<div><b>' + g.t + '</b><small>' + g.sub + '</small></div></div>' +
+        '<div class="mas-grid">' +
+          g.modos.map(m => '<a class="mode" href="' + m[0] + '"><span class="mi">' + m[1] + '</span><b>' + m[2] + '</b><span>' + m[3] + '</span></a>').join("") +
+        '</div>' +
+      '</section>').join("") +
     '<div class="card" style="margin-top:12px"><h3>📡 Alertas BOD</h3><div id="bodList" class="small"></div></div>' +
     '<div class="card center" style="margin-top:12px"><h3>☕ MICABO es gratis… y lo será</h3><p>Si la app te ayuda a conseguir el galón, invita a un café: paga el servidor y las mejoras. Sin ventajas por donar: solo fundadores de por vida.</p><a class="btn btn-gold" id="donateApp" href="index.html#precios">Apoyar el proyecto ☕</a><p class="small muted" style="margin-top:8px" id="donateInfo"></p></div>';
   const D0 = window.GALON_DONATE;
@@ -1931,6 +2143,9 @@ function donaTarjeta() {
   $("#donaYa").onclick = () => { state.donation.off = Date.now(); save(); c.remove(); toast("🫡 De corazón. Aquí seguirá todo gratis."); };
   $("#donaNo").onclick = () => { state.donation.later = Date.now(); save(); c.remove(); };
 }
+
+/* el logo del documento se pide una vez y se queda en memoria */
+async function logoParaDoc() { try { return await window.logoDataURI(); } catch (e) { return ""; } }
 
 function descargaArchivo(nombre, contenido, tipo) {
   /* v271: el ancla debe estar en el documento para que Safari/iOS descargue,
@@ -2098,12 +2313,14 @@ function vRincon() {
   const ta = $("#notas");
   let tId = null;
   ta.oninput = () => { clearTimeout(tId); tId = setTimeout(() => { state.notes[state.course] = ta.value; save(); const ok = $("#notasOk"); if (ok) ok.innerHTML = "Guardado ✔ · " + (window.cloudUser && window.cloudUser() ? "se sincroniza con tu cuenta ☁️" : "guardado en este dispositivo"); }, 500); };
-  $("#btnResumen").onclick = () => {
+  $("#btnResumen").onclick = async () => {
+    const logo = await logoParaDoc();
     const d = new Date().toLocaleDateString("es-ES");
     const estrella = ids.map(id => { const q = byId[id]; return "<li><b>" + esc(q.q) + "</b><br>✔ " + esc(q.o[q.a]) + "<br><i>" + esc(q.x || "") + "</i></li>"; }).join("");
     const html = "<!doctype html><html lang='es'><head><meta charset='utf-8'><title>MICABO · Mi resumen de estudio</title>" +
       "<style>body{font-family:system-ui,Arial;max-width:720px;margin:24px auto;padding:0 16px;color:#1d2a21}h1{color:#143d26}h2{border-bottom:2px solid #c9971f;padding-bottom:4px;margin-top:28px}li{margin:10px 0}i{color:#5f6f63}.muted{color:#5f6f63}</style></head><body>" +
-      "<h1>▲ MICABO · Mi resumen de estudio</h1><p class='muted'>" + esc(c.name) + " · " + d + " · Nivel " + lvl + " · " + state.xp + " XP · racha " + state.streak + " días</p>" +
+      (logo ? "<img style='width:64px;height:64px;border-radius:50%' src='" + logo + "' alt='MICABO'>" : "") +
+      "<h1>Mi resumen de estudio</h1><p class='muted'>" + esc(c.name) + " · " + d + " · Nivel " + lvl + " · " + state.xp + " XP · racha " + state.streak + " días</p>" +
       "<h2>Por donde voy flojo</h2>" + (weak.length ? "<ul>" + weak.map(w => "<li>" + esc(w.t) + " — " + w.acc + "% de acierto</li>").join("") + "</ul>" : "<p>Sin datos aún.</p>") +
       "<h2>Mi cuaderno</h2><pre style='white-space:pre-wrap;font-family:inherit'>" + esc(nota || "(vacío)") + "</pre>" +
       "<h2>Mis preguntas guardadas (" + ids.length + ")</h2>" + (estrella ? "<ul>" + estrella + "</ul>" : "<p>Ninguna todavía.</p>") +
@@ -2120,6 +2337,7 @@ function render() {
   $$("#tabbar a").forEach(a => a.classList.toggle("on", a.getAttribute("data-tab") === (TABS[h] || TABS[h.split("/")[0]] || "home")));
   window.scrollTo(0, 0);
   if (h === "home") vHome();
+  else if (h.indexOf("entrenar/") === 0) vTrainSec(h.split("entrenar/")[1]);
   else if (h === "entrenar") vTrain();
   else if (h === "tema") vPick("tema");
   else if (h === "bloque") vPick("bloque");

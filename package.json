@@ -1,1 +1,12 @@
-{"name":"galon","version":"1.0.0","private":true,"scripts":{"start":"node tools/arranque.js","bot":"node tools/telegram-bot.js","agenda":"node tools/agenda-telegram.js"}}
+{
+  "name": "galon",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node tools/arranque.js",
+    "bot": "node tools/telegram-bot.js",
+    "agenda": "node tools/agenda-telegram.js",
+    "check": "node tools/check.js",
+    "serve": "python3 -m http.server 8080 --bind 0.0.0.0"
+  }
+}

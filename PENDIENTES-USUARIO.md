@@ -1,3 +1,293 @@
+## 🤖 v287 — AGENTES EXTERNOS: CÓMO ENGANCHARLOS (9-nov-2026)
+
+Petición: «unos agentes que he creado para mejorar la página, ¿cómo los conecto a lo que venimos
+haciendo para que hagan ellos las modificaciones?».
+
+**Decisión**: no se conectan a esta conversación (no existe ese puente). Se conectan al **repo** y a
+**una sola forma de trabajar**: contrato `AGENTS.md` + comprobador `npm run check` + servidor local.
+
+**Cómo funciona a partir de ahora**
+1. Los agentes clonan `jcyebenes-hub/Academia-A-la-orden` y trabajan en una **rama** `agente/<tema>`.
+2. Antes de abrir PR pasan **`npm run check`** (sintaxis + mapa de rutas + IDs de preguntas +
+   referencias de routers + secretos + PDFs). Si algo falla, no hay PR.
+3. Abren **Pull Request** contra `main`; **Render Preview** da una URL para verlo sin tocar producción.
+4. El usuario (o yo) revisa y hace *merge* → autoDeploy a producción en ~45 s.
+5. `main` sigue siendo la fuente de verdad. **Ningún agente escribe directo en `main`.**
+
+**Lo que se ha creado**
+- `AGENTS.md` · contrato completo: mapa del repo, reglas de oro, qué NO tocar nunca, protocolo de
+  trabajo, versión y caché, checklist.
+- `tools/check.js` · comprobador de 7 pasos (`npm run check`) + `npm run serve` para levantar la web
+  local en 8080 como aquí.
+- `PULL_REQUEST_TEMPLATE.md` + `CODEOWNERS` + `.github/workflows/check.yml` (CI en cada PR).
+- `AGENTES-COMO-CONECTARLOS.md` · guía para el usuario: cómo enchufar Copilot / Codex / Cursor / un
+  agente propio, **qué permisos dar y cuáles no** (nunca Render; GitHub sin escritura en `main`).
+- `marketing/ENCARGO-PRUEBA-AGENTE.md` · tres encargos de prueba para validar a un agente nuevo.
+- `push.sh` actualizado para copiar todo lo anterior (`package.json` incluido).
+
+**Lo que sigue dependiendo del usuario** (irrenunciable): publicar el PR que él apruebe, revocar
+tokens, decidir lo que se puede decir de Mamás en Acción. Los agentes no reciben claves de Render ni
+de GitHub con permiso de escritura sobre `main`.
+
+---
+
+## 📐 v286 — AUDITORÍA DE GEOPOL APLICADA (9-nov-2026)
+
+Petición: «explora esa página y si tiene algo que podamos mejorar, hazlo».
+Auditados `academia-geopol.es`, `/tienda/` y su `style.css`. **Se copia la mecánica, nunca la marca
+ni el arte.**
+
+**Lo que hacen bien y ahora también hacemos**
+| Idea de GeoPol | Cómo queda en MICABO |
+|---|---|
+| Mega-menú con tarjetas e icono | ✅ v285 (hecho) |
+| «Quiero empezar» como CTA omnipresente | ✅ **barra flotante en móvil** que aparece al bajar, con «Abrir la app →» |
+| Prueba social con reseñas reales | ⏳ **NO se puede copiar todavía**: las nuestras son de ejemplo. Sustituir por reales con permiso. |
+| Batería de razones numeradas | ✅ sección «**Tres pasos** y ya estás entrenando» (antes de convocatorias) |
+| Precios visibles junto al botón | ✅ ya existía (`#precios` con 0 € y costes reales) |
+| Menú agrupado por temas | ✅ v286: «Más» deja de ser 17 botones sueltos → **5 apartados** |
+
+**Lo que GeoPol hace y MICABO NO debe copiar** (y por qué)
+- **Precios altos con matrícula**: nuestro argumento es 0 €. Copiar su embudo es suicidarse.
+- **Métricas de aprobados** («94 % de aptos»): no tenemos datos propios. Inventarlas rompe la
+  transparencia radical que es la marca.
+- **Logos de Policía Nacional / Guardia Civil** en el menú: son emblemas oficiales; nosotros no los
+  usamos ni los usaremos.
+- **Fotos de alumnos y de instalaciones**: no hay sede física ni tenemos derechos de imagen.
+- **Testimonios inventados** (ver arriba): quedan marcados como pendiente, no como hecho.
+
+**Cambios v286**
+- `js/app.js` · `vMas()` reescrita: 5 apartados con icono, título y subtítulo; 17 accesos agrupados
+  (Tu progreso · Estudiar · Herramientas · Biblioteca y ayuda · Tu cuenta). Rejilla de 2 (1 col a ≤360 px).
+- `index.html` · nueva sección `#empezar` con los tres pasos + CTA; barra flotante `#mobCta` en móvil.
+- `css/style.css` · bloques `.mas-*`, `.steps*`, `.mob-cta`; `style.css?v=101`.
+- `APPV = "286"` · `sw.js` = `alaorden-v286`.
+
+**Verificado**: 24 rutas de la app con contenido y **0 errores JS**; barra móvil solo tras 520 px de
+scroll; «Más» muestra los 5 grupos y los 17 enlaces responden (probado «Físicas PFU»).
+
+**Pendiente real (no maquillar)**: cuando haya usuarios, cambiar los 3 testimonios de ejemplo por
+reseñas reales con su permiso. Ese es el único punto donde GeoPol nos gana de verdad.
+
+---
+
+## 🧭 v285 — MENÚ DESPLEGABLE CON TARJETAS (9-nov-2026)
+
+Petición: «mira los desplegables de academia-geopol.es/tienda y crea algo parecido».
+Analizada la referencia (mega-menú con panel blanco, flecha, tarjetas con imagen y etiqueta en
+mayúsculas). **Se adopta la idea, no el arte**: iconos SVG propios, paleta verde/oro de MICABO.
+
+**Qué hay ahora en la landing (`index.html`)**
+- Barra con 4 apartados: **Cursos · Estudiar · Progreso · Recursos** + botón «Abrir la app».
+- Cada uno abre un panel blanco con flecha, sombra y **tarjetas de icono grande** (dibujo propio)
+  + etiqueta en mayúsculas + subtítulo corto.
+- **Cursos** lleva de verdad al curso elegido: `app.html?curso=cabo|cabo1|perm#/entrenar/examen`
+  (nuevo en `app.js`: lee `?curso=` y fija el curso antes de pintar).
+- Escritorio: abre con **hover** y con clic; cierra al salir, con **Escape** o al pulsar fuera.
+- Móvil (≤900 px): **hamburguesa** + panel a pantalla ancha y **acordeón** de tarjetas en una columna
+  (≤430 px) o dos (431-900 px). Añadido `aria-expanded`, `aria-haspopup` y foco visible.
+
+**Verificado con Playwright**: 4 desplegables × anchos 1024/1200/1280/1440/1920 → ninguno se sale de
+pantalla; clic real «Cursos → Ascenso a Cabo 1º» aterriza en la app con badge **CABO 1º ET** y
+«Simulacro y examen»; Escape cierra; hover abre; **0 errores JS** (los únicos 404 son `/api/*` del
+servidor Node, que no corre en la vista previa estática).
+
+**Versión**: APPV **285**, `sw.js` = `alaorden-v285`, `style.css?v=100` (landing y app).
+
+---
+
+## 🔐 SEGURIDAD — CLAVE DE RENDER EXPUESTA (2-nov-2026)
+
+Al preparar la publicación apareció una **clave completa de la API de Render** dentro de este mismo
+fichero (`rnd_…`), que viaja al **repositorio público** con cada push. Ya está **borrada en local** y
+`push.sh` ahora **sanea y aborta** si detecta cualquier clave antes de comitear.
+
+- **Acción del usuario**: revocar la clave en `dashboard.render.com/u/settings` → API Keys. No afecta
+  al funcionamiento de la app (solo se usó para lanzar despliegues a mano).
+- **Cambios en `push.sh`**: copia **todos** los `js/*.js` (antes lista fija) + saneo de
+  `rnd_/ghp_/github_pat_/AIza/sk-` + comprobación con `git grep` antes del commit.
+- **Dato**: el repo público tiene aún 1 clave completa en el histórico de `PENDIENTES-USUARIO.md`;
+  revocarla es lo que lo resuelve (el histórico de git no se puede "despublicar" útilmente).
+
+---
+
+## 📤 PUBLICACIÓN v279→v284 — PENDIENTE DE TOKEN (2-nov-2026)
+
+Todo listo para subir: `APPV=284`, `style.css?v=99`, `sw.js` = `alaorden-v284`, `node --check` OK en
+los 5 módulos, `push.sh` verificado. **Falta el token de GitHub** (no hay ninguno en el entorno).
+Guía: `PUBLICA-DESDE-EL-MOVIL.md` (token de 7 días, *Only select repositories* + *Contents: RW*,
+adjuntar `token.txt` con el clip).
+
+Commit propuesto: «v279-v284: logo PDF, 60 preguntas, contadores, huecos, panel convocatoria,
+entrenar 2 niveles».
+
+---
+
+## ✉️ MAMÁS EN ACCIÓN — RESPUESTA A MARTA (2-nov-2026)
+
+Texto final listo para enviar en `marketing/EMAIL-A-MARTA-FINAL.md` (para
+`colaboraciones@mamasenaccion.es`, copia a `info@`). Postura: agradecer, no firmar aún, mantener el
+compromiso del excedente y **proponer firmar en el momento del primer ingreso**, con la fórmula en
+lugar de una cifra fija. Sin adjuntar el convenio corregido (queda guardado para ese día).
+Incluye respuestas preparadas para si insiste («quitamos el mínimo» → firmar; «hablemos por teléfono»
+→ escuchar y no firmar).
+
+---
+
+## 🤝 MAMÁS EN ACCIÓN — DECISIÓN: NO FIRMAR AÚN (2-nov-2026)
+
+El usuario duda y con razón: el convenio pide **«recaudación mínima de X.000 €»** = obligación de
+resultado; si no entra dinero, se debería igual. **Decisión tomada: no firmar por ahora.**
+
+**Fórmula elegida (nivel A)**: la web ya dice «todo lo que recaude por encima de los costes se dona a
+Mamás en Acción». Eso es legal y verdadero **sin convenio**. No se toca ni una coma de código.
+
+**Disparador para firmar** (cuando pase una de las dos): el contador supera los 40 € de costes dos
+meses seguidos, o ellos piden usar su logo/aparecer en su IG.
+
+**Reglas permanentes**: sin su logo · sin decir «colabora con» (solo «destino del excedente») · con
+justificante o no se cuenta.
+
+**Entregable**: `marketing/MAMAS-DECISION-NO-FIRMAR-AUN.md` con las 3 fórmulas comparadas, el email
+para Marta (agradecido, honesto, deja la puerta abierta y se compromete a avisar cuando haya
+excedente) y la propuesta de firmar **en ese momento**, no antes.
+
+**Pendiente**: enviar el email. Si en el futuro se retoma, ya está listo `CONVENIO-MAMAS-PROPUESTA.docx`.
+
+---
+
+
+
+## 🗂️ v284 — ENTRENAR, EN DOS NIVELES (21-oct-2026)
+
+Antes salían 18 botones de golpe en una sola pantalla. Ahora:
+
+**Nivel 1 · los apartados** (6 filas grandes, una por tema de trabajo):
+🎖️ Simulacro y examen · ⚡ Ronda rápida · 🧠 Tu memoria · 🎯 Duelos y juegos ·
+📚 Estudiar por temario · 📄 Documentos y fechas.
+Cada fila lleva su icono, una línea que explica para qué sirve y cuántos modos tiene dentro.
+La de «Tu memoria» muestra en rojo el número de fallos pendientes.
+
+**Nivel 2 · lo de dentro** de cada apartado, en rejilla de dos columnas. El modo principal
+de cada sección va destacado a lo ancho (Simulacro oficial, Inglés, Temario).
+
+- Las URLs son directas: `#/entrenar/memoria` abre ese apartado, así que se puede
+  enlazar desde el chat o guardar en favoritos.
+- Todos los modos conservan su comportamiento exacto (comprobado: el simulacro sigue
+  arrancando con 50 preguntas y 70 minutos).
+- 18 rutas verificadas, 0 errores de JavaScript.
+
+## 📣 v283 — LA CONVOCATORIA, EN GRANDE (21-oct-2026)
+
+Pantalla nueva de la convocatoria, por curso, con lo que pediste:
+
+- **Panel de estado grande y de color**: verde si el plazo está abierto, rojo si cerrado,
+  amarillo si está en curso y naranja si está pendiente de citación. Arriba del todo, sin
+  buscar nada: «PLAZO DE SOLICITUDES CERRADO · cerró el 26-sep-2026».
+- **Cuenta atrás en días**, enorme, hasta la fecha que de verdad importa de cada curso
+  (Cabo: examen · Cabo 1º: próxima convocatoria · Permanencia: condición de militar de carrera).
+  Si la fecha todavía no está publicada en el BOD, el panel lo dice con una etiqueta naranja
+  **«PREVISIÓN · no oficial»**. Solo Permanencia (31-dic-2026) lleva sello **«FECHA OFICIAL»**.
+- **Tres botones**: «💬 Preguntar una duda» (abre el chat del Sargento con la pregunta ya escrita
+  sobre requisitos, edad y documentación de ese curso), «📄 Documentos» (baja a los oficiales) y
+  «✅ Qué tengo que hacer» (4 pasos concretos por curso: quién graba la solicitud, por dónde se
+  remite, qué documentación y qué día es el examen).
+- La tarjeta antigua queda debajo como **línea de tiempo** (sin duplicar el resumen).
+
+**Lo que queda apuntado para después (ya visible como «en preparación» en la pantalla):**
+el asistente que hace preguntas, rellena la documentación, la imprime y, sabiendo la unidad,
+indica dónde y cómo presentarla.
+
+**Todo lo que se muestra es dato ya verificado en la app.** Faltan por meter, cuando me pases la
+convocatoria en PDF: edad máxima, años de servicio exigidos, oportunidades y documentación
+concreta de cada curso — el chat y el asistente se alimentarán de eso.
+
+## 🎯 v282 — SEGUIR POR LOS TEMAS MÁS FLACOS (21-oct-2026)
+
+Con el contador real ya funcionando (v281), los cinco temas más flojos eran
+*Del Régimen Interior* (5), *Disposiciones generales* del bloque III (6), *Observatorio* (6),
+*De la acción del mando* (7) y *Las guardias* (7). Atacados los dos que más pesan en el examen:
+
+**28 preguntas nuevas en `bank155`, `bank156` y `bank157`**
+
+| Tema | Antes | Ahora |
+|---|---|---|
+| Servicios de las instalaciones (bloque III T4) | 4 | **10** |
+| De la acción del mando (bloque III T2) | 5 | **7** |
+| Normas generales en el uso de las armas (bloque IX T1) | 5 | **11** |
+| De las Operaciones (RROO T5) | 15 | **25** |
+
+- `bank155`: unidad de servicios, formas de prestación, encuadre, las tres clases de servicios
+  (unidades / personas / infraestructuras) y el carácter titular, interino o accidental del mando.
+- `bank156`: comprobaciones antes de manejar el arma, entrega y recepción, estado de carga
+  desconocido, munición, blancos sin rebote, zona de seguridad del cañón, golpes y ensamblaje.
+- `bank157`: RROO arts. 83, 84, 88, 90, 92, 93, 96, 100, 101 y 103 (no se duplica el 89: ya estaba).
+
+**Dos correcciones de contenido encontradas al revisar:**
+- `ri008` citaba un artículo de las Reales Ordenanzas pero estaba etiquetada como *Régimen
+  Interior* y atribuida a la LO 9/2011 → pasa a **Reales Ordenanzas**, art. 11.
+- `ri003` (consumo de alcohol en acto de servicio) es una falta de la LO 9/2011 →
+  pasa a **Derechos y deberes**.
+
+**Comprobado:** 33 temas, ninguno a cero, 992 contadores que suman exactamente las preguntas
+etiquetadas · «Practicar este tema» sirve solo las suyas (tema 4 → 10, tema RROO de operaciones
+→ 25, normas de armas → 11) · las 13 pantallas cargan con 0 errores · 1.321 preguntas de Cabo.
+
+## 🔢 v281 — EL CONTADOR DE PREGUNTAS POR TEMA, ARREGLADO (21-oct-2026)
+
+**El fallo:** el banco etiqueta las preguntas por «tema de banco» (p. ej. *Reales Ordenanzas*),
+pero el temario oficial parte ese tema en cinco. La app contaba las 126 de Reales Ordenanzas
+en cada uno de los cinco temas → cifras infladas cinco veces y el mismo test servido una y otra
+vez bajo nombres distintos. El Bloque II igual: 28 «preguntas» en un tema y 28 en el otro,
+siendo 28 en total.
+
+**La solución:**
+- `tools/clasifica-temas.js` asigna cada pregunta a **un** tema del temario, con dos criterios:
+  primero el artículo citado (los rangos salen de la teoría que ya está en la app) y después
+  palabras clave. Si no hay datos suficientes **no se inventa**: la pregunta queda sin etiqueta.
+- El resultado se guarda en `js/tema-tags.js` (963 preguntas etiquetadas de 1.293 de Cabo).
+- El temario muestra ahora el contador real al lado de cada tema (píldora verde «30 preg.»).
+- **«Practicar este tema» sirve solo las preguntas de ese tema** (antes servía el bloque entero).
+- En Cabo 1º y Permanencia se mantiene el criterio antiguo: aún no tienen etiquetas.
+
+**Lo que se ha visto al poner el contador real, y se ha corregido:**
+- Tema 4 (Observatorio de la Vida Militar): **0 preguntas** → 6 nuevas.
+- Tema 5 (iniciativas y quejas): 1 pregunta → 7 en total.
+- Navegación: 1 pregunta → 12.
+- Pistola USP: 5 → 10 · Ametralladora MG-42: 7 → 11.
+- **30 preguntas nuevas** en total (`bank152`, `bank153`, `bank154`).
+
+**Cifras que ahora salen en pantalla:** 1.293 preguntas de Cabo · 33 temas, ninguno a cero ·
+la suma de los contadores (963) es mención aparte: las 330 restantes son de temas del banco que
+no tienen bloque propio en el temario oficial (Constitución, Formación Cívica, «El examen»…).
+
+## ✍️ v280 — 60 PREGUNTAS NUEVAS EN LOS TRES TEMAS FLOJOS (21-oct-2026)
+
+Creadas y verificadas contra la teoría que ya está en la app (`js/teoria-cabo.js`), sin inventar
+nada: cada pregunta cita su artículo y lleva su explicación.
+
+| Tema | Antes | Ahora |
+|---|---|---|
+| Liderazgo (Bloque VI · K-2 y MoM) | 2 | **22** |
+| Seguridad en las FAS (Bloque II · RD 194/2010 + OM 50/2011) | 18 | **38** |
+| Régimen Interior (Bloque III · OM 50/2011) | 9 | **29** |
+
+- **Liderazgo** (`bank150`, `bank151`): el modelo K-2 (4 perspectivas, 3 dimensiones, 5 retos,
+  entorno VUCA, «potestas»/«auctoritas», equipazgo) y el mando orientado a la misión (pilares,
+  entornos remo/velas/rafting, elementos básicos, iniciativa disciplinada y riesgos prudentes).
+- **Seguridad** (`bank147`, `bank148`): se cerraron los artículos del RD 194/2010 que no tenían
+  ninguna pregunta (3, 6, 9.1, 11, 14.3, 14.5, 15.2, 24.2, 27, 30) y los arts. 80-86 de la
+  OM 50/2011, que estaban a CERO: escolta, dedicación exclusiva, duración, composición,
+  dependencia del jefe de guardia, cabo de guardia y seguridad privada.
+- **Régimen Interior** (`bank149`): los cinco temas del bloque, con los arts. 4, 5, 6, 10, 12,
+  14, 31, 32, 34, 51, 52, 53, 78, 79, 95, 97 y 107 (mando interino/accidental, sucesión,
+  Libro de Normas, clases de guardias, Tropa de Cuartel, Imaginarias, preferencia y límite de
+  guardias seguidas).
+- Control de calidad: 4 opciones en todas · sin respuestas filtradas en el enunciado · sin
+  duplicados contra las 2.601 preguntas del banco · correctas repartidas A16/B18/C12/D13 ·
+  dificultad 11 fáciles, 31 medias, 17 difíciles.
+- Banco total: **2.601 preguntas** (1.232 de Cabo). Las 60 nuevas se sirven ya en los tests
+  del tema y del bloque y en los simulacros.
 # 📌 PENDIENTES DEL USUARIO — MICABO
 
 ## ⏰ Recordatorio pendiente (lo pediste expresamente)
@@ -104,7 +394,7 @@
 
 - v118: CIFRAS REALES (petición: «compara con otras academias lo que promocionan y súbelo, poco a poco que sea real») — CONTADORES DINÁMICOS que no caducan: home muestra BANK.length ("1.489 preguntas auditadas · crece cada semana") y pantalla de acceso (#/cuenta en cloud.js) añade la comparativa honesta («Academias de pago: 25-50 € por convocatoria (o 39 €/mes). MICABO: 0 €, sin premium»). og:description "+1.400 preguntas auditadas"; chat "1.400+ preguntas auditadas"; KIT-COPY 2.800→1.400 (7 menciones). NUEVO marketing/COMPARATIVA.md (tabla con ascensoacabo 25 €, anaro 34,95 € +4.914 Tierra, patronatoencasa 50 € +3.000, suscripción 39 €/mes; plan validar borradores). BUGS ARREGLADOS: (1) dedupe por id en BANK — pe001-016 estaba en QUESTIONS9 y QUESTIONS22 (16 duplicadas); (2) duelos/trivial usaban solo bancos hasta QUESTIONS12 → ahora 2-24 + dedupe. CIFRAS DEFINITIVAS (arnés un-eval, sustituyen 2782/2322/725 erratas): total ítems 2804 · borrador generador 1299 (excluidos de tests y duelos hasta validar) · CURADAS 1489 (es la cifra que ve el usuario, dinámica) · ids únicos 2788 · 0 verdicts ko. OJO: conteos por window-only se comían el banco base de data.js (77) → usar arnés de UN eval. Plan «poco a poco»: validar los 1.299 borradores (doble pasada, ~100-150/sem → 2.700+ curadas en 8-12 sem) + lotes en cola. APPV 118 + CACHE v118.
 
-- KO-FI COMPLETADO (según usuario, pendiente su confirmación fina): token 3a67743a-…-670c guardado en Render (KOFI_VERIFICATION_TOKEN, PUT por API) · deploy dep-db1bdfh42hec73esmteg live · webhook PROD verificado: token correcto → {"ok":true}, token falso → ignored · muro intacto (sin cafés de prueba). Test de Ko-fi («verification») no registra nada, por diseño. Usuario dice haber terminado la configuración en Ko-fi (webhook URL + email); FALTA CONFIRMAR: (1) email de Ko-fi confirmado de verdad, (2) PayPal/Stripe conectado para poder cobrar, (3) prueba de fuego real = que el usuario se compre un café y caiga en el muro. ROTAR al cerrar sesión: GitHub ghp_C2PL… (salvo ese), Render rnd_xmwbjdZ5wjYZTAnHMYxzhaLwTKHF (pasó por el chat).
+- KO-FI COMPLETADO (según usuario, pendiente su confirmación fina): token 3a67743a-…-670c guardado en Render (KOFI_VERIFICATION_TOKEN, PUT por API) · deploy dep-db1bdfh42hec73esmteg live · webhook PROD verificado: token correcto → {"ok":true}, token falso → ignored · muro intacto (sin cafés de prueba). Test de Ko-fi («verification») no registra nada, por diseño. Usuario dice haber terminado la configuración en Ko-fi (webhook URL + email); FALTA CONFIRMAR: (1) email de Ko-fi confirmado de verdad, (2) PayPal/Stripe conectado para poder cobrar, (3) prueba de fuego real = que el usuario se compre un café y caiga en el muro. ROTAR al cerrar sesión: GitHub ghp_C2PL… (salvo ese), Render rnd_(CLAVE-REVOCADA) (pasó por el chat).
 
 - v119 · BATCH 1 VALIDACIÓN BORRADORES (maratón 1.299 → meta ~100/sem) — TEMA: perm B1 Constitución (62 borradores). RESULTADO HONESTO: 34 ELIMINADOS (12 duplicados entre sí del generador — gemelas literal+completado; 18 ya existían curadas en perm n301-306/n360-361/pf001-010 — referéndum, art. 1.1/1.2/1.3, art. 14, sindicación 28.1, 30.1, misiones 8.1, FCSE 104, valores superiores pf002, bandera pf009, art. 2 pf005) + 28 PROMOVIDOS con ids NUEVOS cb1001-cb1028 (prefijo cb1 libre; los g-idioms originales colisionaban con lotes curados). Doble pasada contra CE 1978: x reescritas con explicación + [Fuente: CE art. X]; literal verificado 62.h = «mando supremo» (NO «Suprema Jefatura» — se quedó la versión correcta); refs normalizadas; sesgo 0/28 (pads en distractores; «III» romano más largo que IV/VI → distractor VIII); eco 0 (numerales romanos II⊂III — reescritas cb1007/cb1008 con títulos completos); F9/M11/D8; posiciones 7/8/7/6 en fichero (en runtime app.js BARAJA opciones por carga — anti-memorización — por eso las auditorías runtime daban posiciones distintas: NO es bug). CONTADOR REAL: 1489 → 1.510 (neto +21; mi estimación +28 inicial falló por la contabilidad de dups pe001-016 — el contador live es la única cifra buena). LECCIONES: (1) dedupe CONTRA el pool curado ANTES de promover (9/62 ya existían); (2) renombrar ids a prefijo nuevo al promover; (3) verificar desde el fichero, el runtime baraja; (4) las escrituras del sandbox pueden servir estados viejos a procesos inmediatos — relectura +1 llamada. PRÓXIMOS BATCHES (~100/sem): cabo1 El examen (94) · perm B2 Concurso (66) · cabo Formación Cívica y Humana (102, revisar fuente) · perm B1 Defensa Nacional/MINISDEF/FAS (~62).
 
@@ -849,3 +1139,25 @@ y he sacado las tablas oficiales con un extractor propio (`tools/extrae-pfu.py`)
   se añade al extractor y ya está.
 - Si quieres la nota final del concurso de permanencia (méritos + IPEC + físicas),
   se puede montar, pero eso ya mezcla baremos que no están en este BOE.
+
+## 🖨️ v279 — EL LOGO EN LOS DOCUMENTOS (21-oct-2026)
+
+- Sustituido el **▲** por el **logo de la academia** en todos los documentos que se
+  descargan o se imprimen: temario completo, dossier de bloque, ficha de tema,
+  hoja de pruebas físicas, resumen de estudio y esquemas.
+- El logo va **dentro del archivo** (data URI, 6 KB): funciona sin conexión y aunque
+  muevas el documento a otro sitio.
+- Cabecera rehecha: logo a la izquierda, título, y el QR a la derecha (antes se
+  descuadraba en el móvil y en A4). Probado en móvil y en **PDF A4 real**.
+- Pie de los documentos: **enlace a la web** (ahora `academia-a-la-orden.onrender.com`)
+  en vez del `micabo.es` que aún no existe.
+- La dirección está en **un solo sitio**: `window.WEBURL` al principio de `js/app.js`.
+  El día que compres el dominio, se cambia esa línea y ya está.
+- Comprobado que en ningún documento queda el triángulo: 0 apariciones de `▲`
+  en la app y en los seis tipos de archivo que se generan.
+- El QR ya no se sale de su marco (quedaba 12 px fuera en la hoja de físicas
+  porque una regla general pisaba la de su caja). Ahora lleva 20 px de aire y
+  se lee bien al imprimir.
+- Pruebas de esta versión: temario completo 96 KB · hoja de físicas 92 KB ·
+  ficha de tema 120 KB · PDF A4 4 páginas · las 11 pantallas de la app cargan
+  sin un solo error de JavaScript.
