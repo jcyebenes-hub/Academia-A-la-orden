@@ -1,3 +1,28 @@
+## 🎓 v287 — CLASES DEL TUTOR, LOTE 1 CABO (21-dic-2026)
+
+Petición del dueño (vía coordinador): el agente Tutor empieza sin preguntar, elige curso y temas
+priorizando lo que más cae y lo que ya tiene teoría oficial, y deja todo en rama con PR en borrador
+para revisión a posteriori. Nada llega a producción sin su aprobación.
+
+**Qué se ha creado** — 10 clases cortas de Cabo en `js/clases-tutor.js`, visibles en la ficha de cada
+tema (`#/leccion/...`) antes de la teoría: gancho, esquema, literal con fuente citada, mnemotecnia,
+trampa típica, 3 preguntas de recuperación activa (respuesta oculta) y plan de repaso espaciado.
+Temas: Reales Ordenanzas (1.1/1 y 1.1/3 disciplina), LO 8/2014 (1.4/1), CPM LO 14/2015 (1.4/2),
+iniciativas y quejas (1.6/5), liderazgo K-2 (1.7/1), escuadra (2.1/2), cartografía (2.2/1),
+G-36 (2.3/2) y teoría del tiro (2.3/5). Todos los datos se verificaron contra `js/teoria-cabo.js`
+(temario oficial CEFOT 1 nov-2025); las mnemotecnias son propias y no alteran el dato.
+
+**Ficheros tocados**: `js/clases-tutor.js` (nuevo), `js/app.js` (render en `vLeccion` + APPV 287),
+`app.html` (carga la clase + CSS v102), `index.html` (CSS v102), `sw.js` (caché v287 + precache),
+este registro. Sin tocar bancos, backend, legal, donaciones ni marketing.
+
+**Cómo se ha comprobado**: `npm run check` en verde (ver PR) y render local de una ficha con clase.
+
+**Pendiente del dueño**: revisar el PR en borrador (rama `agente/tutor-clases-cabo` contra `main`,
+ya con la v286 mezclada); si algo no gusta, se retira clase a clase sin afectar al resto.
+
+---
+
 ## 🤖 v287 — AGENTES EXTERNOS: CÓMO ENGANCHARLOS (9-nov-2026)
 
 Petición: «unos agentes que he creado para mejorar la página, ¿cómo los conecto a lo que venimos

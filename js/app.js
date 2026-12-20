@@ -2,7 +2,7 @@
 (function () {
 "use strict";
 window.WEBURL = "https://academia-a-la-orden.onrender.com"; /* ← cambiar aquí el día que exista el dominio propio */
-window.APPV = "286" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
+window.APPV = "287" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
 const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -239,7 +239,7 @@ function vHome() {
     const ntPaint = () => {
       const it = TICKS[ti % TICKS.length];
       const on = window.GALON_ONLINE ? window.GALON_ONLINE.total : 0;
-      nt.innerHTML = '<a href="javascript:void(0)" data-h="' + it.h + '"><span class="nt-i">' + it.i + '</span><span class="nt-t">' + it.t + '</span></a>' + (on ? '<span class="nt-o">🟢 ' + on + " en línea</span>" : "");
+      nt.innerHTML = '<a href="' + esc(it.h) + '" data-h="' + esc(it.h) + '"><span class="nt-i">' + it.i + '</span><span class="nt-t">' + it.t + '</span></a>' + (on ? '<span class="nt-o">🟢 ' + on + " en línea</span>" : "");
       const na = nt.querySelector("a"); if (na) na.onclick = () => { if (location.hash === it.h) render(); else location.hash = it.h; };
       nt.classList.remove("in"); void nt.offsetWidth; nt.classList.add("in");
       ti++;
@@ -780,6 +780,30 @@ function vLeccion(clave) {
         ? '<p class="small muted lec-pend">📖 Trayendo la teoría del tema…</p>'
         : '<p class="small muted lec-pend">📝 La teoría de este tema está en preparación. Mientras tanto tienes los contenidos y puedes descargarlos.</p>');
 
+  /* Clase del tutor (js/clases-tutor.js): solo si este tema tiene clase creada.
+     Todo el texto se escapa; la mnemotecnia es de MICABO y el literal cita su fuente. */
+  const claseTutor = (() => {
+    const c = (window.CLASES_TUTOR || {})[courseId + ":" + (bloque.key || bloque.n) + ":" + tema.n];
+    if (!c) return "";
+    const li = arr => (arr || []).map(x => "<li>" + esc(x) + "</li>").join("");
+    const preg = (c.preguntas || []).map((p, i) =>
+      '<details class="acc" style="margin:8px 0"><summary>' + (i + 1) + ". " + esc(p[0]) +
+      '</summary><div class="acc-body"><b>' + esc(p[1]) + "</b></div></details>").join("");
+    return '<div class="card" id="lecClaseTutor" style="margin-top:14px;border:1px dashed var(--gold)">' +
+      '<span class="badge badge-gold">Clase del tutor · ' + esc(c.minutos) + ' min</span>' +
+      '<h3 style="margin:8px 0 4px">' + esc(c.titulo) + "</h3>" +
+      '<p class="small muted" style="margin:0 0 8px">' + esc(c.peso) + "</p>" +
+      "<p>" + esc(c.gancho) + "</p>" +
+      '<h4 style="margin:12px 0 4px">Esquema</h4><ul class="tem-lista">' + li(c.esquema) + "</ul>" +
+      '<h4 style="margin:12px 0 4px">Literal que hay que fijar</h4><p>' + esc(c.literal) +
+      '<br><span class="small muted">Fuente: ' + esc(c.fuente) + "</span></p>" +
+      '<h4 style="margin:12px 0 4px">Mnemotecnia</h4><p>' + esc(c.mnemotecnia) + "</p>" +
+      '<h4 style="margin:12px 0 4px">Trampa típica</h4><p>' + esc(c.trampa) + "</p>" +
+      '<h4 style="margin:12px 0 4px">Recuperación activa</h4>' +
+      '<p class="small muted">Responde en voz alta antes de abrir cada respuesta.</p>' + preg +
+      '<p class="small muted" style="margin-top:10px"><b>Repaso espaciado:</b> ' + esc(c.repaso) + "</p></div>";
+  })();
+
   const video = tema.video
     ? '<a class="lec-acc" href="' + esc(tema.video) + '" target="_blank" rel="noopener"><span class="lec-ico">▶️</span><b>Ver el vídeo</b><small>La explicación del tema, en YouTube</small></a>'
     : '<span class="lec-acc off"><span class="lec-ico">▶️</span><b>Vídeo</b><small>Próximamente</small></span>';
@@ -795,6 +819,7 @@ function vLeccion(clave) {
       '<button class="lec-acc" id="lecDesc"><span class="lec-ico">⬇️</span><b>Descargar</b><small>Para imprimir o leer sin conexión</small></button>' +
       video +
     '</div>' +
+    claseTutor +
     (textoTeoria ? '' : teoria) +
     (contenidos ? '<div class="card" id="lecContenidos" style="margin-top:14px"><h3 style="margin-top:0">Qué vas a ver</h3><ul class="tem-lista">' + contenidos + '</ul></div>' : '') +
     (textoTeoria ? '<div id="lecTeoria">' + teoria + '</div>' : '') +
@@ -1788,7 +1813,7 @@ function vEsquemas() {
     const w = window.open("", "_blank");
     if (!w) { toast("Permite las ventanas emergentes para imprimir"); return; }
     const logo = await logoParaDoc();
-    w.document.write("<!doctype html><html lang='es'><head><meta charset='utf-8'><title>MICABO · " + b.t + "</title><style>body{font-family:system-ui,Arial;max-width:720px;margin:24px auto;color:#1d2a21}h1{color:#143d26;font-size:1.3rem}li{margin:6px 0}.logo{width:64px;height:64px;border-radius:50%;display:block;margin-bottom:8px}</style></head><body>" + (logo ? "<img class='logo' src='" + logo + "'>" : "") + "<h1>" + b.t + "</h1><ul>" + b.lines.map(l => "<li>" + l + "</li>").join("") + "</ul><p style='color:#5f6f63'>MICABO · esquema vigente sept-2026 · imprime o guarda como PDF</p><script>window.print()<\/script></body></html>");
+    w.document.write("<!doctype html><html lang='es'><head><meta charset='utf-8'><title>MICABO · " + esc(b.t) + "</title><style>body{font-family:system-ui,Arial;max-width:720px;margin:24px auto;color:#1d2a21}h1{color:#143d26;font-size:1.3rem}li{margin:6px 0}.logo{width:64px;height:64px;border-radius:50%;display:block;margin-bottom:8px}</style></head><body>" + (logo ? "<img class='logo' src='" + esc(logo) + "'>" : "") + "<h1>" + esc(b.t) + "</h1><ul>" + b.lines.map(l => "<li>" + esc(l) + "</li>").join("") + "</ul><p style='color:#5f6f63'>MICABO · esquema vigente sept-2026 · imprime o guarda como PDF</p><script>window.print()<\/script></body></html>");
     w.document.close();
   });
   $$("[data-spk]").forEach(btn => btn.onclick = () => {

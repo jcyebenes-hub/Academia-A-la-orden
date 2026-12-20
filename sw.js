@@ -11,9 +11,9 @@
      · las páginas (app.html, index.html) y el propio sw.js van SIEMPRE a red
        primero: así se ve la versión nueva en cuanto hay conexión.
 */
-const CACHE = "alaorden-v286";
+const CACHE = "alaorden-v287";
 const CORE = ["./", "index.html", "app.html", "css/style.css", "manifest.json", "icon.png", "js/data.js", "js/app.js", "js/study.js", "js/verdicts.js",
-  "js/tema-tags.js", "js/trivial.js", "js/cloud.js", "js/tutor.js", "js/donation.js", "js/convocatorias.js", "js/bod-data.js", "js/temario.js", "js/temario-cabo26.js", "js/teoria-idx.js", "js/pfu-data.js", "js/pfu.js", "js/temario-cabo1.js", "js/temario-perm.js", "js/biblio.js", "js/chat.js", "img/logo-doc.png", "img/qr-arte.png", "img/qr-arte@2x.png", "img/qr-micabo.png", "img/qr-micabo@2x.png", "img/qr-soldado.png", "img/arte-soldado.png", "img/og.jpg", "img/kofi-logo.png", "img/bizum-logo.png", "checkout.html"];
+  "js/tema-tags.js", "js/trivial.js", "js/cloud.js", "js/tutor.js", "js/clases-tutor.js", "js/donation.js", "js/convocatorias.js", "js/bod-data.js", "js/temario.js", "js/temario-cabo26.js", "js/teoria-idx.js", "js/pfu-data.js", "js/pfu.js", "js/temario-cabo1.js", "js/temario-perm.js", "js/biblio.js", "js/chat.js", "img/logo-doc.png", "img/qr-arte.png", "img/qr-arte@2x.png", "img/qr-micabo.png", "img/qr-micabo@2x.png", "img/qr-soldado.png", "img/arte-soldado.png", "img/og.jpg", "img/kofi-logo.png", "img/bizum-logo.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(
@@ -40,15 +40,18 @@ const esPagina = u => {
 self.addEventListener("fetch", e => {
   const req = e.request;
   if (req.method !== "GET" || new URL(req.url).origin !== location.origin) return;
-  if (new URL(req.url).pathname.indexOf("/pdf/") === 0) return;  /* los PDF pesan: sin caché */
-  if (new URL(req.url).pathname.indexOf("/api/") === 0) return;  /* API siempre a red */
+  const ruta = new URL(req.url).pathname;
+  if (ruta.indexOf("/pdf/") === 0) return;  /* los PDF pesan: sin caché */
+  if (ruta.indexOf("/api/") === 0) return;  /* API siempre a red */
+  /* v288: nunca cachear paneles, reseteo, pago ni ficheros de datos/entorno */
+  if (ruta.indexOf("/data/") === 0 || ruta === "/revisar.html" || ruta === "/reset.html" ||
+      ruta === "/checkout.html" || /(^|\/)\.env/.test(ruta)) return;
 
   /* Páginas y sw.js: red primero, caché solo si no hay conexión */
   if (esPagina(req.url)) {
     e.respondWith(
       fetch(req).then(res => {
-        const copia = res.clone();
-        caches.open(CACHE).then(c => c.put(req, copia));
+        if (res.ok) { const copia = res.clone(); caches.open(CACHE).then(c => c.put(req, copia)); }
         return res;
       }).catch(() => caches.match(req, { ignoreSearch: true }).then(hit => hit || caches.match("app.html")))
     );
@@ -58,8 +61,7 @@ self.addEventListener("fetch", e => {
   /* Resto: caché primero y, si no está, red (y se guarda para la próxima) */
   e.respondWith(
     caches.match(req, { ignoreSearch: true }).then(hit => hit || fetch(req).then(res => {
-      const copia = res.clone();
-      caches.open(CACHE).then(c => c.put(req, copia));
+      if (res.ok) { const copia = res.clone(); caches.open(CACHE).then(c => c.put(req, copia)); }
       return res;
     }).catch(() => caches.match("app.html")))
   );
