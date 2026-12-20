@@ -78,15 +78,41 @@ for (const f of fs.readdirSync(path.join(ROOT, "js")).filter(f => /^bank\d+\.js$
 /* ---------- 4 · secretos ---------- */
 const patrones = [
   /rnd_[A-Za-z0-9]{20,}/, /ghp_[A-Za-z0-9]{30,}/,
-  /github_pat_[A-Za-z0-9_]{30,}/, /AIza[0-9A-Za-z_-]{30,}/, /sk-[A-Za-z0-9]{20,}/
+  /github_pat_[A-Za-z0-9_]{30,}/, /AIza[0-9A-Za-z_-]{30,}/, /sk-[A-Za-z0-9]{20,}/,
+  /* v288: pasarelas, bots, nube y claves privadas */
+  /(?:sk|rk)_live_[A-Za-z0-9]{16,}/, /whsec_[A-Za-z0-9]{16,}/,
+  /\b\d{8,10}:[A-Za-z0-9_-]{35}\b/, /AKIA[0-9A-Z]{16}/,
+  /xox[baprs]-[A-Za-z0-9-]{10,}/, /glpat-[A-Za-z0-9_-]{16,}/,
+  /eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/,
+  /BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY/
 ];
-for (const f of [...jsFiles(ROOT), path.join(ROOT, "index.html"), path.join(ROOT, "app.html"),
-                 path.join(ROOT, "PENDIENTES-USUARIO.md"), path.join(ROOT, "AGENTS.md")]) {
+/* v288: escanear todo el texto del repo (no solo JS/HTML), salvo datos y binarios */
+function textFiles(dir, acc = []) {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (["node_modules", ".git", "pdf", "img", "data"].includes(e.name)) continue;
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) textFiles(p, acc);
+    else if (/\.(js|html|css|md|json|ya?ml|txt|sql|example)$/i.test(e.name) ||
+             [".gitignore", ".env.example"].includes(e.name)) acc.push(p);
+  }
+  return acc;
+}
+for (const f of textFiles(ROOT)) {
+  if (f === __filename) continue; /* este fichero contiene los patrones */
   if (!fs.existsSync(f)) continue;
   const txt = fs.readFileSync(f, "utf8");
   for (const re of patrones) {
     const m = txt.match(re);
     if (m) problemas.push(`SECRETO · posible clave en ${rel(f)}: ${m[0].slice(0, 6)}… (revócala ya)`);
+  }
+}
+
+/* v288: la red de seguridad es .gitignore; si deja de cubrir lo sensible, problema */
+const giPath = path.join(ROOT, ".gitignore");
+const gi = fs.existsSync(giPath) ? fs.readFileSync(giPath, "utf8") : "";
+for (const linea of [".env", "data/"]) {
+  if (!gi.split(/\r?\n/).some(l => l.trim() === linea)) {
+    problemas.push(`GITIGNORE · falta la línea "${linea}" (riesgo de subir secretos/datos)`);
   }
 }
 

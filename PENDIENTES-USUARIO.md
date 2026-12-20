@@ -1,3 +1,23 @@
+## 🛡️ v288 — ENDURECIMIENTO DE SEGURIDAD (21-dic-2026)
+
+Primera auditoría de ciberseguridad (agente especializado, con autorización del dueño para
+publicar sin revisión previa). Cambios defensivos en la zona pública de la app:
+
+- Cabeceras de seguridad en la landing y la app (política de contenido y referrer).
+- El service worker ya no guarda en caché paneles internos, reseteo, pago ni respuestas
+  con error, y la página de pago sale del precache.
+- Escape sistemático de textos al generar documentos imprimibles; fuera los enlaces
+  `javascript:`.
+- `.gitignore` reforzado (entornos, claves, estado local) y plantilla `.env.example`
+  sin valores por defecto reutilizables.
+- `tools/check.js` detecta más formatos de clave y escanea todo el texto del repo;
+  además exige que `.gitignore` siga cubriendo `.env` y `data/`.
+- Versión 288 en los tres sitios (APPV, caché `alaorden-v288`, `?v=`); se salta la 287,
+  reservada por el lote 1 del Tutor en curso, para no colisionar cachés.
+
+Comprobado con `npm run check` en verde y servidor local. Los hallazgos que tocan
+backend/cuentas quedan documentados aparte para decisión del dueño, sin tocarlos aquí.
+
 ## 🤖 v287 — AGENTES EXTERNOS: CÓMO ENGANCHARLOS (9-nov-2026)
 
 Petición: «unos agentes que he creado para mejorar la página, ¿cómo los conecto a lo que venimos

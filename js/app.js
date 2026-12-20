@@ -2,7 +2,7 @@
 (function () {
 "use strict";
 window.WEBURL = "https://academia-a-la-orden.onrender.com"; /* ← cambiar aquí el día que exista el dominio propio */
-window.APPV = "286" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
+window.APPV = "288" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
 const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -239,7 +239,7 @@ function vHome() {
     const ntPaint = () => {
       const it = TICKS[ti % TICKS.length];
       const on = window.GALON_ONLINE ? window.GALON_ONLINE.total : 0;
-      nt.innerHTML = '<a href="javascript:void(0)" data-h="' + it.h + '"><span class="nt-i">' + it.i + '</span><span class="nt-t">' + it.t + '</span></a>' + (on ? '<span class="nt-o">🟢 ' + on + " en línea</span>" : "");
+      nt.innerHTML = '<a href="' + esc(it.h) + '" data-h="' + esc(it.h) + '"><span class="nt-i">' + it.i + '</span><span class="nt-t">' + it.t + '</span></a>' + (on ? '<span class="nt-o">🟢 ' + on + " en línea</span>" : "");
       const na = nt.querySelector("a"); if (na) na.onclick = () => { if (location.hash === it.h) render(); else location.hash = it.h; };
       nt.classList.remove("in"); void nt.offsetWidth; nt.classList.add("in");
       ti++;
@@ -1788,7 +1788,7 @@ function vEsquemas() {
     const w = window.open("", "_blank");
     if (!w) { toast("Permite las ventanas emergentes para imprimir"); return; }
     const logo = await logoParaDoc();
-    w.document.write("<!doctype html><html lang='es'><head><meta charset='utf-8'><title>MICABO · " + b.t + "</title><style>body{font-family:system-ui,Arial;max-width:720px;margin:24px auto;color:#1d2a21}h1{color:#143d26;font-size:1.3rem}li{margin:6px 0}.logo{width:64px;height:64px;border-radius:50%;display:block;margin-bottom:8px}</style></head><body>" + (logo ? "<img class='logo' src='" + logo + "'>" : "") + "<h1>" + b.t + "</h1><ul>" + b.lines.map(l => "<li>" + l + "</li>").join("") + "</ul><p style='color:#5f6f63'>MICABO · esquema vigente sept-2026 · imprime o guarda como PDF</p><script>window.print()<\/script></body></html>");
+    w.document.write("<!doctype html><html lang='es'><head><meta charset='utf-8'><title>MICABO · " + esc(b.t) + "</title><style>body{font-family:system-ui,Arial;max-width:720px;margin:24px auto;color:#1d2a21}h1{color:#143d26;font-size:1.3rem}li{margin:6px 0}.logo{width:64px;height:64px;border-radius:50%;display:block;margin-bottom:8px}</style></head><body>" + (logo ? "<img class='logo' src='" + esc(logo) + "'>" : "") + "<h1>" + esc(b.t) + "</h1><ul>" + b.lines.map(l => "<li>" + esc(l) + "</li>").join("") + "</ul><p style='color:#5f6f63'>MICABO · esquema vigente sept-2026 · imprime o guarda como PDF</p><script>window.print()<\/script></body></html>");
     w.document.close();
   });
   $$("[data-spk]").forEach(btn => btn.onclick = () => {
