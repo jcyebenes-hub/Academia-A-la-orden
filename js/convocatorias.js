@@ -11,6 +11,25 @@ window.GALON_CONVOS = {
       badge: "CONVOCADA · I/26",
       badgeClass: "badge badge-green",
       resumen: "¡CONVOCADA! BOD nº 178 de 11-sep-2026 (Res. 551/13174/26). El plazo de solicitudes cerró el 26-sep-2026. Pendiente: fecha y sede del examen.",
+      /* v283 · estado vivo de la convocatoria (lo pinta el panel grande de #/convocatoria) */
+      estado: {
+        clave: "cerrado",
+        titulo: "Plazo de solicitudes CERRADO",
+        cuando: "cerró el 26-sep-2026",
+        detalle: "Si presentaste tu solicitud, ya estás dentro: ahora toca preparar el examen. Si no llegaste, tu siguiente oportunidad es la convocatoria I/27 (previsión: septiembre de 2027)."
+      },
+      cuenta: {
+        etiqueta: "Examen de ascenso",
+        fecha: "2027-02-15",
+        oficial: false,
+        nota: "Fecha estimada según la convocatoria I/25 (examen en febrero de 2026). La oficial la publica el BOD."
+      },
+      pasos: [
+        { k: "La solicitud la graba tu Unidad", d: "En el módulo COT de SIPERDEF, dentro de los 15 días naturales del plazo." },
+        { k: "Se remite por MENSADEF al CFT nº 1", d: "Tu Unidad la cursa por el conducto reglamentario; tú no la envías por tu cuenta." },
+        { k: "Documentación", d: "La que exige la base de la convocatoria (Res. 551/13174/26). Pregúntale al Sargento si tienes dudas de tu caso." },
+        { k: "El día del examen", d: "50 preguntas + 5 de reserva en 70 minutos. Fecha y sede, pendientes de publicación en el BOD." }
+      ],
       hitos: [
         { k: "Publicación de bases (BOD nº 178)", d: "11-sep-2026", est: false, ref: "Res. 551/13174/26 · código 5C 2026 001" },
         { k: "Plazo de solicitudes (15 días naturales)", d: "12-sep → 26-sep-2026", est: false, extra: "Las graba tu Unidad en el módulo COT de SIPERDEF y se remiten por MENSADEF al CFT nº 1." },
@@ -24,6 +43,24 @@ window.GALON_CONVOS = {
       badge: "EN CURSO · I/26",
       badgeClass: "badge badge-green",
       resumen: "I/26 en marcha (fechas oficiales de la Res. 551/04582/26 · BOD nº 83): ahora mismo, fase presencial en las Academias.",
+      estado: {
+        clave: "en_curso",
+        titulo: "Convocatoria I/26 en curso",
+        cuando: "fase presencial hasta el 9-oct-2026",
+        detalle: "La fase presencial en las Academias terminó el 9-oct-2026. La siguiente oportunidad es la convocatoria I/27, prevista para el primer trimestre de 2027."
+      },
+      cuenta: {
+        etiqueta: "Próxima convocatoria (I/27)",
+        fecha: "2027-02-01",
+        oficial: false,
+        nota: "Previsión según el calendario de años anteriores. La oficial la publica el BOD."
+      },
+      pasos: [
+        { k: "Requisitos y solicitud", d: "Los fija la resolución de convocatoria de cada año (I/26: Res. 551/01505/26 y 551/04582/26)." },
+        { k: "Fase a distancia (CVCDEF)", d: "En la I/26 fue del 31-ago al 11-sep-2026." },
+        { k: "Examen del Módulo de Formación Común", d: "50 + 5 preguntas, 60 minutos. En la I/26, el 14-sep-2026 a las 09:30." },
+        { k: "Fase presencial en Academias", d: "En la I/26, del 14-sep al 9-oct-2026." }
+      ],
       hitos: [
         { k: "Convocatoria I/26", d: "feb – abr 2026", est: false, ref: "Res. 551/01505/26 y 551/04582/26" },
         { k: "Fase a distancia (CVCDEF)", d: "31-ago → 11-sep 2026", est: false },
@@ -38,6 +75,24 @@ window.GALON_CONVOS = {
       badge: "EN MARCHA · 2026",
       badgeClass: "badge badge-green",
       resumen: "1.000 plazas convocadas (ET 540 · AR 211 · EA 249). Examen: 100 preguntas en 120 min.",
+      estado: {
+        clave: "pendiente",
+        titulo: "Solicitudes cerradas · examen pendiente de citación",
+        cuando: "plazo del 18-jun al 7-jul-2026",
+        detalle: "Ya está todo presentado. El examen de conocimientos se avisa por el BOD; mientras, sigue entrenando con los simulacros de 100 preguntas."
+      },
+      cuenta: {
+        etiqueta: "Condición de militar de carrera",
+        fecha: "2026-12-31",
+        oficial: true,
+        nota: "Fecha oficial de la convocatoria 2026."
+      },
+      pasos: [
+        { k: "Solicitud y plazas", d: "1.000 plazas (ET 540 · AR 211 · EA 249). Plazo del 18-jun al 7-jul-2026 (Res. 452/08724/26 · BOD nº 116)." },
+        { k: "Examen de conocimientos", d: "100 preguntas en 120 minutos. Pendiente de citación oficial." },
+        { k: "Documentación", d: "La de la base de la convocatoria. Cualquier duda concreta, pregúntasela al Sargento." },
+        { k: "Resultado", d: "La condición de militar de carrera se adquiere con efectos de 31-dic-2026." }
+      ],
       hitos: [
         { k: "Convocatoria y solicitudes", d: "18-jun → 7-jul 2026", est: false, ref: "Res. 452/08724/26 · BOD nº 116" },
         { k: "Examen de conocimientos", d: "pendiente de citación oficial", est: false, extra: "Lo avisamos en cuanto salga en el BOD." },

@@ -454,7 +454,8 @@
     const desc = document.getElementById("pfuDescargar");
     if (desc) desc.onclick = async () => {
       const D2 = P(), ids = IDS(d.edad, d.proceso);
-      const qr = await window.qrDataURI();
+      const [qr, logo] = await Promise.all([
+        window.qrDataURI(), window.logoDataURI ? window.logoDataURI() : Promise.resolve("")]);
       const filas = ids.map(k => {
         const m = d.marcas[k];
         const pts = puntos(k, m, d.edad, d.sexo);
@@ -468,17 +469,18 @@
         "h1{color:#143d26}h2{border-bottom:2px solid #c9971f;padding-bottom:4px;margin-top:26px}" +
         "table{width:100%;border-collapse:collapse;margin-top:8px}th,td{border-bottom:1px solid #dfe5dd;padding:9px 6px;text-align:left;font-size:.92em}" +
         "th{color:#5f6f63;font-size:.8em;text-transform:uppercase;letter-spacing:.04em}.muted{color:#5f6f63;font-size:.85em}" +
-        ".hd{display:flex;gap:16px;align-items:center;justify-content:space-between}.qrbox img{width:96px;height:96px}" +
+        ".hd{display:flex;gap:14px;align-items:center;justify-content:space-between}.hd>div{flex:1 1 auto;min-width:0}.hd>.qrbox{flex:0 0 84px;width:84px;min-width:84px;text-align:center}.hd>.qrbox img{width:76px;height:76px;display:block;margin:0 auto}" +
         ".kpi{display:flex;gap:18px;margin-top:10px}.kpi div{background:#faf7ee;border:1px solid #e8e2d2;border-radius:10px;padding:10px 16px;text-align:center}" +
         ".kpi b{font-size:1.5em;color:#143d26;display:block}header{border:2px solid #143d26;border-radius:10px;padding:10px 14px}" +
-        "@media print{body{margin:8mm auto}}</style></head><body><header><div class='hd'><div><h1>▲ MICABO · Mis pruebas físicas</h1>" +
+        "@media print{body{margin:8mm auto}}.logo{width:64px;height:64px;border-radius:50%;flex:0 0 auto}</style></head><body><header><div class='hd'>" +
+        (logo ? "<img class='logo' src='" + logo + "' alt='MICABO'>" : "") + "<div><h1>Mis pruebas físicas</h1>" +
         "<p class='muted'>" + (d.sexo === "F" ? "Mujer" : "Hombre") + " · " + d.edad + " años · grupo " + grupoEdad(d.edad) +
         " · " + esc(D2.fuente) + " · generado el " + new Date().toLocaleDateString("es-ES") + "</p></div>" +
         (qr ? "<div class='qrbox'><img src='" + qr + "' alt='QR MICABO'></div>" : "") + "</div></header>" +
         "<h2>Mis marcas</h2><table><thead><tr><th>Prueba</th><th>Marca</th><th>Puntos</th></tr></thead><tbody>" + filas + "</tbody></table>" +
         "<h2>Qué significa</h2><p>En la evaluación periódica hacen falta <b>" + aptoPeriodica() + " puntos en cada prueba</b> para ser apto (art. 12.1 de la Orden DEF/15/2026). " +
         "En los procesos de acceso, cada prueba tiene su marca mínima (Anexo III).</p>" +
-        "<p class='muted'>Calculadora orientativa de MICABO · la nota definitiva la fija el tribunal. Fuente: <a href='" + D2.url + "'>BOE-A-2026-1379</a>.</p>" +
+        "<p class='muted'>Calculadora orientativa de <a href='" + (window.WEBURL || D2.url) + "'>MICABO</a> · la nota definitiva la fija el tribunal. Fuente: <a href='" + D2.url + "'>BOE-A-2026-1379</a>.</p>" +
         "</body></html>";
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([html], { type: "text/html" }));

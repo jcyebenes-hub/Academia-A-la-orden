@@ -1,0 +1,149 @@
+#!/usr/bin/env node
+/* check.js · comprobador previo a cualquier PR.
+   Uso:  npm run check
+   Salida: VERDE (todo bien) o lista de problemas con fichero y línea.
+   No modifica nada: solo lee. */
+"use strict";
+const fs = require("fs");
+const path = require("path");
+const { execFileSync } = require("child_process");
+
+const ROOT = path.resolve(__dirname, "..");
+const problemas = [];
+const avisos = [];
+let comprobados = 0;
+
+const rel = p => path.relative(ROOT, p);
+
+/* ---------- 1 · sintaxis de todos los .js ---------- */
+function jsFiles(dir, acc = []) {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (e.name === "node_modules" || e.name === ".git" || e.name === "pdf") continue;
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) jsFiles(p, acc);
+    else if (e.name.endsWith(".js")) acc.push(p);
+  }
+  return acc;
+}
+
+for (const f of jsFiles(ROOT)) {
+  try {
+    execFileSync(process.execPath, ["--check", f], { stdio: "pipe" });
+    comprobados++;
+  } catch (err) {
+    problemas.push(`SINTAXIS · ${rel(f)} → ${String(err.stderr || err).split("\n")[0]}`);
+  }
+}
+
+/* ---------- 2 · rutas del router ---------- */
+const app = fs.readFileSync(path.join(ROOT, "js/app.js"), "utf8");
+const conocidas = new Set();
+for (const m of app.matchAll(/h\s*===\s*"([a-z0-9\-]+)"/g)) conocidas.add(m[1]);
+for (const m of app.matchAll(/h\.indexOf\("([a-z0-9\-]+)\/?"\)/g)) conocidas.add(m[1]);
+
+const fuentesUI = ["js/app.js", "index.html", "app.html", "js/chat.js", "js/tutor.js"]
+  .filter(f => fs.existsSync(path.join(ROOT, f)));
+
+const usadas = new Set();
+for (const f of fuentesUI) {
+  const txt = fs.readFileSync(path.join(ROOT, f), "utf8");
+  for (const m of txt.matchAll(/#\/([a-z0-9\-]+)/g)) usadas.add(m[1]);
+}
+
+const dinamicas = new Set(["test", "results", "leccion"]); // dependen de estado, no de ruta fija
+const rotas = [...usadas].filter(r => !conocidas.has(r) && !dinamicas.has(r));
+/* las rutas declaradas dentro de trainDefs() (apartados de Entrenar) también valen */
+const defs = (app.match(/k:\s*"([a-z0-9\-]+)"/g) || []).map(x => x.replace(/k:\s*"|"/g, ""));
+defs.forEach(k => conocidas.add("entrenar/" + k));
+if (rotas.length) problemas.push(`RUTAS · enlaces que no existen en el router: ${rotas.join(", ")}`);
+
+/* ---------- 3 · bancos de preguntas ---------- */
+const ids = new Map();
+let nPreguntas = 0;
+for (const f of fs.readdirSync(path.join(ROOT, "js")).filter(f => /^bank\d+\.js$/.test(f))) {
+  const txt = fs.readFileSync(path.join(ROOT, "js", f), "utf8");
+  for (const m of txt.matchAll(/\bid:\s*["']([^"']+)["']/g)) {
+    nPreguntas++;
+    if (ids.has(m[1])) problemas.push(`DUPLICADO · id "${m[1]}" en js/${f} y js/${ids.get(m[1])}`);
+    else ids.set(m[1], f);
+  }
+  // cada pregunta debe tener 4 opciones declaradas
+  const bloques = txt.split(/\bid:\s*["']/).slice(1);
+  bloques.forEach((b, i) => {
+    const nOps = (b.match(/\b(?:o|opciones):\s*\[/g) || []).length;
+    if (nOps !== 1) avisos.push(`BANCO · js/${f}: pregunta #${i + 1} sin array de opciones reconocible`);
+  });
+}
+
+/* ---------- 4 · secretos ---------- */
+const patrones = [
+  /rnd_[A-Za-z0-9]{20,}/, /ghp_[A-Za-z0-9]{30,}/,
+  /github_pat_[A-Za-z0-9_]{30,}/, /AIza[0-9A-Za-z_-]{30,}/, /sk-[A-Za-z0-9]{20,}/
+];
+for (const f of [...jsFiles(ROOT), path.join(ROOT, "index.html"), path.join(ROOT, "app.html"),
+                 path.join(ROOT, "PENDIENTES-USUARIO.md"), path.join(ROOT, "AGENTS.md")]) {
+  if (!fs.existsSync(f)) continue;
+  const txt = fs.readFileSync(f, "utf8");
+  for (const re of patrones) {
+    const m = txt.match(re);
+    if (m) problemas.push(`SECRETO · posible clave en ${rel(f)}: ${m[0].slice(0, 6)}… (revócala ya)`);
+  }
+}
+
+/* ---------- 5 · coherencia de versión ---------- */
+const appv = (app.match(/window\.APPV\s*=\s*"(\d+)"/) || [])[1];
+const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
+const cache = (sw.match(/alaorden-v(\d+)/) || [])[1];
+if (appv && cache && appv !== cache) {
+  problemas.push(`VERSIÓN · APPV=${appv} pero sw.js cachea alaorden-v${cache}`);
+}
+for (const f of ["index.html", "app.html"]) {
+  const t = fs.readFileSync(path.join(ROOT, f), "utf8");
+  if (!/style\.css\?v=\d+/.test(t)) avisos.push(`CACHÉ · ${f} sin ?v= en style.css`);
+}
+
+/* ---------- 6 · ficheros que no deberían estar ---------- */
+const walk = (dir) => {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (["node_modules", ".git"].includes(e.name)) continue;
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) walk(p);
+    else {
+      const st = fs.statSync(p);
+      const enPdf = rel(p).startsWith("pdf" + path.sep);
+      if (/\.pdf$/i.test(p) && !enPdf) {
+        problemas.push(`BINARIO · PDF fuera de pdf/: ${rel(p)}`);
+      }
+      if (st.size > 8 * 1024 * 1024 && !/\.(png|jpg|webp)$/i.test(p)) {
+        avisos.push(`TAMAÑO · ${rel(p)} pesa ${(st.size / 1048576).toFixed(1)} MB`);
+      }
+    }
+  }
+};
+walk(ROOT);
+
+/* ---------- salida ---------- */
+console.log("");
+console.log("── MICABO · comprobación previa ─────────────────────────");
+console.log(`   ficheros JS revisados : ${comprobados}`);
+console.log(`   preguntas detectadas  : ${nPreguntas}`);
+console.log(`   rutas conocidas       : ${conocidas.size}`);
+console.log(`   versión               : ${appv || "?"} (cache ${cache || "?"})`);
+console.log("──────────────────────────────────────────────────────────");
+
+if (problemas.length) {
+  console.log("\n❌ PROBLEMAS (hay que arreglarlos antes del PR):");
+  problemas.forEach(p => console.log("   • " + p));
+}
+if (avisos.length) {
+  console.log("\n⚠️  Avisos (no bloquean, revísalos):");
+  avisos.slice(0, 20).forEach(a => console.log("   · " + a));
+  if (avisos.length > 20) console.log(`   … y ${avisos.length - 20} más`);
+}
+if (!problemas.length) {
+  console.log("\n✅ VERDE. Puedes abrir el Pull Request.\n");
+  process.exit(0);
+} else {
+  console.log(`\n❌ ${problemas.length} problema(s). El PR no debe abrirse hasta resolverlos.\n`);
+  process.exit(1);
+}

@@ -54,7 +54,7 @@ window.QUESTIONS34 = [
   "a": 1,
   "c": "cabo",
   "b": "C1",
-  "t": "Régimen Interior",
+  "t": "Derechos y deberes",
   "id": "ri003"
  },
  {
@@ -139,12 +139,12 @@ window.QUESTIONS34 = [
    "La disciplina, la jerarquía y la superioridad de los mandos entre sí",
    "La dignidad y los derechos inviolables de la persona"
   ],
-  "x": "Literal: «La dignidad y los derechos inviolables de la persona son valores que tiene obligación de respetar y derecho a exigir. En ningún caso los militares estarán sometidos, ni someterán a otros, a medidas que supongan menoscabo de la dignidad personal». [Fuente: reglas de comportamiento (LO 9/2011) · temario nov-25]",
-  "r": "LO 9/2011 · reglas de comportamiento",
+  "x": "Literal: «La dignidad y los derechos inviolables de la persona son valores que tiene obligación de respetar y derecho a exigir. En ningún caso los militares estarán sometidos, ni someterán a otros, a medidas que supongan menoscabo de la dignidad personal». [Fuente: RROO art. 11 · temario Cabo nov-25]",
+  "r": "RROO · art. 11 (dignidad de la persona)",
   "a": 3,
   "c": "cabo",
   "b": "C1",
-  "t": "Régimen Interior",
+  "t": "Reales Ordenanzas",
   "id": "ri008"
  }
 ];

@@ -13,17 +13,124 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=101">
 </head>
 <body>
 <div class="promo-bar">🔥 <b>Convocatoria Permanente 2026 ABIERTA</b>: 1.000 plazas (BOD 17-jun, Res. 452/08724/26) · plazo de 20 días · <a href="app.html#/entrenar">Empieza hoy →</a></div>
-<nav class="l-nav"><div class="wrap">
+<!-- v285 · sprite de iconos propio (sin imágenes externas) -->
+<svg class="ico-sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-cabo" viewBox="0 0 24 24"><path d="M12 3.6l2.55 5.17 5.7.83-4.12 4.02.97 5.68L12 16.62l-5.1 2.68.97-5.68L3.75 9.6l5.7-.83z"/></symbol>
+  <symbol id="i-cabo1" viewBox="0 0 24 24"><path d="M8 4.2l1.7 3.45 3.8.55-2.75 2.68.65 3.79L8 12.88l-3.4 1.79.65-3.79L2.5 8.2l3.8-.55z"/><path d="M16 8.2l1.7 3.45 3.8.55-2.75 2.68.65 3.79L16 16.88l-3.4 1.79.65-3.79L10.5 12.2l3.8-.55z"/></symbol>
+  <symbol id="i-perm" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.4-3 7.4-7 9-4-1.6-7-4.6-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></symbol>
+  <symbol id="i-libro" viewBox="0 0 24 24"><path d="M4 4.5A1.5 1.5 0 015.5 3H19v18H5.5A1.5 1.5 0 004 19.5z"/><path d="M8 7h7M8 11h7"/></symbol>
+  <symbol id="i-lista" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></symbol>
+  <symbol id="i-reloj" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2"/><path d="M9 2h6"/></symbol>
+  <symbol id="i-examen" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h4"/></symbol>
+  <symbol id="i-stats" viewBox="0 0 24 24"><path d="M5 20V12M11 20V6M17 20v-5"/><path d="M2 20h20"/></symbol>
+  <symbol id="i-cards" viewBox="0 0 24 24"><rect x="7" y="3" width="12" height="15" rx="2"/><path d="M4 7v12a2 2 0 002 2h9"/></symbol>
+  <symbol id="i-trofeo" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 01-8 0V4z"/><path d="M8 5H5v2a3 3 0 003 3M16 5h3v2a3 3 0 01-3 3"/><path d="M12 13v4M9 21h6M10 17h4"/></symbol>
+  <symbol id="i-marcador" viewBox="0 0 24 24"><path d="M7 3h10v6l-5 4-5-4V3z"/><path d="M12 13v8"/></symbol>
+  <symbol id="i-calendario" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></symbol>
+  <symbol id="i-biblio" viewBox="0 0 24 24"><path d="M4 19.5V5a2 2 0 012-2h12v18H6a2 2 0 00-2 2z"/><path d="M8 7h8"/></symbol>
+  <symbol id="i-medalla" viewBox="0 0 24 24"><circle cx="12" cy="9" r="5"/><path d="M8.5 13.5L7 21l5-2.5L17 21l-1.5-7.5"/></symbol>
+  <symbol id="i-campana" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0112 0v5l2 2H4l2-2z"/><path d="M10 21h4"/></symbol>
+  <symbol id="i-comparar" viewBox="0 0 24 24"><path d="M4 7h7M4 17h7M17 4v16"/><path d="M14 7l3-3 3 3M14 17l3 3 3-3"/></symbol>
+</svg>
+
+<nav class="l-nav" id="lNav" aria-label="Menú principal">
+  <div class="wrap">
   <a class="brand" href="#"><img src="icon.png" alt="MICABO" style="width:34px;height:34px;flex:0 0 34px;border-radius:50%"><span>MICABO<small>ACADEMIA DE TROPA</small></span></a>
-  <div class="l-links">
-    <a class="hide-m" href="#cursos">Cursos</a><a class="hide-m" href="#funciones">Funciones</a><a class="hide-m" href="#convocatorias">Convocatorias</a><a class="hide-m" href="#comparativa">Comparativa</a><a class="hide-m" href="#precios">Precios</a>
+  <button class="l-burger" id="lBurger" type="button" aria-label="Abrir el menú" aria-expanded="false" aria-controls="lLinks"><i></i><i></i><i></i></button>
+  <div class="l-links" id="lLinks">
+
+    <div class="lnav">
+      <button class="lnav-btn" type="button" aria-expanded="false" aria-haspopup="true">
+        <svg class="lnav-ico" aria-hidden="true"><use href="#i-cabo"/></svg><span>Cursos</span>
+        <svg class="lnav-car" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5 6 6.5l5-5"/></svg>
+      </button>
+      <div class="lnav-drop" role="menu">
+        <a class="lnav-card" role="menuitem" href="app.html?curso=cabo#/entrenar/examen">
+          <span class="lnav-tile"><svg aria-hidden="true"><use href="#i-cabo"/></svg></span>
+          <b>Ascenso a Cabo</b><small>50 + 5 · 70 min</small></a>
+        <a class="lnav-card" role="menuitem" href="app.html?curso=cabo1#/entrenar/examen">
+          <span class="lnav-tile"><svg aria-hidden="true"><use href="#i-cabo1"/></svg></span>
+          <b>Ascenso a Cabo 1º</b><small>Oposición + distancia</small></a>
+        <a class="lnav-card" role="menuitem" href="app.html?curso=perm#/entrenar/examen">
+          <span class="lnav-tile"><svg aria-hidden="true"><use href="#i-perm"/></svg></span>
+          <b>Tropa Permanente</b><small>100 · 120 min</small></a>
+        <a class="lnav-card" role="menuitem" href="#cursos">
+          <span class="lnav-tile"><svg aria-hidden="true"><use href="#i-comparar"/></svg></span>
+          <b>Comparar</b><small>Qué incluye cada uno</small></a>
+      </div>
+    </div>
+
+    <div class="lnav">
+      <button class="lnav-btn" type="button" aria-expanded="false" aria-haspopup="true">
+        <svg class="lnav-ico" aria-hidden="true"><use href="#i-libro"/></svg><span>Estudiar</span>
+        <svg class="lnav-car" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5 6 6.5l5-5"/></svg>
+      </button>
+      <div class="lnav-drop" role="menu">
+        <a class="lnav-card" role="menuitem" href="app.html#/temario">
+          <span class="lnav-tile"><svg aria-hidden="true"><use href="#i-libro"/></svg></span>
+          <b>Temario</b><small>Tema a tema, con audio</small></a>
+        <a class="lnav-card" role="menuitem" href="app.html#/entrenar/temario">
+          <span class="lnav-tile"><svg aria-hidden="true"><use href="#i-lista"/></svg></span>
+          <b>Tests por tema</b><small>Solo tus preguntas</small></a>
+        <a class="lnav-card" role="menuitem" href="app.html#/entrenar/examen">
+          <span class="lnav-tile"><svg aria-hidden="true"><use href="#i-reloj"/></svg></span>
+          <b>Simulacros</b><small>Como el día real</small></a>
+        <a class="lnav-card" role="menuitem" href="app.html#/exams">
+          <span class="lnav-tile"><svg aria-hidden="true"><use href="#i-examen"/></svg></span>
+          <b>Exámenes oficiales</b><small>Históricos resueltos</small></a>
+      </div>
+    </div>
+
+    <div class="lnav right">
+      <button class="lnav-btn" type="button" aria-expanded="false" aria-haspopup="true">
+        <svg class="lnav-ico" aria-hidden="true"><use href="#i-stats"/></svg><span>Progreso</span>
+        <svg class="lnav-car" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5 6 6.5l5-5"/></svg>
+      </button>
+      <div class="lnav-drop" role="menu">
+        <a class="lnav-card" role="menuitem" href="app.html#/stats">
+          <span class="lnav-tile"><svg aria-hidden="true"><use href="#i-stats"/></svg></span>
+          <b>Estadísticas</b><small>Dónde fallas</small></a>
+        <a class="lnav-card" role="menuitem" href="app.html#/cards">
+          <span class="lnav-tile"><svg aria-hidden="true"><use href="#i-cards"/></svg></span>
+          <b>Flashcards</b><small>Repaso rápido</small></a>
+        <a class="lnav-card" role="menuitem" href="app.html#/ranking">
+          <span class="lnav-tile"><svg aria-hidden="true"><use href="#i-trofeo"/></svg></span>
+          <b>Ranking y duelos</b><small>Liga de la tropa</small></a>
+        <a class="lnav-card" role="menuitem" href="app.html#/rincon">
+          <span class="lnav-tile"><svg aria-hidden="true"><use href="#i-marcador"/></svg></span>
+          <b>Mi rincón</b><small>Tus apuntes y estrellas</small></a>
+      </div>
+    </div>
+
+    <div class="lnav right">
+      <button class="lnav-btn" type="button" aria-expanded="false" aria-haspopup="true">
+        <svg class="lnav-ico" aria-hidden="true"><use href="#i-biblio"/></svg><span>Recursos</span>
+        <svg class="lnav-car" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5 6 6.5l5-5"/></svg>
+      </button>
+      <div class="lnav-drop" role="menu">
+        <a class="lnav-card" role="menuitem" href="app.html#/convocatoria">
+          <span class="lnav-tile"><svg aria-hidden="true"><use href="#i-calendario"/></svg></span>
+          <b>Convocatorias</b><small>Plazos y cuenta atrás</small></a>
+        <a class="lnav-card" role="menuitem" href="app.html#/biblio">
+          <span class="lnav-tile"><svg aria-hidden="true"><use href="#i-biblio"/></svg></span>
+          <b>Biblioteca</b><small>BOE, temarios, cuadernos</small></a>
+        <a class="lnav-card" role="menuitem" href="app.html#/fisicas">
+          <span class="lnav-tile"><svg aria-hidden="true"><use href="#i-medalla"/></svg></span>
+          <b>Físicas PFU</b><small>Calcula tus puntos</small></a>
+        <a class="lnav-card" role="menuitem" href="app.html#/mas">
+          <span class="lnav-tile"><svg aria-hidden="true"><use href="#i-campana"/></svg></span>
+          <b>Alertas BOD</b><small>Lo que te afecta</small></a>
+      </div>
+    </div>
+
     <a class="btn btn-gold btn-sm" href="app.html">Abrir la app</a>
   </div>
-</div></nav>
+  </div>
+</nav>
 
 <header class="hero"><div class="wrap hero-grid">
   <div>
@@ -49,6 +156,21 @@
     </div>
   </div></div>
 </div></header>
+
+<section class="block" id="empezar"><div class="wrap center">
+  <span class="badge badge-gold">Empieza hoy · sin registro</span>
+  <h2 class="sec">Tres pasos y ya estás entrenando</h2>
+  <p class="sub">No hay matrícula, ni formulario, ni tarjeta. Se tarda menos en empezar que en leer esto.</p>
+  <div class="steps">
+    <div class="step"><span class="step-n">1</span><div class="step-ico">🥾</div><h3>Entra en la app</h3><p>Se abre en el navegador o se instala en el móvil. Funciona sin conexión desde el primer día.</p></div>
+    <div class="step"><span class="step-n">2</span><div class="step-ico">🎓</div><h3>Elige tu curso</h3><p>Cabo, Cabo 1º o Permanente. Puedes cambiar de uno a otro cuando quieras, sin pagar dos veces.</p></div>
+    <div class="step"><span class="step-n">3</span><div class="step-ico">🎯</div><h3>Haz un test de 10</h3><p>En dos minutos sabrás tu nivel real y por dónde empezar. Si no te convence, ahí lo dejas.</p></div>
+  </div>
+  <div class="steps-cta">
+    <a class="btn btn-gold" href="app.html#/entrenar">🎖️ Empezar ahora, gratis</a>
+    <span class="small muted">Sin registro obligatorio · Sin tarjeta · Sin permanencia</span>
+  </div>
+</div></section>
 
 <section class="block alt" id="convocatorias"><div class="wrap center">
   <span class="badge badge-gold">Calendario</span>
@@ -243,5 +365,65 @@ document.getElementById("year").textContent = new Date().getFullYear();
   .qrf-t small{display:block;max-width:32ch;margin:0 auto}
 }
 </style>
+<script>
+/* v285 · menú desplegable con tarjetas (clic en móvil, hover en escritorio) */
+(function(){
+  var nav = document.getElementById("lNav"), links = document.getElementById("lLinks"), burger = document.getElementById("lBurger");
+  if (!nav || !links) return;
+  var items = Array.prototype.slice.call(nav.querySelectorAll(".lnav"));
+  var desktop = window.matchMedia("(min-width: 901px) and (pointer: fine)");
+  function cerrar(excepto){
+    items.forEach(function(it){
+      if (it !== excepto){
+        it.classList.remove("open");
+        var b = it.querySelector(".lnav-btn"); if (b) b.setAttribute("aria-expanded","false");
+      }
+    });
+  }
+  function alternar(it, force){
+    var abrir = typeof force === "boolean" ? force : !it.classList.contains("open");
+    it.classList.toggle("open", abrir);
+    var b = it.querySelector(".lnav-btn"); if (b) b.setAttribute("aria-expanded", abrir ? "true" : "false");
+    if (abrir) cerrar(it);
+  }
+  items.forEach(function(it){
+    var btn = it.querySelector(".lnav-btn");
+    btn.addEventListener("click", function(e){ e.stopPropagation(); alternar(it, desktop.matches ? true : undefined); });
+    var t;
+    it.addEventListener("mouseenter", function(){ if (desktop.matches){ clearTimeout(t); alternar(it, true); } });
+    it.addEventListener("mouseleave", function(){ if (desktop.matches){ t = setTimeout(function(){ alternar(it, false); }, 140); } });
+  });
+  document.addEventListener("click", function(e){ if (!nav.contains(e.target)) { cerrar(null); nav.classList.remove("open"); burger.setAttribute("aria-expanded","false"); } });
+  document.addEventListener("keydown", function(e){
+    if (e.key === "Escape"){ cerrar(null); nav.classList.remove("open"); burger.setAttribute("aria-expanded","false"); }
+  });
+  if (burger) burger.addEventListener("click", function(){
+    var o = nav.classList.toggle("open");
+    burger.setAttribute("aria-expanded", o ? "true" : "false");
+    burger.setAttribute("aria-label", o ? "Cerrar el menú" : "Abrir el menú");
+    if (!o) cerrar(null);
+  });
+  links.addEventListener("click", function(e){
+    if (e.target.closest("a")){ cerrar(null); nav.classList.remove("open"); if (burger) burger.setAttribute("aria-expanded","false"); }
+  });
+})();
+</script>
+<div class="mob-cta" id="mobCta" aria-hidden="true">
+  <span><b>MICABO</b> · gratis para siempre</span>
+  <a class="btn btn-gold btn-sm" href="app.html">Abrir la app →</a>
+</div>
+<script>
+/* v286 · barra de acción al hacer scroll (solo móvil) */
+(function(){
+  var el = document.getElementById("mobCta"); if (!el) return;
+  var on = false;
+  function upd(){
+    var y = window.scrollY || document.documentElement.scrollTop;
+    var show = y > 520;
+    if (show !== on){ on = show; el.classList.toggle("on", show); el.setAttribute("aria-hidden", show ? "false" : "true"); }
+  }
+  window.addEventListener("scroll", upd, { passive:true }); upd();
+})();
+</script>
 </body>
 </html>
