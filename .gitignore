@@ -7,3 +7,17 @@ tools/.agenda-state.json
 tools/bod-state.json
 tools/tg-harvest.json
 image-search/
+# --- seguridad (v288): nunca subir secretos ni estado local ---
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.zip
+*.log
+uploads/
+tools/*-state.json
+tools/bod-outbox.txt
+*.muse-github-snapshot-sync.json
+.DS_Store

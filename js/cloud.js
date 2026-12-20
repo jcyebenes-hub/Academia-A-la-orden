@@ -107,18 +107,18 @@ function paintChip() {
   let chip = $("#cloudChip");
   if (!chip) {
     chip = document.createElement("a");
-    chip.id = "cloudChip"; chip.href = "javascript:void(0)";
+    chip.id = "cloudChip"; chip.href = "#/cuenta";
     const bar = document.querySelector(".app-top .wrap");
     if (bar) bar.appendChild(chip);
   }
   if (C.user) {
     chip.className = "xp-chip";
     chip.textContent = "👤 " + C.user.name.split(" ")[0] + (C.user.plan !== "free" ? " · " + C.user.plan.toUpperCase() : "");
-    chip.onclick = abrirPerfil;   /* v75: tocar TU chip = perfil + ajustes */
+    chip.onclick = e => { e.preventDefault(); abrirPerfil(); };   /* v75: tocar TU chip = perfil + ajustes */
   } else {
     chip.className = "auth-cta";
     chip.innerHTML = "🔑 <b>Entrar / Registrarse</b>";
-    chip.onclick = () => { if (location.hash === "#/cuenta") render(); else location.hash = "#/cuenta"; };
+    chip.onclick = e => { e.preventDefault(); if (location.hash === "#/cuenta") render(); else location.hash = "#/cuenta"; };
   }
 }
 /* ventana de perfil: tocar tu usuario arriba = perfil + ajustes */
