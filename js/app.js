@@ -2,7 +2,7 @@
 (function () {
 "use strict";
 window.WEBURL = "https://academia-a-la-orden.onrender.com"; /* ← cambiar aquí el día que exista el dominio propio */
-window.APPV = "287" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
+window.APPV = "289" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
 const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -239,7 +239,7 @@ function vHome() {
     const ntPaint = () => {
       const it = TICKS[ti % TICKS.length];
       const on = window.GALON_ONLINE ? window.GALON_ONLINE.total : 0;
-      nt.innerHTML = '<a href="javascript:void(0)" data-h="' + it.h + '"><span class="nt-i">' + it.i + '</span><span class="nt-t">' + it.t + '</span></a>' + (on ? '<span class="nt-o">🟢 ' + on + " en línea</span>" : "");
+      nt.innerHTML = '<a href="' + esc(it.h) + '" data-h="' + esc(it.h) + '"><span class="nt-i">' + it.i + '</span><span class="nt-t">' + it.t + '</span></a>' + (on ? '<span class="nt-o">🟢 ' + on + " en línea</span>" : "");
       const na = nt.querySelector("a"); if (na) na.onclick = () => { if (location.hash === it.h) render(); else location.hash = it.h; };
       nt.classList.remove("in"); void nt.offsetWidth; nt.classList.add("in");
       ti++;
