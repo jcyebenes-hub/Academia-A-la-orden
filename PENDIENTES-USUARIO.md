@@ -1,3 +1,29 @@
+## 🧪 v289 — TEST POR BLOQUES: CABO 1º DERECHOS Y DEBERES (21-dic-2026)
+
+Petición del dueño (vía coordinador): agente «Temario y test por bloques» revisa todo el
+temario, genera test por bloques de cada curso y contrasta que son correctos, sin preguntar
+y publicando sin revisión previa. Inventario completo en `auditoria-temario-test.md` (workspace).
+
+**Hueco cubierto** — El Tema 2 de Cabo 1º «Derechos y deberes de los militares» (LO 9/2011)
+tenía `banco: []`: cero preguntas, el tema no tenía test. Nuevo `js/bank158.js` con 15
+preguntas (`c1dd001-c1dd015`, F5/M7/D3) y enlace `banco: ["Derechos y deberes"]` en
+`js/temario-cabo1.js`. Artículos cubiertos: 1, 2, 3, 4, 5, 6 (regla duodécima), 7, 8, 13,
+15, 16, 17, 23, 48 y 55. Sin duplicar los enunciados de Cabo sobre la misma ley
+(dd01-dd50, ov001-006, iq001-006).
+
+**Contraste** — Cada pregunta verificada contra el literal de la LO 9/2011 (texto en
+`teoria-txt/`, Jurídico-Social Tema 3; misma ley en `teoria-cabo.js` cabo:1.6); la lista
+id → artículo → literal va en el comentario final de `bank158.js`. Correctas A4/B4/C4/D3,
+sin fuga de longitud (correcta más larga en 4/15 ≈ azar).
+
+**Ficheros**: `js/bank158.js` (nuevo), `js/temario-cabo1.js`, `js/app.js` (BANK_ALL + APPV 289),
+`app.html` (carga bank158 + CSS v104), `index.html` (CSS v104), `sw.js` (caché v289), este registro.
+Versión 289 para no chocar con Tutor v287 (PR nº 3) ni Seguridad v288 (PR nº 2), aún sin mezclar.
+
+**Comprobación**: `npm run check` en verde (ver PR).
+
+---
+
 ## 🛡️ v288 — ENDURECIMIENTO DE SEGURIDAD (21-dic-2026)
 
 Primera auditoría de ciberseguridad (agente especializado, con autorización del dueño para
