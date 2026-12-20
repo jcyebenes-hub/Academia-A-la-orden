@@ -1,0 +1,11 @@
+# MICABO · Academia de Tropa
+# Al apuntar micabo.es a Render, actualizar la línea Sitemap a https://micabo.es/sitemap.txt
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /revisar.html
+Disallow: /data/
+Disallow: /tools/
+Disallow: /marketing/
+
+Sitemap: https://academia-a-la-orden.onrender.com/sitemap.txt
