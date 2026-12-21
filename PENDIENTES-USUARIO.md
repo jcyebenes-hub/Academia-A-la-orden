@@ -1,3 +1,23 @@
+## 🧪 v314 — TEST POR BLOQUES: INICIATIVAS/TROPA, DOCUMENTACIÓN/DISCIPLINARIO, INSTRUCCIÓN/ORGANIZACIÓN Y FAS/DEFENSA (21-dic-2026)
+
+Producción continua. Lote agrupado sobre la v313.
+
+- **Permanencia Iniciativas** 24→30 y **Tropa y marinería** 27→33 (`bank196`).
+- **Cabo 1º Documentación** 30→36 y **Régimen disciplinario** 34→40 (`bank197`).
+- **Cabo Instrucción del combatiente** 59→65 y **Organización del ET** 61→67
+  (`bank198`).
+- **Permanencia FAS** 29→35 y **Defensa Nacional** 31→37 (`bank199`).
+- `tema-tags.js` regenerado.
+
+**Contraste** — Literales por grep en `teoria-cabo.js` y textos oficiales;
+id → artículo → literal en cada banco.
+
+**Inventario tras el lote**: 3.245 preguntas (Cabo 1.516, Cabo 1º 771, Permanencia 958).
+
+**Comprobación**: `npm run check` en verde (ver PR).
+
+---
+
 ## 🧪 v313 — TEST POR BLOQUES: ESCUADRA/ARMAMENTO, CONSTITUCIÓN/DERECHOS, CARRERA/ORGANIZACIÓN Y TOPOGRAFÍA/G-36 (21-dic-2026)
 
 Producción continua. Lote agrupado sobre la v312.
