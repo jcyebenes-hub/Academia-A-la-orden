@@ -29,7 +29,7 @@ window.QUESTIONS215 = [
    "54 Miembros elegidos por la Asamblea General para períodos superpuestos de tres años.",
    "54 Miembros designados por el Secretario General para períodos renovables de cinco años, a propuesta de las agencias especializadas."
   ],
-  a: 3,
+  a: 2,
   x: "Tema 3 ONU: «La Asamblea General elige a los 54 Miembros del Consejo para períodos superpuestos de tres años». El ECOSOC trata los asuntos económicos, sociales y medioambientales.",
   r: "Temario Permanencia · Tema 3 ONU (ECOSOC)"
  },

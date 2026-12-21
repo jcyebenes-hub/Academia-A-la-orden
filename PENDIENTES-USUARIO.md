@@ -1,3 +1,24 @@
+## 🧪 v323 — TEST POR BLOQUES: RROO/TOPOGRAFÍA, TÉCNICAS/NBQ, CARRERA/INICIATIVAS Y ESN/ONU (21-dic-2026)
+
+Producción continua. Lote agrupado sobre la v322.
+
+- **Cabo Reales Ordenanzas** y **Topografía** +6/+6 (`bank224`, crt001-012).
+- **Cabo 1º Técnicas de mando** y **NBQ** +6/+6 (`bank225`, ctn001-012).
+- **Permanencia Carrera militar** e **Iniciativas** +6/+6 (`bank226`, pci001-012).
+- **Permanencia ESN** y **ONU** +6/+6 (`bank227`, poe025-036).
+- Corrección: `poe014` (ECOSOC) marcaba correcta la opción D; la correcta es
+  la C («54 Miembros elegidos por la Asamblea General…», literal Tema 3 ONU).
+- `tema-tags.js` regenerado.
+
+**Contraste** — Literales por grep en `teoria-cabo.js` y textos oficiales;
+id → artículo → literal en cada banco.
+
+**Inventario tras el lote**: 3.581 preguntas (Cabo 1.612, Cabo 1º 855, Permanencia 1.114).
+
+**Comprobación**: `npm run check` en verde (ver PR).
+
+---
+
 ## 🧪 v322 — TEST POR BLOQUES: RÉGIMEN/ORDEN, HISTORIA/DOCUMENTACIÓN, MISIONES/SITUACIONES Y DOCTRINA/FÍSICAS (21-dic-2026)
 
 Producción continua. Lote agrupado sobre la v321 de Desarrollo web.
