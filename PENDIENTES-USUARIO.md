@@ -1,3 +1,16 @@
+## 🎓 v306 — CLASES DEL TUTOR, LOTE 4: CABO 1º Y PERMANENCIA (21-dic-2026)
+
+12 clases nuevas adaptadas desde la norma oficial ya verificada en la
+teoría CEFOT 1: Cabo 1º formación militar completa (7 temas: Ordenanzas,
+derechos y deberes, disciplinario, Código Penal Militar, organización,
+seguridad/régimen interior y liderazgo) y Permanencia bloque
+jurídico-social (5 temas: personal militar, Ordenanzas, derechos y
+deberes, disciplinario e iniciativas/quejas). Literal oficial citado,
+mnemotecnia, trampa típica, recuperación activa y repaso espaciado.
+Total: 45 clases (33 Cabo + 7 Cabo 1º + 5 Permanencia). Check en verde.
+
+---
+
 ## 🎓 v305 — CLASES DEL TUTOR, LOTE 3: CABO COMPLETO (21-dic-2026)
 
 11 clases nuevas y Cabo queda con clase en los 33 temas oficiales:
