@@ -1,3 +1,36 @@
+## 🧪 v293 — TEST POR BLOQUES: LOTE AGRUPADO PERM + CABO (21-dic-2026)
+
+Lote agrupado del agente «Temario y test por bloques» (ver v289), publicado en una
+sola operación a petición del dueño para minimizar aprobaciones. Rebasado sobre la
+v292 del Tutor ya mezclada.
+
+- **Permanencia B2 T4 Régimen disciplinario** (LO 8/2014): 10 → 22 (`bank159`,
+  prd001-012, fundamentos: clasificación, sanciones 1-14/15-30/31-60, prescripción,
+  cancelación, potestad).
+- **Permanencia B2 T5 Iniciativas y quejas** (RD 176/2014): 10 → 20 (`bank160`,
+  piq001-010).
+- **Cabo 1.3 Mando y Régimen Interior** (OM 50/2011): bloque 35 → 50, 3 preguntas
+  nuevas por tema (`bank161`, cri001-015).
+- **Cabo 1.6 T4 Observatorio / T5 Iniciativas**: 6+7 → 12+13 (`bank162`, coi001-012).
+- **Cabo 2.2 Orientación / Navegación**: 7+12 → 14+17 (`bank163`, cto001-012).
+- Corrección: `iq001` (bank152) citaba «RD 176/2014, de 14 de marzo»; es de 21 de marzo.
+- `js/tema-tags.js` regenerado con `tools/clasifica-temas.js`: las 39 preguntas nuevas
+  de Cabo quedan etiquetadas en su tema oficial (1.3: 9/10/8/13/10; 1.6 T4 12, T5 13;
+  2.2 T2 14, T3 17).
+
+**Contraste** — Cada pregunta verificada contra el literal de su fuente oficial
+(LO 8/2014, LO 9/2011, RD 176/2014, OM 50/2011 y temario CEFOT 1 nov-2025 en
+`teoria-cabo.js`); lista id → artículo → literal en el comentario final de cada banco.
+Correctas repartidas A/B/C/D y sin fuga de longitud en los cinco bancos; ids únicos.
+
+**Ficheros**: `js/bank159.js`…`js/bank163.js` (nuevos), `js/bank152.js` (fecha),
+`js/tema-tags.js`, `js/app.js` (BANK_ALL + APPV 293), `app.html` (carga bancos +
+CSS v108), `index.html` (CSS v108), `sw.js` (caché v293), este registro.
+
+**Comprobación**: `npm run check` en verde (ver PR).
+
+---
+
 ## 🎓 v292 — CLASES DEL TUTOR, LOTE 1 CABO, PUBLICADAS (21-dic-2026)
 
 El lote 1 del Tutor se publica sobre la v291 ya mezclada, por eso sube como
