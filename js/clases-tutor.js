@@ -17,7 +17,7 @@ window.CLASES_TUTOR = {
 
 "cabo:1.1:1": {
   titulo: "Reales Ordenanzas: qué son y para qué sirven",
-  video: "https://youtu.be/UOJmoJv4P1A",
+  video: "https://youtu.be/HAyYQoPKzVo",
   minutos: 8, peso: "Normativa: 20 de 50 preguntas en el reparto del examen I/25 registrado en MICABO",
   gancho: "Si solo pudieras estudiar un bloque de normativa, sería este: las Reales Ordenanzas son el código de conducta del que cuelgan disciplina, mando y operaciones.",
   esquema: [
