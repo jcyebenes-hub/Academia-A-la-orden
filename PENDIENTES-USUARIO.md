@@ -1,3 +1,28 @@
+## 🖥️ v295 — DESARROLLO WEB: RECLAMOS DE LA PORTADA AL DÍA (21-dic-2026)
+
+Lote 1 del agente «Desarrollo web», publicado sin revisión previa por autorización
+del dueño (2026-12-21), con registro para auditoría a posteriori. Rebasado sobre
+la v294 de Convocatorias (el primer intento como v294, PR nº 12, quedó sustituido
+al entrar aquel lote antes; su cierre se agrupa con la siguiente publicación).
+
+La portada anunciaba «Convocatoria Permanente 2026 ABIERTA» (plazo de junio,
+cerrado el 7-jul-2026) y «+1.550 preguntas», cuando la cifra pública verificada
+hoy es «+2.600 preguntas» (2.736 utilizables). La barra superior pasa a un
+reclamo demostrable y sin caducidad (academia gratuita para Cabo, Cabo 1º y
+Permanencia, +2.600 preguntas, sin tarjeta) para no pisar los estados oficiales
+que mantiene el agente de Convocatorias; el contador del hero y la descripción
+Open Graph suben a 2.600.
+
+**Ficheros**: `index.html` (barra, hero, OG, CSS v110), `app.html` (CSS v110),
+`js/app.js` (APPV 295), `sw.js` (caché v295), este registro. Sin tocar
+backend, legal, donaciones, marketing ni secretos.
+
+**Comprobación**: verificación estática del lote (versiones coherentes
+APPV/caché/CSS, diff acotado a las líneas citadas, sin restos de «ABIERTA» ni
+de «1.550» en la portada) y verificación en producción tras la mezcla.
+
+---
+
 ## 📅 v294 — CONVOCATORIAS AL DÍA + TELEGRAM FIJADO (21-dic-2026)
 
 Orden del dueño (21-dic-2026): el agente de Convocatorias busca y contrasta para estar
