@@ -1,3 +1,24 @@
+## 🧪 v309 — TEST POR BLOQUES: DERECHOS CABO 1º, SITUACIONES/DOCTRINA, ARMAMENTO/SERVICIOS Y TOPOGRAFÍA/GEOGRAFÍA (21-dic-2026)
+
+Producción continua. Lote agrupado sobre la v308.
+
+- **Cabo 1º Derechos y deberes** (LO 9/2011): 15→27 (`bank176`, c1y001-012).
+- **Permanencia Situaciones** 24→30 y **Doctrina** 24→30 (`bank177`, psd001-012).
+- **Cabo Armamento** (USP/MG-42/normas) + **Régimen Interior T4 Servicios**
+  13→16 (`bank178`, cas001-012).
+- **Cabo 1º Topografía** 29→35, **Geografía** 32→35, **Historia** 32→35
+  (`bank179`, c1t011-022).
+- `tema-tags.js` regenerado.
+
+**Contraste** — Literales por grep en `teoria-cabo.js` y textos oficiales
+(LO 9/2011, Ley 39/2007, PDC-01(B), ME7-030); id → artículo → literal en cada banco.
+
+**Inventario tras el lote**: 3.005 preguntas (Cabo 1.444, Cabo 1º 711, Permanencia 850).
+
+**Comprobación**: `npm run check` en verde (ver PR).
+
+---
+
 ## 🧪 v308 — TEST POR BLOQUES: DERECHOS, LOGÍSTICA/DOCUMENTACIÓN, IGUALDAD/MINISDEF/FAS Y RROO/CPM (21-dic-2026)
 
 Producción continua. Lote agrupado sobre la v307 del Tutor.
