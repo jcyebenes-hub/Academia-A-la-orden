@@ -49,8 +49,11 @@ const ENV = {
   MAIL_FROM: process.env.MAIL_FROM || "MICABO <hola@alaorden.es>",
   PUBLIC_URL: (process.env.PUBLIC_URL || "").replace(/\/$/, ""),
   FORCE_SECURE_COOKIES: process.env.FORCE_SECURE_COOKIES === "1",
+  ALLOW_DEV_ORIGINS: process.env.ALLOW_DEV_ORIGINS === "1", // solo desarrollo: orígenes túnel/localhost en POST
   CONTENT_STRICT: process.env.CONTENT_STRICT === "1"        // servir solo contenido aprobado por experto
 };
+/* producción: Render define RENDER=true; también NODE_ENV=production o PUBLIC_URL https */
+const IS_PROD = !!(process.env.RENDER || process.env.NODE_ENV === "production" || /^https:/.test(ENV.PUBLIC_URL));
 const DATA = path.join(ROOT, "data");
 for (const d of [DATA, path.join(DATA, "progress")]) fs.mkdirSync(d, { recursive: true });
 
@@ -65,7 +68,7 @@ function audit(action, ip, uidv, extra) {
 }
 const users = jread(path.join(DATA, "users.json"), {});
 const tokens = jread(path.join(DATA, "tokens.json"), {});
-const payments = jread(path.join(DATA, "payments.json"), []);
+let payments = jread(path.join(DATA, "payments.json"), []);
 /* ---------- DUELOS 1vs1 asíncronos (mismo examen para ambos; el servidor compara) ---------- */
 const duelos = jread(path.join(DATA, "duelos.json"), {});
 function saveDuelos() {
@@ -162,12 +165,22 @@ function activeSub(u) {
   const s = u.subscriptions[u.subscriptions.length - 1];
   return s && s.ends > now() ? s : null;
 }
-function isHttps(req) { return ENV.FORCE_SECURE_COOKIES || (req.headers["x-forwarded-proto"] || "").includes("https"); }
+function isHttps(req) { return ENV.FORCE_SECURE_COOKIES || IS_PROD || (IS_PROD && (req.headers["x-forwarded-proto"] || "").includes("https")); }
+/* IP del cliente: en producción (Render) el proxy añade la IP real al FINAL de
+   x-forwarded-for; el primer valor lo puede falsificar el cliente. Fuera de
+   producción se ignora la cabecera y se usa la conexión directa. */
+function clientIp(req) {
+  if (IS_PROD) {
+    const xff = String(req.headers["x-forwarded-for"] || "").split(",").map(x => x.trim()).filter(Boolean);
+    if (xff.length) return xff[xff.length - 1];
+  }
+  return req.socket.remoteAddress || "?";
+}
 
 /* rate-limit en memoria: { ip: { n, reset } } */
 const RL = new Map();
 function rateLimit(req, bucket, max, windowMs) {
-  const ip = (req.headers["x-forwarded-for"] || req.socket.remoteAddress || "?").split(",")[0].trim();
+  const ip = clientIp(req);
   const key = bucket + "|" + ip;
   const e = RL.get(key);
   const t = now();
@@ -183,12 +196,22 @@ function rateLimit(req, bucket, max, windowMs) {
      · cada 10 min sube el volcado, y también al recibir SIGTERM
    Sin esas variables, todo funciona igual con ficheros locales. */
 const GH = { tok: process.env.GITHUB_TOKEN || "", repo: process.env.GITHUB_REPO || "", br: process.env.GITHUB_BRANCH || "main" };
+/* v297: el volcado contiene datos personales; jamás al repo público de la web */
+const GH_REPO_PUBLICO = "jcyebenes-hub/academia-a-la-orden";
+function ghRepoEsPublico() {
+  return String(GH.repo).trim().toLowerCase().replace(/\.git$/, "").replace(/^https?:\/\/github\.com\//, "") === GH_REPO_PUBLICO;
+}
+const GH_OK = !!(GH.tok && GH.repo) && !ghRepoEsPublico();
 const GH_PATH = "data/bundle.json";
 function ghHeaders() { return { Authorization: "Bearer " + GH.tok, Accept: "application/vnd.github+json", "User-Agent": "galon-server" }; }
 function ghBundle() {
   const progress = {};
   try { for (const f of fs.readdirSync(path.join(DATA, "progress"))) if (f.endsWith(".json")) progress[f.replace(/\.json$/, "")] = jread(path.join(DATA, "progress", f), null); } catch (e) {}
-  return JSON.stringify({ savedAt: now(), users, tokens, payments, checkouts, supporters: jread(path.join(DATA, "supporters.json"), {}), progress });
+  /* sin tokens de sesión ni de verificación/reseteo en el volcado: tras una
+     restauración todo el mundo vuelve a iniciar sesión (sesiones vacías) */
+  const usersSeguros = {};
+  for (const k of Object.keys(users)) { const c = Object.assign({}, users[k]); delete c.verifyToken; delete c.verifyUntil; delete c.resetToken; delete c.resetUntil; usersSeguros[k] = c; }
+  return JSON.stringify({ savedAt: now(), users: usersSeguros, payments, checkouts, supporters: jread(path.join(DATA, "supporters.json"), {}), progress });
 }
 async function ghGetBundle() {
   try {
@@ -203,11 +226,12 @@ function ghRestore(b) {
   let n = 0;
   try {
     if (b.users && Object.keys(b.users).length && !Object.keys(users).length) { Object.assign(users, b.users); saveUsers(); n += Object.keys(b.users).length; }
-    if (b.tokens && Object.keys(b.tokens).length && !Object.keys(tokens).length) { Object.assign(tokens, b.tokens); saveTokens(); }
+    /* b.tokens se ignora a propósito (volcados antiguos): las sesiones no se restauran */
     if (Array.isArray(b.payments) && b.payments.length && !payments.length) { payments.push(...b.payments); savePayments(); }
     if (b.checkouts && Object.keys(b.checkouts).length && !Object.keys(checkouts).length) { Object.assign(checkouts, b.checkouts); saveCheckouts(); }
     if (b.supporters && Object.keys(b.supporters).length) { jsave(path.join(DATA, "supporters.json"), b.supporters); SUPPORTERS = new Set(Object.keys(b.supporters)); }
     if (b.progress) for (const k of Object.keys(b.progress)) {
+      if (!/^[A-Za-z0-9_-]+$/.test(k)) continue; /* clave segura: nada de rutas en el volcado */
       const f = path.join(DATA, "progress", k + ".json");
       if (b.progress[k] && !fs.existsSync(f)) { jsave(f, b.progress[k]); n++; }
     }
@@ -216,7 +240,7 @@ function ghRestore(b) {
   return n;
 }
 async function ghPush() {
-  if (!GH.tok || !GH.repo) return;
+  if (!GH_OK) return;
   try {
     const cur = await fetch("https://api.github.com/repos/" + GH.repo + "/contents/" + GH_PATH + "?ref=" + GH.br, { headers: ghHeaders() });
     const sha = cur.ok ? (await cur.json()).sha : undefined;
@@ -228,7 +252,8 @@ async function ghPush() {
   } catch (e) { log("volcado de datos:", e.message); }
 }
 (async () => {
-  if (!GH.tok || !GH.repo) return log("persistencia: ficheros locales (en Render: GITHUB_TOKEN + GITHUB_REPO)");
+  if (GH.tok && GH.repo && ghRepoEsPublico()) return log("⚠️ persistencia DESACTIVADA: GITHUB_REPO apunta al repo público; el volcado de datos exige un repo privado");
+  if (!GH_OK) return log("persistencia: ficheros locales (en Render: GITHUB_TOKEN + GITHUB_REPO privado)");
   ghRestore(await ghGetBundle());
   setTimeout(ghPush, 5000);
   setInterval(ghPush, 2 * 60e3); /* cada 2 min: en Render free el disco es efímero */
@@ -259,7 +284,8 @@ async function sendMail(to, subject, text) {
       return true;
     } catch (e) { log("MAIL ERROR", e.message); }
   }
-  log("[MAIL:sin-clave] Para:", to, "·", subject, "· texto:", text.slice(0, 200));
+  /* nunca registrar destinatario ni texto: pueden llevar enlaces con token */
+  log("[MAIL:sin-clave] correo NO enviado (falta RESEND_API_KEY) · asunto:", subject);
   return false;
 }
 
@@ -290,10 +316,31 @@ function sameOrigin(req) {
   const o = req.headers.origin;
   if (!o) return true; // clientes no-navegador (curl/app móvil)
   try {
+    const host = new URL(o).host;
     const h = req.headers.host;
-    const xf = String(req.headers["x-forwarded-host"] || "").split(",")[0].trim();
-    return new URL(o).host === h || (xf && new URL(o).host === xf) || o.includes("localhost") || /\.e2b\.app$/.test(new URL(o).host) || /\.trycloudflare\.com$/.test(new URL(o).host);
+    const xf = IS_PROD ? String(req.headers["x-forwarded-host"] || "").split(",").map(x => x.trim()).filter(Boolean).pop() : "";
+    if (host === h || (xf && host === xf)) return true;
+    /* orígenes de desarrollo solo fuera de producción o con ALLOW_DEV_ORIGINS=1 */
+    if (!IS_PROD || ENV.ALLOW_DEV_ORIGINS) {
+      const hn = new URL(o).hostname;
+      return hn === "localhost" || hn === "127.0.0.1" || /\.e2b\.app$/.test(hn) || /\.trycloudflare\.com$/.test(hn);
+    }
+    return false;
   } catch (e) { return false; }
+}
+/* ---------- panel interno: sesión admin por cookie/cabecera (sin token en URL) ---------- */
+function adminCookieValue() { return crypto.createHmac("sha256", ENV.ADMIN_TOKEN).update("micabo-admin-v1").digest("hex"); }
+function adminOk(req) {
+  if (!ENV.ADMIN_TOKEN) return false;
+  const h = req.headers["x-admin-token"];
+  if (h && safeEq(h, ENV.ADMIN_TOKEN)) return true;
+  const m = /(?:^|;\s*)galon_admin=([a-f0-9]+)/.exec(req.headers.cookie || "");
+  return !!(m && safeEq(m[1], adminCookieValue()));
+}
+function setAdminCookie(req, res) {
+  const parts = ["galon_admin=" + adminCookieValue(), "Path=/", "HttpOnly", "SameSite=Strict", "Max-Age=" + 12 * 3600];
+  if (isHttps(req)) parts.push("Secure");
+  res.setHeader("Set-Cookie", parts.join("; "));
 }
 
 /* ---------- PAGOS: Stripe real ---------- */
@@ -455,7 +502,7 @@ const api = {
     const vtok = makeToken();
     /* sin API de email (modo pruebas) la cuenta nace verificada; con Resend, verificación real por enlace */
     const curso = ["cabo", "cabo1", "perm"].includes(b.curso) ? b.curso : "cabo"; /* el curso elegido en el registro VIAJA con la cuenta */
-    users[id] = { id, name, email, curso, salt, passHash: hashPass(pass, salt), founder: founders < FOUNDER_LIMIT, createdAt: now(), subscriptions: [], emailVerified: !ENV.RESEND_API_KEY, verifyToken: vtok };
+    users[id] = { id, name, email, curso, salt, passHash: hashPass(pass, salt), founder: founders < FOUNDER_LIMIT, createdAt: now(), subscriptions: [], emailVerified: !ENV.RESEND_API_KEY, verifyToken: vtok, verifyUntil: now() + 48 * 3600e3 };
     saveUsers();
     const tok = makeToken(); tokens[tok] = { uid: id, created: now() }; saveTokens();
     setCookie(req, res, tok);
@@ -465,9 +512,11 @@ const api = {
   },
   "GET /api/verify": (req, res, b, u, q) => {
     const t = q.get("t");
-    const id = Object.keys(users).find(k => users[k].verifyToken === t);
+    const id = t && Object.keys(users).find(k => users[k].verifyToken === t);
     if (!id) return send(res, 404, { error: "Enlace no válido o ya usado" });
-    users[id].emailVerified = true; delete users[id].verifyToken; saveUsers();
+    /* caducidad 48 h; tokens emitidos antes de la v297 no llevan verifyUntil y se aceptan una vez */
+    if (users[id].verifyUntil && users[id].verifyUntil < now()) return send(res, 410, { error: "Enlace caducado: registra la cuenta de nuevo o pide ayuda al equipo" });
+    users[id].emailVerified = true; delete users[id].verifyToken; delete users[id].verifyUntil; saveUsers();
     res.writeHead(302, { Location: "/app.html#/cuenta" }); res.end();
   },
   "POST /api/login": (req, res, b, u, q, ip) => {
@@ -476,7 +525,9 @@ const api = {
     const lk = locked(email);
     if (lk) return send(res, 429, { error: "Demasiados intentos. Espera " + Math.ceil((lk.until - now()) / 60000) + " min" });
     const id = Object.keys(users).find(k => users[k].email === email);
-    if (!id || !safeEq(users[id].passHash, hashPass(pass, users[id].salt))) { registerFail(email); audit("login_fail", ip, null, email); return send(res, 401, { error: "Email o contraseña incorrectos" }); }
+    /* scrypt también si el email no existe: que el tiempo no revele cuentas */
+    const hash = hashPass(pass, id ? users[id].salt : "00000000000000000000000000000000");
+    if (!id || !safeEq(users[id].passHash, hash)) { registerFail(email); audit("login_fail", ip, null, email); return send(res, 401, { error: "Email o contraseña incorrectos" }); }
     const tok = makeToken(); tokens[tok] = { uid: id, created: now() }; saveTokens();
     setCookie(req, res, tok); audit("login", ip, id);
     send(res, 200, { ok: true, user: publicUser(users[id]) });
@@ -585,8 +636,8 @@ const api = {
       try {
         const ctx = fuentes.map(f => "- [" + f.id + "] " + f.t + ". Pregunta: " + f.q + " Respuesta correcta: " + f.a + ". Justificación: " + f.x).join("\n") || "(sin coincidencias del banco)";
         const sys = "Eres el Sargento MICABO, instructor de una academia gratis para el ascenso a Cabo del Ejército de Tierra español. Responde SOLO con el MATERIAL aportado; nunca inventes normas, artículos ni datos. Español de España, trato de tú, claro y cercano, máximo 130 palabras. Si la respuesta no está en el material, dilo con honestidad y sugiere escribir «hablar con vosotros» para contactar al equipo. Cuando el material cite norma y artículo, menciónalos." + (uname ? " El alumno se llama " + uname + "; trátalo por su nombre con naturalidad." : "");
-        const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + (process.env.GEMINI_MODEL || "gemini-2.5-flash") + ":generateContent?key=" + GKEY, {
-          method: "POST", headers: { "Content-Type": "application/json" },
+        const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + (process.env.GEMINI_MODEL || "gemini-2.5-flash") + ":generateContent", {
+          method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": GKEY },
           body: JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents: [{ role: "user", parts: [{ text: "MATERIAL:\n" + ctx + "\n\nPREGUNTA DEL ALUMNO: " + msg }] }], generationConfig: { temperature: 0.3, maxOutputTokens: 400 } })
         });
         if (r.ok) {
@@ -608,7 +659,7 @@ const api = {
   "POST /api/logout": (req, res) => {
     const m = /(?:^|;\s*)galon_token=([a-f0-9]+)/.exec(req.headers.cookie || "");
     if (m) { delete tokens[m[1]]; saveTokens(); }
-    res.setHeader("Set-Cookie", "galon_token=; Path=/; HttpOnly; Max-Age=0");
+    res.setHeader("Set-Cookie", "galon_token=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0" + (isHttps(req) ? "; Secure" : ""));
     send(res, 200, { ok: true });
   },
   "POST /api/reset-request": (req, res, b) => {
@@ -628,7 +679,10 @@ const api = {
     if (!id || users[id].resetUntil < now()) return send(res, 400, { error: "Enlace caducado" });
     users[id].salt = crypto.randomBytes(16).toString("hex");
     users[id].passHash = hashPass(pass, users[id].salt);
-    delete users[id].resetToken; saveUsers();
+    delete users[id].resetToken; delete users[id].resetUntil; saveUsers();
+    /* al cambiar la contraseña se cierran todas las sesiones abiertas */
+    for (const k of Object.keys(tokens)) if (tokens[k].uid === id) delete tokens[k];
+    saveTokens();
     send(res, 200, { ok: true });
   },
   "GET /api/me": (req, res, b, u) => send(res, 200, { user: publicUser(u) }),
@@ -748,7 +802,7 @@ const api = {
     try {
       const p = new URLSearchParams(raw || "");
       const d = JSON.parse(p.get("data") || "{}");
-      if (!process.env.KOFI_VERIFICATION_TOKEN || d.verification_token !== process.env.KOFI_VERIFICATION_TOKEN) return send(res, 200, { ok: true, ignored: "token" });
+      if (!process.env.KOFI_VERIFICATION_TOKEN || !safeEq(d.verification_token || "", process.env.KOFI_VERIFICATION_TOKEN)) return send(res, 200, { ok: true, ignored: "token" });
       if ((d.type === "Donation" || d.type === "Subscription") && d.email) {
         const SUP = jread(path.join(DATA, "supporters.json"), {});
         SUP[String(d.email).trim().toLowerCase()] = { d: now(), n: d.amount || null };
@@ -770,15 +824,39 @@ const api = {
   /* RGPD: portabilidad y supresión */
   "GET /api/privacy/export": (req, res, b, u) => {
     audit("rgpd_export", req.socket.remoteAddress, u.id);
-    send(res, 200, { usuario: publicUser(u), suscripciones: u.subscriptions, progreso: jread(path.join(DATA, "progress", u.id + ".json"), null), pagos: payments.filter(p => p.uid === u.id) });
+    send(res, 200, { usuario: publicUser(u), suscripciones: u.subscriptions, progreso: jread(path.join(DATA, "progress", u.id + ".json"), null), pagos: payments.filter(p => p.uid === u.id).map(p => ({ id: p.id, plan: p.plan, cycle: p.cycle, amount: p.amount, last4: p.last4, status: p.status, provider: p.provider, created: p.created })) });
   },
   "POST /api/privacy/delete": (req, res, b, u, q, ip) => {
-    audit("rgpd_delete", ip, u.id);
-    delete users[u.id];
-    jsave(path.join(DATA, "progress", u.id + ".anon.json"), { anonimizado: true, t: now() });
-    try { fs.unlinkSync(path.join(DATA, "progress", u.id + ".json")); } catch (e) {}
-    saveUsers();
-    res.setHeader("Set-Cookie", "galon_token=; Path=/; HttpOnly; Max-Age=0");
+    const id = u.id, email = String(u.email || "").toLowerCase(), nombre = normName(u.name);
+    delete users[id]; saveUsers();
+    for (const k of Object.keys(tokens)) if (tokens[k].uid === id) delete tokens[k];
+    saveTokens();
+    payments = payments.filter(p => p.uid !== id); savePayments();
+    for (const k of Object.keys(checkouts)) if (checkouts[k].uid === id) delete checkouts[k];
+    saveCheckouts();
+    try {
+      const SUP = jread(path.join(DATA, "supporters.json"), {});
+      if (SUP[email]) { delete SUP[email]; jsave(path.join(DATA, "supporters.json"), SUP); SUPPORTERS = new Set(Object.keys(SUP)); }
+    } catch (e) {}
+    /* duelos/triviales se identifican por nombre: se anonimiza para no borrar
+       partidas de otra persona con el mismo nombre ni romper la del rival */
+    for (const d of Object.values(duelos)) {
+      if (normName(d.de) === nombre) d.de = "Usuario eliminado";
+      if (normName(d.para) === nombre) d.para = "Usuario eliminado";
+      if (normName(d.ganador) === nombre) d.ganador = "Usuario eliminado";
+    }
+    saveDuelos();
+    for (const t of Object.values(triviales)) {
+      if (normName(t.de) === nombre) t.de = "Usuario eliminado";
+      if (normName(t.para) === nombre) t.para = "Usuario eliminado";
+      if (t.res && t.res.de && normName(t.res.de.nombre) === nombre) t.res.de.nombre = "Usuario eliminado";
+      if (t.res && t.res.para && normName(t.res.para.nombre) === nombre) t.res.para.nombre = "Usuario eliminado";
+    }
+    saveTriviales();
+    try { fs.unlinkSync(path.join(DATA, "progress", id + ".json")); } catch (e) {}
+    try { fs.unlinkSync(path.join(DATA, "progress", id + ".anon.json")); } catch (e) {}
+    audit("rgpd_delete", ip, null);
+    res.setHeader("Set-Cookie", "galon_token=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0" + (isHttps(req) ? "; Secure" : ""));
     send(res, 200, { ok: true });
   },
 
@@ -926,8 +1004,14 @@ const api = {
     if (!t) return send(res, 404, { error: "Partida no encontrada" });
     send(res, 200, trivialVista(t, quien));
   },
+  "POST /api/admin/login": (req, res, b, u, q, ip) => {
+    if (!rateLimit(req, "admin-login", 10, 10 * 60e3)) return send(res, 429, { error: "Demasiados intentos" });
+    if (!ENV.ADMIN_TOKEN || !safeEq(String(b.token || ""), ENV.ADMIN_TOKEN)) { audit("admin_login_fail", ip, null); return send(res, 403, { error: "No autorizado" }); }
+    setAdminCookie(req, res); audit("admin_login", ip, null);
+    send(res, 200, { ok: true });
+  },
   "GET /api/admin/stats": (req, res, b, u, q) => {
-    if (!ENV.ADMIN_TOKEN || !safeEq(q.get("t"), ENV.ADMIN_TOKEN)) return send(res, 403, { error: "No autorizado" });
+    if (!adminOk(req)) return send(res, 403, { error: "No autorizado" });
     const us = Object.values(users);
     const act = us.filter(x => activeSub(x)).length;
     const revenue = payments.reduce((s, p) => s + (p.amount || 0), 0);
@@ -947,23 +1031,55 @@ function recordPayment(uidv, email, plan, cycle, amount, last4, provider) {
 
 /* ---------- estáticos: gzip, ETag, caché, protección ---------- */
 const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".ico": "image/x-icon", ".md": "text/plain; charset=utf-8", ".webmanifest": "application/manifest+json", ".sql": "text/plain; charset=utf-8", ".pdf": "application/pdf", ".txt": "text/plain; charset=utf-8" };
+/* Lista blanca de estáticos públicos (v297): todo lo demás responde 404,
+   incluidos data/, .env*, tools/, sql/, marketing/ y cualquier .md interno. */
+const PUBLIC_ROOT = new Set(["/index.html", "/app.html", "/checkout.html", "/reset.html", "/revisar.html", "/temario-cabo-completo.html", "/manifest.json", "/sw.js", "/icon.png", "/icon.svg", "/favicon.ico", "/robots.txt", "/sitemap.txt", "/sitemap.xml", "/version.json"]);
+const PUBLIC_DIRS = [
+  [/^\/css\//, new Set([".css"])],
+  [/^\/js\//, new Set([".js"])],
+  [/^\/img\//, new Set([".png", ".jpg", ".jpeg", ".webp", ".svg", ".ico", ".gif"])],
+  [/^\/legal\//, new Set([".html"])],
+  [/^\/pdf\//, new Set([".pdf", ".txt"])]
+];
+function esPublico(p) {
+  if (PUBLIC_ROOT.has(p)) return true;
+  const ext = path.posix.extname(p).toLowerCase();
+  return PUBLIC_DIRS.some(([re, exts]) => re.test(p) && exts.has(ext));
+}
+const ADMIN_LOGIN_HTML = "<!DOCTYPE html><html lang=\"es\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>MICABO · Panel interno</title><style>body{font-family:system-ui;background:#0f2c1b;color:#e9e6d8;display:grid;place-items:center;min-height:100vh;margin:0}form{background:#143d26;border:1px solid #2e7d4f;border-radius:14px;padding:22px;width:min(92vw,360px)}h1{font-size:18px;margin:0 0 12px}input{width:100%;box-sizing:border-box;padding:11px;border-radius:9px;border:1px solid #2e7d4f;background:#0f2c1b;color:#e9e6d8;margin-bottom:12px}button{width:100%;padding:11px;border:0;border-radius:9px;background:#c9971f;color:#143d26;font-weight:800;cursor:pointer}p{color:#f0b4ae;min-height:1.2em;font-size:14px}</style></head><body><form id=f><h1>🛡️ Panel interno MICABO</h1><input id=t type=password autocomplete=current-password placeholder=\"Token de administración\" required><button>Entrar</button><p id=e></p></form><script>document.getElementById('f').addEventListener('submit',async ev=>{ev.preventDefault();const r=await fetch('/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:document.getElementById('t').value})});if(r.ok)location.replace('/revisar.html');else document.getElementById('e').textContent='Token no válido o demasiados intentos.';});</script></body></html>";
 function serveStatic(req, res, pathname, search) {
-  let p = decodeURIComponent(pathname);
+  let p;
+  try { p = decodeURIComponent(pathname); } catch (e) { res.writeHead(400); return res.end("400"); }
   if (p === "/" || p === "") p = "/index.html";
-  /* panel interno protegido en producción */
-  if (p === "/revisar.html" && ENV.ADMIN_TOKEN && !safeEq(search.get("t"), ENV.ADMIN_TOKEN)) {
-    res.writeHead(403, { "Content-Type": "text/plain; charset=utf-8" });
-    return res.end("403 — Panel interno. Accede con /revisar.html?t=TU_ADMIN_TOKEN");
+  p = path.posix.normalize(p);
+  if (!p.startsWith("/")) p = "/" + p;
+  const noEncontrado = () => { res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" }); res.end("404 — no encontrado"); };
+  /* panel interno: sin ADMIN_TOKEN no existe; con token, cookie de sesión admin.
+     Compatibilidad: el antiguo enlace ?t= correcto entra una vez, deja la
+     cookie y redirige a la URL limpia (el token deja de viajar en la URL). */
+  if (p === "/revisar.html") {
+    if (!ENV.ADMIN_TOKEN) return noEncontrado();
+    if (!adminOk(req)) {
+      if (search.get("t") && safeEq(search.get("t"), ENV.ADMIN_TOKEN)) {
+        setAdminCookie(req, res);
+        res.writeHead(302, { Location: "/revisar.html", "Cache-Control": "no-store" });
+        return res.end();
+      }
+      res.writeHead(401, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
+      return res.end(ADMIN_LOGIN_HTML);
+    }
+  } else if (!esPublico(p)) {
+    return noEncontrado();
   }
   const file = path.normalize(path.join(ROOT, p));
-  if (!file.startsWith(ROOT)) { res.writeHead(403); return res.end("Prohibido"); }
+  if (file !== ROOT && !file.startsWith(ROOT + path.sep)) return noEncontrado();
   fs.readFile(file, (err, buf) => {
-    if (err) { res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" }); return res.end("404 — no encontrado"); }
+    if (err) return noEncontrado();
     const etag = '"' + crypto.createHash("sha1").update(buf).digest("hex").slice(0, 20) + '"';
     if (req.headers["if-none-match"] === etag) { res.writeHead(304); return res.end(); }
     const base = path.basename(file);
     const sinCache = path.extname(file) === ".html" || base === "sw.js" || base === "manifest.json"; /* sw.js SIEMPRE revalidado: sin él, los navegadores tardan 1h en ver versiones nuevas */
-    const headers = { "Content-Type": MIME[path.extname(file).toLowerCase()] || "application/octet-stream", "Cache-Control": sinCache ? "no-cache" : "public, max-age=3600", ETag: etag, "X-Content-Type-Options": "nosniff" };
+    const headers = { "Content-Type": MIME[path.extname(file).toLowerCase()] || "application/octet-stream", "Cache-Control": p === "/revisar.html" ? "no-store" : sinCache ? "no-cache" : "public, max-age=3600", ETag: etag, "X-Content-Type-Options": "nosniff" };
     if ((req.headers["accept-encoding"] || "").includes("gzip") && buf.length > 1200 && /text|json|javascript/.test(headers["Content-Type"])) {
       buf = zlib.gzipSync(buf);
       headers["Content-Encoding"] = "gzip";
@@ -975,19 +1091,21 @@ function serveStatic(req, res, pathname, search) {
 }
 
 /* ---------- servidor ---------- */
-const SEC = { "X-Content-Type-Options": "nosniff", "X-Frame-Options": "SAMEORIGIN", "Referrer-Policy": "strict-origin-when-cross-origin", "Permissions-Policy": "geolocation=(), microphone=(), camera=()" };
+const CSP = "default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; img-src 'self' data: blob: https://www.gstatic.com https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://accounts.google.com; frame-src https://accounts.google.com; frame-ancestors 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'";
+const SEC = { "X-Content-Type-Options": "nosniff", "X-Frame-Options": "SAMEORIGIN", "Referrer-Policy": "strict-origin-when-cross-origin", "Permissions-Policy": "geolocation=(), microphone=(), camera=()", "Content-Security-Policy": CSP };
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, "http://" + (req.headers.host || "localhost"));
   const pathname = url.pathname;
   if (!pathname.startsWith("/api/")) {
     Object.entries(SEC).forEach(([k, v]) => res.setHeader(k, v));
+    if (isHttps(req)) res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
     return serveStatic(req, res, pathname, url.searchParams);
   }
   let raw = "", over = false;
   req.on("data", c => { raw += c; if (raw.length > 1e6) { over = true; req.destroy(); } });
   req.on("end", async () => {
     if (over) return;
-    const ip = (req.headers["x-forwarded-for"] || req.socket.remoteAddress || "?").split(",")[0].trim();
+    const ip = clientIp(req);
     if (!rateLimit(req, "api", 300, 60e3)) return send(res, 429, { error: "Demasiadas peticiones" });
     if (!rateLimit(req, pathname, 30, 60e3)) return send(res, 429, { error: "Demasiadas peticiones a este endpoint" });
     let body = {};
@@ -997,7 +1115,7 @@ const server = http.createServer((req, res) => {
     if (!handler) return send(res, 404, { error: "Endpoint no encontrado: " + req.method + " " + pathname });
     if (req.method === "POST" && !/webhooks|verify/.test(pathname) && !sameOrigin(req)) return send(res, 403, { error: "Origen no permitido" });
     const WEBHOOKS = ["POST /api/webhooks/stripe", "POST /api/webhooks/redsys", "POST /api/webhooks/kofi"];
-    const PUBLIC = ["GET /api/health", "GET /api/config", "POST /api/register", "POST /api/login", "POST /api/logout", "POST /api/reset-request", "POST /api/reset-confirm", "GET /api/verify", "GET /api/ranking", "POST /api/beat", "POST /api/google", "POST /api/chat", "GET /api/online", "GET /api/apoyos", "GET /api/checkout/sid", "GET /api/admin/stats", "POST /api/duelo/crear", "GET /api/duelo/mis", "POST /api/duelo/resultado", "GET /api/duelo/recientes", "POST /api/duelo/unir", "POST /api/duelo/azar", "POST /api/trivial/crear", "POST /api/trivial/unir", "POST /api/trivial/estado", "GET /api/trivial/ver"].concat(WEBHOOKS);
+    const PUBLIC = ["GET /api/health", "GET /api/config", "POST /api/register", "POST /api/login", "POST /api/logout", "POST /api/reset-request", "POST /api/reset-confirm", "GET /api/verify", "GET /api/ranking", "POST /api/beat", "POST /api/google", "POST /api/chat", "GET /api/online", "GET /api/apoyos", "GET /api/checkout/sid", "GET /api/admin/stats", "POST /api/admin/login", "POST /api/duelo/crear", "GET /api/duelo/mis", "POST /api/duelo/resultado", "GET /api/duelo/recientes", "POST /api/duelo/unir", "POST /api/duelo/azar", "POST /api/trivial/crear", "POST /api/trivial/unir", "POST /api/trivial/estado", "GET /api/trivial/ver"].concat(WEBHOOKS);
     const u = userFromReq(req);
     if (!PUBLIC.includes(req.method + " " + pathname) && !u) return send(res, 401, { error: "Sesión no iniciada" });
     try { await handler(req, res, body, u, url.searchParams, ip, raw); }
