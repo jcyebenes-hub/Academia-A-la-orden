@@ -1,3 +1,22 @@
+## 🧪 v316 — TEST POR BLOQUES: LIDERAZGO/LOGÍSTICA, RROO/CPM, DISCIPLINARIO/SITUACIONES Y DOCTRINA/FÍSICAS (21-dic-2026)
+
+Producción continua. Lote agrupado sobre la v315.
+
+- **Cabo Liderazgo** y **Logística** +6/+6 (`bank204`, cll001-012).
+- **Cabo 1º Reales Ordenanzas** y **Código Penal Militar** +6/+6 (`bank205`).
+- **Permanencia Régimen Disciplinario** y **Situaciones** +6/+6 (`bank206`).
+- **Permanencia Doctrina** y **Físicas** +6/+6 (`bank207`, pdf001-012).
+- `tema-tags.js` regenerado.
+
+**Contraste** — Literales por grep en `teoria-cabo.js` y textos oficiales;
+id → artículo → literal en cada banco.
+
+**Inventario tras el lote**: 3.341 preguntas (Cabo 1.552, Cabo 1º 795, Permanencia 994).
+
+**Comprobación**: `npm run check` en verde (ver PR).
+
+---
+
 ## 🧪 v315 — TEST POR BLOQUES: TRANSMISIONES/CARRERA, ORGANIZACIÓN/EXAMEN, OTAN/MISIONES Y CONSTITUCIÓN/DISCIPLINARIO (21-dic-2026)
 
 Producción continua. Lote agrupado sobre la v314.
