@@ -1,3 +1,16 @@
+## 🖥️ v308 — DESARROLLO WEB: PAYPAL COMO VÍA DE DONACIÓN (21-dic-2026)
+
+Orden del dueño (21-dic-2026): «Pon PayPal, es mi cuenta de Gmail».
+
+- **PayPal añadido** junto a Ko-fi y Bizum: botón «Apoyar con PayPal» en la
+  tarjeta del café y URL en `js/donation.js`. Enlace verificado antes de
+  publicar: página de donación válida a la cuenta del dueño, con opción
+  «Una vez» o «Una vez al mes» y pago con PayPal o tarjeta.
+- Portada: «+40 clases del tutor» (hoy 45 entre los tres cursos).
+- Versión v308 (APPV/caché/CSS v123/`clases-tutor.js?v=308`).
+
+---
+
 ## 🎓 v307 — CLASES DEL TUTOR, LOTE 4: CABO 1º Y PERMANENCIA (21-dic-2026)
 
 12 clases nuevas adaptadas desde la norma oficial ya verificada en la

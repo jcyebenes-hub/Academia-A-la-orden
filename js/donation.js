@@ -8,7 +8,7 @@
 window.GALON_DONATE = {
   enabled: true,
   kofi: "https://ko-fi.com/academiamicabo",   /* cuenta del proyecto (botón ☕ junto al Copiar Bizum) */
-  paypal: "",
+  paypal: "https://www.paypal.com/donate/?business=jcyebenes@gmail.com&currency_code=EUR", /* cuenta del dueño (Gmail), verificada 21-dic-2026: página de donación válida, una vez o mensual */
   liberapay: "",
   bizumRaw: "674381616",                      /* SOLO para el botón copiar — prohibido pintarlo en UI */
   bizumNum: "",                               /* oculto a petición del titular (v115) — no rellenar sin avisar */
