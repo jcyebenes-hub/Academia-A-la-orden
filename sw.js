@@ -58,16 +58,11 @@ self.addEventListener("fetch", e => {
     return;
   }
 
-  /* Resto: caché primero pero SIEMPRE refrescando en segundo plano
-     (v319: con tantas versiones al día, la caché pura mezclaba HTML nuevo
-     con JS/CSS viejos y la app salía en blanco o «antigua»). */
+  /* Resto: caché primero y, si no está, red (y se guarda para la próxima) */
   e.respondWith(
-    caches.match(req, { ignoreSearch: true }).then(hit => {
-      const red = fetch(req).then(res => {
-        if (res.ok) { const copia = res.clone(); caches.open(CACHE).then(c => c.put(req, copia)); }
-        return res;
-      });
-      return hit || red.catch(() => caches.match("app.html"));
-    })
+    caches.match(req, { ignoreSearch: true }).then(hit => hit || fetch(req).then(res => {
+      if (res.ok) { const copia = res.clone(); caches.open(CACHE).then(c => c.put(req, copia)); }
+      return res;
+    }).catch(() => caches.match("app.html")))
   );
 });

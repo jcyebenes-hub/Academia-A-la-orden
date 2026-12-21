@@ -241,10 +241,10 @@
     <h1>Toda tu carrera de tropa, <span class="gold">en una sola app</span></h1>
     <p class="lead">Tests por tema, simulacros idénticos al examen oficial, modo 100% offline para el cuartel y estadísticas que te dicen exactamente dónde fallas. Sin matrícula. Sin permanencia. Pruébalo gratis.</p>
     <div class="hero-cta">
-      <a class="btn btn-gold" href="app.html#/home">🎖️ Empezar gratis</a>
+      <a class="btn btn-gold" href="app.html#/cuenta">🎖️ Empezar gratis</a>
       <a class="btn btn-light" href="#cursos">Ver los 3 cursos</a>
     </div>
-    <div class="hero-proof"><span>✅ <b>+2.600 preguntas</b></span><span>✅ <b>+40 clases del tutor</b></span><span>✅ <b>Penalización oficial</b></span><span>✅ <b>Sin tarjeta</b></span></div>
+    <div class="hero-proof"><span>✅ <b>+2.600 preguntas</b></span><span>✅ <b>+20 clases del tutor</b></span><span>✅ <b>Penalización oficial</b></span><span>✅ <b>Sin tarjeta</b></span></div>
   </div>
   <div class="phone"><div class="phone-screen">
     <div class="ph-head"><span>MICABO · Simulacro Cabo</span><span>⏱ 42:10</span></div>
@@ -305,22 +305,22 @@
 </div></section>
 
 <section class="block alt" id="cursos"><div class="wrap center">
-  <span class="badge">Gratis para siempre · Sin tarjeta · Tu expediente continuo</span>
+  <span class="badge">Un solo login · Un solo pago · Tu expediente continuo</span>
   <h2 class="sec">Los 3 cursos</h2>
   <p class="sub">Del primer galón a la plaza fija, sin cambiar de academia.</p>
   <div class="grid3" style="text-align:left">
     <div class="card course-card"><div class="top"><span class="badge badge-green">CABO ET</span><span class="small muted">50+5 · 70′</span></div>
       <h3>Ascenso a Cabo</h3>
       <ul><li>Formación general militar y táctica</li><li>Penalización real −0,05</li><li>Calculadora de baremo NCO</li><li>Sesiones de 15 min para guardias</li></ul>
-      <a class="btn btn-green btn-block" href="app.html?curso=cabo#/entrenar">Abrir el curso</a></div>
+      <a class="btn btn-green btn-block" href="app.html#/entrenar">Abrir el curso</a></div>
     <div class="card course-card"><div class="top"><span class="badge badge-gold">CABO 1º ET</span><span class="small muted">Opos. + distancia</span></div>
       <h3>Ascenso a Cabo 1º</h3>
       <ul><li>Oposición + fase a distancia incluida</li><li>Mando, logística y documentación</li><li>Evaluación entre iguales e inglés</li><li>Orientado al puesto de promoción</li></ul>
-      <a class="btn btn-green btn-block" href="app.html?curso=cabo1#/entrenar">Abrir el curso</a></div>
+      <a class="btn btn-green btn-block" href="app.html#/entrenar">Abrir el curso</a></div>
     <div class="card course-card"><div class="top"><span class="badge badge-red">PERMANENCIA FAS</span><span class="small muted">100 · 120′</span></div>
       <h3>Tropa Permanente</h3>
       <ul><li>Organización, jurídico-social y seguridad</li><li>Exámenes oficiales históricos</li><li>Guía de físicas con baremos</li><li>Checklist de concurso (méritos)</li></ul>
-      <a class="btn btn-green btn-block" href="app.html?curso=perm#/entrenar">Abrir el curso</a></div>
+      <a class="btn btn-green btn-block" href="app.html#/entrenar">Abrir el curso</a></div>
   </div>
 </div></section>
 
@@ -376,7 +376,7 @@
   <div class="cta-final">
     <h2>Tu próximo galón empieza hoy 🎖️</h2>
     <p style="color:#d8d2bd">Entra, haz tu primer test en 2 minutos y comprueba tu nivel real.</p>
-    <a class="btn btn-gold" href="app.html#/home" style="margin-top:10px">Entrar gratis</a>
+    <a class="btn btn-gold" href="app.html#/cuenta" style="margin-top:10px">Entrar gratis</a>
     <p class="small" style="color:#9db0a1;margin-top:12px">Sin registro · Sin tarjeta · Tarda 2 minutos</p>
   </div>
 </div></section>
@@ -429,7 +429,7 @@ document.getElementById("year").textContent = new Date().getFullYear();
   ["donateBtn1","donateBtn2"].forEach(function(id){
     var a = document.getElementById(id);
     if (a && url !== "#") a.href = url;
-    else if (a) { a.removeAttribute("target"); a.href = "app.html#/apoya"; }
+    else if (a) { a.removeAttribute("target"); a.href = "app.html#/mas"; }
   });
   var cost = D.monthlyCost || 6, raised = D.raised || 0;
   var r = document.getElementById("raisedTxt"), c = document.getElementById("costTxt"), b = document.getElementById("donBar");

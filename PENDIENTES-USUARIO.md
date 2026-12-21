@@ -1,18 +1,19 @@
-## 🖥️ v319 — DESARROLLO WEB: ARREGLO URGENTE + CAPA MODERNA (21-dic-2026)
+## 🧪 v319 — TEST POR BLOQUES: SEGURIDAD/DERECHOS, TOPOGRAFÍA/GEOGRAFÍA, IGUALDAD/FAS Y DEFENSA/OTAN (21-dic-2026)
 
-- Diagnóstico (Juan: «no pincho y no funciona, parece súper antigua»): la app
-  salía en blanco o mezclando versiones — el service worker servía JS/CSS
-  viejos con HTML nuevo (caché pura) y ~230 scripts síncronos bloqueaban los
-  toques en el móvil. Arreglo: caché con refresco en segundo plano,
-  scripts con `defer` y pantalla de carga con logo en vez de blanco.
-- Botones que llevaban a otro sitio: cada «Abrir el curso» abre ahora SU
-  curso (`?curso=cabo/cabo1/perm`); «Empezar gratis» entra en la app sin
-  muro de login; donaciones caen en `#/apoya`, no al fondo de Más.
-  Fuera el falso «Un solo pago»; hero «+40 clases del tutor».
-- Capa visual moderna sobre la paleta MICABO: hero con degradados, botones
-  táctiles de 52px, tarjetas redondeadas con sombra, cursos con franja de
-  color, barra inferior con desenfoque y activo dorado.
-- Versión v319 (APPV/caché/CSS v134).
+Producción continua. Lote agrupado sobre la v318.
+
+- **Cabo Seguridad en las FAS** y **Derechos y deberes** +6/+6 (`bank216`, cse001-012).
+- **Cabo 1º Topografía** y **Geografía** +6/+6 (`bank217`, ctg013-024).
+- **Permanencia Igualdad** y **FAS** +6/+6 (`bank218`, pif001-012).
+- **Permanencia Defensa Nacional** y **OTAN** +6/+6 (`bank219`, pdo001-012).
+- `tema-tags.js` regenerado.
+
+**Contraste** — Literales por grep en `teoria-cabo.js` y textos oficiales;
+id → artículo → literal en cada banco.
+
+**Inventario tras el lote**: 3.485 preguntas (Cabo 1.588, Cabo 1º 831, Permanencia 1.066).
+
+**Comprobación**: `npm run check` en verde (ver PR).
 
 ---
 
