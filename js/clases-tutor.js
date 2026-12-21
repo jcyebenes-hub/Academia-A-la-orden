@@ -41,6 +41,7 @@ window.CLASES_TUTOR = {
 
 "cabo:1.1:3": {
   titulo: "La disciplina y el cumplimiento de órdenes",
+  video: "https://youtu.be/QKKSg0EDDck",
   minutos: 8, peso: "Normativa: 20 de 50 en el reparto I/25 registrado en MICABO",
   gancho: "La disciplina no es «obedecer y callar»: la Ordenanza la define como adhesión racional. Ese adjetivo, racional, es pregunta de examen disfrazada.",
   esquema: [
