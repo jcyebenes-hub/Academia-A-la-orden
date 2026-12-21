@@ -1,3 +1,22 @@
+## 🧪 v317 — TEST POR BLOQUES: DEFENSA/ENSEÑANZA, ADMINISTRACIÓN/CONSTITUCIÓN, CARRERA/ORGANIZACIÓN E INICIATIVAS/MINISDEF (21-dic-2026)
+
+Producción continua. Lote agrupado sobre la v316.
+
+- **Cabo Organización de la Defensa** y **Enseñanza militar** +6/+6 (`bank208`).
+- **Cabo 1º Administración** y **Constitución** +6/+6 (`bank209`, cac001-012).
+- **Permanencia Carrera militar** y **Organización del ET** +6/+6 (`bank210`).
+- **Permanencia Iniciativas** y **MINISDEF** +6/+6 (`bank211`, pim013-024).
+- `tema-tags.js` regenerado.
+
+**Contraste** — Literales por grep en `teoria-cabo.js` y textos oficiales;
+id → artículo → literal en cada banco.
+
+**Inventario tras el lote**: 3.389 preguntas (Cabo 1.564, Cabo 1º 807, Permanencia 1.018).
+
+**Comprobación**: `npm run check` en verde (ver PR).
+
+---
+
 ## 🧪 v316 — TEST POR BLOQUES: LIDERAZGO/LOGÍSTICA, RROO/CPM, DISCIPLINARIO/SITUACIONES Y DOCTRINA/FÍSICAS (21-dic-2026)
 
 Producción continua. Lote agrupado sobre la v315.
