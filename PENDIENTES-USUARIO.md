@@ -1,3 +1,26 @@
+## 🖥️ v294 — DESARROLLO WEB: RECLAMOS DE LA PORTADA AL DÍA (21-dic-2026)
+
+Lote 1 del agente «Desarrollo web», publicado sin revisión previa por autorización
+del dueño (2026-12-21), con registro para auditoría a posteriori.
+
+La portada anunciaba «Convocatoria Permanente 2026 ABIERTA» (plazo de junio,
+cerrado el 7-jul-2026 según `js/convocatorias.js`) y «+1.550 preguntas», cuando
+la cifra pública verificada hoy es «+2.600 preguntas» (2.736 utilizables). La
+barra superior pasa a un reclamo demostrable y sin caducidad (academia gratuita
+para Cabo, Cabo 1º y Permanencia, +2.600 preguntas, sin tarjeta) para no pisar
+los estados oficiales que mantiene el agente de Convocatorias; el contador del
+hero y la descripción Open Graph suben a 2.600.
+
+**Ficheros**: `index.html` (barra, hero, OG, CSS v109), `app.html` (CSS v109),
+`js/app.js` (APPV 294), `sw.js` (caché v294), este registro. Sin tocar
+backend, legal, donaciones, marketing ni secretos.
+
+**Comprobación**: verificación estática del lote (versiones coherentes
+APPV/caché/CSS, diff acotado a las líneas citadas, sin restos de «ABIERTA» ni
+de «1.550» en la portada) y verificación en producción tras la mezcla.
+
+---
+
 ## 🧪 v293 — TEST POR BLOQUES: LOTE AGRUPADO PERM + CABO (21-dic-2026)
 
 Lote agrupado del agente «Temario y test por bloques» (ver v289), publicado en una
