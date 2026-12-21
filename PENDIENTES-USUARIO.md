@@ -1,3 +1,17 @@
+## 🎓 v300 — CLASES DEL TUTOR, LOTE 2 CABO (21-dic-2026)
+
+Orden del dueño (14:29): generar todas las clases posibles, página a tope.
+12 clases nuevas de Cabo en `js/clases-tutor.js` (ya 22 de 33 temas con
+clase): Del Militar, acción del Mando y Operaciones (Reales Ordenanzas);
+disposiciones generales, derechos profesionales y Observatorio (LO
+9/2011); guardias (OM 50/2011); organización del ET y situaciones
+administrativas; MoM; orientación; y pistola HK USP. Literal oficial
+citado de la teoría CEFOT 1, verificado contra la fuente; mnemotecnia,
+trampa típica, recuperación activa y repaso espaciado. `npm run check` en
+verde antes de mezclar.
+
+---
+
 ## 🖥️ v299 — DESARROLLO WEB: LA PÁGINA AGUANTA CLASES Y VÍDEOS (21-dic-2026)
 
 Orden del dueño (21-dic-2026): «Que genere todas las clases y vídeos que
