@@ -1,3 +1,15 @@
+## 🖥️ v321 — DESARROLLO WEB: TEMARIO AMENO + VÍDEOS PROTAGONISTAS (21-dic-2026)
+
+- Referencia investigada (patrones, sin copiar): Geopol agrupa por áreas,
+  palabra clave por tema y acceso directo a la clase en vídeo de cada tema.
+- Temario: cada tema con clase muestra su mnemotecnia (🧠), minutos y
+  distintivo dorado «▶ Vídeo» si tiene vídeo; igual en el índice de clases.
+- Portada: nueva sección «Clases en vídeo» con las dos clases publicadas
+  y el canal @academiamicabo, tarjetas grandes con botón de play.
+- Versión v321 (APPV/caché/CSS v136). (v320 fue de Test por bloques.)
+
+---
+
 ## 🧪 v320 — TEST POR BLOQUES: SEGURIDAD/DERECHOS, TOPOGRAFÍA/GEOGRAFÍA, IGUALDAD/FAS Y DEFENSA/OTAN (21-dic-2026)
 
 Producción continua. Lote agrupado sobre la v319 de Desarrollo web.
