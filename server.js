@@ -132,14 +132,11 @@ const saveTokens = () => jsave(path.join(DATA, "tokens.json"), tokens);
 const savePayments = () => jsave(path.join(DATA, "payments.json"), payments);
 const saveCheckouts = () => jsave(path.join(DATA, "checkouts.json"), checkouts);
 
-const PLANS = {
-  pro: { id: "pro", label: "PRO · un curso", monthly: 14.99, single: 79 },
-  carrera: { id: "carrera", label: "CARRERA TOTAL · 3 cursos", monthly: 19.99, single: 149 }
-};
-const COUPONS = {
-  CABO10: { type: "pct", value: 10, label: "10% de descuento" },
-  FUNDADOR: { type: "freeMonth", label: "1er mes gratis (fundadores)", founderOnly: true }
-};
+/* Sin planes de pago (orden del dueño, 21-dic-2026): MICABO es gratis para
+   siempre y se sostiene con donaciones voluntarias. Los antiguos planes
+   PRO/CARRERA y cupones se retiraron; /api/checkout responde que no hay
+   nada que pagar. Quedan activateSub/activeSub solo por compatibilidad
+   con datos históricos y webhooks inertes sin sesiones nuevas. */
 const FOUNDER_LIMIT = 100;
 
 /* ---------- contraseñas, sesiones, seguridad ---------- */
@@ -157,8 +154,7 @@ function userFromReq(req) {
   return users[t.uid] || null;
 }
 function publicUser(u) {
-  const s = activeSub(u);
-  return { id: u.id, name: u.name, email: u.email, curso: ["cabo", "cabo1", "perm"].includes(u.curso) ? u.curso : "cabo", plan: s ? s.plan : "free", planLabel: s ? PLANS[s.plan].label : "RECLUTA · gratis", planEnds: s ? s.ends : null, founder: !!u.founder, supporter: isSupporter(u.email), emailVerified: !!u.emailVerified, createdAt: u.createdAt };
+  return { id: u.id, name: u.name, email: u.email, curso: ["cabo", "cabo1", "perm"].includes(u.curso) ? u.curso : "cabo", plan: "free", planLabel: "RECLUTA · gratis", planEnds: null, founder: !!u.founder, supporter: isSupporter(u.email), emailVerified: !!u.emailVerified, createdAt: u.createdAt };
 }
 function activeSub(u) {
   if (!u.subscriptions || !u.subscriptions.length) return null;
@@ -479,12 +475,8 @@ let GOOGLE_JWKS = null;
 const api = {
   "GET /api/health": (req, res) => send(res, 200, { ok: true, uptime: process.uptime(), users: Object.keys(users).length }),
   "GET /api/config": (req, res) => {
-    const founders = Object.keys(users).filter(k => users[k].founder).length;
-    const payMode = ENV.STRIPE_SECRET_KEY ? "stripe" : ENV.REDSYS_SECRET_KEY ? "redsys" : "sandbox";
     send(res, 200, {
-      plans: Object.values(PLANS).map(p => ({ id: p.id, label: p.label, monthly: p.monthly, single: p.single })),
-      coupons: Object.keys(COUPONS), founderSlotsLeft: Math.max(0, FOUNDER_LIMIT - founders),
-      payMode, contentStrict: ENV.CONTENT_STRICT, demoMode: payMode === "sandbox",
+      contentStrict: ENV.CONTENT_STRICT,
       gcid: process.env.GOOGLE_CLIENT_ID || "", /* Sign in with Google: aparece al definir GOOGLE_CLIENT_ID */
       wa: (process.env.WHATSAPP_NUMBER || "").replace(/[^0-9]/g, "") /* WhatsApp del proyecto para el chat */
     });
@@ -687,71 +679,11 @@ const api = {
   },
   "GET /api/me": (req, res, b, u) => send(res, 200, { user: publicUser(u) }),
 
-  "POST /api/checkout": async (req, res, b, u) => {
-    const plan = PLANS[b.plan]; if (!plan) return bad(res, "Plan no válido");
-    const cycle = b.cycle === "single" ? "single" : "monthly";
-    const coupon = b.coupon ? String(b.coupon).toUpperCase().trim() : null;
-    let amount = plan[cycle], note = null, freeMonth = false, couponId = null;
-    if (coupon) {
-      const c = COUPONS[coupon];
-      if (!c) return bad(res, "Cupón no válido");
-      if (c.founderOnly && !u.founder) return bad(res, "Ese cupón es solo para fundadores");
-      if (c.type === "pct") { amount = Math.round(amount * (100 - c.value)) / 100; couponId = ENV.STRIPE_COUPON || null; }
-      if (c.type === "freeMonth" && cycle === "monthly") { amount = 0; freeMonth = true; }
-      note = c.label;
-    }
-    const payMode = ENV.STRIPE_SECRET_KEY ? "stripe" : ENV.REDSYS_SECRET_KEY ? "redsys" : "sandbox";
-    /* ── STRIPE REAL ── */
-    if (payMode === "stripe") {
-      try {
-        const s = await stripeCreateCheckout(u, plan + ":" + cycle, couponId, amount);
-        audit("checkout_stripe", req.socket.remoteAddress, u.id, plan + ":" + cycle);
-        return send(res, 200, { ok: true, url: s.url, amount, note, payMode });
-      } catch (e) { return send(res, 502, { error: "Pasarela Stripe: " + e.message }); }
-    }
-    /* ── REDSYS REAL ── */
-    if (payMode === "redsys") {
-      const order = "GAL" + Date.now().toString().slice(-10);
-      const params = {
-        DS_MERCHANT_AMOUNT: String(Math.round(amount * 100)),
-        DS_MERCHANT_ORDER: order,
-        DS_MERCHANT_MERCHANTCODE: ENV.REDSYS_MERCHANT_CODE,
-        DS_MERCHANT_TERMINAL: ENV.REDSYS_TERMINAL,
-        DS_MERCHANT_CURRENCY: "978",
-        DS_MERCHANT_TRANSACTIONTYPE: "0",
-        DS_MERCHANT_URLOK: (ENV.PUBLIC_URL || "") + "/app.html#/cuenta?bienvenida=pro",
-        DS_MERCHANT_URLKO: (ENV.PUBLIC_URL || "") + "/index.html#precios",
-        DS_MERCHANT_MERCHANTDATA: u.id + "|" + plan + ":" + cycle
-      };
-      const b64 = Buffer.from(JSON.stringify(params)).toString("base64");
-      const sig = redsysSign(b64, order);
-      checkouts[order] = { sid: order, uid: u.id, plan: plan.id, cycle, coupon, amount, freeMonth, status: "open", provider: "redsys", created: now() };
-      saveCheckouts();
-      return send(res, 200, { ok: true, redsys: true, url: redsysUrl(), sigVersion: "HMAC-SHA256-V1.0", merchantCode: ENV.REDSYS_MERCHANT_CODE, terminal: ENV.REDSYS_TERMINAL, order, paramsB64: b64, signature: sig, amount, note, payMode });
-    }
-    /* ── MODO PRUEBAS (sin claves) ── */
-    const sid = crypto.randomBytes(12).toString("hex");
-    checkouts[sid] = { sid, uid: u.id, plan: plan.id, cycle, coupon, amount, freeMonth, status: "open", provider: "sandbox", created: now() };
-    saveCheckouts();
-    send(res, 200, { ok: true, url: "/checkout.html?s=" + sid, amount, note, payMode: "sandbox" });
-  },
-  "GET /api/checkout/sid": (req, res, b, u, q) => {
-    const s = checkouts[q.get("id")];
-    if (!s || s.status !== "open") return send(res, 404, { error: "Sesión no encontrada" });
-    send(res, 200, { plan: PLANS[s.plan].label, cycle: s.cycle, amount: s.amount, coupon: s.coupon, note: s.freeMonth ? "Primer mes gratis (fundador)" : null, provider: s.provider || "sandbox" });
-  },
-  "POST /api/checkout/confirm": (req, res, b, u) => {
-    const s = checkouts[String(b.id || "")];
-    if (!s || s.status !== "open") return send(res, 404, { error: "Sesión no encontrada" });
-    if (s.uid !== u.id) return send(res, 403, { error: "Sesión de otro usuario" });
-    if (s.provider && s.provider !== "sandbox") return bad(res, "Esta sesión se procesa en la pasarela bancaria");
-    const digits = String(b.card && b.card.number || "").replace(/[\s-]/g, "");
-    if (!/^\d{12,19}$/.test(digits)) return bad(res, "Número de tarjeta no válido (pruebas: 4242 4242 4242 4242)");
-    activateSub(u, s.plan, s.cycle, s.amount, digits.slice(-4));
-    s.status = "paid"; saveCheckouts();
-    audit("payment_sandbox", req.socket.remoteAddress, u.id, s.amount + "€");
-    send(res, 200, { ok: true, user: publicUser(u) });
-  },
+  /* Sin planes de pago: estas rutas quedan solo para responder claro a
+     clientes antiguos. Apoyar el proyecto = donación voluntaria (Ko-fi/Bizum). */
+  "POST /api/checkout": (req, res) => send(res, 410, { error: "MICABO es gratuito: no hay planes de pago ni nada que pagar. Si quieres apoyar, las donaciones son voluntarias." }),
+  "GET /api/checkout/sid": (req, res) => send(res, 410, { error: "MICABO es gratuito: no hay planes de pago ni nada que pagar." }),
+  "POST /api/checkout/confirm": (req, res) => send(res, 410, { error: "MICABO es gratuito: no hay planes de pago ni nada que pagar." }),
   /* Stripe webhook (pagos reales) */
   "POST /api/webhooks/stripe": (req, res, b, u, q, ip, raw) => {
     if (!stripeVerifyWebhook(raw, req.headers["stripe-signature"] || "")) return send(res, 400, { error: "Firma no válida" });
@@ -1015,7 +947,7 @@ const api = {
     const us = Object.values(users);
     const act = us.filter(x => activeSub(x)).length;
     const revenue = payments.reduce((s, p) => s + (p.amount || 0), 0);
-    const mrr = us.reduce((s, x) => { const a = activeSub(x); return a && a.cycle === "monthly" ? s + PLANS[a.plan].monthly : s; }, 0);
+    const mrr = 0; /* sin planes de pago desde v303 */
     send(res, 200, { users: us.length, founders: us.filter(x => x.founder).length, activeSubs: act, mrr, revenue, payments: payments.slice(-20).reverse() });
   }
 };

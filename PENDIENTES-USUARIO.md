@@ -1,3 +1,27 @@
+## 🖥️ v303 — DESARROLLO WEB: FUERA PLANES DE PAGO, DONACIONES AL FRENTE (21-dic-2026)
+
+Orden del dueño (21-dic-2026): quitar los planes de pago y promocionar las
+donaciones — primero mantener la web; en el futuro empleados, suministros,
+instalaciones y un local; el sobrante, a donaciones.
+
+- **Servidor sin planes**: fuera `PLANS`/`COUPONS`; `/api/config` ya no
+  anuncia planes, cupones, plazas de fundador ni modo de pago;
+  `POST /api/checkout`, `GET /api/checkout/sid` y `POST /api/checkout/confirm`
+  responden 410 «MICABO es gratuito: no hay planes de pago». `publicUser`
+  siempre plan gratuito. Quedan `activateSub`/`activeSub` y los webhooks solo
+  por compatibilidad con datos históricos, inertes sin sesiones nuevas
+  (retirada completa, si se quiere, con Ciberseguridad).
+- **Landing, bloque de donaciones veraz**: destino de las donaciones según la
+  visión del dueño; fuera PayPal (sin enlace real, quedan Ko-fi y Bizum);
+  costes reales (dominio+SIM ~40 €/año, servidor hoy 0 € en plan gratuito);
+  sobrante a donaciones; «nunca habrá planes de pago».
+- Versión v303 (APPV/caché/CSS v118/`clases-tutor.js?v=303`).
+
+**Comprobación**: verificación en producción tras la mezcla (`/api/config`
+sin planes, checkout 410, bloque de donaciones en portada).
+
+---
+
 ## 🖥️ v302 — DESARROLLO WEB: VÍDEO FINAL Y CIFRA DE CLASES (21-dic-2026)
 
 - La ficha de Reales Ordenanzas incrusta ya la **versión final** del vídeo
