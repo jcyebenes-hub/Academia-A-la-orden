@@ -842,6 +842,314 @@ window.CLASES_TUTOR = {
     ["¿Cuánto pesan el arma y el trípode?", "11,5 kg el arma y 14 kg el trípode."]
   ],
   repaso: "Mañana repite 13-4-82 y los pesos. A los 3 días, compárala con el G-36 y la USP en una tabla. A los 7 días, test del bloque 2.3."
+},
+
+/* ===== Lote 4 · 21-dic-2026 · Cabo 1º y Permanencia ===== */
+"cabo1:1:1": {
+  titulo: "Reales Ordenanzas para Cabo 1º: código de conducta y acción del mando",
+  minutos: 11,
+  peso: "Bloque de formación militar del temario de Cabo 1º",
+  gancho: "Como cabo primero ya no solo cumples el código de conducta: lo haces cumplir en tu pelotón. Las Ordenanzas te dan el qué (arts. 1-6), el cómo ser (arts. 14-23) y el cómo mandar (arts. 53-62).",
+  esquema: [
+    "Art. 1 · Objeto: código de conducta de los militares; principios éticos y reglas de comportamiento según la Constitución.",
+    "Art. 3 · Primer deber: disposición permanente para defender a España, incluso con la entrega de la vida.",
+    "Art. 17 · Virtudes fundamentales: disciplina, valor, prontitud en la obediencia y exactitud en el servicio.",
+    "Art. 20 · Disponibilidad permanente para el servicio, con máxima diligencia y puntualidad.",
+    "Art. 44 · Disciplina: practicar, exigir y fortalecer; adhesión racional a sus reglas.",
+    "Art. 53 · Estilo de mando: hacerse querer y respetar; firme, graciable en lo que pueda y comedido aun al amonestar.",
+    "Art. 55 · La responsabilidad del mando no es renunciable ni compartida; nunca ordenar actos contrarios a las leyes o delito."
+  ],
+  literal: "«La responsabilidad en el ejercicio del mando militar no es renunciable ni puede ser compartida.»",
+  fuente: "RD 96/2009 · Reales Ordenanzas, arts. 1, 3, 17, 20, 44, 53 y 55 (teoría oficial cabo:1.1, temas 1-4)",
+  mnemotecnia: "H-D-V en el sable y P-E-F en la escalera: Honor-Disciplina-Valor te inspiran; Practicar-Exigir-Fortalecer es tu trabajo diario con los cabos y soldados. Y la frase del art. 55 como sello: «mi responsabilidad no se delega».",
+  trampa: "Confundir objeto (art. 1, código de conducta) con primer deber (art. 3, defender a España) y creer que la responsabilidad del mando se comparte con el subordinado que ejecutó: el art. 55 dice que no.",
+  preguntas: [
+    ["¿Cuáles son las cuatro virtudes fundamentales del art. 17?", "Disciplina, valor, prontitud en la obediencia y exactitud en el servicio."],
+    ["Tu cabo comete una falta ejecutando tu orden. ¿Compartes la responsabilidad del mando?", "No: art. 55, no es renunciable ni puede ser compartida."],
+    ["¿Qué tres verbos definen tu deber con la disciplina según el art. 44?", "Practicar, exigir y fortalecer."]
+  ],
+  repaso: "Mañana: H-D-V, P-E-F y art. 55 sin mirar. A los 3 días mezcla con Régimen Disciplinario. A los 7, test del bloque de Ordenanzas."
+},
+
+"cabo1:1:2": {
+  titulo: "Derechos y deberes del cabo primero (LO 9/2011)",
+  minutos: 11,
+  peso: "Bloque de formación militar del temario de Cabo 1º",
+  gancho: "La LO 9/2011 es tu estatuto: derechos que puedes ejercer y deberes que te limitan. El cabo primero que la domina sabe dónde acaba su derecho y empieza su obligación, y puede orientar a su tropa sin meterla en un lío.",
+  esquema: [
+    "Art. 1 · Objeto: derechos fundamentales y libertades públicas con las peculiaridades del estatuto militar; crea el Observatorio de la vida militar.",
+    "Art. 6 · 16 reglas de comportamiento; la primera: disposición permanente para defender a España incluso con la entrega de la vida.",
+    "Art. 6, regla duodécima · Si la orden entraña delito, no hay obligación de obedecerla y se comunica al mando superior inmediato por el conducto más rápido y eficaz.",
+    "Art. 7 · Neutralidad política y sindical: sin partidos ni sindicatos, sin huelga ni negociación colectiva.",
+    "Art. 21 · Deber de reserva: discreción sobre datos no clasificados del servicio; nunca en beneficio propio o de terceros.",
+    "Art. 22 · Disponibilidad permanente; las necesidades del servicio prevalecen sobre permisos y vacaciones, con limitaciones motivadas.",
+    "Iniciativas y quejas (RD 176/2014): iniciativa = propuesta general para tu categoría ante el designado por el jefe de unidad; queja = tu caso, por conducto regular."
+  ],
+  literal: "«La disposición permanente para defender a España, incluso con la entrega de la vida cuando fuera necesario, constituye su primer y más fundamental deber»",
+  fuente: "LO 9/2011, arts. 1, 6, 7, 21 y 22; RD 176/2014, arts. 6 y 11 (teoría oficial cabo:1.6, temas 1, 2 y 5)",
+  mnemotecnia: "16 reglas, 1ª la vida por España, 12ª el freno al delito: «1 y 12, principio y límite». Y para tu tropa: «Idea para todos, queja para mí».",
+  trampa: "Creer que ante una orden delictiva se obedece y luego se objeta: la regla duodécima dice que no hay obligación de obedecerla y se comunica al superior inmediato. No confundir con la objeción del art. 49 de las Ordenanzas.",
+  preguntas: [
+    ["¿Cuántas reglas de comportamiento recoge el art. 6 y cuál es la primera?", "16; la disposición permanente para defender a España incluso con la entrega de la vida."],
+    ["Un soldado quiere proponer una mejora para toda la categoría de tropa. ¿Iniciativa o queja y ante quién?", "Iniciativa, ante el oficial, suboficial mayor o cabo mayor designado por el jefe de unidad."],
+    ["¿Puedes afiliarte a un sindicato o ejercer la huelga?", "No: art. 7, neutralidad política y sindical, sin huelga ni negociación colectiva."]
+  ],
+  repaso: "Mañana: reglas 1 y 12 y la frase iniciativa/queja. A los 3 días, arts. 21-22. A los 7, test de LO 9/2011."
+},
+
+"cabo1:1:3": {
+  titulo: "Régimen disciplinario para Cabo 1º (LO 8/2014): corregir y dar parte",
+  minutos: 12,
+  peso: "Bloque de formación militar del temario de Cabo 1º; tema de cifras",
+  gancho: "El cabo primero corrige en el acto y da parte, pero no sanciona: la potestad sancionadora es de otros. Tu examen va de escaleras de días y de saber exactamente qué puedes y qué no puedes hacer ante una falta.",
+  esquema: [
+    "Art. 5 · Faltas: acciones y omisiones dolosas o imprudentes previstas en la ley; leves, graves y muy graves.",
+    "Art. 11 · Leves: reprensión, privación de salida 1-8 días, sanción económica 1-7 días, arresto 1-14 días.",
+    "Art. 11 · Graves: sanción económica 8-15 días, arresto 15-30 días, pérdida de destino, baja en el centro docente.",
+    "Art. 11 · Muy graves: arresto 31-60 días, suspensión de empleo, separación del servicio, resolución de compromiso.",
+    "Art. 12 · Reprensión por escrito para anotación en hoja de servicios; la advertencia verbal NO es sanción.",
+    "Arts. 15-16 · Arresto leve en domicilio o lugar señalado, nunca celda; grave/muy grave, privación de libertad en establecimiento disciplinario."
+  ],
+  literal: "«Las faltas disciplinarias pueden ser leves, graves y muy graves. La comisión de faltas disciplinarias dará lugar a la imposición de las sanciones establecidas en esta ley.»",
+  fuente: "LO 8/2014, arts. 5, 11, 12 y 15-16 (teoría oficial cabo:1.4, tema 1)",
+  mnemotecnia: "Escalera del arresto 14-30-60 y económica 7-15: dos semanas, un mes, dos meses. Como cabo primero tu peldaño es otro: «corrijo en el acto, parte por escrito, sanción no es mía».",
+  trampa: "«Arresto de fin de semana» no existe en esta ley: si aparece como opción, descártala. Y la privación de salida es solo para alumnos de centros docentes, no para tu tropa en la unidad.",
+  preguntas: [
+    ["Arresto por falta grave y por muy grave: ¿horquillas?", "Grave 15-30 días; muy grave 31-60 días (art. 11)."],
+    ["¿La advertencia verbal que das a un soldado es una sanción?", "No: la reprensión del art. 12 es por escrito; la advertencia verbal no constituye sanción."],
+    ["Sanción económica leve y grave: ¿máximos?", "Leve hasta 7 días (1-7); grave 8-15 días."]
+  ],
+  repaso: "Dibuja la escalera 14-30-60 hoy, mañana y a los 3 días. A los 7, intercala con Código Penal Militar."
+},
+
+"cabo1:1:4": {
+  titulo: "Código Penal Militar para Cabo 1º (LO 14/2015): la frontera del delito",
+  minutos: 9,
+  peso: "Bloque de formación militar del temario de Cabo 1º",
+  gancho: "Mismo hecho, dos leyes: si es falta, LO 8/2014; si es delito militar, LO 14/2015. El cabo primero que distingue la frontera sabe cuándo un parte disciplinario se queda corto.",
+  esquema: [
+    "Art. 1 · El CPM se aplica a las infracciones que constituyan delitos militares.",
+    "Art. 1 · Las infracciones disciplinarias se rigen por su legislación específica (LO 8/2014), no por el CPM.",
+    "Art. 1 · El Código Penal común es supletorio en lo no previsto; su Título Preliminar se aplica siempre.",
+    "Art. 1 · Si el Código Penal prevé pena más grave para el hecho, se aplica este por la jurisdicción militar.",
+    "Art. 2 · Son militares a efectos del CPM quienes posean esa condición al cometer el delito."
+  ],
+  literal: "«El Código Penal Militar será de aplicación a las infracciones que constituyan delitos militares. Las infracciones disciplinarias cometidas por los miembros de las Fuerzas Armadas y de la Guardia Civil se regirán por su legislación específica.»",
+  fuente: "LO 14/2015, arts. 1 y 2 (teoría oficial cabo:1.4, tema 2)",
+  mnemotecnia: "«A los 8 te arrestan, a los 14 te juzgan»: LO 8/2014 disciplina, LO 14/2015 delito. Número mayor, consecuencia mayor.",
+  trampa: "«El CPM sanciona las faltas muy graves.» No: por grave que sea, si es infracción disciplinaria va por la LO 8/2014; el CPM solo entra con delito militar.",
+  preguntas: [
+    ["¿Qué ley regula las infracciones disciplinarias?", "Su legislación específica: la LO 8/2014."],
+    ["¿Qué papel tiene el Código Penal común frente al CPM?", "Supletorio en lo no previsto; su Título Preliminar se aplica siempre."],
+    ["Si el Código Penal prevé pena más grave, ¿qué se aplica y por quién?", "El Código Penal, por la jurisdicción militar (art. 1)."]
+  ],
+  repaso: "Mañana repite 8/14 con un ejemplo de cada ley. A los 3 días mezcla con la clase disciplinaria. A los 7, test conjunto."
+},
+
+"cabo1:1:5": {
+  titulo: "Organización militar y situaciones administrativas para Cabo 1º",
+  minutos: 11,
+  peso: "Bloque de formación militar del temario de Cabo 1º",
+  gancho: "Dos mapas en una clase: dónde encaja tu unidad en el Ejército de Tierra y en qué situación administrativa puede estar cada militar de tu pelotón. Ambos caen como enumeraciones cerradas.",
+  esquema: [
+    "Instrucción 14/2021 del JEME desarrolla la Orden DEF/708/2020 de organización básica del ET.",
+    "Bajo el JEME, las unidades se encuadran en Cuartel General, Fuerza y Apoyo a la Fuerza (C-F-A).",
+    "Fuerza: prepararse para operaciones; Cuartel General Terrestre de Alta Disponibilidad, Fuerza Terrestre y Mando de Canarias.",
+    "Apoyo a la Fuerza: recursos humanos, materiales y financieros; Personal, Adiestramiento y Doctrina, Apoyo Logístico, Inspección General y Asuntos Económicos.",
+    "Art. 107 Ley 39/2007 · Siete situaciones: servicio activo, servicios especiales, excedencia, suspensión de funciones, suspensión de empleo, reserva y servicio en la Administración civil.",
+    "Reserva y servicio en la Administración civil: solo militares de carrera.",
+    "Art. 110 · Excedencia con 5 modalidades: sector público, voluntaria por interés particular, por agrupación familiar, por cuidado de familiares y por violencia de género."
+  ],
+  literal: "«Bajo la autoridad del Jefe de Estado Mayor del Ejército de Tierra (JEME) y en función de su misión principal, las unidades del ET se encuadran en el Cuartel General, la Fuerza y el Apoyo a la Fuerza.»",
+  fuente: "Instrucción 14/2021 del JEME; Ley 39/2007, arts. 107 y 110 (teoría oficial cabo:1.5, temas 1 y 2)",
+  mnemotecnia: "C-F-A: Cabeza que manda, Fuerza que combate, Apoyo que sostiene. Situaciones A-E-E-F-E-R-C en orden del art. 107, y las dos últimas con candado: solo carrera.",
+  trampa: "Meter la reserva como situación disponible para tropa: el art. 107 la reserva, junto al servicio en la Administración civil, a los militares de carrera.",
+  preguntas: [
+    ["¿En qué tres grandes bloques se encuadran las unidades del ET bajo el JEME?", "Cuartel General, Fuerza y Apoyo a la Fuerza."],
+    ["Enumera las siete situaciones administrativas del art. 107.", "Servicio activo, servicios especiales, excedencia, suspensión de funciones, suspensión de empleo, reserva y servicio en la Administración civil."],
+    ["¿Qué dos situaciones son solo para militares de carrera?", "Reserva y servicio en la Administración civil."]
+  ],
+  repaso: "Mañana: C-F-A y las siete situaciones en orden. A los 3 días, las 5 excedencias. A los 7, test de organización."
+},
+
+"cabo1:1:6": {
+  titulo: "Seguridad y régimen interior para Cabo 1º: guardias y orden",
+  minutos: 11,
+  peso: "Bloque de formación militar del temario de Cabo 1º",
+  gancho: "El cabo primero de cuartel es la continuidad del mando cuando la unidad duerme. Esta clase fija clases de guardia, composición de la de orden y tu sitio exacto en la cadena.",
+  esquema: [
+    "Art. 78 OM 50/2011 · Finalidad de las guardias: garantizar la seguridad, mantener la continuidad de la acción de mando o dar permanencia a ciertos servicios.",
+    "Art. 79 · Por naturaleza: de seguridad, de orden, de los servicios y aeronáuticas. Por periodicidad: ordinarias o extraordinarias.",
+    "Guardias de seguridad: servicio de armas para proteger instalaciones, personal, armamento, material y documentación.",
+    "Guardias de orden: garantizan la continuidad de la acción de mando fuera del horario habitual de trabajo.",
+    "Art. 91 · Composición de orden: Capitán de Cuartel, Oficial de Cuartel, Suboficial(es) de Cuartel y Tropa de Cuartel.",
+    "Art. 95 · Tropa de Cuartel: 24 a 96 horas, turno independiente por empleo; cabo primero/cabo de Cuartel, soldados Cuarteleros o Imaginarias.",
+    "Descanso tras guardia de presencia ininterrumpida de 24 horas: periodo no superior a una jornada laboral, si el servicio lo permite."
+  ],
+  literal: "«Las guardias tienen por finalidad garantizar la seguridad, mantener la continuidad de la acción de mando, o dar permanencia a ciertos servicios.»",
+  fuente: "OM 50/2011, arts. 78, 79, 91 y 95 (teoría oficial cabo:1.3, tema 5; seguridad cabo:1.2)",
+  mnemotecnia: "S-O-S-A para las clases (Seguridad, Orden, Servicios, Aeronáuticas) y cadena C-O-S-T de la guardia de orden: Capitán, Oficial, Suboficial, Tropa. Tú eres la T que manda sobre cabos y soldados.",
+  trampa: "Confundir guardia de seguridad (armas y protección) con guardia de orden (continuidad del mando). Y ojo: la tropa de cuartel dura de 24 a 96 horas, no «un día» a secas.",
+  preguntas: [
+    ["¿Qué tres finalidades tienen las guardias según el art. 78?", "Garantizar la seguridad, mantener la continuidad de la acción de mando y dar permanencia a ciertos servicios."],
+    ["¿Quiénes componen la guardia de orden completa?", "Capitán, Oficial y Suboficial(es) de Cuartel, y Tropa de Cuartel (art. 91)."],
+    ["¿Cuánto dura el servicio de la Tropa de Cuartel?", "Entre 24 y 96 horas, por turno independiente para cada empleo (art. 95)."]
+  ],
+  repaso: "Mañana: S-O-S-A y C-O-S-T. A los 3 días, finalidad y descanso. A los 7, test de régimen interior."
+},
+
+"cabo1:1:7": {
+  titulo: "Liderazgo del cabo primero: K-2 y mando orientado a la misión",
+  minutos: 11,
+  peso: "Bloque de formación militar del temario de Cabo 1º",
+  gancho: "Tu empleo es el puente: mandas cabos y soldados y respondes ante suboficiales. El K-2 te da el mapa (4-8-3) y el MoM el estilo: confianza e iniciativa, no control al detalle.",
+  esquema: [
+    "K-2: 4 perspectivas según responsabilidad, 8 etapas y 3 dimensiones.",
+    "3 dimensiones: aptitud (saber), actitud (querer) y ética (deber).",
+    "Microliderazgo: nivel directo de mando, el tuyo con tu pelotón; se forma en los cursos de capacitación para cabos y cabos primeros.",
+    "Horizonte 2035 y entorno VUCA: volátil, incierto, complejo y ambiguo; iniciativa con pérdidas de enlace intermitentes.",
+    "MoM: filosofía de mando descentralizado sobre dos pilares, confianza y entendimiento mutuo.",
+    "El líder diseña la misión; método y medios quedan al criterio subordinado: libertad de ejecución y rapidez de decisión.",
+    "Evolución: remos (obediencia ciega), velas (gestión) y rafting (compromiso e iniciativa de todos)."
+  ],
+  literal: "«Tiene 4 perspectivas, dependiendo del grado de responsabilidad, 8 etapas para completar dicho modelo y 3 dimensiones que hay que dominar para ser un buen líder.»",
+  fuente: "Modelo de liderazgo K-2 y MoM, temario oficial (teoría cabo:1.7, temas 1 y 2)",
+  mnemotecnia: "4-8-3 como parte de novedades y A-A-E: Aptitud, Actitud, Ética. MoM en dos palabras: Confianza + Entendimiento; si controlas cada remo, no es rafting, es siglo XIX.",
+  trampa: "Añadir «disciplina» como cuarta dimensión del K-2: son tres. Y confundir MoM con dejar hacer: hay propósito del jefe y límites; la libertad es de ejecución, no de misión.",
+  preguntas: [
+    ["¿Perspectivas, etapas y dimensiones del K-2?", "4 perspectivas, 8 etapas, 3 dimensiones: aptitud, actitud y ética."],
+    ["¿Qué perspectiva corresponde al cabo primero con su pelotón?", "El microliderazgo, nivel directo de mando."],
+    ["¿Cuáles son los dos pilares del MoM?", "Confianza y entendimiento mutuo."]
+  ],
+  repaso: "Mañana: 4-8-3, A-A-E y los dos pilares. A los 3 días, remos-velas-rafting con un ejemplo de tu unidad. A los 7, test de liderazgo."
+},
+
+"perm:2:1": {
+  titulo: "Régimen del personal militar profesional (Ley 39/2007): las 7 situaciones",
+  minutos: 11,
+  peso: "Bloque jurídico-social del temario de Permanencia 2026",
+  gancho: "Para un militar permanente, esta clase es su mapa administrativo: en qué situación estás en cada momento de tu carrera y qué dos situaciones están reservadas a los militares de carrera.",
+  esquema: [
+    "Art. 107 · 7 situaciones: servicio activo, servicios especiales, excedencia, suspensión de funciones, suspensión de empleo, reserva y servicio en la Administración civil.",
+    "Art. 107 · Reserva y servicio en la Administración civil: solo militares de carrera.",
+    "Art. 107 · En cualquier situación (salvo especificación) sigues sujeto a derechos/deberes y a las leyes penales y disciplinarias militares.",
+    "Art. 108 · Servicio activo: ocupas cargo/destino, estás pendiente de asignación o eres alumno de la enseñanza en las FAS.",
+    "Art. 110 · Excedencia, 5 modalidades: sector público, voluntaria por interés particular, por agrupación familiar, por cuidado de familiares y por violencia de género.",
+    "Art. 111 · Suspensión de funciones: cautelar (procesamiento/medida cautelar penal o procedimiento por falta muy grave); máximo 6 meses o duración de la prisión preventiva.",
+    "Art. 112 · Suspensión de empleo: por condena firme o sanción disciplinaria por falta muy grave; produce cese en el destino."
+  ],
+  literal: "«Los militares profesionales se hallarán en alguna de las siguientes situaciones administrativas: a) Servicio activo. b) Servicios especiales. c) Excedencia. d) Suspensión de funciones. e) Suspensión de empleo. f) Reserva. g) Servicio en la Administración civil.»",
+  fuente: "Ley 39/2007, art. 107 (teoría oficial cabo:1.5, tema 2)",
+  mnemotecnia: "A-E-E-F-E-R-C en orden de lista: Activo, Especiales, Excedencia, Funciones, Empleo, Reserva, Civil. Y el candado de carrera: las dos últimas, R y C, solo se abren con la llave de militar de carrera.",
+  trampa: "Confundir suspensión de funciones (cautelar, art. 111, máximo 6 meses) con suspensión de empleo (art. 112, por condena firme o sanción muy grave, con cese en destino). Funciones = cautela; Empleo = firme.",
+  preguntas: [
+    ["¿Qué dos situaciones son solo para militares de carrera?", "Reserva y servicio en la Administración civil (art. 107)."],
+    ["¿Cuántas modalidades de excedencia hay y cuáles?", "Cinco: sector público, voluntaria por interés particular, por agrupación familiar, por cuidado de familiares y por violencia de género (art. 110)."],
+    ["Suspensión de funciones: ¿plazo máximo?", "Seis meses o la duración de la prisión preventiva (art. 111)."]
+  ],
+  repaso: "Mañana recita A-E-E-F-E-R-C y el candado R-C. A los 3 días distingue Funciones/Empleo sin mirar. A los 7 días, test del bloque jurídico-social."
+},
+
+"perm:2:2": {
+  titulo: "Reales Ordenanzas (RD 96/2009): el código de conducta completo",
+  minutos: 11,
+  peso: "Bloque jurídico-social del temario de Permanencia 2026",
+  gancho: "En Permanencia las Ordenanzas no son un tema más: son el código de conducta que define al militar profesional. Esta clase recorre sus cinco grandes bloques en una sola pasada.",
+  esquema: [
+    "Art. 1 · Objeto: código de conducta; principios éticos y reglas de comportamiento, inspirado en amor a España, honor, disciplina y valor.",
+    "Art. 3 · Primer deber: disposición permanente para defender a España, incluso con la entrega de la vida.",
+    "Del Militar (arts. 14-23) · Espíritu militar, virtudes (disciplina, valor, prontitud, exactitud), disponibilidad permanente y prestigio de las FAS.",
+    "Disciplina (arts. 44-52) · Adhesión racional; practicar, exigir y fortalecer; objeción del art. 49 y personal de servicio del art. 50.",
+    "Acción del Mando (arts. 53-62) · Liderazgo por ejemplo; responsabilidad no renunciable ni compartible; nunca ordenar actos contrarios a las leyes o delito.",
+    "Operaciones (arts. 83-103) · Uso gradual y proporcionado de la fuerza; voluntad de vencer en combate; paz/ayuda humanitaria y apoyo a Fuerzas y Cuerpos de Seguridad."
+  ],
+  literal: "«Las Reales Ordenanzas para las Fuerzas Armadas, que constituyen el código de conducta de los militares, definen los principios éticos y las reglas de comportamiento de acuerdo con la Constitución y el resto del ordenamiento jurídico.»",
+  fuente: "RD 96/2009, art. 1 (teoría oficial cabo:1.1, temas 1-5)",
+  mnemotecnia: "Cinco bloques, cinco dedos de la mano que saluda: General, Militar, Disciplina, Mando, Operaciones (G-M-D-M-O). Y en la palma, H-D-V: Honor, Disciplina, Valor.",
+  trampa: "«La responsabilidad del mando puede compartirse con el subordinado que ejecutó.» No: el art. 55 dice que no es renunciable ni puede ser compartida.",
+  preguntas: [
+    ["¿Qué constituyen las Reales Ordenanzas según el art. 1?", "El código de conducta de los militares."],
+    ["¿Cuáles son las virtudes del art. 17?", "Disciplina, valor, prontitud en la obediencia y exactitud en el servicio."],
+    ["¿Cómo debe ser el uso legítimo de la fuerza (art. 84)?", "Gradual y proporcionado, según las reglas de enfrentamiento de la operación."]
+  ],
+  repaso: "Mañana: G-M-D-M-O con un artículo de cada bloque. A los 3 días mezcla Disciplina y Mando. A los 7 días, test de Ordenanzas."
+},
+
+"perm:2:3": {
+  titulo: "Derechos y deberes (LO 9/2011): tu estatuto profesional",
+  minutos: 11,
+  peso: "Bloque jurídico-social del temario de Permanencia 2026",
+  gancho: "La LO 9/2011 es la ley de tu vida profesional permanente: derechos fundamentales con peculiaridades militares, derechos profesionales y el Observatorio que vela por ellos.",
+  esquema: [
+    "Art. 1 · Objeto: derechos fundamentales y libertades públicas con las peculiaridades del estatuto militar; incluye derechos/deberes profesionales y protección social; crea el Observatorio.",
+    "Art. 4 · Igualdad: sin discriminación; igualdad real y efectiva entre hombre y mujer en acceso, servicio, formación y carrera.",
+    "Art. 18 · Carrera militar: derecho a su desarrollo bajo igualdad, mérito y capacidad.",
+    "Art. 21 · Deber de reserva: discreción sobre hechos/datos del servicio; prohibido difundirlos o usarlos en beneficio propio o de terceros.",
+    "Art. 26 · Incompatibilidades: régimen general de la Ley 53/1984.",
+    "Art. 29 · Asistencia jurídica: representación y defensa por el Abogado del Estado por el legítimo desempeño de funciones.",
+    "Arts. 53-54 · Observatorio de la vida militar: órgano colegiado asesor y consultivo adscrito a las Cortes Generales; memoria anual ante las Comisiones de Defensa."
+  ],
+  literal: "«Esta ley orgánica regula el ejercicio por los miembros de las Fuerzas Armadas de los derechos fundamentales y libertades públicas establecidos en la Constitución, con las peculiaridades derivadas de su estatuto y condición de militar y de las exigencias de la seguridad y defensa nacional.»",
+  fuente: "LO 9/2011, art. 1 (teoría oficial cabo:1.6, temas 1, 2 y 4)",
+  mnemotecnia: "Escalera 18-21-26-29: Carrera, Reserva, Incompatibilidades, Asistencia. Y el telescopio del Observatorio apunta a las Cortes Generales, no al Ministerio: Defensa solo pone sede y apoyo.",
+  trampa: "«El Observatorio depende del Ministerio de Defensa.» No: está adscrito a las Cortes Generales (art. 53); el Ministerio proporciona sede y apoyo administrativo.",
+  preguntas: [
+    ["¿Bajo qué principios se desarrolla la carrera militar (art. 18)?", "Igualdad, mérito y capacidad."],
+    ["¿Qué ley regula tus incompatibilidades (art. 26)?", "La Ley 53/1984, régimen general del personal al servicio de las Administraciones Públicas."],
+    ["¿A quién está adscrito el Observatorio de la vida militar?", "A las Cortes Generales (art. 53)."]
+  ],
+  repaso: "Mañana: escalera 18-21-26-29. A los 3 días, Observatorio completo (53-54). A los 7 días, test LO 9/2011 mezclado con Ordenanzas."
+},
+
+"perm:2:4": {
+  titulo: "Régimen disciplinario (LO 8/2014): faltas y sanciones sin fallar un día",
+  minutos: 12,
+  peso: "Bloque jurídico-social del temario de Permanencia 2026",
+  gancho: "Como permanente, el régimen disciplinario te acompaña toda la carrera. El examen pregunta la escalera de sanciones con días exactos: esta clase la fija de una vez.",
+  esquema: [
+    "Art. 1 · Objeto: garantizar las reglas de comportamiento, en particular disciplina, jerarquía y unidad.",
+    "Art. 5 · Faltas: acciones u omisiones dolosas o imprudentes previstas en la ley; leves, graves y muy graves.",
+    "Art. 11 · Leves: reprensión, privación de salida 1-8 días, sanción económica 1-7 días, arresto 1-14 días.",
+    "Art. 11 · Graves: sanción económica 8-15 días, arresto 15-30 días, pérdida de destino, baja en el centro docente.",
+    "Art. 11 · Muy graves: arresto 31-60 días, suspensión de empleo, separación del servicio, resolución de compromiso.",
+    "Art. 12 · Reprensión por escrito con anotación en hoja de servicios; la advertencia verbal no es sanción.",
+    "Arts. 15-16 · Arresto leve en domicilio o lugar señalado, nunca celda; grave/muy grave (15-60) en establecimiento disciplinario."
+  ],
+  literal: "«Son faltas disciplinarias las acciones y omisiones, dolosas o imprudentes, previstas en esta ley. Las faltas disciplinarias pueden ser leves, graves y muy graves.»",
+  fuente: "LO 8/2014, art. 5 (teoría oficial cabo:1.4, tema 1)",
+  mnemotecnia: "Escalera del arresto 14-30-60 y de la económica 7-15: leve hasta dos semanas, grave hasta un mes, muy grave hasta dos meses. Si un distractor dice «arresto de fin de semana», no es de esta ley.",
+  trampa: "La privación de salida solo es para alumnos de centros docentes militares de formación (art. 13). Para un permanente en su unidad, esa sanción no encaja.",
+  preguntas: [
+    ["Arresto por falta muy grave: ¿horquilla?", "De 31 a 60 días (art. 11)."],
+    ["¿La advertencia verbal es sanción disciplinaria?", "No: la reprensión es por escrito; la advertencia verbal no constituye sanción (art. 12)."],
+    ["Sanción económica por falta grave: ¿días?", "De 8 a 15 días (art. 11)."]
+  ],
+  repaso: "Dibuja 14-30-60 y 7-15 hoy, mañana y a los 3 días. A los 7 días, test disciplinario mezclado con situaciones administrativas."
+},
+
+"perm:2:5": {
+  titulo: "Iniciativas y quejas (RD 176/2014): la vía correcta para cada una",
+  minutos: 9,
+  peso: "Bloque jurídico-social del temario de Permanencia 2026",
+  gancho: "Con años de servicio por delante, saber plantear una iniciativa o una queja por el cauce correcto es parte del oficio. La diferencia está en a quién afecta y por qué vía va.",
+  esquema: [
+    "Iniciativa (art. 6) · Propuesta que afecta con carácter general a los miembros de tu categoría (art. 28.2 LO 9/2011).",
+    "Iniciativa · En tu unidad, ante el oficial, suboficial mayor o cabo mayor designado por el jefe de unidad.",
+    "Queja (art. 11) · Por el conducto regular jerárquico, de buen modo, verbalmente o por escrito.",
+    "Queja verbal no atendida en el momento: el superior la pone por escrito y la eleva al jefe de unidad, que acusa recibo y estudia.",
+    "Resolución: si el jefe de unidad es competente, acuerdo motivado por escrito; si no, traslado dando conocimiento al interesado.",
+    "Ambas por escrito: nombre, tarjeta de identidad militar, empleo, destino, propuesta o motivo, fecha y firma."
+  ],
+  literal: "«Los miembros de las Fuerzas Armadas podrán presentar sus quejas siguiendo el conducto regular en la estructura jerárquica de las Fuerzas Armadas y haciéndolo de buen modo, verbalmente o por escrito.»",
+  fuente: "RD 176/2014, art. 11 (teoría oficial cabo:1.6, tema 5)",
+  mnemotecnia: "Idea para todos, queja para mí: la Iniciativa afecta a tu categoría entera y va al designado; la Queja es tu caso y sube por el conducto regular.",
+  trampa: "«La queja se presenta ante el cabo mayor designado.» No: ese es el cauce de la iniciativa. La queja sigue el conducto regular jerárquico.",
+  preguntas: [
+    ["Una propuesta que afecta a toda tu categoría, ¿iniciativa o queja?", "Iniciativa (art. 6)."],
+    ["¿Ante quién se presenta la iniciativa en la unidad?", "Ante el oficial, suboficial mayor o cabo mayor designado por el jefe de unidad."],
+    ["Si el jefe de unidad no es competente para resolver tu queja, ¿qué hace?", "La traslada por escrito a quien corresponda, dándote conocimiento del traslado (art. 11)."]
+  ],
+  repaso: "Mañana repite «Idea para todos, queja para mí» con los arts. 6 y 11. A los 3 días mezcla con derechos LO 9/2011. A los 7 días, test del bloque."
 }
 
 };
