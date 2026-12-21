@@ -1,3 +1,47 @@
+## 🖥️ v298 — DESARROLLO WEB: COHERENCIA PARA CANAL OFICIAL (OFAP) (21-dic-2026)
+
+Lote 2 del agente «Desarrollo web», publicado sin revisión previa por
+autorización del dueño (2026-12-21), con registro para auditoría a posteriori.
+Motivo: el dueño pregunta cuándo podría publicitar MICABO en las OFAP de los
+cuarteles; antes de un canal oficial, la web tiene que decir solo lo
+demostrable.
+
+- **Testimonios retirados**: fuera la sección «Lo que dicen los que ya
+  entrenan» (tres testimonios con notas, sin verificar ni permiso constatable).
+  Volverán solo con testimonios reales, verificados y con permiso.
+- **Aviso no oficial visible**: en el pie de la portada y en una pregunta
+  frecuente nueva («¿MICABO es una academia oficial?»): iniciativa particular
+  y gratuita, sin aval ni vinculación oficial con el Ejército de Tierra ni con
+  el Ministerio de Defensa; las convocatorias oficiales, en el BOD/BOE.
+- **Cifra de fundadores retirada**: fuera «los 100 primeros» de la portada
+  (FAQ visible y datos estructurados) y de la tarjeta de fundadores de la app,
+  por la discrepancia 98/100 ya detectada. Queda el reconocimiento de fundador
+  de por vida, sin ventajas; si se mantiene o se retira el concepto, lo decide
+  el dueño.
+- **Planes de pago fuera de la vista**: `checkout.html` ya no es una pasarela
+  demo con tarjeta, sino un aviso de que no hay nada que pagar; en Mi cuenta
+  desaparecen las menciones a PRO y a pagos demo («MICABO es gratuito: no hay
+  planes de pago ni facturas»).
+
+**Pendiente de decisión del dueño (backend, no tocado en este lote)**:
+`/api/config` sigue exponiendo los planes PRO/CARRERA en sandbox
+(`demoMode`, `founderSlotsLeft`) y `POST /api/checkout` sigue activable con
+cuenta. Apagarlo es tocar `server.js`/pagos: requiere su OK expreso y encaja
+en el lote de Ciberseguridad. Propuesta mínima: config sin
+plans/coupons/founderSlotsLeft/payMode/demoMode y checkout respondiendo que
+MICABO es gratuito. **Hasta que eso se apague, no presentar la web en una
+OFAP como cerrada del todo.**
+
+**Ficheros**: `index.html`, `app.html` (CSS v113), `sw.js` (caché v298),
+`js/app.js` (APPV 298), `js/cloud.js`, `checkout.html`, este registro. Sin
+tocar backend, legal, donaciones ni secretos.
+
+**Comprobación**: verificación estática del lote (diff acotado, versiones
+coherentes, sin restos de testimonios ni de «100 primeros» en la portada/app)
+y verificación en producción tras la mezcla.
+
+---
+
 ## 🔐 v297 — SEGURIDAD: ENDURECIMIENTO DEL SERVIDOR (21-dic-2026)
 
 Lote de ciberseguridad autorizado por el dueño («sí a todo» a la auditoría),
