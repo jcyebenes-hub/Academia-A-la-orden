@@ -560,6 +560,288 @@ window.CLASES_TUTOR = {
     ["¿Qué seguros pasivos incorpora?", "Seguro automático de aguja, seguro de caída y seguro de bloqueo."]
   ],
   repaso: "Mañana recita 15-360-50 y compáralo con el 30-750-920 del G-36. A los 3 días repite seguros activos/pasivos; a los 7, test de armamento."
+},
+
+/* ===== Lote 3 · 21-dic-2026 · Cabo completo ===== */
+"cabo:1.2:1": {
+  titulo: "Seguridad en las FAS (RD 194/2010): plan, guardia y centinela",
+  minutos: 12,
+  peso: "Normativa: 20 de 50 preguntas en el reparto del examen I/25 registrado en MICABO",
+  gancho: "Este tema es tu día a día de guardia convertido en artículos: qué es la seguridad, quién responde de ella, qué es el plan y qué hace exactamente un centinela. Si has montado guardia, ya conoces la mitad; falta ponerle número de artículo.",
+  esquema: [
+    "Art. 2 · Seguridad: conjunto de medidas para prevenir y neutralizar amenazas a la integridad y disponibilidad del personal y a la actividad y recursos de las unidades. «Unidad» y «jefe» se usan en sentido genérico.",
+    "Art. 4 · La seguridad afecta a todos: atención permanente y responsabilidad a tu nivel sobre personal, instalaciones, armamento, material y documentación.",
+    "Art. 7 · El jefe de la unidad es el responsable de su seguridad: elabora y actualiza el plan, aprobado por la autoridad superior, y designa un jefe de seguridad.",
+    "Art. 9 · Plan de Seguridad: documento con los sistemas, las medidas para cada situación y cómo implantarlas. Materia clasificada como reservado (apartados pueden bajar a confidencial, difusión limitada o sin clasificación). Respuesta progresiva: necesidad y proporcionalidad.",
+    "Art. 14 · Guardia de seguridad: cometido con presencia y duración limitada, servicio de armas que protege unidad, personal, armamento, material y documentación. Es medida disuasoria y fuerza de reacción; puede reforzarse con retén.",
+    "Arts. 15 y 29 · Durante la guardia prestas servicio como policía militar, con identificación visual sobre el uniforme; la policía militar tiene carácter de agente de la autoridad en el ejercicio de sus funciones.",
+    "Arts. 21-25 · Cabo de guardia: comprueba que su personal conoce órdenes y consignas, inspecciona puestos y pasa revista de armas antes y después de cada relevo. Centinela: guarda un puesto con consigna y arma a la vista; nunca deja el arma ni abandona el puesto hasta ser relevado."
+  ],
+  literal: "«La seguridad en las Fuerzas Armadas, a los efectos de estas normas, se define como el conjunto de medidas encaminadas a prevenir y neutralizar las amenazas a la integridad y disponibilidad del personal, así como a la actividad y recursos de las unidades.»",
+  fuente: "RD 194/2010, art. 2 (teoría oficial cabo:1.2, tema 1)",
+  mnemotecnia: "P-N: Prevenir y Neutralizar, las dos mitades de la definición. Y para el plan, «Reservado con respuesta progresiva»: R-R-P. Si te preguntan la clasificación del plan, tu cabeza dice R de Reservado antes de leer las opciones.",
+  trampa: "«El plan de seguridad es secreto.» No: su clasificación es reservado, y algunos apartados pueden ser confidencial, difusión limitada o no tener clasificación. Otra clásica: el responsable de la seguridad es el jefe de la unidad (art. 7), no el jefe de seguridad, que es designado por aquel.",
+  preguntas: [
+    ["¿Quién es el responsable de la seguridad de la unidad y quién designa al jefe de seguridad?", "El jefe de la unidad; él designa al jefe de seguridad (art. 7)."],
+    ["¿Qué clasificación tiene el plan de seguridad?", "Materia clasificada en la categoría de reservado, con apartados que pueden bajar de clasificación (art. 9)."],
+    ["¿Qué dos cometidos del cabo de guardia cita el art. 21 con las armas y los puestos?", "Inspeccionar los puestos y pasar revista de armas antes y después de cualquier relevo."]
+  ],
+  repaso: "Mañana repite P-N y R-R-P sin mirar. A los 3 días mezcla con la clase de guardias de la OM 50/2011 y distingue qué dice cada norma. A los 7 días, test del bloque de seguridad."
+},
+
+"cabo:1.2:2": {
+  titulo: "Guardias de seguridad en la OM 50/2011: composición y cometidos",
+  minutos: 10,
+  peso: "Normativa: 20 de 50 en el reparto I/25 registrado en MICABO",
+  gancho: "El RD 194/2010 dice qué es la seguridad; la OM 50/2011 dice cómo se monta la guardia en tu instalación: cuánto dura, quién la compone y de quién depende cada uno. Es la clase del «¿y esto quién lo manda?».",
+  esquema: [
+    "Art. 80 · Las guardias de seguridad se rigen por el RD 194/2010 y el plan de seguridad. Escolta para personal y transportes; destacamento de seguridad si la guardia es en instalación ajena; guardias de honor para personalidades de alto rango.",
+    "Art. 80 · Dedicación exclusiva: la guardia de seguridad es incompatible con otras guardias, cualquiera que sea su naturaleza.",
+    "Art. 81 · Duración: la que fije el plan según alerta y personal disponible; como norma general, no superará las veinticuatro horas.",
+    "Art. 82 · Composición más completa: jefe de la guardia, uno o varios auxiliares, uno o varios cabos de guardia y la tropa necesaria; apoyo de retén y medios técnicos. Servicio como policía militar con identificación visual.",
+    "Art. 83 · Cometidos: vigilancia y protección, control de accesos e identificación de personal, vehículos y materiales, y control de la circulación interior. Detalles en la carpeta de órdenes.",
+    "Art. 84 · Jefe de la guardia: depende directamente del jefe de la instalación y, fuera de las horas habituales de trabajo, del capitán de cuartel o quien le sustituya.",
+    "Art. 86 · Cabo de guardia: se nombra entre los cabos destinados en la instalación; si falta turno, soldados por antigüedad y capacidad. Depende del jefe de la guardia o de su auxiliar."
+  ],
+  literal: "«Como norma general, la duración de estas guardias no superará las veinticuatro horas.»",
+  fuente: "OM 50/2011, art. 81 (teoría oficial cabo:1.2, tema 2)",
+  mnemotecnia: "La guardia se monta en escalera J-A-C-T: Jefe, Auxiliar, Cabo, Tropa. Tú eres la C: dependes del jefe o su auxiliar y mandas sobre la tropa. Y el número de la clase es 24: ni un minuto más como norma general.",
+  trampa: "«La guardia de seguridad dura siempre 24 horas.» No: dura lo que fije el plan de seguridad según alerta y personal; las 24 horas son el tope como norma general, no la duración fija. Y fuera de horario el jefe de la guardia depende del capitán de cuartel, no del jefe de seguridad.",
+  preguntas: [
+    ["¿Con qué otras guardias es compatible la de seguridad?", "Con ninguna: dedicación exclusiva, incompatible con otras guardias de cualquier naturaleza (art. 80)."],
+    ["¿Quién compone la guardia de seguridad en el caso más completo?", "Jefe, uno o varios auxiliares, uno o varios cabos de guardia y la tropa necesaria, con posible retén (art. 82)."],
+    ["Si no hay cabos suficientes para el turno de cabo de guardia, ¿quién lo completa?", "Soldados que por antigüedad y capacidad se consideren más idóneos (art. 86)."]
+  ],
+  repaso: "Mañana recita la escalera J-A-C-T y el 24. A los 3 días contrasta con el RD 194/2010: qué regula cada norma. A los 7 días, test de seguridad y guardias mezclado."
+},
+
+"cabo:1.3:1": {
+  titulo: "Régimen Interior: disposiciones generales, unidades e instalaciones",
+  minutos: 10,
+  peso: "Normativa: 20 de 50 en el reparto I/25 registrado en MICABO",
+  gancho: "Antes de hablar de guardias y servicios, la OM 50/2011 pone el mapa: de qué está hecho el Ejército de Tierra, qué es una unidad, un centro y un organismo, y dónde vive cada uno. Definiciones puras, de las que el examen cobra tal cual.",
+  esquema: [
+    "Art. 4 · El Ejército de Tierra está constituido por el Cuartel General, la Fuerza y el Apoyo a la Fuerza.",
+    "Art. 5 · Se articulan en Unidades, Centros y Organismos, llamados genéricamente «unidades». Plantilla: relación cuantitativa y cualitativa de puestos y materiales.",
+    "Art. 5 · Unidad: genera organizaciones operativas y se prepara para operaciones o apoyo logístico. Centro: función técnico-facultativa, docente, cultural, de asistencia o logística no de combate. Organismo: información, asesoramiento, planeamiento, coordinación, control, inspección y ejecución.",
+    "Art. 6 · Libro de Organización: desde brigada hasta batallón o grupo inclusive; refleja estructura, responsabilidades y relaciones de mando, e incluye normas de vida y funcionamiento interno. Lo redacta el jefe de la unidad y lo aprueba la autoridad de la que depende.",
+    "Art. 7 · Las unidades se alojan en Bases, Acuartelamientos y Establecimientos: genéricamente, instalaciones.",
+    "Art. 7 · Base: propiedad o conjunto de propiedades, no necesariamente con continuidad física, con unidad de servicios. Acuartelamiento: recinto donde se alojan una o varias unidades, en general permanente. Establecimiento: infraestructuras al servicio de Centros u Organismos.",
+    "Art. 7 · Zonas de bases y acuartelamientos: Mando, Vida, Instrucción y Adiestramiento, Logística, Mantenimiento, Seguridad y Control, y Comunicaciones. Bandera Nacional en lugar preeminente y lema «Todo por la Patria» en la entrada principal."
+  ],
+  literal: "«Está constituido por el Cuartel General, la Fuerza y el Apoyo a la Fuerza, en concordancia con lo establecido en las disposiciones que regulan la organización básica de los Ejércitos.»",
+  fuente: "OM 50/2011, art. 4 (teoría oficial cabo:1.3, tema 1)",
+  mnemotecnia: "C-F-A: Cuartel General piensa, Fuerza combate, Apoyo sostiene. Y para las instalaciones, B-A-E por tamaño de idea: Base (propiedades, puede estar partida), Acuartelamiento (recinto con unidades), Establecimiento (para Centros y Organismos: E de Escuela y de Escritorio).",
+  trampa: "«Una base es un recinto cerrado y continuo.» No: puede ser un conjunto de propiedades sin continuidad física. Y ojo con los genéricos: «unidades» incluye también centros y organismos, e «instalaciones» incluye bases, acuartelamientos y establecimientos.",
+  preguntas: [
+    ["¿Por qué tres componentes está constituido el Ejército de Tierra?", "Cuartel General, Fuerza y Apoyo a la Fuerza (art. 4)."],
+    ["¿Qué diferencia a un Centro de un Organismo?", "El Centro desarrolla función técnico-facultativa, docente, cultural, de asistencia o logística no de combate; el Organismo, información, asesoramiento, planeamiento, coordinación, control, inspección y ejecución (art. 5)."],
+    ["¿Desde qué nivel hasta cuál es obligatorio el Libro de Organización en las unidades?", "Desde brigada hasta batallón o grupo inclusive (art. 6)."]
+  ],
+  repaso: "Mañana C-F-A y B-A-E de memoria. A los 3 días enlaza con organización del ET y distingue Libro de Organización de Libro de Normas de Régimen Interior. A los 7 días, test del bloque 1.3."
+},
+
+"cabo:1.3:2": {
+  titulo: "Acción del mando: titular, interino, accidental y sucesión",
+  minutos: 10,
+  peso: "Normativa: 20 de 50 en el reparto I/25 registrado en MICABO",
+  gancho: "Cuando falta el jefe, ¿quién manda y con qué límites? Esta clase es el plan B del mando: tres caracteres, una sucesión con desempates y una regla de oro para el accidental que el examen adora.",
+  esquema: [
+    "Art. 8 · El ET es una organización jerarquizada, disciplinada y cohesionada. La autoridad se ejerce mediante la acción de mando, asumiendo plenamente la responsabilidad.",
+    "Art. 10 · El mando se ejerce con carácter titular, interino o accidental.",
+    "Art. 10 · Interino: se asume por cese o fallecimiento del titular; mismas atribuciones y responsabilidades que el titular.",
+    "Art. 10 · Accidental: se asume por ausencia del titular o interino que impida ejercer el mando de manera efectiva, a criterio de éstos y con conocimiento del superior. Mismas atribuciones, pero no puede modificar instrucciones y normas salvo autorización expresa o emergencia.",
+    "Art. 12 · Sucesión: si hay segundo jefe, comandante o subdirector designado, manda él. Si no, el subordinado directo con capacidad profesional específica y mayor empleo.",
+    "Art. 12 · Desempates: mismo empleo, orden en el escalafón si es el mismo cuerpo y escala; si no, antigüedad en el empleo; en último extremo, mayor edad.",
+    "Art. 14 · Continuidad: si el jefe no está en su destino, asegura el mando el más caracterizado presente, que decide lo urgente e informa. Fuera del horario habitual, la continuidad se asegura con las guardias."
+  ],
+  literal: "«Se ejerce la autoridad mediante la acción de mando, asumiendo plenamente la consiguiente responsabilidad.»",
+  fuente: "OM 50/2011, art. 8 (teoría oficial cabo:1.3, tema 2)",
+  mnemotecnia: "T-I-A: Titular designado, Interino por cese o fallecimiento, Accidental por ausencia. El accidental es un «sustituto con freno»: manda igual, pero no cambia las normas. Y la sucesión desempata E-A-E: Escalafón, Antigüedad, Edad.",
+  trampa: "Intercambiar interino y accidental: el interino entra por cese o fallecimiento; el accidental, por ausencia temporal. Y el accidental sí tiene las mismas atribuciones: su único límite es no modificar instrucciones y normas sin autorización o emergencia.",
+  preguntas: [
+    ["¿Cuándo se ejerce el mando con carácter interino y cuándo accidental?", "Interino por cese o fallecimiento del titular; accidental por ausencia que impida ejercer el mando efectivamente (art. 10)."],
+    ["¿Qué no puede hacer quien ejerce el mando accidental?", "Modificar las instrucciones y normas establecidas, salvo autorización expresa o caso de emergencia (art. 10)."],
+    ["En la sucesión, a igual empleo, ¿qué orden de desempate se sigue?", "Escalafón si es el mismo cuerpo y escala; si no, antigüedad en el empleo; en último extremo, mayor edad (art. 12)."]
+  ],
+  repaso: "Mañana T-I-A y E-A-E sin mirar. A los 3 días mezcla con la clase de guardias: quién asegura la continuidad fuera de horario. A los 7 días, test de régimen interior."
+},
+
+"cabo:1.3:3": {
+  titulo: "Del Régimen Interior: el Libro de Normas y los actos",
+  minutos: 9,
+  peso: "Normativa: 20 de 50 en el reparto I/25 registrado en MICABO",
+  gancho: "Cada instalación tiene su «constitución» doméstica: el Libro de Normas de Régimen Interior. Esta clase fija quién lo escribe, quién lo aprueba, qué contiene y con qué principios se rigen los actos de cada día.",
+  esquema: [
+    "Art. 31 · El régimen interior de las unidades alojadas en una misma instalación se regula de forma unitaria para todas, según estas normas y el Libro de la instalación.",
+    "Art. 32 · Cada instalación dispone de un Libro de Normas de Régimen Interior; lo de un núcleo diferenciado va como anexo adaptado al Libro.",
+    "Art. 32 · El Libro establece las normas de vida y funcionamiento interno y fija responsabilidades, cometidos y relaciones del jefe de la instalación, otros cargos y jefes de unidades alojadas.",
+    "Art. 32 · Incluye normas de servicios y guardias, actos de régimen interior y régimen de vida, administración y funcionamiento; como complemento, una Carpeta de Órdenes para cada guardia.",
+    "Art. 32 · Redacción y actualización: jefe de la instalación. Aprobación: la autoridad de la que dependa. Las inspecciones comprueban concordancia y actualización.",
+    "Art. 34 · La actividad más importante de una unidad es adiestrarse para sus misiones: a eso están subordinados los actos de régimen interior. En centros y organismos manda su función específica.",
+    "Art. 34 · Principios de los actos: seguridad, sencillez y eficacia, creando hábitos de orden y disciplina. Ordinarios según el Libro; extraordinarios, ocasionales, por órdenes particulares. Inicio y fin pueden anunciarse con toques, voces o señales acústicas."
+  ],
+  literal: "«El régimen interior de las unidades que se alojen en una misma instalación se regulará de forma unitaria para todas ellas, de acuerdo con lo dispuesto en estas normas y en el Libro de Normas de Régimen Interior de la instalación.»",
+  fuente: "OM 50/2011, art. 31 (teoría oficial cabo:1.3, tema 3)",
+  mnemotecnia: "S-S-E: Seguridad, Sencillez, Eficacia, los tres principios de los actos. Y el Libro tiene dueño y juez: lo escribe el jefe de la instalación, lo aprueba la autoridad superior. Escribir abajo, aprobar arriba.",
+  trampa: "«Cada unidad alojada tiene su propio régimen interior.» No: en una misma instalación se regula de forma unitaria para todas (art. 31). Y no confundas libros: el de Organización es de la unidad; el de Normas de Régimen Interior, de la instalación.",
+  preguntas: [
+    ["¿Quién redacta el Libro de Normas de Régimen Interior y quién lo aprueba?", "Lo redacta y actualiza el jefe de la instalación; lo aprueba la autoridad de la que dependa (art. 32)."],
+    ["¿A qué están subordinados los actos de régimen interior?", "Al adiestramiento de la unidad para cumplir sus misiones, su actividad más importante (art. 34)."],
+    ["¿Qué tres principios presiden los actos de régimen interior?", "Seguridad, sencillez y eficacia (art. 34)."]
+  ],
+  repaso: "Mañana S-S-E y «escribir abajo, aprobar arriba». A los 3 días distingue los dos libros con un ejemplo de cada uno. A los 7 días, test del bloque 1.3 completo."
+},
+
+"cabo:1.3:4": {
+  titulo: "Servicios de las instalaciones: la unidad de servicios y sus clases",
+  minutos: 9,
+  peso: "Normativa: 20 de 50 en el reparto I/25 registrado en MICABO",
+  gancho: "Comedor, alojamiento, transporte, sanidad… Alguien sostiene la instalación para que tu unidad se dedique a adiestrarse. Esta clase pone nombre a ese alguien y ordena los servicios en tres cajones que caen tal cual en el examen.",
+  esquema: [
+    "Art. 51 · Cada instalación cuenta normalmente con una unidad de servicios, de entidad y organización adecuadas a sus cometidos, infraestructuras y unidades alojadas.",
+    "Art. 51 · La unidad de servicios proporciona los servicios de la instalación y gestiona y mantiene locales, infraestructuras y medios. Personal propio, civil funcionario o laboral, o contratos de servicios.",
+    "Art. 52 · Finalidad: descargar a las unidades alojadas de cometidos que les distraigan de su función específica, atendiendo infraestructuras y manteniendo seguridad y vida.",
+    "Art. 52 · Al frente de cada servicio, como norma general, un oficial o suboficial cualificado, responsable ante el jefe de servicios de la instalación.",
+    "Art. 53 a) · Servicios para apoyar a las unidades: seguridad, telecomunicaciones e información, apoyo a la preparación, transporte, material de acuartelamiento.",
+    "Art. 53 b) · Servicios para apoyar a las personas: alimentación, alojamiento, sanidad, asistencia religiosa, apoyo al personal, prevención de riesgos laborales, vestuario, estafeta.",
+    "Art. 53 c) · Servicios para apoyar a las infraestructuras: explotación y mantenimiento, protección contra incendios, saneamiento, gestión medioambiental."
+  ],
+  literal: "«Su finalidad es descargar a las unidades alojadas de aquellos cometidos que puedan distraerles de su función específica, atendiendo a las infraestructuras y dependencias, y manteniendo aquellos elementos de seguridad y vida necesarios para su funcionamiento.»",
+  fuente: "OM 50/2011, art. 52 (teoría oficial cabo:1.3, tema 4)",
+  mnemotecnia: "U-P-I: Unidades, Personas, Infraestructuras, los tres cajones del art. 53 en orden a, b, c. Si el servicio come, duerme o se cura, es de Personas; si se mueve o se comunica, de Unidades; si se quema, se limpia o se rompe, de Infraestructuras.",
+  trampa: "Meter la seguridad en el cajón de personas o la sanidad en el de unidades: seguridad apoya a las unidades (a) y sanidad a las personas (b). Y el jefe de cada servicio responde ante el jefe de servicios de la instalación, no ante el jefe de tu unidad.",
+  preguntas: [
+    ["¿Cuál es la finalidad de los servicios de la instalación?", "Descargar a las unidades alojadas de cometidos que les distraigan de su función específica (art. 52)."],
+    ["¿En qué tres grupos clasifica el art. 53 los servicios?", "Apoyo a las unidades, apoyo a las personas y apoyo a las infraestructuras."],
+    ["¿Quién está al frente de cada servicio y ante quién responde?", "Un oficial o suboficial cualificado, responsable ante el jefe de servicios de la instalación (art. 52)."]
+  ],
+  repaso: "Mañana clasifica cinco servicios al azar en U-P-I. A los 3 días repasa el bloque 1.3 entero en orden: mapa, mando, libro y servicios. A los 7 días, test de régimen interior."
+},
+
+"cabo:1.6:3": {
+  titulo: "Asociaciones profesionales (LO 9/2011): defender sin politizar",
+  minutos: 8, peso: "Normativa: 20 de 50 en el reparto I/25 registrado en MICABO",
+  gancho: "Pueden defender tus intereses profesionales, económicos y sociales, pero con tres candados: neutralidad, ámbito nacional y nada de lucro. Esos candados son el examen.",
+  esquema: [
+    "Art. 33 · Finalidad: promoción y defensa de los intereses profesionales, económicos y sociales de sus asociados.",
+    "Art. 33 · También pueden hacer actividades sociales que favorezcan la profesión, la deontología militar y la difusión de la cultura de seguridad y defensa.",
+    "Art. 33 · Prohibido interferir en política de seguridad y defensa, en el planeamiento y desarrollo de las operaciones y en el empleo de la fuerza.",
+    "Art. 33 · Neutralidad política y sindical: sin referencias políticas o ideológicas en denominación ni estatutos, y sin vinculación con organizaciones políticas o sindicales.",
+    "Art. 33 · Ámbito nacional, constituidas por tiempo indefinido y domicilio social fuera de las unidades y dependencias del Ministerio de Defensa.",
+    "Art. 33 · En ningún caso tendrán carácter lucrativo.",
+    "Art. 41 · El ejercicio del derecho debe garantizar las misiones de las FAS, el desarrollo de las operaciones, el código de conducta y los preceptos de la ley."
+  ],
+  literal: "«El ejercicio del derecho de asociación profesional se realizará de tal modo que quede garantizado el cumplimiento de las misiones de las Fuerzas Armadas, el desarrollo de las operaciones, el código de conducta de sus miembros y los preceptos de esta ley.»",
+  fuente: "LO 9/2011, arts. 33 y 41 (teoría oficial cabo:1.6, tema 3)",
+  mnemotecnia: "N-N-N: Nacional, Neutral, No lucrativa. Tres enes como tres candados en la puerta de la asociación: si un distractor abre uno (ámbito local, vínculo sindical, ánimo de lucro), la respuesta es falsa.",
+  trampa: "«La asociación puede pronunciarse junto a un sindicato sobre una operación militar.» Doble falso: ni vinculación ni pronunciamientos conjuntos con organizaciones políticas o sindicales, ni interferencia en operaciones o empleo de la fuerza (art. 33).",
+  preguntas: [
+    ["¿Qué ámbito y duración deben tener las asociaciones profesionales?", "Ámbito nacional y tiempo indefinido (art. 33)."],
+    ["¿Pueden tener carácter lucrativo o domicilio en la unidad?", "No: ni lucrativo, ni domicilio social en unidades o dependencias del Ministerio de Defensa."],
+    ["¿Qué principio deben respetar frente a partidos y sindicatos?", "Neutralidad política y sindical, sin vinculación con organizaciones políticas o sindicales."]
+  ],
+  repaso: "Mañana repite N-N-N sin mirar. A los 3 días, mezcla con Iniciativas y quejas y Observatorio: tres vías distintas de la misma ley. A los 7 días, test del bloque 1.6."
+},
+
+"cabo:2.1:1": {
+  titulo: "Instrucción técnica de combate: el terreno trabaja para ti",
+  minutos: 10, peso: "Táctica: 13 de 50 en el reparto I/25 registrado en MICABO",
+  gancho: "El terreno no es el decorado: es una herramienta. Sirve para ocultarte, protegerte, avanzar, observar y hacer fuego, y siempre se puede modificar en tu beneficio.",
+  esquema: [
+    "El terreno se utiliza para ocultarse, proteger, avanzar, observar y hacer fuego; es siempre modificable en nuestro beneficio.",
+    "Organización del terreno: rápida, con el útil de mango corto individual; completa, siempre que se disponga de tiempo y medios.",
+    "La preparación del terreno busca favorecer la acción propia, aumentar la protección y facilitar la permanencia.",
+    "Todo trabajo debe ser disimulado y enmascarado: antes de empezar, durante la ejecución y después de terminarlo.",
+    "Pozo de tirador: obra para periodos largos que da seguridad, comodidad y empleo eficaz del arma; máxima aplicación en situaciones claramente defensivas.",
+    "Partes del pozo: escalón de disparo (al menos 60 cm de margen superior ante el paso de un carro), sumidero de aguas, sumidero de granadas bajo el escalón, parapeto y enmascaramiento.",
+    "Observación eficaz: disimulada, completa, constante y limitada a una zona no muy extensa; el observatorio exige amplio campo de visión, alejamiento de referencias, buen enlace, accesos fáciles y desenfilados, protección y enmascaramiento."
+  ],
+  literal: "«El terreno es siempre modificable en nuestro beneficio.»",
+  fuente: "Instrucción técnica de combate, temario oficial (teoría cabo:2.1, tema 1)",
+  mnemotecnia: "O-P-A-O-F: Ocultar, Proteger, Avanzar, Observar, Fuego — las cinco manos del terreno. Y la observación es D-C-C-L: Disimulada, Completa, Constante, Limitada. Si observas mucho pero te descubren, no es observación: es exposición.",
+  trampa: "«Conviene levantar parapetos altos con la tierra movida.» Al contrario: conviene mucho más profundizar que hacer parapetos con tierra movida, y todo trabajo va enmascarado antes, durante y después.",
+  preguntas: [
+    ["¿Para qué cinco cosas se utiliza el terreno?", "Ocultarse, protegerse, avanzar, observar y hacer fuego."],
+    ["¿Cómo debe ser la observación para ser eficaz?", "Disimulada, completa, constante y limitada a una zona no muy extensa."],
+    ["¿Qué margen superior deja el escalón de disparo del pozo de tirador?", "Al menos 60 centímetros, para protegerse del paso de un carro de combate."]
+  ],
+  repaso: "Mañana dibuja el pozo y rotula sus partes. A los 3 días, enlaza con la clase de la escuadra. A los 7 días, test del bloque 2.1."
+},
+
+"cabo:2.2:3": {
+  titulo: "Navegación: de punto a punto sin perderte",
+  minutos: 8, peso: "Topografía: 3 de 50 en el reparto I/25 registrado en MICABO",
+  gancho: "Navegar no es caminar con brújula: es saber dónde estás, a dónde vas y enlazar puntos identificables hasta llegar. El método cambia según veas o no el destino.",
+  esquema: [
+    "Navegar es orientarse para desplazarse de un punto a otro; hay que saber en qué punto nos encontramos y a dónde queremos dirigirnos.",
+    "Medios: mapa, brújula, combinación de ambos y métodos expeditos de orientación.",
+    "Con mapa: identificados partida y destino, estudio minucioso para elegir el itinerario más adecuado, basado en puntos identificables en el terreno enlazados entre sí.",
+    "Con mapa y brújula, si el punto final es visible desde el inicial: introducir en la brújula el rumbo de la orientación medida y materializarlo sobre el terreno.",
+    "Si el final no es visible: serie de puntos intermedios identificables, marcados en el mapa, unidos y numerados en orden creciente desde el inicial.",
+    "De cada tramo se miden su orientación y su longitud, tomando como origen el punto inicial del tramo.",
+    "Para medir la distancia recorrida: podómetro, paso talonado, velocidad de marcha u otro procedimiento de medición de distancias."
+  ],
+  literal: "«La navegación consiste en orientarse para poder desplazarse de un punto a otro del terreno.»",
+  fuente: "Topografía · Navegación, temario oficial (teoría cabo:2.2, tema 3)",
+  mnemotecnia: "Visible = directo; invisible = escalera. Si ves el destino, un solo rumbo; si no, subes peldaño a peldaño por puntos numerados, midiendo en cada tramo orientación y longitud: O-L, como «¡olé!» en cada peldaño.",
+  trampa: "Confundir orientación con rumbo: en el mapa mides la orientación del tramo y en la brújula introduces el rumbo correspondiente para materializarlo en el terreno. Son dos pasos, no el mismo número copiado sin más.",
+  preguntas: [
+    ["¿Qué dos cosas debes saber para navegar de un punto a otro?", "En qué punto te encuentras y a dónde quieres dirigirte."],
+    ["Si el punto final no es visible, ¿cómo se procede?", "Con puntos intermedios identificables, numerados en orden creciente, midiendo orientación y longitud de cada tramo."],
+    ["¿Qué métodos sirven para medir la distancia recorrida?", "Podómetro, paso talonado, velocidad de marcha u otro procedimiento de medición."]
+  ],
+  repaso: "Mañana repite «visible directo, invisible escalera». A los 3 días, mezcla con Cartografía y Orientación. A los 7 días, test del bloque 2.2."
+},
+
+"cabo:2.3:1": {
+  titulo: "Normas generales de manejo de armas: la regla que salva vidas",
+  minutos: 8, peso: "Armamento y tiro: 6 de 50 en el reparto I/25 registrado en MICABO",
+  gancho: "Antes que el G-36, la USP o la MG-42 va esto: las normas que se aplican a cualquier arma. La primera se resume en una frase que no admite excepciones.",
+  esquema: [
+    "Manejar el arma en perfectas condiciones físicas y psicológicas: nada de alcohol, medicamentos o drogas.",
+    "Antes del empleo, en fallos y averías y antes de la limpieza, comprobar: arma descargada, sistema de alimentación retirado, recámara libre y cañón sin cuerpo extraño.",
+    "En entrega o recepción hay que conocer el estado de carga; el arma, con el seguro puesto y la boca del cañón hacia una dirección segura.",
+    "Si no se conoce el estado de carga, el arma se trata como si estuviera cargada y lista para el disparo.",
+    "Nunca apuntar a personas en manipulación o ejercicios, y no tocar el disparador hasta el momento de hacer fuego.",
+    "Sin violencia en manipulación, despiece, limpieza y ensamblaje; solo cartuchos en perfecto estado, suministrados oficialmente y del calibre correspondiente.",
+    "El arma solo se emplea con todos sus componentes perfectamente ensamblados y con la zona de seguridad libre delante de la boca del cañón; tras golpes fuertes o caídas, inspección por el fabricante o personal técnico experto."
+  ],
+  literal: "«Siempre que no se conozca el estado de carga del arma, ésta debe ser tratada como si estuviera cargada y lista para el disparo.»",
+  fuente: "Normas generales en el uso y manejo de las armas, temario oficial (teoría cabo:2.3, tema 1)",
+  mnemotecnia: "D-A-R-C: Descargada, Alimentación retirada, Recámara libre, Cañón libre. Cuatro comprobaciones antes de emplear, desatascar o limpiar. Y la frase madre: «si no lo sé, está cargada».",
+  trampa: "«Como me la han entregado descargada, puedo apuntar a un compañero en broma.» Nunca: no se apunta a personas en manipulación ni ejercicios, y si desconoces el estado de carga se trata como cargada.",
+  preguntas: [
+    ["¿Qué cuatro comprobaciones se hacen antes del empleo, ante fallos y antes de limpiar?", "Arma descargada, alimentación retirada, recámara libre y cañón sin cuerpo extraño (D-A-R-C)."],
+    ["¿Cómo se trata un arma cuyo estado de carga se desconoce?", "Como si estuviera cargada y lista para el disparo."],
+    ["¿Qué se hace tras un golpe fuerte o una caída del arma?", "Inspección por el fabricante o por personal técnico experto en armas de fuego."]
+  ],
+  repaso: "Mañana repite D-A-R-C y la frase madre. A los 3 días, enlaza con G-36, USP y MG-42. A los 7 días, test del bloque 2.3."
+},
+
+"cabo:2.3:4": {
+  titulo: "Ametralladora MG-42: la cadencia que manda",
+  minutos: 10, peso: "Armamento y tiro: 6 de 50 en el reparto I/25 registrado en MICABO",
+  gancho: "Es el arma colectiva de la escuadra: alta cadencia, agrupamiento estrecho y máxima eficacia en tiros de enfilada. Sus cifras son de las que caen tal cual.",
+  esquema: [
+    "MG 1A 3 (42/58): arma colectiva automática de 7,62 mm; se convierte en media al acoplarse sobre el trípode, que le da estabilidad y precisión.",
+    "Mecanismo de cañón y cierre móviles, con cierre por acerrojamiento de rodillos de bloqueo.",
+    "Alimentación horizontal, de izquierda a derecha, con cinta o tambor; cartuchos eslabonados y caja de munición de 250 cartuchos.",
+    "Sin regulador de cadencia: ésta se determina cambiando el cierre; dispone de dos cierres de distinto peso.",
+    "Datos técnicos: calibre 7,62x51 mm NATO, alcance máximo 4.000 m, cadencia teórica 1.300 dpm, velocidad inicial 820 m/s.",
+    "Pesos y medidas: arma 11,5 kg, trípode 14 kg, longitud 1.250 mm; rayado de 4 estrías a dextrorsum.",
+    "Puntería de alza y punto de mira: alza de corredera graduable en hectómetros hasta 1.200 m y punto de mira abatible."
+  ],
+  literal: "«La ametralladora MG 1A 3 (42/58) es un arma colectiva, automática de 7,62 milímetros de calibre.»",
+  fuente: "Ametralladora MG-42, temario oficial (teoría cabo:2.3, tema 4)",
+  mnemotecnia: "13-4-82: 1.300 disparos por minuto, 4.000 m de alcance máximo, 820 m/s de velocidad inicial. Y los pesos suben como la escalera: 11,5 el arma, 14 el trípode — el trípode pesa más que la ametralladora.",
+  trampa: "«La cadencia se regula con un regulador.» No lo tiene: se determina mediante el cambio de cierre, con dos cierres de distinto peso. Y ojo: alcance máximo 4.000 m no es lo mismo que el alza graduable hasta 1.200 m.",
+  preguntas: [
+    ["¿Calibre, cadencia teórica y alcance máximo de la MG-42?", "7,62x51 mm NATO, 1.300 dpm y 4.000 m."],
+    ["¿Cómo se varía la cadencia si no hay regulador?", "Cambiando el cierre: dispone de dos, de distinto peso."],
+    ["¿Cuánto pesan el arma y el trípode?", "11,5 kg el arma y 14 kg el trípode."]
+  ],
+  repaso: "Mañana repite 13-4-82 y los pesos. A los 3 días, compárala con el G-36 y la USP en una tabla. A los 7 días, test del bloque 2.3."
 }
 
 };
