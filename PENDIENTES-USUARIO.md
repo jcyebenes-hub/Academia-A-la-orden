@@ -1,19 +1,41 @@
-## 🖥️ v300 — DESARROLLO WEB: CSP DEL SERVIDOR PARA EL VÍDEO (21-dic-2026)
+## 🧪 v301 — TEST POR BLOQUES: LIDERAZGO, ARMAMENTO, SEGURIDAD/DERECHOS Y PAC (21-dic-2026)
 
-Corrección del lote v299 detectada verificando en producción: la portada de
-vídeo se veía, pero al tocar reproducir el reproductor quedaba bloqueado
-(`ERR_BLOCKED_BY_CSP`). Causa: la CSP que manda es la cabecera de
-`server.js` (v297, Ciberseguridad), no la meta de `app.html`; ambas deben
-permitir el marco.
+Producción continua (orden del dueño 21-dic-2026 14:29). Lote agrupado del agente
+«Temario y test por bloques», rebasado sobre la v300 del Tutor.
 
-Cambio mínimo en `server.js`: `frame-src` suma solo
-`https://www.youtube-nocookie.com`, igual que la meta de la v299. Nada más
-del backend se toca. Queda para revisión a posteriori de Ciberseguridad: es
-el dominio sin cookies de YouTube y el iframe solo se crea si el alumno toca
-reproducir. Versión v300 (APPV/caché/CSS v115/`clases-tutor.js?v=300`).
+- **Cabo 1.7 Liderazgo**: K-2 11→17 y MoM 11→17 (`bank164`, cli001-012).
+- **Cabo 2.3 Armamento**: normas 11→15, USP 10→14, MG-42 11→15 (`bank165`, car001-012).
+- **Cabo 1.2 T2 Seguridad/OM 50/2011**: 10→16; **1.6 T1**: 10→13; **1.6 T2**: 14→17
+  (`bank166`, csd001-012).
+- **Permanencia B2 T8 PAC** (Ley 39/2015): 14→26 (`bank167`, ppa001-012).
+- Correcciones de contraste: `pv149` afirmaba que en agosto no corre el plazo
+  (falso: agosto es hábil; inhábiles sábados, domingos y festivos, art. 30.2) —
+  reescrita con el mismo id. `pv139` citaba la Ley 39/2015 «de 26 de octubre»;
+  es de 1 de octubre.
+- `js/tema-tags.js` regenerado: las 36 preguntas nuevas de Cabo en su tema oficial.
 
-**Comprobación**: verificación en producción tras la mezcla (reproducir el
-vídeo de Reales Ordenanzas dentro de la ficha).
+**Contraste** — Literales verificados por grep en `teoria-cabo.js` (1.7, 2.3, 1.2,
+1.6) y en el texto oficial de la Ley 39/2015; lista id → tema/artículo → literal en
+el comentario final de cada banco. Correctas A3/B3/C3/D3 por banco, sin fuga de
+longitud, ids únicos, 0 duplicados.
+
+**Inventario tras el lote**: 2.861 preguntas (Cabo 1.396, Cabo 1º 651, Permanencia 814).
+
+**Comprobación**: `npm run check` en verde (ver PR).
+
+---
+
+## 🎓 v300 — CLASES DEL TUTOR, LOTE 2 CABO (21-dic-2026)
+
+Orden del dueño (14:29): generar todas las clases posibles, página a tope.
+12 clases nuevas de Cabo en `js/clases-tutor.js` (ya 22 de 33 temas con
+clase): Del Militar, acción del Mando y Operaciones (Reales Ordenanzas);
+disposiciones generales, derechos profesionales y Observatorio (LO
+9/2011); guardias (OM 50/2011); organización del ET y situaciones
+administrativas; MoM; orientación; y pistola HK USP. Literal oficial
+citado de la teoría CEFOT 1, verificado contra la fuente; mnemotecnia,
+trampa típica, recuperación activa y repaso espaciado. `npm run check` en
+verde antes de mezclar.
 
 ---
 
