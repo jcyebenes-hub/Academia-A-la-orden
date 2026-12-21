@@ -1,3 +1,22 @@
+## 🧪 v315 — TEST POR BLOQUES: TRANSMISIONES/CARRERA, ORGANIZACIÓN/EXAMEN, OTAN/MISIONES Y CONSTITUCIÓN/DISCIPLINARIO (21-dic-2026)
+
+Producción continua. Lote agrupado sobre la v314.
+
+- **Cabo Transmisiones** y **Carrera militar** +6/+6 (`bank200`, ctc001-012).
+- **Cabo 1º Organización** y **El examen** +6/+6 (`bank201`, coe001-012).
+- **Permanencia OTAN** y **Misiones** +6/+6 (`bank202`, pom001-012).
+- **Cabo Constitución** y **Régimen Disciplinario** +6/+6 (`bank203`, ccd001-012).
+- `tema-tags.js` regenerado.
+
+**Contraste** — Literales por grep en `teoria-cabo.js` y textos oficiales;
+id → artículo → literal en cada banco.
+
+**Inventario tras el lote**: 3.293 preguntas (Cabo 1.540, Cabo 1º 783, Permanencia 970).
+
+**Comprobación**: `npm run check` en verde (ver PR).
+
+---
+
 ## 🧪 v314 — TEST POR BLOQUES: INICIATIVAS/TROPA, DOCUMENTACIÓN/DISCIPLINARIO, INSTRUCCIÓN/ORGANIZACIÓN Y FAS/DEFENSA (21-dic-2026)
 
 Producción continua. Lote agrupado sobre la v313.
