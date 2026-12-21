@@ -1,3 +1,22 @@
+## 🧪 v326 — TEST POR BLOQUES: DERECHOS/RÉGIMEN, CONSTITUCIÓN/ADMINISTRACIÓN, ORGANIZACIÓN/CARRERA Y DEFENSA/ESN (21-dic-2026)
+
+Producción continua. Lote agrupado sobre la v325.
+
+- **Cabo Derechos y deberes** y **Régimen Interior** +6/+6 (`bank236`, cdr001-012).
+- **Cabo 1º Constitución** y **Administración** +6/+6 (`bank237`, cac013-024).
+- **Permanencia Organización del ET** y **Carrera militar** +6/+6 (`bank238`).
+- **Permanencia Defensa Nacional** y **ESN** +6/+6 (`bank239`, pde001-012).
+- `tema-tags.js` regenerado.
+
+**Contraste** — Literales por grep en `teoria-cabo.js` y textos oficiales;
+id → artículo → literal en cada banco.
+
+**Inventario tras el lote**: 3.725 preguntas (Cabo 1.648, Cabo 1º 891, Permanencia 1.186).
+
+**Comprobación**: `npm run check` en verde (ver PR).
+
+---
+
 ## 🧪 v325 — TEST POR BLOQUES: LIDERAZGO/SEGURIDAD, ORGANIZACIÓN/EXAMEN, PAC/IGUALDAD Y OTAN/MISIONES (21-dic-2026)
 
 Producción continua. Lote agrupado sobre la v324.
