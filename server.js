@@ -153,8 +153,10 @@ function userFromReq(req) {
   if (!t || now() - t.created > 30 * 864e5) return t ? (delete tokens[m[1]], saveTokens(), null) : null;
   return users[t.uid] || null;
 }
+/* cuentas QA de Alumnos de prueba: fuera de fundadores, ranking y listas públicas */
+function esQA(email) { return /^academiamicabo\+prueba-/i.test(String(email || "")); }
 function publicUser(u) {
-  return { id: u.id, name: u.name, email: u.email, curso: ["cabo", "cabo1", "perm"].includes(u.curso) ? u.curso : "cabo", plan: "free", planLabel: "RECLUTA · gratis", planEnds: null, founder: !!u.founder, supporter: isSupporter(u.email), emailVerified: !!u.emailVerified, createdAt: u.createdAt };
+  return { id: u.id, name: u.name, email: u.email, curso: ["cabo", "cabo1", "perm"].includes(u.curso) ? u.curso : "cabo", plan: "free", planLabel: "RECLUTA · gratis", planEnds: null, founder: !!u.founder && !esQA(u.email), supporter: isSupporter(u.email), emailVerified: !!u.emailVerified, createdAt: u.createdAt };
 }
 function activeSub(u) {
   if (!u.subscriptions || !u.subscriptions.length) return null;
@@ -488,13 +490,13 @@ const api = {
     if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return bad(res, "Nombre o email no válidos");
     if (pass.length < 8) return bad(res, "La contraseña necesita al menos 8 caracteres");
     if (Object.keys(users).some(k => users[k].email === email)) return send(res, 409, { error: "Ese email ya tiene cuenta" });
-    const founders = Object.keys(users).filter(k => users[k].founder).length;
+    const founders = Object.keys(users).filter(k => users[k].founder && !esQA(users[k].email)).length;
     const salt = crypto.randomBytes(16).toString("hex");
     const id = uid();
     const vtok = makeToken();
     /* sin API de email (modo pruebas) la cuenta nace verificada; con Resend, verificación real por enlace */
     const curso = ["cabo", "cabo1", "perm"].includes(b.curso) ? b.curso : "cabo"; /* el curso elegido en el registro VIAJA con la cuenta */
-    users[id] = { id, name, email, curso, salt, passHash: hashPass(pass, salt), founder: founders < FOUNDER_LIMIT, createdAt: now(), subscriptions: [], emailVerified: !ENV.RESEND_API_KEY, verifyToken: vtok, verifyUntil: now() + 48 * 3600e3 };
+    users[id] = { id, name, email, curso, salt, passHash: hashPass(pass, salt), founder: !esQA(email) && founders < FOUNDER_LIMIT, createdAt: now(), subscriptions: [], emailVerified: !ENV.RESEND_API_KEY, verifyToken: vtok, verifyUntil: now() + 48 * 3600e3 };
     saveUsers();
     const tok = makeToken(); tokens[tok] = { uid: id, created: now() }; saveTokens();
     setCookie(req, res, tok);
@@ -552,11 +554,11 @@ const api = {
       let id = Object.keys(users).find(k => users[k].email === email);
       if (!id) {
         /* cuenta nueva: nace con curso Cabo y contraseña imposible (el acceso es vía Google) */
-        const founders = Object.keys(users).filter(k => users[k].founder).length;
+        const founders = Object.keys(users).filter(k => users[k].founder && !esQA(users[k].email)).length;
         const salt = crypto.randomBytes(16).toString("hex");
         id = uid();
         const nombre = String(claims.name || "").trim().slice(0, 24) || email.split("@")[0];
-        users[id] = { id, name: nombre, email, curso: "cabo", salt, passHash: hashPass(makeToken(), salt), google: true, founder: founders < FOUNDER_LIMIT, createdAt: now(), subscriptions: [], emailVerified: true };
+        users[id] = { id, name: nombre, email, curso: "cabo", salt, passHash: hashPass(makeToken(), salt), google: true, founder: !esQA(email) && founders < FOUNDER_LIMIT, createdAt: now(), subscriptions: [], emailVerified: true };
         saveUsers();
         audit("register_google", ip, id);
       } else { audit("login_google", ip, id); }
@@ -795,6 +797,7 @@ const api = {
   "GET /api/ranking": (req, res) => {
     const rows = [];
     Object.keys(users).forEach(k => {
+      if (esQA(users[k].email)) return;
       const st = jread(path.join(DATA, "progress", k + ".json"), null);
       if (st && st.xp > 0) rows.push({ name: users[k].name, xp: st.xp });
     });
@@ -815,7 +818,7 @@ const api = {
     const SUP = jread(path.join(DATA, "supporters.json"), {});
     let recaudado = 0, cafes = 0;
     for (const k of Object.keys(SUP)) { cafes++; recaudado += Number(SUP[k].n) || 0; }
-    const fundadores = Object.values(users).filter(x => x.founder).map(x => x.name);
+    const fundadores = Object.values(users).filter(x => x.founder && !esQA(x.email)).map(x => x.name);
     send(res, 200, { recaudado, cafes, fundadores, fundadores_limite: FOUNDER_LIMIT });
   },
   "POST /api/duelo/crear": (req, res, b) => {
