@@ -1,24 +1,51 @@
-## 🧪 v292 — TEST POR BLOQUES: PERMANENCIA RÉGIMEN DISCIPLINARIO (21-dic-2026)
+## 🧪 v293 — TEST POR BLOQUES: LOTE AGRUPADO PERM + CABO (21-dic-2026)
 
-Segundo lote del agente «Temario y test por bloques» (ver v289).
+Lote agrupado del agente «Temario y test por bloques» (ver v289), publicado en una
+sola operación a petición del dueño para minimizar aprobaciones. Rebasado sobre la
+v292 del Tutor ya mezclada.
 
-**Hueco cubierto** — El Tema 4 del Bloque B2 de Permanencia «Régimen disciplinario»
-(LO 8/2014) tenía 10 preguntas, todas de procedimiento avanzado (fm331-fm340). Nuevo
-`js/bank159.js` con 12 preguntas de fundamentos (`prd001-prd012`, F4/M6/D2): clasificación
-de faltas (art. 5), omisión de saludo (6.8), frontera de 24 h en la ausencia (6.20/7.21),
-leve con tres leves anotadas (7.41), catálogo y límites de sanciones por tipo de falta
-(11.1/11.2/11.3, escala de arrestos 1-14/15-30/31-60), suspensión de empleo (19), pérdida
-de destino (17), prescripción de faltas (24.1, distinta de la de sanciones), cancelación
-de anotaciones (65.1) y potestad disciplinaria (26, jefe de pelotón). Tema: 10 → 22.
+- **Permanencia B2 T4 Régimen disciplinario** (LO 8/2014): 10 → 22 (`bank159`,
+  prd001-012, fundamentos: clasificación, sanciones 1-14/15-30/31-60, prescripción,
+  cancelación, potestad).
+- **Permanencia B2 T5 Iniciativas y quejas** (RD 176/2014): 10 → 20 (`bank160`,
+  piq001-010).
+- **Cabo 1.3 Mando y Régimen Interior** (OM 50/2011): bloque 35 → 50, 3 preguntas
+  nuevas por tema (`bank161`, cri001-015).
+- **Cabo 1.6 T4 Observatorio / T5 Iniciativas**: 6+7 → 12+13 (`bank162`, coi001-012).
+- **Cabo 2.2 Orientación / Navegación**: 7+12 → 14+17 (`bank163`, cto001-012).
+- Corrección: `iq001` (bank152) citaba «RD 176/2014, de 14 de marzo»; es de 21 de marzo.
+- `js/tema-tags.js` regenerado con `tools/clasifica-temas.js`: las 39 preguntas nuevas
+  de Cabo quedan etiquetadas en su tema oficial (1.3: 9/10/8/13/10; 1.6 T4 12, T5 13;
+  2.2 T2 14, T3 17).
 
-**Contraste** — 21 literales clave localizados por grep en el texto de la LO 8/2014
-(`teoria-txt/`, Jurídico-Social Tema 4); lista id → artículo → literal en el comentario
-final de `bank159.js`. Correctas A3/B3/C3/D3, sin fuga de longitud (0/12), ids únicos.
+**Contraste** — Cada pregunta verificada contra el literal de su fuente oficial
+(LO 8/2014, LO 9/2011, RD 176/2014, OM 50/2011 y temario CEFOT 1 nov-2025 en
+`teoria-cabo.js`); lista id → artículo → literal en el comentario final de cada banco.
+Correctas repartidas A/B/C/D y sin fuga de longitud en los cinco bancos; ids únicos.
 
-**Ficheros**: `js/bank159.js` (nuevo), `js/app.js` (BANK_ALL + APPV 292), `app.html`
-(carga bank159 + CSS v107), `index.html` (CSS v107), `sw.js` (caché v292), este registro.
+**Ficheros**: `js/bank159.js`…`js/bank163.js` (nuevos), `js/bank152.js` (fecha),
+`js/tema-tags.js`, `js/app.js` (BANK_ALL + APPV 293), `app.html` (carga bancos +
+CSS v108), `index.html` (CSS v108), `sw.js` (caché v293), este registro.
 
 **Comprobación**: `npm run check` en verde (ver PR).
+
+---
+
+## 🎓 v292 — CLASES DEL TUTOR, LOTE 1 CABO, PUBLICADAS (21-dic-2026)
+
+El lote 1 del Tutor se publica sobre la v291 ya mezclada, por eso sube como
+v292. Autorización del dueño (2026-12-21): «Que llegue a la web no te
+preocupes» — publicar sin revisión previa, con registro para la auditoría y
+reversión posterior si algo no gusta.
+
+**Qué se publica** — 10 clases cortas de Cabo en `js/clases-tutor.js`, visibles
+en la ficha de cada tema antes de la teoría: gancho, esquema, literal oficial
+con fuente citada, mnemotecnia, trampa típica, 3 preguntas de recuperación
+activa y repaso espaciado. Temas: Reales Ordenanzas (1.1/1 y 1.1/3), LO
+8/2014 (1.4/1), CPM LO 14/2015 (1.4/2), iniciativas y quejas (1.6/5),
+liderazgo K-2 (1.7/1), escuadra (2.1/2), cartografía (2.2/1), G-36 (2.3/2) y
+teoría del tiro (2.3/5). Datos verificados contra `js/teoria-cabo.js`
+(temario oficial CEFOT 1 nov-2025). `npm run check` en verde antes de mezclar.
 
 ---
 

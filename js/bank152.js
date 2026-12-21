@@ -88,13 +88,13 @@ window.QUESTIONS152 = [
   c: "cabo", b: "C1", t: "Derechos y deberes", d: "M", id: "iq001",
   q: "El derecho de iniciativa y queja del militar se regula en…",
   o: [
-   "el Real Decreto 176/2014, de 14 de marzo.",
+   "el Real Decreto 176/2014, de 21 de marzo.",
    "la Ley Orgánica 8/2014, de régimen disciplinario.",
    "el Real Decreto 96/2009, de Reales Ordenanzas.",
    "la Ley 39/2015, del procedimiento administrativo común."
   ],
   a: 0,
-  x: "El RD 176/2014, de 14 de marzo, regula el procedimiento para la tramitación de las iniciativas y quejas de los militares. Es el desarrollo reglamentario del derecho que reconoce la LO 9/2011.",
+  x: "El RD 176/2014, de 21 de marzo, regula el procedimiento para la tramitación de las iniciativas y quejas de los militares. Es el desarrollo reglamentario del derecho que reconoce la LO 9/2011.",
   r: "RD 176/2014 (iniciativas y quejas)"
  },
  {
