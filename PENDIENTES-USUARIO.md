@@ -1,3 +1,22 @@
+## 🧪 v328 — TEST POR BLOQUES: RROO/CONSTITUCIÓN, DISCIPLINARIO/DOCUMENTACIÓN, TROPA/DISCIPLINARIO Y FÍSICAS/FAS (21-dic-2026)
+
+Producción continua. Lote agrupado sobre la v327.
+
+- **Cabo Reales Ordenanzas** y **Constitución** +6/+6 (`bank244`, crc001-012).
+- **Cabo 1º Régimen disciplinario** y **Documentación** +6/+6 (`bank245`, cdm013-024).
+- **Permanencia Tropa y marinería** y **Régimen Disciplinario** +6/+6 (`bank246`, ptd025-036).
+- **Permanencia Físicas** y **FAS** +6/+6 (`bank247`, pff025-036).
+- `tema-tags.js` regenerado.
+
+**Contraste** — Literales por grep en `teoria-cabo.js` y textos oficiales;
+id → artículo → literal en cada banco.
+
+**Inventario tras el lote**: 3.821 preguntas (Cabo 1.672, Cabo 1º 915, Permanencia 1.234).
+
+**Comprobación**: `npm run check` en verde (ver PR).
+
+---
+
 ## 🧪 v327 — TEST POR BLOQUES: ORGANIZACIÓN/CARRERA, DERECHOS/LOGÍSTICA, SITUACIONES/INICIATIVAS Y ONU/DOCTRINA (21-dic-2026)
 
 Producción continua. Lote agrupado sobre la v326.
