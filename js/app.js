@@ -2,7 +2,7 @@
 (function () {
 "use strict";
 window.WEBURL = "https://academia-a-la-orden.onrender.com"; /* ← cambiar aquí el día que exista el dominio propio */
-window.APPV = "297" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
+window.APPV = "298" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
 const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1978,7 +1978,7 @@ async function vApoya() {
     ((A.donado||0) > 0 ? '<p class="small" style="margin:6px 0"><b>🏥 Impacto de la tropa: ' + (A.donado||0) + ' € donados ≈ ' + Math.floor((A.donado||0)/15) + (Math.floor((A.donado||0)/15)===1 ? ' día' : ' días') + ' de acompañamiento a niños solos</b> · justificantes publicados en el canal.</p>' : '<p class="small muted" style="margin:6px 0"><b>Aún sin donación a la causa: la primera será histórica.</b></p>') +
     '<p class="small muted" style="margin:6px 0 0">Si prefieres, dona tú directamente en <a href="https://mamasenaccion.es/donativos/" target="_blank" rel="noopener">mamasenaccion.es</a> (15 € = 1 día) y mándanos el justificante al canal: entras en el muro de apoyos ☕.</p></div>' +
     '<div class="card" style="margin-bottom:12px"><b>🏅 Fundadores (de por vida)</b>' +
-    '<p class="small muted" style="margin:6px 0">Los primeros ' + (A.fundadores_limite || 100) + ' cuentas: galón para siempre, pase lo que pase.</p>' +
+    '<p class="small muted" style="margin:6px 0">Reconocimiento de por vida para quien apoya el proyecto: galón para siempre, pase lo que pase.</p>' +
     '<p style="margin:4px 0 0">' + (A.fundadores || []).map(f => '<span class="badge badge-gold">🏅 ' + esc(f) + '</span>').join(" ") + '</p></div>' +
     '<div class="card" style="margin-bottom:12px"><b>☕ Muro de apoyos</b>' +
     '<p class="small" style="margin:6px 0 0">' + (A.cafes ? A.cafes + ' café' + (A.cafes > 1 ? "s" : "") + ' verificado' + (A.cafes > 1 ? "s" : "") + ' hasta hoy. Los cafeteros llevan su ☕ en la app.' : 'Aún sin cafés: el primero será histórico.') + '</p></div>' +

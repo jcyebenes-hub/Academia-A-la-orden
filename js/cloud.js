@@ -273,7 +273,7 @@ window.vCuenta = async function () {
     '<button class="btn btn-ghost btn-block" id="btnExport">⬇️ Descargar mis datos</button>' +
     '<button class="btn btn-ghost btn-block" id="btnDelete" style="color:#b3261e;margin-top:8px">🗑️ Eliminar mi cuenta</button>' +
     '<button class="btn btn-ghost btn-block" id="btnOut" style="margin-top:8px">Cerrar sesión</button>' +
-    '<p class="small muted center" style="margin-top:10px">Demo: los pagos no son reales. RGPD: puedes pedir la eliminación de tu cuenta escribiendo a privacidad@galon.app</p></div>';
+    '<p class="small muted center" style="margin-top:10px">RGPD: puedes pedir la eliminación de tu cuenta escribiendo a privacidad@galon.app</p></div>';
   $("#btnSync").onclick = () => window.cloudSync(true);
   paintOnline();
   $("#btnOut").onclick = () => api("POST", "/api/logout").then(() => { C.user = null; paintChip(); window.vCuenta(); });
@@ -290,7 +290,7 @@ window.vCuenta = async function () {
   };
   api("GET", "/api/invoices").then(d => {
     const box = $("#invBox");
-    if (!d.invoices.length) { box.innerHTML = '<p class="small muted">Aún no hay pagos. Si te pasas a PRO aparecerán aquí.</p>'; return; }
+    if (!d.invoices.length) { box.innerHTML = '<p class="small muted">MICABO es gratuito: no hay planes de pago ni facturas.</p>'; return; }
     box.innerHTML = d.invoices.map(f => '<div class="topic-row"><span>' + new Date(f.date).toLocaleDateString("es-ES") + " · " + esc(f.plan) + " (" + f.cycle + ")</span><b>" + (Math.round(f.amount * 100) / 100).toFixed(2).replace(".", ",") + ' €</b></div>').join("") +
       '<p class="small muted">Tarjeta terminada en ' + esc(d.invoices[0].last4 || "••••") + "</p>";
   }).catch(() => {});
