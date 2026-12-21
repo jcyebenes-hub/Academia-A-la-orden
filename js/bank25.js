@@ -13,10 +13,10 @@ window.QUESTIONS25 = [
    "El RD 1119/2012, de 20 de julio",
    "El RD 1008/2017, de 1 de diciembre",
    "El RD 1150/2021, de 28 de diciembre",
-   "El RD 1109/2015, de 11 de diciembre, de régimen interior"
+   "El RD 1109/2015, de 11 de diciembre"
   ],
   "a": 2,
-  "x": "La aprobó el RD 1150/2021, de 28 de diciembre (BOE nº 314, de 31-dic-2021), y derogó el RD 1008/2017 (ESN 2017). El RD 1119/2012 creó el Departamento de Seguridad Nacional y el 1109/2015 es el reglamento de régimen interior. [Fuente: RD 1150/2021 · Temario T1 Seguridad Nacional (actualizado 19-ENE-2022)]",
+  "x": "La aprobó el RD 1150/2021, de 28 de diciembre (BOE nº 314, de 31-dic-2021), y derogó el RD 1008/2017 (ESN 2017). El RD 1119/2012 creó el Departamento de Seguridad Nacional y el RD 1109/2015 desarrolla el Estatuto de la víctima del delito (Ley 4/2015), no tiene que ver con la ESN. [Fuente: RD 1150/2021 · Temario T1 Seguridad Nacional (actualizado 19-ENE-2022)]",
   "r": "RD 1150/2021"
  },
  {

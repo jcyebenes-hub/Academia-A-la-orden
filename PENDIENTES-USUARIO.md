@@ -1,3 +1,46 @@
+## ✅ v299 — CONTENIDO Y TEMARIO (lote 2): PUERTA DE CALIDAD DE FUENTE (21-dic-2026)
+
+Lote 2 del agente «Contenido y temario», publicado sin revisión previa por
+autorización del dueño (2026-12-21, producción continua: «tenemos que tener
+la página a tope»), con registro para auditoría a posteriori. Papel del
+agente en la cadena Tutor → YouTube → web: validar contra la fuente oficial
+literal lo que entra y corregir resúmenes desalineados.
+
+- **10 clases del Tutor validadas** (`js/clases-tutor.js`, Cabo 1.1:1, 1.1:3,
+  1.4:1, 1.4:2, 1.6:5, 1.7:1, 2.1:2, 2.2:1, 2.3:2, 2.3:5) contra la teoría
+  oficial `js/teoria-cabo.js`: literales, cifras, trampas y respuestas de
+  recuperación correctos. Dos precisiones: privación de salida «solo alumnos,
+  art. 13» en el esquema disciplinario y la 4ª perspectiva del K-2
+  (metaliderazgo, nivel estratégico) que quedaba en «…».
+- **Resumen de Cabo corregido** (`js/temario.js` + imprimible): las Reales
+  Ordenanzas son el **RD 96/2009, de 6 de febrero** (decía RD 84/2015, con
+  enlace BOE equivocado); la fuente de régimen interior ya no es el
+  RD 1109/2015 (es el Estatuto de la víctima) sino la **OM 50/2011**;
+  **LO 9/2011, de 27 de julio** (decía 5 de agosto, enlace incluido) y
+  enlace del **RD 176/2014, de 21 de marzo** (decía 14); fuera «acción
+  sindical» (art. 7: neutralidad política y sindical, sin sindicación) e
+  iniciativas «colectivas» (a título individual, art. 6 RD 176/2014);
+  situaciones administrativas con el catálogo del art. 107 de la Ley 39/2007
+  (fuera la «reserva especial»); Observatorio adscrito a las Cortes Generales
+  (art. 53); teoría del tiro es Tema 5, no 6.
+- **Preguntas con el mismo error**: `bank8.js` c1o001 (distractor con la
+  fecha falsa de la LO 9/2011) y `bank25.js` esn001 (enseñaba que el
+  RD 1109/2015 era «de régimen interior»; desarrolla el Estatuto de la
+  víctima, Ley 4/2015). Sin cambiar ids.
+
+**Ficheros**: `js/clases-tutor.js`, `js/temario.js`,
+`temario-cabo-completo.html`, `js/bank8.js`, `js/bank25.js`, `js/app.js`
+(APPV 299), `sw.js` (caché v299), `app.html`/`index.html` (CSS v114,
+clases-tutor v299), este registro. Sin tocar backend, legal, donaciones,
+marketing ni secretos.
+
+**Comprobación**: `npm run check` en verde antes del PR (208 JS,
+1.387 preguntas, 43 rutas, versión 299, sin avisos); diff revisado fichero
+a fichero. Registro detallado en `auditoria-contenido-temario.md` del
+workspace del agente.
+
+---
+
 ## 🖥️ v298 — DESARROLLO WEB: COHERENCIA PARA CANAL OFICIAL (OFAP) (21-dic-2026)
 
 Lote 2 del agente «Desarrollo web», publicado sin revisión previa por
