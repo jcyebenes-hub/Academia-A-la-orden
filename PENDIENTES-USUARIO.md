@@ -1,3 +1,30 @@
+## 🧪 v299 — TEST POR BLOQUES: LIDERAZGO, ARMAMENTO, SEGURIDAD/DERECHOS Y PAC (21-dic-2026)
+
+Producción continua (orden del dueño 21-dic-2026 14:29). Lote agrupado del agente
+«Temario y test por bloques», rebasado sobre la v298.
+
+- **Cabo 1.7 Liderazgo**: K-2 11→17 y MoM 11→17 (`bank164`, cli001-012).
+- **Cabo 2.3 Armamento**: normas 11→15, USP 10→14, MG-42 11→15 (`bank165`, car001-012).
+- **Cabo 1.2 T2 Seguridad/OM 50/2011**: 10→16; **1.6 T1**: 10→13; **1.6 T2**: 14→17
+  (`bank166`, csd001-012).
+- **Permanencia B2 T8 PAC** (Ley 39/2015): 14→26 (`bank167`, ppa001-012).
+- Correcciones de contraste: `pv149` afirmaba que en agosto no corre el plazo
+  (falso: agosto es hábil; inhábiles sábados, domingos y festivos, art. 30.2) —
+  reescrita con el mismo id. `pv139` citaba la Ley 39/2015 «de 26 de octubre»;
+  es de 1 de octubre.
+- `js/tema-tags.js` regenerado: las 36 preguntas nuevas de Cabo en su tema oficial.
+
+**Contraste** — Literales verificados por grep en `teoria-cabo.js` (1.7, 2.3, 1.2,
+1.6) y en el texto oficial de la Ley 39/2015; lista id → tema/artículo → literal en
+el comentario final de cada banco. Correctas A3/B3/C3/D3 por banco, sin fuga de
+longitud, ids únicos, 0 duplicados.
+
+**Inventario tras el lote**: 2.861 preguntas (Cabo 1.396, Cabo 1º 651, Permanencia 814).
+
+**Comprobación**: `npm run check` en verde (ver PR).
+
+---
+
 ## 🖥️ v298 — DESARROLLO WEB: COHERENCIA PARA CANAL OFICIAL (OFAP) (21-dic-2026)
 
 Lote 2 del agente «Desarrollo web», publicado sin revisión previa por
