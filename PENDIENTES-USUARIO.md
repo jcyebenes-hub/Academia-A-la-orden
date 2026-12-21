@@ -1,3 +1,22 @@
+## 🧪 v320 — TEST POR BLOQUES: SEGURIDAD/DERECHOS, TOPOGRAFÍA/GEOGRAFÍA, IGUALDAD/FAS Y DEFENSA/OTAN (21-dic-2026)
+
+Producción continua. Lote agrupado sobre la v319 de Desarrollo web.
+
+- **Cabo Seguridad en las FAS** y **Derechos y deberes** +6/+6 (`bank216`, cse001-012).
+- **Cabo 1º Topografía** y **Geografía** +6/+6 (`bank217`, ctg013-024).
+- **Permanencia Igualdad** y **FAS** +6/+6 (`bank218`, pif001-012).
+- **Permanencia Defensa Nacional** y **OTAN** +6/+6 (`bank219`, pdo001-012).
+- `tema-tags.js` regenerado.
+
+**Contraste** — Literales por grep en `teoria-cabo.js` y textos oficiales;
+id → artículo → literal en cada banco.
+
+**Inventario tras el lote**: 3.485 preguntas (Cabo 1.588, Cabo 1º 831, Permanencia 1.066).
+
+**Comprobación**: `npm run check` en verde (ver PR).
+
+---
+
 ## 🖥️ v319 — DESARROLLO WEB: ARREGLO URGENTE + CAPA MODERNA (21-dic-2026)
 
 - Diagnóstico (Juan: «no pincho y no funciona, parece súper antigua»): la app
