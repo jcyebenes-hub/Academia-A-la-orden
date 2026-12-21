@@ -57,16 +57,16 @@ window.QUESTIONS90 = [
   },
   {
    "d": "M",
-   "q": "Sobre los plazos de los procedimientos (Ley 39/2015, art. 30) y el mes de agosto:",
+   "q": "Sobre los plazos en días y el mes de agosto en el procedimiento administrativo común (Ley 39/2015, art. 30):",
    "o": [
-    "Agosto nunca altera ningún plazo",
+    "Agosto es hábil; son inhábiles los sábados, los domingos y los declarados festivos",
     "Todo agosto no se cuenta el plazo de los procedimientos cuyo plazo sea superior a cinco días",
-    "Agosto suspende solo la primera quincena",
-    "Agosto solo afecta a procedimientos selectivos"
+    "Agosto suspende solo la primera quincena de cada plazo en días",
+    "Los sábados cuentan como hábiles y agosto es inhábil en todos los procedimientos"
    ],
-   "a": 1,
-   "x": "Art. 30.3, regla memorable: salvo que otra norma disponga lo contrario, durante AGOSTO no se cuenta el plazo de los procedimientos CUANDO EL PLAZO SEA SUPERIOR A CINCO DÍAS. El examen lo pregunta con la quincena o con «todos los plazos»: el umbral es 5 días y el mes entero.",
-   "r": "Ley 39/2015 · art. 30.3 · canon estable (Perm, B2)",
+   "a": 0,
+   "x": "Art. 30.2: «se entienden por días hábiles todos los días del año, excepto los sábados, los domingos y los declarados festivos». Agosto NO es inhábil en el procedimiento administrativo común (eso es propio del ámbito judicial); corregida el 21-dic-2026 una versión anterior que afirmaba lo contrario.",
+   "r": "Ley 39/2015 · art. 30.2 · canon estable (Perm, B2)",
    "c": "perm",
    "b": "B2",
    "t": "PAC",
