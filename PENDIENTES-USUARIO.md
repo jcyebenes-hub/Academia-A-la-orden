@@ -1,3 +1,25 @@
+## 🧪 v311 — TEST POR BLOQUES: TROPA/DISCIPLINARIO, SEGURIDAD Y ONU/ESN (21-dic-2026)
+
+Producción continua. Lote agrupado sobre la v310 de Desarrollo web (reintegra
+también la carga de bank180-183 de la v310 de test).
+
+- **Permanencia Tropa y marinería** 21→27 y **Régimen Disciplinario** 22→28
+  (`bank184`, ptd001-012).
+- **Cabo 1.2 Seguridad** T1 28→34, T2 16→22 (`bank185`, csg001-012).
+- **Cabo 1º Seguridad** 39→45 y **Mando y liderazgo** 40→46 (`bank186`, c1s011-022).
+- **Permanencia ONU** 27→33 y **ESN** 30→36 (`bank187`, poe001-012).
+- `tema-tags.js` regenerado.
+
+**Contraste** — Literales por grep en `teoria-cabo.js` y textos oficiales
+(Ley 8/2006, LO 8/2014, RD 194/2010, OM 50/2011, ESN 2021); id → artículo →
+literal en cada banco.
+
+**Inventario tras el lote**: 3.101 preguntas (Cabo 1.468, Cabo 1º 735, Permanencia 898).
+
+**Comprobación**: `npm run check` en verde (ver PR).
+
+---
+
 ## 🖥️ v310 — DESARROLLO WEB: VÍDEO DE DISCIPLINA EN SU FICHA (21-dic-2026)
 
 - La clase «La disciplina y el cumplimiento de órdenes» (cabo 1.1 tema 3)
