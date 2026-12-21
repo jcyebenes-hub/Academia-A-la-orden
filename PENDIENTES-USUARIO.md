@@ -1,13 +1,21 @@
-## 🖥️ v308 — DESARROLLO WEB: PAYPAL COMO VÍA DE DONACIÓN (21-dic-2026)
+## 🧪 v308 — TEST POR BLOQUES: DERECHOS, LOGÍSTICA/DOCUMENTACIÓN, IGUALDAD/MINISDEF/FAS Y RROO/CPM (21-dic-2026)
 
-Orden del dueño (21-dic-2026): «Pon PayPal, es mi cuenta de Gmail».
+Producción continua. Lote agrupado sobre la v307 del Tutor.
 
-- **PayPal añadido** junto a Ko-fi y Bizum: botón «Apoyar con PayPal» en la
-  tarjeta del café y URL en `js/donation.js`. Enlace verificado antes de
-  publicar: página de donación válida a la cuenta del dueño, con opción
-  «Una vez» o «Una vez al mes» y pago con PayPal o tarjeta.
-- Portada: «+40 clases del tutor» (hoy 45 entre los tres cursos).
-- Versión v308 (APPV/caché/CSS v123/`clases-tutor.js?v=308`).
+- **Cabo 1.6 Derechos y deberes**: Observatorio 12→16, Iniciativas 13→17, T1 13→17
+  (`bank172`, cdd001-012).
+- **Cabo 1º Logística** 22→28 y **Documentación** 24→30 (`bank173`, c1l011-022).
+- **Permanencia FAS** 19→23, **Igualdad** 22→26, **MINISDEF** 22→26 (`bank174`, pim001-012).
+- **Cabo 1º RROO** 25→31 y **Código Penal Militar** 25→31 (`bank175`, c1v001-012).
+- `tema-tags.js` regenerado.
+
+**Contraste** — Literales por grep en `teoria-cabo.js` y temarios oficiales
+(Formación Común Cabo 1º JUL22, LO 9/2011, RD 176/2014, RD 96/2009, LO 14/2015);
+id → tema/artículo → literal en el comentario final de cada banco.
+
+**Inventario tras el lote**: 2.957 preguntas (Cabo 1.432, Cabo 1º 687, Permanencia 838).
+
+**Comprobación**: `npm run check` en verde (ver PR).
 
 ---
 
