@@ -1,3 +1,14 @@
+## 🎓 v305 — CLASES DEL TUTOR, LOTE 3: CABO COMPLETO (21-dic-2026)
+
+11 clases nuevas y Cabo queda con clase en los 33 temas oficiales:
+seguridad en las FAS, régimen interior (4 temas), asociaciones
+profesionales, instrucción técnica de combate, navegación, normas de
+manejo de armas y MG-42. Literal oficial verificado contra la teoría
+CEFOT 1; mnemotecnia, trampa típica, recuperación activa y repaso
+espaciado. `npm run check` en verde.
+
+---
+
 ## 🖥️ v304 — DESARROLLO WEB: APOYO MENSUAL Y EQUIPO (21-dic-2026)
 
 Decisión delegada por el dueño («pon la mejor forma para nosotros, que
