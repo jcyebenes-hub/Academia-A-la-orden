@@ -1,3 +1,21 @@
+## 🖥️ v319 — DESARROLLO WEB: ARREGLO URGENTE + CAPA MODERNA (21-dic-2026)
+
+- Diagnóstico (Juan: «no pincho y no funciona, parece súper antigua»): la app
+  salía en blanco o mezclando versiones — el service worker servía JS/CSS
+  viejos con HTML nuevo (caché pura) y ~230 scripts síncronos bloqueaban los
+  toques en el móvil. Arreglo: caché con refresco en segundo plano,
+  scripts con `defer` y pantalla de carga con logo en vez de blanco.
+- Botones que llevaban a otro sitio: cada «Abrir el curso» abre ahora SU
+  curso (`?curso=cabo/cabo1/perm`); «Empezar gratis» entra en la app sin
+  muro de login; donaciones caen en `#/apoya`, no al fondo de Más.
+  Fuera el falso «Un solo pago»; hero «+40 clases del tutor».
+- Capa visual moderna sobre la paleta MICABO: hero con degradados, botones
+  táctiles de 52px, tarjetas redondeadas con sombra, cursos con franja de
+  color, barra inferior con desenfoque y activo dorado.
+- Versión v319 (APPV/caché/CSS v134).
+
+---
+
 ## 🧪 v318 — TEST POR BLOQUES: OTAN/CÍVICA, DERECHOS/LOGÍSTICA, TROPA/PAC Y ONU/ESN (21-dic-2026)
 
 Producción continua. Lote agrupado sobre la v317.

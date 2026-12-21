@@ -11,7 +11,7 @@
      · las páginas (app.html, index.html) y el propio sw.js van SIEMPRE a red
        primero: así se ve la versión nueva en cuanto hay conexión.
 */
-const CACHE = "alaorden-v318";
+const CACHE = "alaorden-v319";
 const CORE = ["./", "index.html", "app.html", "css/style.css", "manifest.json", "icon.png", "js/data.js", "js/app.js", "js/study.js", "js/verdicts.js",
   "js/tema-tags.js", "js/trivial.js", "js/cloud.js", "js/tutor.js", "js/clases-tutor.js", "js/donation.js", "js/convocatorias.js", "js/bod-data.js", "js/temario.js", "js/temario-cabo26.js", "js/teoria-idx.js", "js/pfu-data.js", "js/pfu.js", "js/temario-cabo1.js", "js/temario-perm.js", "js/biblio.js", "js/chat.js", "img/logo-doc.png", "img/qr-arte.png", "img/qr-arte@2x.png", "img/qr-micabo.png", "img/qr-micabo@2x.png", "img/qr-soldado.png", "img/arte-soldado.png", "img/kofi-logo.png", "img/bizum-logo.png"];
 
@@ -58,11 +58,16 @@ self.addEventListener("fetch", e => {
     return;
   }
 
-  /* Resto: caché primero y, si no está, red (y se guarda para la próxima) */
+  /* Resto: caché primero pero SIEMPRE refrescando en segundo plano
+     (v319: con tantas versiones al día, la caché pura mezclaba HTML nuevo
+     con JS/CSS viejos y la app salía en blanco o «antigua»). */
   e.respondWith(
-    caches.match(req, { ignoreSearch: true }).then(hit => hit || fetch(req).then(res => {
-      if (res.ok) { const copia = res.clone(); caches.open(CACHE).then(c => c.put(req, copia)); }
-      return res;
-    }).catch(() => caches.match("app.html")))
+    caches.match(req, { ignoreSearch: true }).then(hit => {
+      const red = fetch(req).then(res => {
+        if (res.ok) { const copia = res.clone(); caches.open(CACHE).then(c => c.put(req, copia)); }
+        return res;
+      });
+      return hit || red.catch(() => caches.match("app.html"));
+    })
   );
 });
