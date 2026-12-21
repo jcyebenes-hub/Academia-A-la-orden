@@ -1,21 +1,11 @@
-## 🧪 v310 — TEST POR BLOQUES: FÍSICAS/DEFENSA, TÉCNICAS/NBQ, LIDERAZGO Y CARRERA/ORGANIZACIÓN/INICIATIVAS (21-dic-2026)
+## 🖥️ v310 — DESARROLLO WEB: VÍDEO DE DISCIPLINA EN SU FICHA (21-dic-2026)
 
-Producción continua. Lote agrupado sobre la v309.
-
-- **Permanencia Físicas** 24→30 y **Defensa Nacional** 25→31 (`bank180`, pfd001-012).
-- **Cabo 1º Técnicas de mando** 31→37 y **NBQ** 31→37 (`bank181`, c1n017-028).
-- **Cabo 1.7 Liderazgo** K-2/MoM 17+17→23+23 (`bank182`, clj001-012).
-- **Permanencia Carrera militar, Organización del ET e Iniciativas** 20→24
-  (`bank183`, pco001-012).
-- `tema-tags.js` regenerado.
-
-**Contraste** — Literales por grep en `teoria-cabo.js` y textos oficiales
-(convocatoria permanente 2026, PDC-01(B), Ley 39/2007, RD 176/2014,
-Instrucción 14/2021); id → artículo → literal en cada banco.
-
-**Inventario tras el lote**: 3.053 preguntas (Cabo 1.456, Cabo 1º 723, Permanencia 874).
-
-**Comprobación**: `npm run check` en verde (ver PR).
+- La clase «La disciplina y el cumplimiento de órdenes» (cabo 1.1 tema 3)
+  incrusta ya su vídeo publicado (`QKKSg0EDDck`) con carga diferida, igual
+  que Reales Ordenanzas. Estado YouTube: 2 vídeos y 5 Shorts publicados;
+  temporada 1 completa producida (10 vídeos, 32 Shorts) en cola por el
+  límite diario de subida hasta verificar el teléfono del canal.
+- Versión v310 (APPV/caché/CSS v125/`clases-tutor.js?v=310`).
 
 ---
 
