@@ -2,7 +2,7 @@
 (function () {
 "use strict";
 window.WEBURL = "https://academia-a-la-orden.onrender.com"; /* ← cambiar aquí el día que exista el dominio propio */
-window.APPV = "320" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
+window.APPV = "321" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
 const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -697,9 +697,16 @@ function vTemarioOficial(courseId, spec) {
       const listo = (IDX[b.teoriaKey] || []).indexOf(t.n) >= 0
         ? '<span class="lec-ok" title="Teoría disponible">📖</span>' : "";
       const nPreg = hayTags(courseId) ? pregDeTema(courseId, b.key || b.n, t.n, t.banco).length : 0;
+      const clase = (window.CLASES_TUTOR || {})[courseId + ":" + (b.key || b.n) + ":" + t.n];
+      const badges = clase
+        ? (clase.video ? '<span class="lec-vid">▶ Vídeo</span>' : "") +
+          (clase.mnemotecnia ? '<span class="lec-mne">🧠 ' + esc(String(clase.mnemotecnia).slice(0, 42)) + "</span>" : "") +
+          (clase.minutos ? '<span class="lec-min">' + esc(clase.minutos) + " min</span>" : "")
+        : "";
       return '<button class="lec-row" data-lec="' + courseId + ":" + (b.key || b.n) + ":" + t.n + '">' +
         '<span class="lec-n">' + t.n + "</span>" +
-        '<span class="lec-t"><b>' + esc(t.titulo) + "</b>" + autor + "</span>" +
+        '<span class="lec-t"><b>' + esc(t.titulo) + "</b>" + autor +
+        (badges ? '<span class="lec-badges">' + badges + "</span>" : "") + "</span>" +
         (hayTags(courseId) ? '<span class="lec-preg">' + nPreg + " preg.</span>" : "") + listo +
         '<span class="lec-go" aria-hidden="true">›</span></button>';
     }).join("");
@@ -826,7 +833,7 @@ function vClases() {
           '<span class="lec-n">' + esc(p[2]) + '</span>' +
           '<span class="lec-t"><b>' + esc(c.titulo) + '</b>' +
           '<small>Bloque ' + esc(p[1]) + ' · Tema ' + esc(p[2]) + ' · ' + esc(c.minutos) + ' min</small></span>' +
-          (ytId(c.video) ? '<span class="lec-ok" title="Con vídeo">▶️</span>' : '') +
+          (ytId(c.video) ? '<span class="lec-vid">▶ Vídeo</span>' : '') +
           '<span class="lec-go" aria-hidden="true">›</span></button>';
       }).join("");
       return '<div class="card lec-block"><div class="lec-cap"><span class="lec-cap-t">' +
