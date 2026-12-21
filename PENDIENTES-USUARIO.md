@@ -1,3 +1,23 @@
+## 🖥️ v304 — DESARROLLO WEB: APOYO MENSUAL Y EQUIPO (21-dic-2026)
+
+Decisión delegada por el dueño («pon la mejor forma para nosotros, que
+consigamos el máximo y la forma más fácil para el que quiera donar»):
+**Ko-fi (café suelto + apoyo mensual) + Bizum directo** (sin comisiones).
+Verificado en la página pública de Ko-fi: el apoyo mensual ya está activo
+(importe libre, 3 € precargados, sin niveles ni ventajas). Liberapay
+descartado de momento por fricción; miembros de YouTube cuando el canal
+entre en el programa de socios.
+
+- Portada, tarjeta del café: «Café suelto o apoyo mensual, tú eliges» y
+  destino «Equipo (PC) para producir clases y vídeos» (petición del dueño:
+  sin mantenimiento abandonaría el proyecto).
+- Versión v304 (APPV/caché/CSS v119/`clases-tutor.js?v=304`).
+
+Pendiente de cuenta Ko-fi (paso del dueño si no está hecho): confirmar cobro
+PayPal/Stripe conectado y modo Free (0% en cafés sueltos) en ajustes.
+
+---
+
 ## 🖥️ v303 — DESARROLLO WEB: FUERA PLANES DE PAGO, DONACIONES AL FRENTE (21-dic-2026)
 
 Orden del dueño (21-dic-2026): quitar los planes de pago y promocionar las
