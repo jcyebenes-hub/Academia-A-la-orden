@@ -1,3 +1,22 @@
+## 🧪 v325 — TEST POR BLOQUES: LIDERAZGO/SEGURIDAD, ORGANIZACIÓN/EXAMEN, PAC/IGUALDAD Y OTAN/MISIONES (21-dic-2026)
+
+Producción continua. Lote agrupado sobre la v324.
+
+- **Cabo Liderazgo** y **Seguridad en las FAS** +6/+6 (`bank232`, cls001-012).
+- **Cabo 1º Organización** y **El examen** +6/+6 (`bank233`, coe013-024).
+- **Permanencia PAC** e **Igualdad** +6/+6 (`bank234`, ppi001-012).
+- **Permanencia OTAN** y **Misiones** +6/+6 (`bank235`, pom013-024).
+- `tema-tags.js` regenerado.
+
+**Contraste** — Literales por grep en `teoria-cabo.js` y textos oficiales;
+id → artículo → literal en cada banco.
+
+**Inventario tras el lote**: 3.677 preguntas (Cabo 1.636, Cabo 1º 879, Permanencia 1.162).
+
+**Comprobación**: `npm run check` en verde (ver PR).
+
+---
+
 ## 🧪 v324 — TEST POR BLOQUES: ARMAMENTO/INSTRUCCIÓN, SEGURIDAD/MANDO, TROPA/DISCIPLINARIO Y FAS/MINISDEF (21-dic-2026)
 
 Producción continua. Lote agrupado sobre la v323.
