@@ -1,3 +1,24 @@
+## 🔐 v297 — SEGURIDAD: ENDURECIMIENTO DEL SERVIDOR (21-dic-2026)
+
+Lote de ciberseguridad autorizado por el dueño («sí a todo» a la auditoría),
+publicado en una sola operación para minimizar aprobaciones. Detalle interno en
+el registro de auditoría del equipo; aquí solo el resumen general.
+
+- El servidor solo sirve ficheros públicos de una lista blanca; el resto
+  responde 404.
+- El volcado automático de datos ya no incluye sesiones y se niega a escribir
+  en el repositorio público de la web.
+- Panel interno con sesión por cookie (el token ya no viaja en la URL) y
+  estadísticas solo con sesión/cabecera de administración.
+- Cabeceras de seguridad completas (CSP y HSTS en HTTPS), orígenes de
+  desarrollo cerrados en producción e IP del cliente tomada del proxy.
+- Al restablecer la contraseña se cierran las sesiones abiertas; los enlaces
+  de verificación caducan a las 48 h; borrado de cuenta completo (sesiones,
+  pagos, apoyos y anonimización en duelos/trivial); los correos sin enviar ya
+  no se escriben en el registro del servidor.
+- Probado en local con datos de mentira (público 200 / no público 404,
+  panel protegido, flujos de cuenta) y `npm run check` en verde.
+
 ## 🖥️ v296 — DESARROLLO WEB: RECLAMOS DE LA PORTADA AL DÍA (21-dic-2026)
 
 Lote 1 del agente «Desarrollo web», publicado sin revisión previa por autorización

@@ -66,6 +66,8 @@ kbd{background:#1f5c38;border-radius:5px;padding:1px 6px;font-size:11px}
 <script>
 (function(){
 "use strict";
+/* el token de admin ya no viaja en la URL: si un enlace antiguo lo trae, se limpia */
+try { if (new URLSearchParams(location.search).has("t")) history.replaceState(null, "", location.pathname); } catch(e){}
 const $ = s => document.querySelector(s);
 const esc = s => String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ALL = [].concat(window.QUESTIONS||[], window.QUESTIONS2||[], window.QUESTIONS3||[], window.QUESTIONS4||[], window.QUESTIONS5||[], window.QUESTIONS6||[]);
