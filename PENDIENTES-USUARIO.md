@@ -1,3 +1,39 @@
+## 🖥️ v299 — DESARROLLO WEB: LA PÁGINA AGUANTA CLASES Y VÍDEOS (21-dic-2026)
+
+Orden del dueño (21-dic-2026): «Que genere todas las clases y vídeos que
+pueda, tenemos que tener la página a tope». Lote 3 de Desarrollo web: la
+infraestructura para que el contenido del Tutor y de YouTube entre sin
+degradar la app. Sin duplicar su contenido.
+
+- **Vídeo incrustado con carga diferida**: la ficha del tema muestra una
+  portada de vídeo (sin iframe, sin cookies, sin peso de YouTube) y solo al
+  tocar reproducir se crea el reproductor `youtube-nocookie`. Fuente:
+  `clase.video` en `js/clases-tutor.js` (campo documentado para el agente
+  YouTube) o `tema.video`. Estreno con el vídeo ya publicado de Reales
+  Ordenanzas (cabo 1.1 tema 1). CSP de `app.html`: `frame-src` suma solo
+  `youtube-nocookie.com`.
+- **Índice de clases `#/clases`**: buscador (título, gancho, mnemotecnia,
+  fuente; sin acentos) y filtro por curso (Cabo / Cabo 1º / Permanencia),
+  agrupado por curso con minutos y marca ▶ si hay vídeo. Lee
+  `CLASES_TUTOR` tal cual crece. Entrada desde la cabecera del Temario.
+- **Caché offline revisada**: el service worker ya precarga solo el núcleo
+  (~36 ficheros, uno a uno sin tumbar la instalación), el resto va a caché
+  al usarse y PDF/API/YouTube quedan fuera; cada versión purga la anterior.
+  Fuera `img/og.jpg` del precache (solo sirve para compartir, no offline).
+- **Landing con cifra veraz**: «+10 clases del tutor» (hoy son 10 de Cabo;
+  el «+» seguirá siendo cierto al crecer), junto a «+2.600 preguntas».
+- Versión v299: APPV/caché/CSS v114 y `clases-tutor.js?v=299` juntos.
+
+**Ficheros**: `js/app.js`, `js/clases-tutor.js` (campo `video` + 1 URL),
+`css/style.css`, `app.html`, `index.html`, `sw.js`, este registro. Sin tocar
+backend, pagos, legal, donaciones ni secretos.
+
+**Comprobación**: verificación estática (diff acotado, versiones coherentes,
+ruta `#/clases` en router y pestañas) y verificación en producción tras la
+mezcla, en móvil.
+
+---
+
 ## 🖥️ v298 — DESARROLLO WEB: COHERENCIA PARA CANAL OFICIAL (OFAP) (21-dic-2026)
 
 Lote 2 del agente «Desarrollo web», publicado sin revisión previa por
