@@ -1,3 +1,21 @@
+## 🎓 v292 — CLASES DEL TUTOR, LOTE 1 CABO, PUBLICADAS (21-dic-2026)
+
+El lote 1 del Tutor se publica sobre la v291 ya mezclada, por eso sube como
+v292. Autorización del dueño (2026-12-21): «Que llegue a la web no te
+preocupes» — publicar sin revisión previa, con registro para la auditoría y
+reversión posterior si algo no gusta.
+
+**Qué se publica** — 10 clases cortas de Cabo en `js/clases-tutor.js`, visibles
+en la ficha de cada tema antes de la teoría: gancho, esquema, literal oficial
+con fuente citada, mnemotecnia, trampa típica, 3 preguntas de recuperación
+activa y repaso espaciado. Temas: Reales Ordenanzas (1.1/1 y 1.1/3), LO
+8/2014 (1.4/1), CPM LO 14/2015 (1.4/2), iniciativas y quejas (1.6/5),
+liderazgo K-2 (1.7/1), escuadra (2.1/2), cartografía (2.2/1), G-36 (2.3/2) y
+teoría del tiro (2.3/5). Datos verificados contra `js/teoria-cabo.js`
+(temario oficial CEFOT 1 nov-2025). `npm run check` en verde antes de mezclar.
+
+---
+
 ## 🔎 v291 — HOSTING, DOMINIO Y SEO TÉCNICO (21-dic-2026)
 
 Petición del dueño (vía coordinador): agente especializado en hosting/dominio/SEO, buscar lo
