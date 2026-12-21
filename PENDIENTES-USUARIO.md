@@ -1,3 +1,16 @@
+## 🖥️ v302 — DESARROLLO WEB: VÍDEO FINAL Y CIFRA DE CLASES (21-dic-2026)
+
+- La ficha de Reales Ordenanzas incrusta ya la **versión final** del vídeo
+  (`HAyYQoPKzVo`, acabado de marca elegido por el dueño), no la anterior.
+- Landing: «**+20 clases del tutor**» (hoy 22 de Cabo tras el lote 2 del
+  Tutor; el «+» sigue siendo veraz al crecer).
+- Versión v302 (APPV/caché/CSS v117/`clases-tutor.js?v=302`).
+
+Verificado en producción el lote anterior: el reproductor diferido carga
+dentro de la ficha y `#/clases` lista las 22 clases.
+
+---
+
 ## 🧪 v301 — TEST POR BLOQUES: LIDERAZGO, ARMAMENTO, SEGURIDAD/DERECHOS Y PAC (21-dic-2026)
 
 Producción continua (orden del dueño 21-dic-2026 14:29). Lote agrupado del agente
