@@ -1,3 +1,22 @@
+## 🧪 v318 — TEST POR BLOQUES: OTAN/CÍVICA, DERECHOS/LOGÍSTICA, TROPA/PAC Y ONU/ESN (21-dic-2026)
+
+Producción continua. Lote agrupado sobre la v317.
+
+- **Cabo OTAN y UE** e **Instrucción cívica** +6/+6 (`bank212`, coc001-012).
+- **Cabo 1º Derechos y deberes** y **Logística** +6/+6 (`bank213`, cdl001-012).
+- **Permanencia Tropa y marinería** y **PAC** +6/+6 (`bank214`, ptp001-012).
+- **Permanencia ONU** 33→39 y **ESN** 36→42 (`bank215`, poe013-024).
+- `tema-tags.js` regenerado.
+
+**Contraste** — Literales por grep en textos oficiales; id → artículo →
+literal en cada banco.
+
+**Inventario tras el lote**: 3.437 preguntas (Cabo 1.576, Cabo 1º 819, Permanencia 1.042).
+
+**Comprobación**: `npm run check` en verde (ver PR).
+
+---
+
 ## 🧪 v317 — TEST POR BLOQUES: DEFENSA/ENSEÑANZA, ADMINISTRACIÓN/CONSTITUCIÓN, CARRERA/ORGANIZACIÓN E INICIATIVAS/MINISDEF (21-dic-2026)
 
 Producción continua. Lote agrupado sobre la v316.
