@@ -1,14 +1,19 @@
-## 🎓 v300 — CLASES DEL TUTOR, LOTE 2 CABO (21-dic-2026)
+## 🖥️ v300 — DESARROLLO WEB: CSP DEL SERVIDOR PARA EL VÍDEO (21-dic-2026)
 
-Orden del dueño (14:29): generar todas las clases posibles, página a tope.
-12 clases nuevas de Cabo en `js/clases-tutor.js` (ya 22 de 33 temas con
-clase): Del Militar, acción del Mando y Operaciones (Reales Ordenanzas);
-disposiciones generales, derechos profesionales y Observatorio (LO
-9/2011); guardias (OM 50/2011); organización del ET y situaciones
-administrativas; MoM; orientación; y pistola HK USP. Literal oficial
-citado de la teoría CEFOT 1, verificado contra la fuente; mnemotecnia,
-trampa típica, recuperación activa y repaso espaciado. `npm run check` en
-verde antes de mezclar.
+Corrección del lote v299 detectada verificando en producción: la portada de
+vídeo se veía, pero al tocar reproducir el reproductor quedaba bloqueado
+(`ERR_BLOCKED_BY_CSP`). Causa: la CSP que manda es la cabecera de
+`server.js` (v297, Ciberseguridad), no la meta de `app.html`; ambas deben
+permitir el marco.
+
+Cambio mínimo en `server.js`: `frame-src` suma solo
+`https://www.youtube-nocookie.com`, igual que la meta de la v299. Nada más
+del backend se toca. Queda para revisión a posteriori de Ciberseguridad: es
+el dominio sin cookies de YouTube y el iframe solo se crea si el alumno toca
+reproducir. Versión v300 (APPV/caché/CSS v115/`clases-tutor.js?v=300`).
+
+**Comprobación**: verificación en producción tras la mezcla (reproducir el
+vídeo de Reales Ordenanzas dentro de la ficha).
 
 ---
 
