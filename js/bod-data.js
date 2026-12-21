@@ -1,30 +1,30 @@
 /* MICABO · Alertas BOD — generado por tools/bod-check.js · NO editar a mano */
 window.GALON_BOD = {
- "updated": "20-sep-2026",
+ "updated": "21-dic-2026",
  "alerts": [
   {
-   "ts": 1789722000000,
-   "d": "18-sep-2026",
-   "tag": "BOD",
-   "t": "BOD 18.09.2026",
-   "x": "Revisado: sin novedades que afecten a ascensos. ESCALA DE MARINERÍA Destinos Resolución 631/13491/26 Cód. Informático: 2026019324. Se resuelve la publicación de vacantes, de carácter extraordinario, anunciadas por Resolución 631",
-   "url": "https://www.atme.es/bod-18-09-2026/"
+   "ts": 1791536400000,
+   "d": "9-oct-2026",
+   "tag": "Cabo 1º",
+   "t": "Finalizada la fase presencial del curso I/26 a Cabo 1º (ET)",
+   "x": "La fase de presente en las Academias fue del 14-sep al 9-oct-2026 (Res. 551/04582/26 · BOD nº 62). Siguiente convocatoria I/27: pendiente de publicar, prevista ~1er trimestre 2027.",
+   "url": ""
   },
   {
-   "ts": 1789635600000,
-   "d": "17-sep-2026",
-   "tag": "BOD",
-   "t": "BOD 17.09.2026",
-   "x": "Revisado: sin novedades que afecten a ascensos. ESCALA DE MARINERÍA Destinos Resolución 631/13431/26 Cód. Informático: 2026019231. Se resuelve la publicación de vacantes, de carácter extraordinario, anunciadas por Resolución 631",
-   "url": "https://www.atme.es/bod-17-09-2026/"
+   "ts": 1790067600000,
+   "d": "22-sep-2026",
+   "tag": "Cabo",
+   "t": "Corrección de plazas del concurso-oposición I/26 a Cabo (ET)",
+   "x": "Res. 551/13649/26 · BOD nº 185: correcciones al Apéndice III de la convocatoria I/26 (grupos III y IV). Curso preparatorio en las UCO: 4-ene → 19-feb-2027; examen pendiente de fecha/sede en Rincón de Tropa.",
+   "url": ""
   },
   {
-   "ts": 1789549200000,
-   "d": "16-sep-2026",
-   "tag": "BOD",
-   "t": "BOD 16.09.2026",
-   "x": "Revisado: sin novedades que afecten a ascensos. Extracto del BOD sobre temas que afectan a Tropa y Marinería.",
-   "url": "https://www.atme.es/bod-16-09-2026/"
+   "ts": 1789117200000,
+   "d": "11-sep-2026",
+   "tag": "Cabo",
+   "t": "Convocado el concurso-oposición I/26 de ascenso a Cabo (ET)",
+   "x": "Res. 551/13174/26 · BOD nº 178: 3.200 plazas ofertadas para un máximo de 3.022 a asignar. Solicitudes cerradas el 26-sep-2026; examen 50+5 preguntas en 70 min, fecha y sede pendientes de publicar.",
+   "url": ""
   },
   {
    "ts": 1785747600000,
@@ -51,19 +51,19 @@ window.GALON_BOD = {
    "url": ""
   },
   {
-   "ts": 1774515600000,
-   "d": "26-mar-2026",
+   "ts": 1774947600000,
+   "d": "31-mar-2026",
    "tag": "Cabo 1º",
-   "t": "Bases del concurso-oposición I/26 a Cabo 1º (ET)",
-   "x": "Res. 551/04582/26, de 26 de marzo: por la que se convoca el concurso-oposición (apartado 3.2.1 regula las plazas del curso).",
+   "t": "Bases del curso de actualización I/26 a Cabo 1º (ET)",
+   "x": "Res. 551/04582/26 · BOD nº 62 de 31-mar-2026: convoca el I/26 Curso de Actualización para el ascenso a Cabo Primero (5T113 2026 001).",
    "url": ""
   },
   {
-   "ts": 1770109200000,
-   "d": "3-feb-2026",
+   "ts": 1770195600000,
+   "d": "4-feb-2026",
    "tag": "Cabo 1º",
-   "t": "Resolución del I/26 a Cabo 1º publicada en BOD nº 23",
-   "x": "Res. 551/01505/26: relacionada con el proceso I/26 de ascenso a Cabo 1º del ET.",
+   "t": "Curso de Cambio de Especialidad publicado en BOD nº 23",
+   "x": "Res. 551/01505/26 · BOD nº 23 de 4-feb-2026: XXIX Curso de Cambio de Especialidad (incompatible con el ascenso a Cabo 1º I/26 y con el de Cabo I/26).",
    "url": ""
   },
   {
