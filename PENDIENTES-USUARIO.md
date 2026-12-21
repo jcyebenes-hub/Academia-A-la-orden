@@ -1,3 +1,27 @@
+## 🧪 v305 — TEST POR BLOQUES: RÉGIMEN INTERIOR, CARRERA/TROPA, CONSTITUCIÓN/ADMINISTRACIÓN Y TOPOGRAFÍA/RROO (21-dic-2026)
+
+Producción continua. Lote agrupado sobre la v304 de Desarrollo web.
+
+- **Cabo 1.3 Régimen Interior** (OM 50/2011): T1 9→12, T2 10→13, T3 8→12, T5 10→12
+  (`bank168`, crj001-012).
+- **Permanencia Carrera militar** (Ley 39/2007) 14→20 y **Tropa y marinería**
+  (Ley 8/2006) 15→21 (`bank169`, pct001-012).
+- **Cabo 1º Constitución** 20→26 y **Administración** 20→26 (`bank170`, c1z001-012).
+  Primeros auxilios de Cabo 1º queda PENDIENTE: sin fuente literal en el workspace.
+- **Cabo 2.2 Orientación** 14→18, **Navegación** 17→21 y **1.1 RROO T2** 17→21
+  (`bank171`, ctr001-012).
+- `tema-tags.js` regenerado.
+
+**Contraste** — Literales por grep en `teoria-cabo.js` y textos oficiales (CE,
+Ley 39/2007, Ley 8/2006, OM 50/2011); id → tema/artículo → literal en el comentario
+final de cada banco. Correctas repartidas, sin fuga, ids únicos.
+
+**Inventario tras el lote**: 2.909 preguntas (Cabo 1.420, Cabo 1º 663, Permanencia 826).
+
+**Comprobación**: `npm run check` en verde (ver PR).
+
+---
+
 ## 🖥️ v304 — DESARROLLO WEB: APOYO MENSUAL Y EQUIPO (21-dic-2026)
 
 Decisión delegada por el dueño («pon la mejor forma para nosotros, que
