@@ -1,3 +1,33 @@
+## 📚 v295 — CONTENIDO Y TEMARIO: RÉGIMEN DISCIPLINARIO CORREGIDO (21-dic-2026)
+
+Lote 1 del agente «Contenido y temario», autorizado por Juan el 21-dic-2026
+(publicar sin revisión previa, auditoría a posteriori). Todo contrastado contra
+el literal de la LO 8/2014 en la teoría oficial (`js/teoria-cabo.js`) y el BOE.
+
+- **Pregunta #87 de `js/bank3.js`**: no era una pregunta rota. El aviso del
+  comprobador contaba como pregunta el contenedor del examen oficial I/24
+  (`id:"ofi24"`, con `qs:[...]`), que no lleva opciones propias; las 86
+  preguntas del banco y las 20 del examen oficial tienen sus 4 opciones.
+  Corregido `tools/check.js` para no avisar de contenedores de examen: el
+  aviso desaparece sin ocultar preguntas reales sin opciones.
+- **Resumen disciplinario de `js/temario.js`** (y su copia imprimible
+  `temario-cabo-completo.html`): decía «arresto de fin de semana» y
+  «apercibimiento», que no existen en la LO 8/2014. Reescrito con el literal
+  del art. 11 (leves/graves/muy graves), prescripción de faltas y sanciones
+  según arts. 24 y 25 (leves: falta 2 meses, sanción 3 meses; antes decía
+  6 meses), competencia sancionadora y deber de corrección (arts. 26, 30 y
+  32: el cabo no sanciona, corrige y da parte) y fecha/enlace BOE correctos
+  (LO 8/2014, de 4 de diciembre).
+- **Mismo error en preguntas** (`js/bank8.js` c1o001–c1o005, c1o008, c1o009,
+  c1o012; `js/bank2.js` n109; `js/bank28.js` fch016): respuestas correctas que
+  daban por buenas sanciones inexistentes o plazos erróneos, reescritas con
+  el literal citado en cada explicación (arts. 11, 13, 15, 16, 24, 25, 26,
+  30, 32 y 65). Sin preguntas nuevas ni ids cambiados.
+
+**Comprobación**: `npm run check` en verde y sin el aviso histórico de bank3.
+
+---
+
 ## 📅 v294 — CONVOCATORIAS AL DÍA + TELEGRAM FIJADO (21-dic-2026)
 
 Orden del dueño (21-dic-2026): el agente de Convocatorias busca y contrasta para estar

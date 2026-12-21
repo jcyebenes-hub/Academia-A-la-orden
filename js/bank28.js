@@ -265,7 +265,7 @@ window.QUESTIONS28 = [
   "q": "¿Qué ley regula la igualdad efectiva de mujeres y hombres?",
   "o": [
    "La LO 3/2007, de 22 de marzo",
-   "La LO 8/2014, de 26 de septiembre",
+   "La LO 8/2014, de 4 de diciembre",
    "La Ley 36/2015, de 28 de septiembre",
    "La LO 9/2011, de 27 de julio"
   ],

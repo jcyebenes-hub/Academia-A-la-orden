@@ -70,6 +70,10 @@ for (const f of fs.readdirSync(path.join(ROOT, "js")).filter(f => /^bank\d+\.js$
   // cada pregunta debe tener 4 opciones declaradas
   const bloques = txt.split(/\bid:\s*["']/).slice(1);
   bloques.forEach((b, i) => {
+    /* contenedor de examen oficial (p. ej. id:"ofi24" con qs:[...] en bank3.js):
+       no es una pregunta y no lleva opciones propias; sus preguntas se revisan
+       como bloques siguientes. Sin esto, el aviso era un falso positivo. */
+    if (/\bqs:\s*\[/.test(b)) return;
     const nOps = (b.match(/\b(?:o|opciones):\s*\[/g) || []).length;
     if (nOps !== 1) avisos.push(`BANCO · js/${f}: pregunta #${i + 1} sin array de opciones reconocible`);
   });
