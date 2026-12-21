@@ -1,12 +1,19 @@
-## 🖥️ v321 — DESARROLLO WEB: TEMARIO AMENO + VÍDEOS PROTAGONISTAS (21-dic-2026)
+## 🧪 v321 — TEST POR BLOQUES: RÉGIMEN/ORDEN, HISTORIA/DOCUMENTACIÓN, MISIONES/SITUACIONES Y DOCTRINA/FÍSICAS (21-dic-2026)
 
-- Referencia investigada (patrones, sin copiar): Geopol agrupa por áreas,
-  palabra clave por tema y acceso directo a la clase en vídeo de cada tema.
-- Temario: cada tema con clase muestra su mnemotecnia (🧠), minutos y
-  distintivo dorado «▶ Vídeo» si tiene vídeo; igual en el índice de clases.
-- Portada: nueva sección «Clases en vídeo» con las dos clases publicadas
-  y el canal @academiamicabo, tarjetas grandes con botón de play.
-- Versión v321 (APPV/caché/CSS v136). (v320 fue de Test por bloques.)
+Producción continua. Lote agrupado sobre la v320.
+
+- **Cabo Régimen Interior** y **Orden Cerrado** +6/+6 (`bank220`, cro001-012).
+- **Cabo 1º Historia** y **Documentación** +6/+6 (`bank221`, chd001-012).
+- **Permanencia Misiones** y **Situaciones** +6/+6 (`bank222`, pms001-012).
+- **Permanencia Doctrina** y **Físicas** +6/+6 (`bank223`, pdf013-024).
+- `tema-tags.js` regenerado.
+
+**Contraste** — Literales por grep en `teoria-cabo.js` y textos oficiales;
+id → artículo → literal en cada banco.
+
+**Inventario tras el lote**: 3.533 preguntas (Cabo 1.600, Cabo 1º 843, Permanencia 1.090).
+
+**Comprobación**: `npm run check` en verde (ver PR).
 
 ---
 
