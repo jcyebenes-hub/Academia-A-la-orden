@@ -8,12 +8,16 @@
    (teoría oficial extraída en js/teoria-cabo.js, temario CEFOT 1
    actualización nov-2025). Si un dato no consta, no se escribe.
    Clave: "<curso>:<bloque>:<tema>" igual que la ruta #/leccion/.
+   Campo opcional `video`: URL de YouTube de la clase (la pone el agente
+   YouTube al publicar). La ficha lo incrusta con carga diferida: no pesa
+   nada hasta que el alumno toca reproducir.
    ============================================================ */
 "use strict";
 window.CLASES_TUTOR = {
 
 "cabo:1.1:1": {
   titulo: "Reales Ordenanzas: qué son y para qué sirven",
+  video: "https://youtu.be/UOJmoJv4P1A",
   minutos: 8, peso: "Normativa: 20 de 50 preguntas en el reparto del examen I/25 registrado en MICABO",
   gancho: "Si solo pudieras estudiar un bloque de normativa, sería este: las Reales Ordenanzas son el código de conducta del que cuelgan disciplina, mando y operaciones.",
   esquema: [

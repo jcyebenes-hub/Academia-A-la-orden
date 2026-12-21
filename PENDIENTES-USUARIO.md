@@ -1,4 +1,4 @@
-## ✅ v299 — CONTENIDO Y TEMARIO (lote 2): PUERTA DE CALIDAD DE FUENTE (21-dic-2026)
+## ✅ v300 — CONTENIDO Y TEMARIO (lote 2): PUERTA DE CALIDAD DE FUENTE (21-dic-2026)
 
 Lote 2 del agente «Contenido y temario», publicado sin revisión previa por
 autorización del dueño (2026-12-21, producción continua: «tenemos que tener
@@ -30,14 +30,50 @@ literal lo que entra y corregir resúmenes desalineados.
 
 **Ficheros**: `js/clases-tutor.js`, `js/temario.js`,
 `temario-cabo-completo.html`, `js/bank8.js`, `js/bank25.js`, `js/app.js`
-(APPV 299), `sw.js` (caché v299), `app.html`/`index.html` (CSS v114,
-clases-tutor v299), este registro. Sin tocar backend, legal, donaciones,
+(APPV 300), `sw.js` (caché v300), `app.html`/`index.html` (CSS v115,
+clases-tutor v300), este registro. Sin tocar backend, legal, donaciones,
 marketing ni secretos.
 
 **Comprobación**: `npm run check` en verde antes del PR (208 JS,
-1.387 preguntas, 43 rutas, versión 299, sin avisos); diff revisado fichero
+1.387 preguntas, 43 rutas, versión 300, sin avisos); diff revisado fichero
 a fichero. Registro detallado en `auditoria-contenido-temario.md` del
 workspace del agente.
+
+---
+
+## 🖥️ v299 — DESARROLLO WEB: LA PÁGINA AGUANTA CLASES Y VÍDEOS (21-dic-2026)
+
+Orden del dueño (21-dic-2026): «Que genere todas las clases y vídeos que
+pueda, tenemos que tener la página a tope». Lote 3 de Desarrollo web: la
+infraestructura para que el contenido del Tutor y de YouTube entre sin
+degradar la app. Sin duplicar su contenido.
+
+- **Vídeo incrustado con carga diferida**: la ficha del tema muestra una
+  portada de vídeo (sin iframe, sin cookies, sin peso de YouTube) y solo al
+  tocar reproducir se crea el reproductor `youtube-nocookie`. Fuente:
+  `clase.video` en `js/clases-tutor.js` (campo documentado para el agente
+  YouTube) o `tema.video`. Estreno con el vídeo ya publicado de Reales
+  Ordenanzas (cabo 1.1 tema 1). CSP de `app.html`: `frame-src` suma solo
+  `youtube-nocookie.com`.
+- **Índice de clases `#/clases`**: buscador (título, gancho, mnemotecnia,
+  fuente; sin acentos) y filtro por curso (Cabo / Cabo 1º / Permanencia),
+  agrupado por curso con minutos y marca ▶ si hay vídeo. Lee
+  `CLASES_TUTOR` tal cual crece. Entrada desde la cabecera del Temario.
+- **Caché offline revisada**: el service worker ya precarga solo el núcleo
+  (~36 ficheros, uno a uno sin tumbar la instalación), el resto va a caché
+  al usarse y PDF/API/YouTube quedan fuera; cada versión purga la anterior.
+  Fuera `img/og.jpg` del precache (solo sirve para compartir, no offline).
+- **Landing con cifra veraz**: «+10 clases del tutor» (hoy son 10 de Cabo;
+  el «+» seguirá siendo cierto al crecer), junto a «+2.600 preguntas».
+- Versión v299: APPV/caché/CSS v114 y `clases-tutor.js?v=299` juntos.
+
+**Ficheros**: `js/app.js`, `js/clases-tutor.js` (campo `video` + 1 URL),
+`css/style.css`, `app.html`, `index.html`, `sw.js`, este registro. Sin tocar
+backend, pagos, legal, donaciones ni secretos.
+
+**Comprobación**: verificación estática (diff acotado, versiones coherentes,
+ruta `#/clases` en router y pestañas) y verificación en producción tras la
+mezcla, en móvil.
 
 ---
 

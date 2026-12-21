@@ -2,7 +2,7 @@
 (function () {
 "use strict";
 window.WEBURL = "https://academia-a-la-orden.onrender.com"; /* ← cambiar aquí el día que exista el dominio propio */
-window.APPV = "299" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
+window.APPV = "300" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
 const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -721,12 +721,131 @@ function vTemarioOficial(courseId, spec) {
     cuerpo = spec.bloques.map(pintaBloque).join("");
   }
 
+  const nClases = Object.keys(window.CLASES_TUTOR || {}).filter(k => k.split(":")[0] === courseId).length;
   view().innerHTML = '<div class="view-head"><h1>Temario</h1>' +
     '<p class="small muted" style="margin:2px 0 0">' + esc(nombre) + " · " + spec.bloques.length +
-    " bloques · " + nTemas + " temas</p></div>" + cuerpo;
+    " bloques · " + nTemas + " temas</p></div>" +
+    '<a class="lec-acc" href="#/clases" style="margin-bottom:12px"><span class="lec-ico">🎓</span><b>Clases del tutor</b><small>' +
+    (nClases ? nClases + (nClases === 1 ? " clase" : " clases") + " de este curso · buscar y filtrar" : "Buscar clases de los tres cursos") +
+    '</small></a>' + cuerpo;
 
   $$("[data-lec]").forEach(b => b.onclick = () => {
     location.hash = "#/leccion/" + b.getAttribute("data-lec");
+  });
+}
+
+
+/* ---- v299 · Vídeo-clase con carga diferida + índice de clases ----
+   El iframe de YouTube NO existe hasta que el alumno toca reproducir:
+   la ficha no carga nada de YouTube (ni cookies ni peso) si no lo abre.
+   Fuente del vídeo: clase.video (js/clases-tutor.js) o tema.video. */
+function ytId(url) {
+  const m = String(url || "").match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/|embed\/))([A-Za-z0-9_-]{6,20})/);
+  return m ? m[1] : null;
+}
+function videoCardHtml(url, titulo) {
+  const id = ytId(url);
+  if (!id) return "";
+  return '<div class="card video-card" id="lecVideoCard">' +
+    '<span class="badge badge-gold">Vídeo-clase</span>' +
+    '<button type="button" class="video-facade" id="lecVideoPlay" data-yt="' + id + '" aria-label="Reproducir vídeo: ' + esc(titulo) + '">' +
+      '<span class="video-play" aria-hidden="true">▶</span>' +
+      '<span class="video-facade-t">' + esc(titulo) + '</span>' +
+      '<span class="video-facade-s">Se carga solo al tocarlo · YouTube</span></button>' +
+    '<p class="small muted" style="margin:8px 0 0"><a href="https://youtu.be/' + id + '" target="_blank" rel="noopener">Abrir en YouTube ↗</a></p></div>';
+}
+function activaVideoFacade() {
+  const b = $("#lecVideoPlay");
+  if (!b) return;
+  b.onclick = () => {
+    const id = b.getAttribute("data-yt");
+    const wrap = document.createElement("div");
+    wrap.className = "video-frame";
+    const f = document.createElement("iframe");
+    f.src = "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1&rel=0";
+    f.title = "Vídeo-clase MICABO";
+    f.loading = "lazy";
+    f.allow = "accelerometer; autoplay; encrypted-media; picture-in-picture";
+    f.allowFullscreen = true;
+    f.referrerPolicy = "strict-origin-when-cross-origin";
+    wrap.appendChild(f);
+    b.replaceWith(wrap);
+  };
+  const chip = $("#lecVideoChip");
+  if (chip) chip.onclick = () => {
+    const card = $("#lecVideoCard");
+    if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
+  };
+}
+
+/* Índice de clases del tutor: buscador + filtro por curso.
+   Lee window.CLASES_TUTOR tal cual crece; no duplica contenido. */
+function vClases() {
+  const TODAS = window.CLASES_TUTOR || {};
+  const NOMBRES = { cabo: "Cabo", cabo1: "Cabo 1º", perm: "Permanencia" };
+  const claves = Object.keys(TODAS);
+  const nVideo = claves.filter(k => ytId(TODAS[k].video)).length;
+  let filtroCurso = "todos", texto = "";
+  const norm = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+  view().innerHTML =
+    '<div class="view-head"><h1>Clases del tutor</h1>' +
+    '<p class="small muted" style="margin:2px 0 0">' + claves.length + ' clases con mnemotecnias' +
+    (nVideo ? ' · ' + nVideo + (nVideo === 1 ? ' con vídeo' : ' con vídeo') : '') +
+    ' · se crean en continuo</p></div>' +
+    '<div class="clases-tools">' +
+      '<input id="clasesBuscar" type="search" placeholder="Buscar clase, mnemotecnia, norma…" aria-label="Buscar clases">' +
+      '<div class="clases-chips" role="group" aria-label="Filtrar por curso">' +
+        ["todos", "cabo", "cabo1", "perm"].map(c =>
+          '<button type="button" class="clases-chip' + (c === "todos" ? " on" : "") + '" data-curso="' + c + '" aria-pressed="' + (c === "todos") + '">' +
+          (c === "todos" ? "Todos" : NOMBRES[c]) + '</button>').join("") +
+      '</div></div>' +
+    '<div id="clasesLista"></div>';
+
+  const pinta = () => {
+    const q = norm(texto).trim();
+    const sel = claves.filter(k => {
+      const curso = k.split(":")[0];
+      if (filtroCurso !== "todos" && curso !== filtroCurso) return false;
+      if (!q) return true;
+      const c = TODAS[k];
+      return norm(c.titulo + " " + c.gancho + " " + c.mnemotecnia + " " + c.fuente).indexOf(q) >= 0;
+    });
+    const lista = $("#clasesLista");
+    if (!sel.length) {
+      lista.innerHTML = '<div class="lec-vacio"><b>Sin clases aquí todavía.</b>' +
+        '<p class="small muted" style="margin:6px 0 0">El Tutor las está creando en continuo para Cabo, Cabo 1º y Permanencia. Prueba otro curso o quita el filtro.</p></div>';
+      return;
+    }
+    lista.innerHTML = ["cabo", "cabo1", "perm"].map(curso => {
+      const del = sel.filter(k => k.split(":")[0] === curso);
+      if (!del.length) return "";
+      const filas = del.map(k => {
+        const c = TODAS[k], p = k.split(":");
+        return '<button class="lec-row" data-clase="' + esc(k) + '">' +
+          '<span class="lec-n">' + esc(p[2]) + '</span>' +
+          '<span class="lec-t"><b>' + esc(c.titulo) + '</b>' +
+          '<small>Bloque ' + esc(p[1]) + ' · Tema ' + esc(p[2]) + ' · ' + esc(c.minutos) + ' min</small></span>' +
+          (ytId(c.video) ? '<span class="lec-ok" title="Con vídeo">▶️</span>' : '') +
+          '<span class="lec-go" aria-hidden="true">›</span></button>';
+      }).join("");
+      return '<div class="card lec-block"><div class="lec-cap"><span class="lec-cap-t">' +
+        NOMBRES[curso] + ' · ' + del.length + (del.length === 1 ? ' clase' : ' clases') +
+        '</span></div>' + filas + '</div>';
+    }).join("");
+    $$("[data-clase]").forEach(b => b.onclick = () => { location.hash = "#/leccion/" + b.getAttribute("data-clase"); });
+  };
+  pinta();
+  const inp = $("#clasesBuscar");
+  if (inp) inp.oninput = () => { texto = inp.value; pinta(); };
+  $$(".clases-chip").forEach(ch => ch.onclick = () => {
+    filtroCurso = ch.getAttribute("data-curso");
+    $$(".clases-chip").forEach(x => {
+      const on = x === ch;
+      x.classList.toggle("on", on);
+      x.setAttribute("aria-pressed", String(on));
+    });
+    pinta();
   });
 }
 
@@ -782,8 +901,9 @@ function vLeccion(clave) {
 
   /* Clase del tutor (js/clases-tutor.js): solo si este tema tiene clase creada.
      Todo el texto se escapa; la mnemotecnia es de MICABO y el literal cita su fuente. */
+  const claseObj = (window.CLASES_TUTOR || {})[courseId + ":" + (bloque.key || bloque.n) + ":" + tema.n] || null;
   const claseTutor = (() => {
-    const c = (window.CLASES_TUTOR || {})[courseId + ":" + (bloque.key || bloque.n) + ":" + tema.n];
+    const c = claseObj;
     if (!c) return "";
     const li = arr => (arr || []).map(x => "<li>" + esc(x) + "</li>").join("");
     const preg = (c.preguntas || []).map((p, i) =>
@@ -804,8 +924,10 @@ function vLeccion(clave) {
       '<p class="small muted" style="margin-top:10px"><b>Repaso espaciado:</b> ' + esc(c.repaso) + "</p></div>";
   })();
 
-  const video = tema.video
-    ? '<a class="lec-acc" href="' + esc(tema.video) + '" target="_blank" rel="noopener"><span class="lec-ico">▶️</span><b>Ver el vídeo</b><small>La explicación del tema, en YouTube</small></a>'
+  const videoUrl = (claseObj && claseObj.video) || tema.video || "";
+  const videoCard = videoCardHtml(videoUrl, (claseObj && claseObj.titulo) || tema.titulo);
+  const video = videoCard
+    ? '<button type="button" class="lec-acc" id="lecVideoChip"><span class="lec-ico">▶️</span><b>Ver el vídeo</b><small>Sin cargar hasta tocarlo</small></button>'
     : '<span class="lec-acc off"><span class="lec-ico">▶️</span><b>Vídeo</b><small>Próximamente</small></span>';
 
   view().innerHTML =
@@ -819,6 +941,7 @@ function vLeccion(clave) {
       '<button class="lec-acc" id="lecDesc"><span class="lec-ico">⬇️</span><b>Descargar</b><small>Para imprimir o leer sin conexión</small></button>' +
       video +
     '</div>' +
+    videoCard +
     claseTutor +
     (textoTeoria ? '' : teoria) +
     (contenidos ? '<div class="card" id="lecContenidos" style="margin-top:14px"><h3 style="margin-top:0">Qué vas a ver</h3><ul class="tem-lista">' + contenidos + '</ul></div>' : '') +
@@ -837,6 +960,7 @@ function vLeccion(clave) {
     descargaArchivo("a-la-orden-" + courseId + "-tema-" + (bloque.key || bloque.n) + "-" + tema.n + ".html", html, "text/html");
     toast("📄 Tema descargado: ábrelo y, si quieres, imprímelo en PDF");
   };
+  activaVideoFacade();
   const leer = $("#lecLeer");
   if (leer) leer.onclick = () => {
     const el = $("#lecTeoria") || $(("#lecContenidos"));
@@ -2134,7 +2258,7 @@ function vAjustes() {
 }
 
 /* ---- router ---- */
-const TABS = { home: "home", entrenar: "entrenar", test: "entrenar", results: "entrenar", tema: "entrenar", bloque: "entrenar", fallos: "entrenar", temario: "temario", leccion: "temario", convocatoria: "temario", stats: "stats", mas: "mas", ranking: "mas", baremo: "mas", fisicas: "mas", ajustes: "mas", cards: "mas", exams: "mas", plan: "mas", duelo: "mas", logros: "mas", diario: "entrenar", custom: "entrenar", srs: "entrenar", maraton: "entrenar", esquemas: "mas", normas: "mas", biblio: "mas", consulta: "mas", apoya: "mas", cuenta: "mas" };
+const TABS = { home: "home", entrenar: "entrenar", test: "entrenar", results: "entrenar", tema: "entrenar", bloque: "entrenar", fallos: "entrenar", temario: "temario", leccion: "temario", clases: "temario", convocatoria: "temario", stats: "stats", mas: "mas", ranking: "mas", baremo: "mas", fisicas: "mas", ajustes: "mas", cards: "mas", exams: "mas", plan: "mas", duelo: "mas", logros: "mas", diario: "entrenar", custom: "entrenar", srs: "entrenar", maraton: "entrenar", esquemas: "mas", normas: "mas", biblio: "mas", consulta: "mas", apoya: "mas", cuenta: "mas" };
 /* ===== ☕ aviso de apoyo (suave, con permiso y en el momento justo) =====
    - Solo si hay URL de donación REAL y el usuario no ha apoyado (flag del servidor o su palabra).
    - Nunca antes de 3 sesiones (primero damos, luego pedimos).
@@ -2371,6 +2495,7 @@ function render() {
   else if (h === "results") { vResults(); donaTarjeta(); }
   else if (h === "stats") vStats();
   else if (h === "temario") vTemario();
+  else if (h === "clases") vClases();
   else if (h.indexOf("leccion/") === 0) vLeccion(h.split("leccion/")[1]);
   else if (h === "convocatoria") vConvocatoria();
   else if (h === "ranking") vRanking();
