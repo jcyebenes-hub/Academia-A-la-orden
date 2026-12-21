@@ -1,3 +1,38 @@
+## 📅 v294 — CONVOCATORIAS AL DÍA + TELEGRAM FIJADO (21-dic-2026)
+
+Orden del dueño (21-dic-2026): el agente de Convocatorias busca y contrasta para estar
+al día, publica en la web y es capaz de publicar y fijar en los grupos/canales de Telegram.
+
+**Contraste (21-dic-2026)** — Bases oficiales en el workspace (`teoria-txt`), DIAPER/
+Ejército de Tierra y Defensa. El extracto BOD de ATME pasó a «solo socios» y ya no es
+contraste público; lo que solo consta en intranet/BOD restringido queda PENDIENTE.
+
+- **Cabo I/26**: solicitudes cerradas 26-sep-2026; corrección de plazas Res.
+  551/13649/26 (BOD nº 185, 22-sep); curso preparatorio en UCO 4-ene → 19-feb-2027
+  (nuevo hito y cuenta atrás oficial; antes se estimaba el examen el 15-feb, dentro
+  del curso). Fecha/hora/sede del examen: PENDIENTE en Rincón de Tropa.
+- **Cabo 1º I/26**: ya no «EN CURSO»: fase presencial finalizada el 9-oct-2026.
+  Corregido BOD nº 83 → **nº 62** (31-mar-2026). I/27 ~1er trimestre 2027, sin publicar.
+- **Permanencia 2026**: efectos de carrera 31-dic-2026; citación/resultados del
+  examen PENDIENTES de contraste público (ya no se afirma «pendiente de citación»).
+- `js/convocatorias.js` revisión 21-dic-2026, `tools/bod-seed.js` + `js/bod-data.js`
+  regenerado, chat de `server.js` y checklist TRAMITA de `js/app.js` alineados.
+
+**Telegram publicar + fijar** (`tools/bod-check.js`, agenda 00/06/12/18 en Render):
+alerta de convocatoria → `sendMessage` + `pinChatMessage` en @galon_alertas y canal
+de su curso (@galon_cabo / @galon_cabo1 / @galon_permanencia), desfijando el anterior
+(message_id en `tools/.bod-state.json`); error de permiso registrado sin romper la
+publicación. Además, cuando cambia el texto de convocatorias vigente se publica y
+fija en los 4 canales (hash por canal: sin cambio, silencio) y queda siempre en
+`tools/bod-outbox.txt` para pegado manual. Anti-obsoleto: alertas de más de 21 días
+van al panel pero no se publican/fijan como nuevas. Corregido @galon_perm →
+@galon_permanencia en ayuda y `.env.example`. Probado con mock de la API de Telegram:
+4 envíos + 4 fijados y segunda pasada en silencio.
+
+**Comprobación**: `npm run check` en verde (ver PR).
+
+---
+
 ## 🧪 v293 — TEST POR BLOQUES: LOTE AGRUPADO PERM + CABO (21-dic-2026)
 
 Lote agrupado del agente «Temario y test por bloques» (ver v289), publicado en una

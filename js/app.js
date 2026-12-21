@@ -2,7 +2,7 @@
 (function () {
 "use strict";
 window.WEBURL = "https://academia-a-la-orden.onrender.com"; /* ← cambiar aquí el día que exista el dominio propio */
-window.APPV = "293" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
+window.APPV = "294" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
 const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -2189,7 +2189,7 @@ function descargaArchivo(nombre, contenido, tipo) {
 const TRAMITA = {
   cabo: {
     ico: "🪖", nombre: "Ascenso a Cabo (ET)",
-    estado: "PREPARA YA · la I/27 se prevé con bases en otoño 2026 y examen ~febrero 2027. El que llega con el dossier hecho, no corre.",
+    estado: "I/26 EN CURSO (oficial): solicitudes cerradas el 26-sep-2026 y curso preparatorio en tu UCO del 4-ene al 19-feb-2027. Fecha y sede del examen, pendientes en Rincón de Tropa.",
     prev: true,
     items: [
       { id: "dni", t: "DNI o TIP en vigor", s: "míralo HOY: si caduca antes del examen, pide cita ya" },
@@ -2201,10 +2201,10 @@ const TRAMITA = {
   },
   cabo1: {
     ico: "⭐", nombre: "Ascenso a Cabo 1º (ET)",
-    estado: "I/26 EN CURSO (oficial): fase presencial en Academias hasta el 9-oct-2026. La siguiente (I/27) se prevé ~1er trimestre 2027.",
+    estado: "I/26 FINALIZADO (oficial): la fase presencial en Academias terminó el 9-oct-2026. La siguiente (I/27) se prevé ~1er trimestre 2027, aún sin publicar.",
     prev: false,
     items: [
-      { id: "presencial", t: "Si estás en la fase presencial I/26", s: "presentación uniforme diario «C» antes de las 09:00 (oficial, Res. 551/04582/26)" },
+      { id: "presencial", t: "Si hiciste el curso I/26", s: "la fase presencial terminó el 9-oct-2026; guarda tu certificado/orden de clasificación para el ascenso con ocasión de vacante" },
       { id: "dni", t: "DNI o TIP en vigor", s: "míralo HOY: si caduca antes del examen, pide cita ya" },
       { id: "instancia", t: "Instancia: modelo oficial de las bases I/27", s: "aún sin publicar — aviso automático en cuanto salga en el BOD (canal @galon_cabo1)" },
       { id: "foto", t: "Fotografía tipo carné", s: "las bases suelen pedir 1 foto reciente; tenla hecha" },
@@ -2213,10 +2213,10 @@ const TRAMITA = {
   },
   perm: {
     ico: "🎯", nombre: "Permanencia (Tropa y Marinería)",
-    estado: "SOLICITUDES 2026 CERRADAS (oficial: 18-jun → 7-jul). Examen a la espera de citación oficial. La próxima convocatoria se prevé ~junio 2027.",
+    estado: "PROCESO 2026 EN TRAMO FINAL (oficial: solicitudes 18-jun → 7-jul; efectos de carrera 31-dic-2026). Citación/resultados del examen: pendientes de contraste público. Próxima convocatoria ~junio 2027.",
     prev: false,
     items: [
-      { id: "citacion", t: "Vigila la citación del examen", s: "se publica en el BOD y llega por SEM — aviso automático en @galon_permanencia" },
+      { id: "citacion", t: "Vigila citación y resultados", s: "se publican en intranet/BOD — aviso en @galon_permanencia en cuanto conste oficialmente" },
       { id: "dni", t: "DNI o TIP en vigor", s: "míralo HOY: si caduca antes del examen, pide cita ya" },
       { id: "compromiso", t: "Compromiso de larga duración", s: "la condición de militar de carrera se adquiere el 31-dic-2026 (lo ya convocado, oficial)" },
       { id: "instancia27", t: "Instancia 2027", s: "patrón: convocatoria ~junio 2027; el modelo oficial vendrá en el BOD" },
