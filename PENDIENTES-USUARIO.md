@@ -1,3 +1,27 @@
+## 🧪 v290 — TEST POR BLOQUES: PERMANENCIA RÉGIMEN DISCIPLINARIO (21-dic-2026)
+
+Segundo lote del agente «Temario y test por bloques» (ver v289).
+
+**Hueco cubierto** — El Tema 4 del Bloque B2 de Permanencia «Régimen disciplinario»
+(LO 8/2014) tenía 10 preguntas, todas de procedimiento avanzado (fm331-fm340). Nuevo
+`js/bank159.js` con 12 preguntas de fundamentos (`prd001-prd012`, F4/M6/D2): clasificación
+de faltas (art. 5), omisión de saludo (6.8), frontera de 24 h en la ausencia (6.20/7.21),
+leve con tres leves anotadas (7.41), catálogo y límites de sanciones por tipo de falta
+(11.1/11.2/11.3, escala de arrestos 1-14/15-30/31-60), suspensión de empleo (19), pérdida
+de destino (17), prescripción de faltas (24.1, distinta de la de sanciones), cancelación
+de anotaciones (65.1) y potestad disciplinaria (26, jefe de pelotón). Tema: 10 → 22.
+
+**Contraste** — 21 literales clave localizados por grep en el texto de la LO 8/2014
+(`teoria-txt/`, Jurídico-Social Tema 4); lista id → artículo → literal en el comentario
+final de `bank159.js`. Correctas A3/B3/C3/D3, sin fuga de longitud (0/12), ids únicos.
+
+**Ficheros**: `js/bank159.js` (nuevo), `js/app.js` (BANK_ALL + APPV 290), `app.html`
+(carga bank159 + CSS v105), `index.html` (CSS v105), `sw.js` (caché v290), este registro.
+
+**Comprobación**: `npm run check` en verde (ver PR).
+
+---
+
 ## 🧪 v289 — TEST POR BLOQUES: CABO 1º DERECHOS Y DEBERES (21-dic-2026)
 
 Petición del dueño (vía coordinador): agente «Temario y test por bloques» revisa todo el
