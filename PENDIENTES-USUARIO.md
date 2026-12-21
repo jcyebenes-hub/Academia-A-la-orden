@@ -1,3 +1,13 @@
+## 🖥️ v329 — DESARROLLO WEB: CUENTAS QA FUERA DE LISTAS PÚBLICAS (21-dic-2026)
+
+- Hallazgo de Alumnos de prueba: los perfiles QA nacían fundadores y
+  salían en /api/apoyos consumiendo plazas. Ahora `esQA()` excluye los
+  correos academiamicabo+prueba-* de fundadores (asignación y conteo,
+  también vía Google), de /api/apoyos y del ranking.
+- Versión v329 (APPV/caché/CSS v144).
+
+---
+
 ## 🧪 v328 — TEST POR BLOQUES: RROO/CONSTITUCIÓN, DISCIPLINARIO/DOCUMENTACIÓN, TROPA/DISCIPLINARIO Y FÍSICAS/FAS (21-dic-2026)
 
 Producción continua. Lote agrupado sobre la v327.
