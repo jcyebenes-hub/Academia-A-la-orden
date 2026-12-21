@@ -143,16 +143,16 @@ window.QUESTIONS2 = [
   "t": "Régimen Disciplinario",
   "d": "M",
   "id": "n109",
-  "q": "¿Cuál es la sanción disciplinaria más grave que puede imponerse a un militar de tropa?",
+  "q": "¿Cuál de estas sanciones corresponde a una falta MUY GRAVE (art. 11.3 LO 8/2014)?",
   "o": [
-   "La pérdida de empleo",
-   "El arresto domiciliario",
-   "La suspensión de la firma en el libro",
-   "El apercibimiento"
+   "La separación del servicio",
+   "La pérdida de destino",
+   "La reprensión",
+   "El arresto de 15 a 30 días"
   ],
   "a": 0,
-  "x": "La sanción máxima es la pérdida de empleo.",
-  "r": "LO 8/2014"
+  "x": "Art. 11.3: por faltas muy graves, arresto de 31 a 60 días, suspensión de empleo, separación del servicio y resolución de compromiso. La pérdida de destino y el arresto de 15 a 30 días son de falta grave; la reprensión, de falta leve.",
+  "r": "LO 8/2014 art. 11.3"
  },
  {
   "c": "cabo",
