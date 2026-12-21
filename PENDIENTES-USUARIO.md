@@ -1,3 +1,25 @@
+## 🧪 v313 — TEST POR BLOQUES: ESCUADRA/ARMAMENTO, CONSTITUCIÓN/DERECHOS, CARRERA/ORGANIZACIÓN Y TOPOGRAFÍA/G-36 (21-dic-2026)
+
+Producción continua. Lote agrupado sobre la v312.
+
+- **Cabo Escuadra y equipo** 21→27 y **Armamento** 17→23 (`bank192`, cea001-012).
+- **Cabo 1º Constitución** 26→32 y **Derechos y deberes** 27→33 (`bank193`, cdx001-012).
+- **Permanencia Carrera militar** 24→30 y **Organización del ET** 24→30
+  (`bank194`, pcq001-012).
+- **Cabo Orientación** 18→22, **Navegación** 21→25, **G-36** 19→23
+  (`bank195`, ctg001-012).
+- `tema-tags.js` regenerado.
+
+**Contraste** — Literales por grep en `teoria-cabo.js` y textos oficiales
+(CE, LO 9/2011, Ley 39/2007, Instrucción 14/2021); id → artículo → literal
+en cada banco.
+
+**Inventario tras el lote**: 3.197 preguntas (Cabo 1.504, Cabo 1º 759, Permanencia 934).
+
+**Comprobación**: `npm run check` en verde (ver PR).
+
+---
+
 ## 🧪 v312 — TEST POR BLOQUES: FAS/PAC, RÉGIMEN INTERIOR, ADMINISTRACIÓN/LOGÍSTICA E IGUALDAD/MINISDEF (21-dic-2026)
 
 Producción continua. Lote agrupado sobre la v311.
