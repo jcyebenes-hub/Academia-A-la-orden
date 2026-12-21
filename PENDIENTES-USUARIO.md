@@ -1,3 +1,22 @@
+## 🧪 v324 — TEST POR BLOQUES: ARMAMENTO/INSTRUCCIÓN, SEGURIDAD/MANDO, TROPA/DISCIPLINARIO Y FAS/MINISDEF (21-dic-2026)
+
+Producción continua. Lote agrupado sobre la v323.
+
+- **Cabo Armamento y tiro** e **Instrucción del combatiente** +6/+6 (`bank228`).
+- **Cabo 1º Seguridad** y **Mando y liderazgo** +6/+6 (`bank229`, c1s023-034).
+- **Permanencia Tropa** y **Régimen Disciplinario** +6/+6 (`bank230`, ptd013-024).
+- **Permanencia FAS** y **MINISDEF** +6/+6 (`bank231`, pfm001-012).
+- `tema-tags.js` regenerado.
+
+**Contraste** — Literales por grep en `teoria-cabo.js` y textos oficiales;
+id → artículo → literal en cada banco.
+
+**Inventario tras el lote**: 3.629 preguntas (Cabo 1.624, Cabo 1º 867, Permanencia 1.138).
+
+**Comprobación**: `npm run check` en verde (ver PR).
+
+---
+
 ## 🧪 v323 — TEST POR BLOQUES: RROO/TOPOGRAFÍA, TÉCNICAS/NBQ, CARRERA/INICIATIVAS Y ESN/ONU (21-dic-2026)
 
 Producción continua. Lote agrupado sobre la v322.
