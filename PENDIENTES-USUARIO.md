@@ -1,4 +1,4 @@
-## 🧪 v290 — TEST POR BLOQUES: PERMANENCIA RÉGIMEN DISCIPLINARIO (21-dic-2026)
+## 🧪 v292 — TEST POR BLOQUES: PERMANENCIA RÉGIMEN DISCIPLINARIO (21-dic-2026)
 
 Segundo lote del agente «Temario y test por bloques» (ver v289).
 
@@ -15,10 +15,43 @@ de anotaciones (65.1) y potestad disciplinaria (26, jefe de pelotón). Tema: 10 
 (`teoria-txt/`, Jurídico-Social Tema 4); lista id → artículo → literal en el comentario
 final de `bank159.js`. Correctas A3/B3/C3/D3, sin fuga de longitud (0/12), ids únicos.
 
-**Ficheros**: `js/bank159.js` (nuevo), `js/app.js` (BANK_ALL + APPV 290), `app.html`
-(carga bank159 + CSS v105), `index.html` (CSS v105), `sw.js` (caché v290), este registro.
+**Ficheros**: `js/bank159.js` (nuevo), `js/app.js` (BANK_ALL + APPV 292), `app.html`
+(carga bank159 + CSS v107), `index.html` (CSS v107), `sw.js` (caché v292), este registro.
 
 **Comprobación**: `npm run check` en verde (ver PR).
+
+---
+
+## 🔎 v291 — HOSTING, DOMINIO Y SEO TÉCNICO (21-dic-2026)
+
+Petición del dueño (vía coordinador): agente especializado en hosting/dominio/SEO, buscar lo
+mejor y gratis y hacer los cambios automáticamente, publicando sin revisión previa.
+
+**Hecho en código (este lote)**
+- `robots.txt` nuevo: permite la web pública, bloquea `/api/`, `/revisar.html`, `/data/`,
+  `/tools/` y `/marketing/` a los rastreadores, y declara el sitemap.
+- `sitemap.txt` nuevo (formato texto válido; el servidor no sirve `.xml` con su MIME y
+  `server.js` es zona backend que no se toca sin permiso): portada, app y páginas legales.
+- `index.html`: canónica + hreflang es/x-default, Open Graph completo con imagen absoluta
+  (1200×630), Twitter Card completa, `robots` con vista previa grande y datos estructurados
+  JSON-LD veraces (WebSite, EducationalOrganization y FAQPage espejo literal de las preguntas
+  frecuentes visibles; sin métricas ni testimonios inventados).
+- `app.html`: canónica propia y Open Graph/Twitter completos con imagen absoluta.
+- Versión v291 (APPV + caché SW + CSS v106) para no chocar con Tutor v287, Seguridad v288,
+  Test por bloques v289 (ya en main) ni su lote v290 en preparación.
+
+**Decisión de dominio/hosting (registro completo en la auditoría del agente)**
+- La canónica apunta de momento a `academia-a-la-orden.onrender.com` porque `micabo.es`
+  aún no apunta a Render: canonicalizar a un dominio aparcado hundiría el posicionamiento.
+  Al apuntar micabo.es, se cambia la base en 4 ficheros (comentarios en el código).
+- Se mantiene Render gratuito (backend Node + dominio propio + HTTPS gratis); la mejora
+  gratuita con más impacto sería servir la parte estática desde Cloudflare Pages o un
+  static site de Render para que la landing nunca duerma, dejando el backend en Render.
+  Requiere cuenta nueva del dueño: queda preparado y documentado, no contratado.
+
+**Pendiente del dueño (un toque cada uno)**
+- Apuntar `micabo.es` en Strato a Render y añadirlo en Render → Custom Domains.
+- Dar de alta la web en Google Search Console y Bing Webmaster Tools y enviar el sitemap.
 
 ---
 
@@ -47,7 +80,6 @@ Versión 289 para no chocar con Tutor v287 (PR nº 3) ni Seguridad v288 (PR nº 
 **Comprobación**: `npm run check` en verde (ver PR).
 
 ---
-
 ## 🛡️ v288 — ENDURECIMIENTO DE SEGURIDAD (21-dic-2026)
 
 Primera auditoría de ciberseguridad (agente especializado, con autorización del dueño para
