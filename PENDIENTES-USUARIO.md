@@ -1,3 +1,23 @@
+## 🧪 v312 — TEST POR BLOQUES: FAS/PAC, RÉGIMEN INTERIOR, ADMINISTRACIÓN/LOGÍSTICA E IGUALDAD/MINISDEF (21-dic-2026)
+
+Producción continua. Lote agrupado sobre la v311.
+
+- **Permanencia FAS** 23→29 y **PAC** 26→32 (`bank188`, pfp001-012).
+- **Cabo 1.3 Régimen Interior** T1/T3/T5 12→15, T2 13→16 (`bank189`, crk001-012).
+- **Cabo 1º Administración** 26→32 y **Logística** 28→34 (`bank190`, c1w001-012).
+- **Permanencia Igualdad** 26→32 y **MINISDEF** 26→32 (`bank191`, pin001-012).
+- `tema-tags.js` regenerado.
+
+**Contraste** — Literales por grep en `teoria-cabo.js` y textos oficiales
+(CE, Ley 39/2015, OM 50/2011, DEF/111/2019, DEF/482/2016); id → artículo →
+literal en cada banco.
+
+**Inventario tras el lote**: 3.149 preguntas (Cabo 1.480, Cabo 1º 747, Permanencia 922).
+
+**Comprobación**: `npm run check` en verde (ver PR).
+
+---
+
 ## 🧪 v311 — TEST POR BLOQUES: TROPA/DISCIPLINARIO, SEGURIDAD Y ONU/ESN (21-dic-2026)
 
 Producción continua. Lote agrupado sobre la v310 de Desarrollo web (reintegra
