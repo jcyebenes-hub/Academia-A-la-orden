@@ -2,7 +2,7 @@
 (function () {
 "use strict";
 window.WEBURL = "https://academia-a-la-orden.onrender.com"; /* ← cambiar aquí el día que exista el dominio propio */
-window.APPV = "289" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
+window.APPV = "290" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
 const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -780,6 +780,30 @@ function vLeccion(clave) {
         ? '<p class="small muted lec-pend">📖 Trayendo la teoría del tema…</p>'
         : '<p class="small muted lec-pend">📝 La teoría de este tema está en preparación. Mientras tanto tienes los contenidos y puedes descargarlos.</p>');
 
+  /* Clase del tutor (js/clases-tutor.js): solo si este tema tiene clase creada.
+     Todo el texto se escapa; la mnemotecnia es de MICABO y el literal cita su fuente. */
+  const claseTutor = (() => {
+    const c = (window.CLASES_TUTOR || {})[courseId + ":" + (bloque.key || bloque.n) + ":" + tema.n];
+    if (!c) return "";
+    const li = arr => (arr || []).map(x => "<li>" + esc(x) + "</li>").join("");
+    const preg = (c.preguntas || []).map((p, i) =>
+      '<details class="acc" style="margin:8px 0"><summary>' + (i + 1) + ". " + esc(p[0]) +
+      '</summary><div class="acc-body"><b>' + esc(p[1]) + "</b></div></details>").join("");
+    return '<div class="card" id="lecClaseTutor" style="margin-top:14px;border:1px dashed var(--gold)">' +
+      '<span class="badge badge-gold">Clase del tutor · ' + esc(c.minutos) + ' min</span>' +
+      '<h3 style="margin:8px 0 4px">' + esc(c.titulo) + "</h3>" +
+      '<p class="small muted" style="margin:0 0 8px">' + esc(c.peso) + "</p>" +
+      "<p>" + esc(c.gancho) + "</p>" +
+      '<h4 style="margin:12px 0 4px">Esquema</h4><ul class="tem-lista">' + li(c.esquema) + "</ul>" +
+      '<h4 style="margin:12px 0 4px">Literal que hay que fijar</h4><p>' + esc(c.literal) +
+      '<br><span class="small muted">Fuente: ' + esc(c.fuente) + "</span></p>" +
+      '<h4 style="margin:12px 0 4px">Mnemotecnia</h4><p>' + esc(c.mnemotecnia) + "</p>" +
+      '<h4 style="margin:12px 0 4px">Trampa típica</h4><p>' + esc(c.trampa) + "</p>" +
+      '<h4 style="margin:12px 0 4px">Recuperación activa</h4>' +
+      '<p class="small muted">Responde en voz alta antes de abrir cada respuesta.</p>' + preg +
+      '<p class="small muted" style="margin-top:10px"><b>Repaso espaciado:</b> ' + esc(c.repaso) + "</p></div>";
+  })();
+
   const video = tema.video
     ? '<a class="lec-acc" href="' + esc(tema.video) + '" target="_blank" rel="noopener"><span class="lec-ico">▶️</span><b>Ver el vídeo</b><small>La explicación del tema, en YouTube</small></a>'
     : '<span class="lec-acc off"><span class="lec-ico">▶️</span><b>Vídeo</b><small>Próximamente</small></span>';
@@ -795,6 +819,7 @@ function vLeccion(clave) {
       '<button class="lec-acc" id="lecDesc"><span class="lec-ico">⬇️</span><b>Descargar</b><small>Para imprimir o leer sin conexión</small></button>' +
       video +
     '</div>' +
+    claseTutor +
     (textoTeoria ? '' : teoria) +
     (contenidos ? '<div class="card" id="lecContenidos" style="margin-top:14px"><h3 style="margin-top:0">Qué vas a ver</h3><ul class="tem-lista">' + contenidos + '</ul></div>' : '') +
     (textoTeoria ? '<div id="lecTeoria">' + teoria + '</div>' : '') +
