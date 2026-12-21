@@ -1,3 +1,22 @@
+## 🧪 v327 — TEST POR BLOQUES: ORGANIZACIÓN/CARRERA, DERECHOS/LOGÍSTICA, SITUACIONES/INICIATIVAS Y ONU/DOCTRINA (21-dic-2026)
+
+Producción continua. Lote agrupado sobre la v326.
+
+- **Cabo Organización del ET** y **Carrera militar** +6/+6 (`bank240`, coc013-024).
+- **Cabo 1º Derechos y deberes** y **Logística** +6/+6 (`bank241`, cdl013-024).
+- **Permanencia Situaciones** e **Iniciativas y quejas** +6/+6 (`bank242`, psi001-012).
+- **Permanencia ONU** y **Doctrina** +6/+6 (`bank243`, pod001-012).
+- `tema-tags.js` regenerado.
+
+**Contraste** — Literales por grep en `teoria-cabo.js` y textos oficiales;
+id → artículo → literal en cada banco.
+
+**Inventario tras el lote**: 3.773 preguntas (Cabo 1.660, Cabo 1º 903, Permanencia 1.210).
+
+**Comprobación**: `npm run check` en verde (ver PR).
+
+---
+
 ## 🧪 v326 — TEST POR BLOQUES: DERECHOS/RÉGIMEN, CONSTITUCIÓN/ADMINISTRACIÓN, ORGANIZACIÓN/CARRERA Y DEFENSA/ESN (21-dic-2026)
 
 Producción continua. Lote agrupado sobre la v325.
