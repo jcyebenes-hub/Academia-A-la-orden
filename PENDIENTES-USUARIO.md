@@ -1,3 +1,11 @@
+## 🔧 v333 — SERVICE WORKER RED PRIMERO (23-dic-2026)
+
+- JS/CSS se piden siempre a red primero (caché solo sin conexión):
+  la caché ignoraba el ?v= y servía código viejo con la página nueva
+  (aviso de convocatorias invisible, datos inconsistentes).
+
+---
+
 ## 📢 v332 — CORRECCIÓN CONVOCATORIAS (23-dic-2026)
 
 - Permanencia: seleccionados EA anunciados por ATME (BOD 22-dic)
