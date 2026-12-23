@@ -1025,3 +1025,13 @@ html.dark .opt.ok{background:#17301f}html.dark .opt.ko{background:#38201c}
 .explain{background:#f6f1df;color:#2a2f26}
 html.dark .explain{background:#2a2d24;color:#f2efe4}
 .card{background:var(--card)}
+
+/* v336 · auditoría diseño Arena verificada contra CSS real */
+.opt.sel{border:3px solid var(--gold);background:#fbf1d0;box-shadow:none}
+html.dark .opt.sel{background:#3a2f12}
+.opt.ok{border-width:3px}.opt.ok::after{content:"  ✓ Correcta"}
+.opt.ko{border-width:3px}.opt.ko::after{content:"  ✗ Tu respuesta"}
+.q-text{font-size:1.125rem;line-height:1.5}
+.opt{font-size:1rem;font-weight:550;margin-bottom:12px}
+.navigator button.done{background:var(--card2);color:var(--ink);border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+#view{padding-bottom:96px}
