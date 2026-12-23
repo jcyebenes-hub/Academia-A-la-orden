@@ -8,6 +8,10 @@
   con Google/correo y «seguir probando». Progreso invitado se fusiona
   al registrarse (mergeStates). Apagada: comportamiento actual intacto.
 - Probada encendida en local (decisión por ruta) y check en verde.
+- Panel inferior de corrección en test estudio: ✓/✗ grande con texto,
+  respuesta correcta, explicación/truco solo si constan, fuente/tema;
+  acierto compacto con avance rápido, fallo completo sin autoavance;
+  examen sin corrección hasta entregar y repaso final con el panel.
 
 ---
 

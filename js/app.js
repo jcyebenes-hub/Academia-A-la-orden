@@ -495,6 +495,17 @@ function vTest() {
     }, 1000);
   }
 }
+function panelCorreccion(q, ans, compacto) {
+  const good = ans === q.a, sin = ans === null || ans === undefined;
+  const truco = q.truco || q.mnemo || q.mnemotecnia || "";
+  return '<div class="corr-panel ' + (good ? "ok" : "ko") + (compacto ? " compacto" : "") + '" role="status" aria-live="polite">' +
+    '<div class="corr-tit"><span class="corr-ico" aria-hidden="true">' + (good ? "✓" : "✗") + '</span><span>' +
+    (good ? "¡Correcta!" : sin ? "Sin responder" : "No es esa") + '</span></div>' +
+    (compacto ? "" : '<p><b>Respuesta correcta: ' + "ABCD"[q.a] + ".</b> " + esc(q.o[q.a]) + "</p>") +
+    (!compacto && q.x ? "<p>" + esc(q.x) + "</p>" : "") +
+    (!compacto && truco ? "<p>🧠 <b>Truco:</b> " + esc(truco) + "</p>" : "") +
+    '<span class="corr-ref">📖 ' + esc(q.r || "") + " · " + esc(q.t || "") + " · " + diffLabel(q.d) + "</span></div>";
+}
 function paintOpts() {
   const q = S.list[S.idx];
   const locked = (S.study || S.check) && S.locked[q.id];
@@ -507,7 +518,7 @@ function paintOpts() {
   });
   if (locked) {
     const good = S.ans[q.id] === q.a;
-    let expl = '<div class="explain" style="border-left:4px solid ' + (good ? "#22c55e" : "#ef4444") + '"><b>' + (good ? "¡Correcta! ✅" : "❌ Fallada · la buena es la " + "ABCD"[q.a]) + "</b>" + (q.x ? "<br>" + esc(q.x) : "") + '<span class="ref">📖 ' + esc(q.r) + " · " + diffLabel(q.d) + "</span></div>"; /* sin repetir el enunciado de la respuesta: el verde/rojo ya lo señala */
+    let expl = panelCorreccion(q, S.ans[q.id], good && S.study);
     if (!good && window.GalonTutor) expl += window.GalonTutor.html(q, S.ans[q.id]);
     $("#explain").innerHTML = expl;
   } else $("#explain").innerHTML = "";
@@ -548,7 +559,7 @@ function answer(q, i) {
     save();
     /* avance automático al acertar (ajustable en Ajustes; el fallo SIEMPRE pausa para leer la corrección) */
     if (i === q.a && state.opts && state.opts.auto !== false && S.idx < S.list.length - 1) {
-      $("#explain").innerHTML = '<div class="explain" style="border-left:4px solid var(--ok)">✅ Correcta · +5 XP' + (q.x ? "<br>" + esc(q.x) + '<span class="ref">📖 ' + esc(q.r) + "</span>" : "") + "</div>";
+      $("#explain").innerHTML = panelCorreccion(q, i, true);
       const qid = q.id;
       S.autoT = setTimeout(() => {
         if (S && S.list[S.idx] && S.list[S.idx].id === qid && S.ans[qid] !== null) { S.idx++; vTest(); }
@@ -614,7 +625,7 @@ function vResults() {
       const cls = a === null ? "blank" : a === q.a ? "ok" : "ko";
       const mark = a === null ? "⚪ Sin responder" : a === q.a ? "✅ Correcta" : "❌ Fallada (tuya: " + "ABCD"[a] + " · correcta: " + "ABCD"[q.a] + ")";
       return '<div class="rev ' + cls + '"><span class="badge">#' + (i + 1) + " · " + esc(q.t) + '</span> <span class="pill-diff d' + q.d + '">' + diffLabel(q.d) + "</span>" +
-        "<p><b>" + esc(q.q) + "</b></p><p>" + mark + "</p><p class=\"muted\">" + esc(q.x) + " <b>📖 " + esc(q.r) + "</b></p></div>";
+        "<p><b>" + esc(q.q) + "</b></p>" + panelCorreccion(q, a, false) + "</div>";
     }).join("");
 }
 

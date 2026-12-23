@@ -1035,3 +1035,15 @@ html.dark .opt.sel{background:#3a2f12}
 .opt{font-size:1rem;font-weight:550;margin-bottom:12px}
 .navigator button.done{background:var(--card2);color:var(--ink);border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
 #view{padding-bottom:96px}
+
+/* Panel inferior de corrección (norma 23-dic): ✓/✗ + texto, no solo color */
+.corr-panel{margin-top:14px;border-radius:16px;padding:16px;border:2px solid var(--line);background:var(--card);box-shadow:0 10px 28px rgba(0,0,0,.14)}
+.corr-panel.ok{border-color:var(--ok);background:#eef7f0}
+.corr-panel.ko{border-color:var(--bad);background:#fdf1ef}
+.corr-panel.compacto{padding:10px 14px}
+.corr-tit{display:flex;align-items:center;gap:10px;font-size:1.15rem;font-weight:800}
+.corr-ico{font-size:1.9rem;line-height:1}
+.corr-panel p{margin:8px 0 0;line-height:1.55}
+.corr-ref{display:block;margin-top:8px;font-size:.8rem;color:var(--muted);font-weight:700}
+html.dark .corr-panel{background:var(--card)} html.dark .corr-panel.ok{background:#17301f} html.dark .corr-panel.ko{background:#381c18}
+@media (max-width:480px){.corr-panel{padding:14px}.corr-tit{font-size:1.05rem}}
