@@ -129,7 +129,8 @@ window.GALON_CONVOS = {
       '<b style="font-size:1.05rem">' + esc(c.nombre) + "</b>" +
       '<span class="' + c.badgeClass + '">' + esc(c.badge) + "</span></div>" +
       '<p class="small" style="margin:0;color:var(--muted)">' + esc(c.resumen) + "</p>" +
-      '<ul style="margin:0;padding:0">' + hitos + "</ul></div>";
+      '<ul style="margin:0;padding:0">' + hitos + "</ul>" +
+      '<a class="btn btn-green" style="margin-top:auto" href="app.html?curso=' + c.id + '#/convocatoria">Ver mi convocatoria →</a></div>';
   }
   window.renderConvocatorias = function () {
     ["convos", "convosApp"].forEach(function (id) {

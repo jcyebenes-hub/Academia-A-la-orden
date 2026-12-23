@@ -1110,7 +1110,18 @@ function vConvocatoria() {
       '<span class="bib-act"><a class="btn btn-sm btn-ghost" href="/pdf/temarios/' + encodeURIComponent(d.f) + '" target="_blank" rel="noopener" aria-label="Consultar">📖</a>' +
       '<a class="btn btn-sm btn-green" href="/pdf/temarios/' + encodeURIComponent(d.f) + '" download aria-label="Descargar">⬇️</a></span></div>').join("") + "</div>" : "";
 
-  view().innerHTML = '<div class="view-head"><h1>Convocatoria</h1></div>' +
+  const sel = '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px">' +
+    [["cabo","Cabo"],["cabo1","Cabo 1º"],["perm","Permanencia"]].map(x =>
+      '<button class="btn btn-sm ' + (c === x[0] ? "btn-green" : "btn-ghost") + '" data-convcurso="' + x[0] + '">' + x[1] + "</button>").join("") + "</div>";
+  const dudas = store.get("convoDudasOff", "") === C.actualizado ? "" :
+    '<div class="card" id="convoDudas" style="margin-top:12px;border-top:5px solid var(--gold)">' +
+    '<div style="display:flex;justify-content:space-between;gap:10px"><b>🎖️ ¿Tienes dudas con tu convocatoria? Estoy aquí para ayudarte</b>' +
+    '<button id="convoDudasX" aria-label="Cerrar" style="border:0;background:transparent;font-size:1.1rem;cursor:pointer;color:inherit">✕</button></div>' +
+    '<p class="small muted" style="margin:6px 0">Soy el Sargento: busco en las fuentes cargadas de la academia (revisión ' + esc(C.actualizado || "—") + ') y te cito la fuente. Si algo no consta, te lo digo PENDIENTE, no me lo invento.</p>' +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+    ["¿Qué requisitos piden?","¿Hasta qué edad puedo presentarme?","¿Qué documentación necesito?","¿Cuáles son los plazos?","¿Cómo es el examen?","¿Cómo funciona el baremo?"].map(q =>
+      '<button class="btn btn-ghost btn-sm" data-convduda="' + q + '">' + q + "</button>").join("") + "</div></div>";
+  view().innerHTML = '<div class="view-head"><h1>Convocatoria</h1></div>' + sel + dudas +
     (curso ? panelEstado(curso) : "") +
     card + examen + docs +
     '<div class="card" style="margin-top:12px;border-style:dashed;opacity:.92"><div style="display:flex;gap:12px;align-items:flex-start">' +
@@ -1123,6 +1134,13 @@ function vConvocatoria() {
     '<div class="card" style="margin-top:12px"><h3>🔔 Anti-obsoleto</h3><p class="small muted">Las fechas con <b>~</b> son previstas, según convocatorias anteriores. Las oficiales se publican en el BOD. Última revisión: <b>' + esc(C.actualizado || "—") + '</b>. Si sale convocatoria nueva, actualizamos esta ficha y avisamos en el canal del curso.</p></div>';
 
   const it = $("#irTemario"); if (it) it.onclick = () => location.hash = "#/temario";
+  document.querySelectorAll("[data-convcurso]").forEach(b => b.onclick = () => { state.course = b.dataset.convcurso; save(); vConvocatoria(); });
+  const dx = $("#convoDudasX"); if (dx) dx.onclick = () => { store.set("convoDudasOff", C.actualizado); const el = $("#convoDudas"); if (el) el.remove(); };
+  document.querySelectorAll("[data-convduda]").forEach(b => b.onclick = () => {
+    const txt = "Duda sobre la convocatoria de " + (curso ? curso.nombre : "mi curso") + ": " + b.dataset.convduda + " Responde solo con lo que conste en las fuentes cargadas citando fuente y fecha; si no consta, dilo PENDIENTE.";
+    if (typeof window.abrirChat === "function") window.abrirChat(txt);
+    else toast("Abre el chat del Sargento (abajo a la derecha) y pregúntamelo ahí 🎖️");
+  });
 
   /* v283 · botones del panel de estado */
   const bd = $("#convDuda");
