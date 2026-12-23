@@ -1,3 +1,12 @@
+## 🎨 v336 — DISEÑO TEST (auditoría Arena verificada)
+
+- Verde máximo 3 sitios por pantalla; selección oro con borde 3px
+  (fuera el azul), estados con texto «✓ Correcta»/«✗ Tu respuesta»,
+  navegador de preguntas sin verde sólido, hueco inferior para que
+  el botón Dudas no tape la última fila.
+
+---
+
 ## 🔧 v335 — QA CONVOCATORIAS + REDISEÑO TEST (23-dic-2026)
 
 - Ver otra ficha de convocatoria ya no cambia tu curso ni el aviso.
