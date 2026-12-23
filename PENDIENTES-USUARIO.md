@@ -1,3 +1,28 @@
+## 🧾 v334 — ASISTENTE SOLICITUD FASE 1 + PRIVACIDAD + QA (23-dic-2026)
+
+- Asistente guiado por curso en `#/asistente/<curso>`, entrada desde
+  ficha de convocatoria y Mi presentación: situación/empleo,
+  antigüedad, edad orientativa, titulación, físicas/TGCF, unidad
+  orientativa y documentos; checklist personalizada, documentos
+  oficiales enlazados y dossier local descargable/imprimible.
+  Requisitos solo de datos oficiales Convocatorias (Cabo BOD 178,
+  Cabo 1º BOD 62, Permanencia BOD 116) + GALON_CONVOS; próxima
+  convocatoria PENDIENTE, sin prometer admisión. MICABO prepara;
+  graba la UCO en SIPERDEF/COT y remite por MENSADEF.
+- Privacidad (checklist Ciberseguridad): fuera DNI/TIP, email y
+  teléfono de Mi presentación; migración borra dni/email/teléfono
+  guardados; respuestas en clave local separada `galon_solicitud`,
+  fuera de sync y descartadas en servidor `POST /api/progress`
+  (también saneadas en GET/exportación); botón «Borrar mis datos
+  de la solicitud» y limpieza en logout/borrado de cuenta;
+  autocomplete=off; dossier Blob sin datos en nombre/título/URL.
+- QA: tarjeta Convocatoria permanente y tocable en inicio;
+  selector de curso como invitado sin exigir cuenta;
+  `?qa=aviso` fuerza la tarjeta de convocatorias sin guardar visto
+  (y aviso reparado: estaba fuera del ámbito de state/store).
+
+---
+
 ## 🔧 v333 — SERVICE WORKER RED PRIMERO (23-dic-2026)
 
 - JS/CSS se piden siempre a red primero (caché solo sin conexión):
