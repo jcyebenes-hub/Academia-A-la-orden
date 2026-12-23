@@ -1,4 +1,4 @@
-/* MICABO · Próximas convocatorias oficiales — datos curados (última revisión: 21-dic-2026)
+/* MICABO · Próximas convocatorias oficiales — datos curados (última revisión: 23-dic-2026)
    Regla de honestidad: est:true = FECHA PREVISTA según el calendario de años anteriores
    (se muestra con "~"); est:false = dato oficial publicado. Cuando salga una convocatoria
    oficial, actualizar aquí y en tools/bod-seed.js. El panel la pinta en #convos si existe.
@@ -7,7 +7,7 @@
    ATME pasó a «solo socios» y ya no sirve de contraste público. Lo que solo consta en
    intranet/BOD restringido se marca PENDIENTE, no se rellena de memoria. */
 window.GALON_CONVOS = {
-  actualizado: "21-dic-2026",
+  actualizado: "23-dic-2026",
   cursos: [
     {
       id: "cabo",

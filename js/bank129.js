@@ -1,3 +1,5 @@
+// LOTE 4 (2026-12-22, sin publicar): fm240 recitada — el RD 872/2014 quedó derogado por el
+// RD 521/2020 (BOE-A-2020-5190, disposición derogatoria única). Sin cambio de id ni de respuesta.
 // bank129 · ORGANIZACIÓN DEL EJÉRCITO DE TIERRA — PERM · 10 preguntas (fm231-fm240) · d=MD
 // FUENTE OFICIAL: «Cabo__TEMARIO CURSO CABO ACT NOV 2025», TEMA 1: «Instrucción 14/2021, de
 // 8 de marzo, del JEME, por la que se desarrolla la organización del Ejército de Tierra
@@ -179,7 +181,7 @@ window.QUESTIONS129 = [
    "La Instrucción 7/2016, de 19 de enero, del JEME, todavía vigente sin cambios"
   ],
   "a": 0,
-  "x": "Tema 1 del temario vigente: «La Instrucción 14/2021, de 8 de marzo, del Jefe de Estado Mayor del Ejército de Tierra, desarrolla la organización del Ejército de Tierra» (actualización ODEF 559/2024). La Orden DEF/708/2020 desarrolla la organización básica del ET hasta el nivel orgánico de las unidades cuyo jefe nombra el Ministro de Defensa, y su disposición final primera faculta al JEME para desarrollarla mediante instrucción: eso es lo que hace la 14/2021, de 8 de marzo. El RD 872/2014 es la organización básica de TODAS las Fuerzas Armadas, no la del ET.",
+  "x": "Tema 1 del temario vigente: «La Instrucción 14/2021, de 8 de marzo, del Jefe de Estado Mayor del Ejército de Tierra, desarrolla la organización del Ejército de Tierra» (actualización ODEF 559/2024). La Orden DEF/708/2020 desarrolla la organización básica del ET hasta el nivel orgánico de las unidades cuyo jefe nombra el Ministro de Defensa, y su disposición final primera faculta al JEME para desarrollarla mediante instrucción: eso es lo que hace la 14/2021, de 8 de marzo. El RD 872/2014 fue la anterior norma de organización básica de todas las Fuerzas Armadas y quedó derogado por el RD 521/2020; no es la norma que desarrolla la organización del Ejército de Tierra.",
   "r": "Instrucción 14/2021 · encabezamiento y desarrollo de la Orden DEF/708/2020"
  }
 ];

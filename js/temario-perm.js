@@ -79,8 +79,8 @@ window.TEMARIO_PERM26 = {
         {
           n: 4,
           titulo: "Ministerio de Defensa",
-          normativa: "Real Decreto 998/2017, junto con las modificaciones aplicables",
-          nota: "Hay que comprobar qué versión normativa corresponde estudiar en la convocatoria",
+          normativa: "Real Decreto 205/2024, de 27 de febrero (estructura orgánica básica del Ministerio de Defensa)",
+          nota: "El programa (Anexo III, Orden DEF/1341/2017) cita el RD 998/2017, derogado en 2018; la convocatoria 2026 exige el temario con las modificaciones vigentes y excluye cambios posteriores al 1-sep-2026: se estudia la norma vigente.",
           contenidos: [
             "Estructura orgánica.",
             "Órganos superiores y directivos.",
@@ -93,7 +93,8 @@ window.TEMARIO_PERM26 = {
         {
           n: 5,
           titulo: "Organización básica de las Fuerzas Armadas",
-          normativa: "Real Decreto 872/2014 · Orden DEF/166/2015",
+          normativa: "Real Decreto 521/2020, de 19 de mayo · Orden DEF/710/2020 (EMAD)",
+          nota: "El programa cita el RD 872/2014 y la Orden DEF/166/2015, derogados en 2020 (RD 521/2020 y Orden DEF/710/2020); con la convocatoria 2026 se estudia la norma vigente.",
           contenidos: [
             "Organización básica.",
             "Principios generales.",
@@ -107,8 +108,8 @@ window.TEMARIO_PERM26 = {
         {
           n: 6,
           titulo: "Desarrollo de la organización básica",
-          normativa: "Orden DEF/1887/2015 · Instrucción 7/2016 del JEME · disposiciones correspondientes a la Armada y al Ejército del Aire",
-          nota: "Las normas de organización pueden haber sufrido modificaciones posteriores: deben estudiarse con las actualizaciones que determine la convocatoria de 2026",
+          normativa: "Orden DEF/710/2020 (EMAD) · Instrucción 7/2016 del JEME · disposiciones correspondientes a la Armada y al Ejército del Aire",
+          nota: "El programa cita la Orden DEF/1887/2015, derogada por la Orden DEF/710/2020; con la convocatoria 2026 se estudia la norma vigente.",
           contenidos: [
             "Estado Mayor de la Defensa.",
             "Organización del Ejército de Tierra.",
@@ -227,7 +228,8 @@ window.TEMARIO_PERM26 = {
         {
           n: 7,
           titulo: "Observatorio Militar para la Igualdad y prevención del acoso",
-          normativa: "Orden Ministerial 51/2011 · Resolución 400/38199/2015 · Orden DEF/482/2016",
+          normativa: "Orden DEF/111/2019 (Observatorio) · Resolución 400/38199/2015 · Orden DEF/482/2016",
+          nota: "La Orden Ministerial 51/2011 quedó derogada por la Orden DEF/111/2019, que regula hoy el Observatorio.",
           contenidos: [
             "Funciones del Observatorio Militar para la Igualdad.",
             "Igualdad entre mujeres y hombres en las Fuerzas Armadas.",

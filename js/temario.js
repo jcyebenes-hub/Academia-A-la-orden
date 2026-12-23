@@ -15,7 +15,7 @@ window.TEMARIO = {
   bloques: [
   /* ===================== CAPÍTULO 1 — FORMACIÓN GENERAL MILITAR (~40% del examen) ===================== */
   { cap: 1, title: "Bloque I · Reales Ordenanzas para las FAS", peso: "~10% del examen · estrellas del bloque",
-    intro: "RD 84/2015, de 13 de febrero. La «biblia» del militar: deberes, valores, virtudes, Código de Conducta y reglas de actuación. Bloque más preguntado junto al disciplinario.",
+    intro: "RD 96/2009, de 6 de febrero. La «biblia» del militar: deberes, valores, virtudes, Código de Conducta y reglas de actuación. Bloque más preguntado junto al disciplinario.",
     oficial: ["Parte Primera «Del militar»: deberes fundamentales, valores y virtudes militares, Código de Conducta.", "Libro Segundo: reglas de actuación y uso de la fuerza.", "El militar como basamento de la disciplina y el espíritu de cuerpo."],
     esencial: ["<b>Objeto</b>: servir de guía permanente de conducta e inspirar el exacto cumplimiento del deber, «inspirado en el amor a España».",
       "<b>Deberes fundamentales</b>: defender a España, guardar y hacer guardar la Constitución como norma suprema, lealtad al Rey y obediencia a los superiores, cumplir y hacer cumplir las órdenes, no abandonar el puesto de servicio sin causa justificada.",
@@ -26,7 +26,7 @@ window.TEMARIO = {
       "<b>Uso de la fuerza</b>: solo cuando sea estrictamente necesario, de forma <b>gradual y proporcional</b>; nunca más de lo imprescindible.",
       "<b>Código de Conducta</b>: respeto a los DD. HH. y al Derecho Internacional Humanitario, prohibición absoluta de la tortura, trato digno a detenidos y prisioneros, protección de la población civil.",
       "Los deberes morales (honor, lealtad, disciplina) son la base de la <b>disciplina</b>: «la disciplina constituye la máxima garantía de la unidad de actuación»."],
-    fuentes: [{ t: "RD 84/2015 (BOE)", u: "https://www.boe.es/eli/es/rd/2015/02/13/84" }, { t: "Ley 39/2007 (BOE)", u: "https://www.boe.es/eli/es/l/2007/11/19/39" }],
+    fuentes: [{ t: "RD 96/2009 (BOE)", u: "https://www.boe.es/eli/es/rd/2009/02/06/96" }, { t: "Ley 39/2007 (BOE)", u: "https://www.boe.es/eli/es/l/2007/11/19/39" }],
     temas: ["Reales Ordenanzas"] },
 
   { cap: 1, title: "Bloque II · Seguridad de las FAS y régimen interior", peso: "guardias y acuartelamiento",
@@ -39,7 +39,7 @@ window.TEMARIO = {
       "<b>Centinela</b>: su servicio es de honor y responsabilidad; no puede abandonar su puesto salvo por causas justificadas (fuego, ataque, auxilio imprescindible… dando aviso).",
       "<b>Armas en acuartelamiento</b>: reglamentadas (registro, custodia en armería); fuera de servicio, las armas van descargadas y custodiadas.",
       "El <b>cabo</b> ejerce mando directo sobre la guardia de su escala: reparto de centinelas, instrucción del relevo, parte de novedades."],
-    fuentes: [{ t: "LO 4/2015 (BOE)", u: "https://www.boe.es/eli/es/lo/2015/03/30/4" }, { t: "RD 1109/2015 — reglamento de régimen interior (BOE)", u: "https://www.boe.es/eli/es/rd/2015/12/11/1109" }],
+    fuentes: [{ t: "LO 4/2015 (BOE)", u: "https://www.boe.es/eli/es/lo/2015/03/30/4" }, { t: "OM 50/2011 — mando y régimen interior ET (BOD nº 150, 2-ago-2011)", u: "https://boe.es/boe/dias/2012/09/21/pdfs/BOE-A-2012-11842.pdf" }],
     temas: ["Régimen Interior"] },
 
   { cap: 1, title: "Bloque III · Régimen Disciplinario Militar (LO 8/2014)", peso: "20% del examen con Cap.1 entero",
@@ -78,24 +78,23 @@ window.TEMARIO = {
       "<b>Fuerza principal</b>: la División «San Marcial» y las brigadas orgánicas (Brunete, Guzmán el Bueno, Galicia, Extremadura, Canarias, Aragón, Almogávares…), más Fuerzas de Apoyo y Servicios.",
       "<b>Armas</b>: Infantería, Caballería, Artillería, Ingenieros y Transmisiones. <b>Cuerpos</b>: generales (Intendencia, Veterinaria), técnicos (ITAM, ITCI) y especiales (Jurídico, Eclesiástico).",
       "<b>Escala orgánica</b>: regimiento/bandera → grupo/escuadrón → compañía/batería → pelotón → escuadra. La <b>escuadra</b> es la unidad elemental y la sección la unidad básica de combate.",
-      "<b>Situaciones administrativas (Ley 39/2007)</b>: servicio activo, reserva y retiro.",
-      "Dentro del <b>servicio activo</b>: en destino, disponible y en la reserva especial.",
+      "<b>Situaciones administrativas (Ley 39/2007, art. 107)</b>: servicio activo, servicios especiales, excedencia, suspensión de funciones, suspensión de empleo, reserva y servicio en la Administración civil (reserva y Admón. civil, solo militares de carrera).",
       "La condición de militar se adquiere con el <b>nombramiento</b> (para tropa: la relación de servicios); el <b>empleo</b> se adquiere por ascenso y se pierde por sanción/pena o sentencia.",
       "El ascenso a Cabo exige: antigüedad y tiempo de servicio (4 años), aptitud física y profesional, y superar la oposición según la convocatoria."],
     fuentes: [{ t: "Ley 39/2007 (BOE)", u: "https://www.boe.es/eli/es/l/2007/11/19/39" }, { t: "Organización del ET (defensa.gob.es)", u: "https://www.defensa.gob.es/ejerciotierra/organizacion/" }],
     temas: ["Organización del ET", "Carrera militar"] },
 
   { cap: 1, title: "Bloque VI · LO 9/2011, derechos y deberes de los militares", peso: "iniciativas y quejas",
-    intro: "Ley Orgánica 9/2011, de 5 de agosto, y el RD 176/2014 (iniciativas y quejas) con el Observatorio de la Vida Militar.",
+    intro: "Ley Orgánica 9/2011, de 27 de julio, y el RD 176/2014 (iniciativas y quejas) con el Observatorio de la Vida Militar.",
     oficial: ["Tema 1: disposiciones generales de la LO 9/2011.", "Tema 4: del Observatorio de la Vida Militar.", "Tema 5: RD 176/2014, tramitación de iniciativas y quejas (5.1 iniciativas · 5.2 quejas)."],
     esencial: ["<b>LO 9/2011</b>: regula derechos y deberes de los militares con carácter propio (por la especificidad del puesto militar) y remite a la Ley 39/2007.",
-      "<b>Derechos</b>: ejercicio de la acción sindical (asociaciones profesionales de militares), de reunión (recinto militar, con reglamento), libertad de expresión (con reservas por la neutralidad y el secreto), petición, iniciativas y quejas.",
+      "<b>Derechos</b>: asociación profesional de militares (sin sindicación: art. 7, neutralidad política y sindical), reunión, libertad de expresión (con reservas por la neutralidad y el secreto), petición, iniciativas y quejas.",
       "<b>Deberes</b>: cumplir y hacer cumplir las órdenes, permanencia y disponibilidad, residencia cuando se ordene, formación continua, uniformidad y presentación, guarda del secreto, porte de armas cuando se ordene.",
-      "<b>Iniciativas (RD 176/2014)</b>: propuestas o sugerencias para mejorar el régimen personal y las condiciones de vida; pueden ser individuales o colectivas.",
+      "<b>Iniciativas (RD 176/2014)</b>: propuestas que afectan con carácter general a los miembros de tu categoría; se presentan a título individual en tu unidad, ante el oficial, suboficial mayor o cabo mayor designado (art. 6).",
       "<b>Quejas</b>: expresión de disconformidad sobre régimen personal y condiciones de vida; son <b>individuales</b>; se tramitan por la vía jerárquica con plazos definidos y respuesta motivada.",
-      "<b>Observatorio de la Vida Militar (OVM)</b>: órgano colegiado que analiza el clima y las condiciones de vida de los militares y publica un informe anual al Congreso.",
+      "<b>Observatorio de la Vida Militar (OVM)</b>: órgano colegiado, asesor y consultivo, adscrito a las Cortes Generales, para el análisis permanente de la condición de militar (art. 53).",
       "Ningún militar puede sufrir represalia por presentar iniciativas o quejas (garantía expresa)."],
-    fuentes: [{ t: "LO 9/2011 (BOE)", u: "https://www.boe.es/eli/es/lo/2011/08/05/9" }, { t: "RD 176/2014 (BOE)", u: "https://www.boe.es/eli/es/rd/2014/03/14/176" }],
+    fuentes: [{ t: "LO 9/2011 (BOE)", u: "https://www.boe.es/eli/es/lo/2011/07/27/9" }, { t: "RD 176/2014 (BOE)", u: "https://www.boe.es/eli/es/rd/2014/03/21/176" }],
     temas: ["Derechos y deberes"] },
 
   { cap: 1, title: "Bloque VII · Liderazgo", peso: "3 preguntas en 2026",
@@ -142,11 +141,11 @@ window.TEMARIO = {
 
   { cap: 2, title: "Bloque III · Armamento y teoría del tiro", peso: "6 preguntas en 2026",
     intro: "Normas de seguridad con armas, los tres sistemas reglamentarios y la teoría del disparo.",
-    oficial: ["Tema 1: normas generales en el uso y manejo de las armas de fuego.", "Tema 2: fusil de asalto HK G-36.", "Tema 3: pistola USP Compact.", "Tema 4: ametralladora MG-42 (MG3).", "Tema 6: teoría del tiro."],
+    oficial: ["Tema 1: normas generales en el uso y manejo de las armas de fuego.", "Tema 2: fusil de asalto HK G-36.", "Tema 3: pistola HK USP 9 × 19.", "Tema 4: ametralladora MG-42 (MG3).", "Tema 5: teoría del tiro."],
     esencial: ["<b>Normas de seguridad</b>: 1) toda arma se considera CARGADA; 2) nunca se dirige un arma hacia persona o cosa que no se quiera destruir; 3) el dedo fuera del gatillo salvo al disparar; 4) al cargar/descargar, comprobar recámara.",
       "<b>HK G36E</b>: fusil de asalto reglamentario del ET · calibre <b>5,56 × 45 OTAN</b> · cargador de <b>30</b> cartuchos · funcionamiento por toma de gases (embolada) · cadencia ~750 disparos/min · culata plegable · raíles para óptica. Variantes: G36E, G36KE (corta).",
-      "<b>USP Compact</b>: pistola reglamentaria · calibre <b>9 × 19 Parabellum</b> (también .40 S&W) · cargador ~<b>13</b> cartuchos · funcionamiento de doble/semiautomática con palanca de seguro y desamartillado.",
-      "<b>MG-42/MG3</b>: ametralladora de apoyo · calibre <b>7,62 × 51 OTAN</b> · alimentación por cinta · cadencia muy alta (~800-1.000 dpm) · dotación de 2-3 sirvientes (tirador y aprovicionador).",
+      "<b>HK USP</b>: pistola semiautomática reglamentaria · calibre <b>9 × 19 Parabellum</b> · cargador de <b>15</b> cartuchos · velocidad inicial 360 m/s · alcance eficaz 50 m · simple/doble acción con desamartillado.",
+      "<b>MG-42/MG3</b>: ametralladora colectiva automática · calibre <b>7,62 mm</b> · alimentación horizontal por cinta o tambor · alta cadencia sin regulador: se varía cambiando el cierre (dos cierres de distinto peso) · se convierte en media sobre trípode.",
       "<b>Teoría del tiro — fases del disparo</b>: posición estable → empuñadura/asimiento → puntería (línea de mira alineada: punto de mira, alza y objetivo) → respiración (se dispara en la <b>pausa respiratoria</b>) → presión del gatillo <b>uniforme y hacia atrás</b> (segunda fase) → seguimiento.",
       "Factores que desvían el tiro: viento, distancia, temperatura, posición defectuosa; errores típicos: anticipar el disparo y jalonear el gatillo.",
       "Ritmos y tipos de fuego: tiro a tiro, ráfagas cortas/medianas; el fuego se centra en el sector asignado y se concentra en los objetivos prioritarios.",
@@ -169,14 +168,14 @@ window.TEMARIO_PERM = [
    "Tema 1. Constitución Española (1978): organización política y territorial del Estado; Título III (las Cortes Generales), Título IV (el Gobierno y la Administración), Título V (relaciones entre el Gobierno y las Cortes), Título VI (el Poder Judicial) y Título VIII (organización territorial).",
    "Tema 2. Defensa Nacional — LO 5/2005: regulación de la Defensa Nacional, bases de la organización militar, competencias de los órganos del Estado en materia de defensa.",
    "Tema 3. Régimen Jurídico del Sector Público — Ley 40/2015: disposiciones generales, órganos de las administraciones, Administración General del Estado, ministerios y relaciones interadministrativas.",
-   "Tema 4. Ministerio de Defensa — RD 998/2017: estructura orgánica, organización y competencias de sus órganos principales.",
-   "Tema 5. Organización básica de las Fuerzas Armadas — RD 872/2014 y ORDEN DEF/166/2015: organización general, principios básicos, estructura y desarrollo organizativo.",
+   "Tema 4. Ministerio de Defensa — RD 205/2024 (el programa cita el RD 998/2017, derogado en 2018): estructura orgánica, organización y competencias de sus órganos principales.",
+   "Tema 5. Organización básica de las Fuerzas Armadas — RD 521/2020 y Orden DEF/710/2020 (el programa cita el RD 872/2014 y la DEF/166/2015, derogados en 2020): organización general, principios básicos, estructura y desarrollo organizativo.",
    "Tema 6. Organización de los ejércitos: Estado Mayor de la Defensa · Ejército de Tierra · Armada · Ejército del Aire y del Espacio."
   ],
   "esencial": [
    "La convocatoria 2026 lo confirma literalmente: la oposición se ajusta al Anexo III de la Orden DEF/1341/2017 «y a las modificaciones o actualizaciones vigentes» en la fecha de publicación.",
    "En la app cada tema lleva su test con contador real: empieza por Constitución y Defensa Nacional, las materias con más preguntas del bloque.",
-   "Truco de examen: aprende QUÉ NORMA va con QUÉ tema (Defensa→LO 5/2005 · Sector Público→L 40/2015 · MINISDEF→RD 998/2017 · FAS→RD 872/2014 + ORDEN DEF/166/2015). Caen como distractor constantemente."
+   "Truco de examen: aprende QUÉ NORMA va con QUÉ tema (Defensa→LO 5/2005 · Sector Público→L 40/2015 · MINISDEF→RD 205/2024 · FAS→RD 521/2020 + Orden DEF/710/2020). Caen como distractor constantemente."
   ],
   "fuentes": [
    {
@@ -524,7 +523,7 @@ window.TEMARIO_GRUPOS = {
     { k: "C2", t: "🟩 CAPÍTULO 2 · Instrucción y combate", sub: "táctica, armamento y técnicas" }
   ],
   perm: [
-    { k: "B1", t: "📗 BLOQUE I · Organización", sub: "Constitución · Defensa Nacional (LO 5/2005) · RJSP (L 40/2015) · MINISDEF (RD 998/2017) · FAS (RD 872/2014 + ORDEN DEF/166/2015)" },
+    { k: "B1", t: "📗 BLOQUE I · Organización", sub: "Constitución · Defensa Nacional (LO 5/2005) · RJSP (L 40/2015) · MINISDEF (RD 205/2024) · FAS (RD 521/2020 + Orden DEF/710/2020)" },
     { k: "B2", t: "📘 BLOQUE II · Jurídico-Social", sub: "Personal (L 39/2007 · L 8/2006) · ROFAS (RD 96/2009) · Derechos y deberes (LO 9/2011) · Disciplinario (LO 8/2014) · Iniciativas (RD 176/2014) · Igualdad (LO 3/2007) · PAC (L 39/2015)" },
     { k: "B3", t: "📙 BLOQUE III · Seguridad Nacional, Acción Conjunta y OII", sub: "Seguridad Nacional (L 36/2015) · PDC-01 · ONU · OTAN · OSCE · UE · Misiones · (Físicas: prueba de la convocatoria)" }
   ],

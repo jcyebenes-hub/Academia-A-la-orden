@@ -1,6 +1,9 @@
+/* LOTE 4 (2026-12-22, sin publicar): pim002/pim010/pim011 recitadas y pim003/pim004 reescritas
+   a norma vigente — RD 521/2020 (BOE-A-2020-5190), Orden DEF/710/2020 (BOE-A-2020-8638,
+   mod. DEF/1110/2023) y RD 205/2024 (BOE-A-2024-3791). Ids y respuestas sin cambiar. */
 /* bank174 · PERMANENCIA · FAS / IGUALDAD / MINISDEF — 12 preguntas (pim001-pim012) · d=F/M/D
    FUENTES (teoria-txt/): temario oficial Cabo CEFOT 1 (Organización de las FAS, LO 5/2005 y
-   RD 872/2014/Orden DEF/166/2015; patrimonio cultural y potestad disciplinaria LO 8/2014 art. 32),
+   organización FAS en redacción original, recitada/reescrita en lote 4 a RD 521/2020, DEF/710/2020 y RD 205/2024; patrimonio cultural y potestad disciplinaria LO 8/2014 art. 32),
    PDC-01(B) apdo. 69 (SEGENPOL y cultura de defensa) y Jurídico-Social Tema 7 (Orden DEF/111/2019
    Observatorio Militar para la Igualdad; Orden DEF/482/2016 Unidades de Protección frente al Acoso).
    Nota: el fichero del Tema 6 (LO 3/2007) en teoria-txt está vacío; las de Igualdad salen del Tema 7.
@@ -31,34 +34,34 @@ window.QUESTIONS174 = [
    "la orgánica solo se constituye en operaciones internacionales y la operativa actúa en territorio nacional."
   ],
   a: 1,
-  x: "Temario oficial: «se configura en dos estructuras: una orgánica, cuyo cometido es la preparación de la Fuerza, y otra operativa, para el empleo de las capacidades militares en las misiones que se le asignen a las FAS». La Orden DEF/166/2015 lo repite: la orgánica «prepara la fuerza» y la operativa «emplea la fuerza en las misiones que se le asignen».",
-  r: "RD 872/2014 · Orden DEF/166/2015 (estructuras orgánica y operativa)"
+  x: "RD 521/2020, art. 16.1: «La estructura orgánica es la organización encargada de la preparación de la fuerza que posibilitará la generación de la estructura operativa». Art. 6.1: la estructura operativa está «dispuesta para el empleo de la fuerza en operaciones, en cumplimiento de las misiones de las Fuerzas Armadas».",
+  r: "RD 521/2020 · arts. 6.1 y 16.1 (estructuras operativa y orgánica)"
  },
  {
   c: "perm", b: "B1", t: "FAS", d: "M", id: "pim003",
-  q: "Según el desarrollo de la organización básica (RD 872/2014), ¿cuál de los siguientes NO forma parte del Estado Mayor de la Defensa (EMAD)?",
+  q: "Según el RD 521/2020, ¿cuál de los siguientes NO forma parte de la estructura del Estado Mayor de la Defensa (EMAD)?",
   o: [
    "El Mando de Operaciones, responsable del planeamiento y conducción de las operaciones.",
    "El Centro de Inteligencia de las Fuerzas Armadas, órgano de inteligencia militar conjunta.",
    "La Dirección General de Armamento y Material, órgano directivo del Ministerio de Defensa.",
-   "El Mando Conjunto de Ciberdefensa, encargado de la defensa en el ciberespacio militar."
+   "El Mando Conjunto del Ciberespacio, encargado de asegurar la libertad de acción de las FAS en el ámbito ciberespacial."
   ],
   a: 2,
-  x: "Temario oficial, estructura del EMAD (título II, capítulo II, RD 872/2014): Cuartel General, «El Mando de Operaciones», «El Centro de Inteligencia de las Fuerzas Armadas», «El Mando Conjunto de Ciberdefensa» y el Centro Superior de Estudios de la Defensa Nacional. La DGAM es un órgano directivo del Ministerio, no del EMAD.",
-  r: "RD 872/2014 · estructura del EMAD"
+  x: "RD 521/2020, art. 9.3: «El Estado Mayor de la Defensa se estructurará en un Cuartel General y los siguientes órganos: a) El Mando de Operaciones. b) El Centro de Inteligencia de las Fuerzas Armadas. c) El Mando Conjunto del Ciberespacio. d) El Centro Superior de Estudios de la Defensa Nacional». La Dirección General de Armamento y Material es un órgano directivo del Ministerio de Defensa, no del EMAD.",
+  r: "RD 521/2020 · art. 9.3 (estructura del EMAD)"
  },
  {
   c: "perm", b: "B1", t: "FAS", d: "D", id: "pim004",
-  q: "En el Estado Mayor de la Defensa se integran, como organizaciones operativas permanentes…",
+  q: "Directamente subordinadas al Jefe de Estado Mayor de la Defensa, las organizaciones operativas permanentes son…",
   o: [
-   "el Mando de Operaciones, el Centro de Inteligencia de las Fuerzas Armadas, el Mando Conjunto de Ciberdefensa y el Centro Superior de Estudios de la Defensa Nacional.",
+   "el Mando de Operaciones, el Centro de Inteligencia de las Fuerzas Armadas, el Mando Conjunto del Ciberespacio y el Centro Superior de Estudios de la Defensa Nacional.",
    "la Fuerza de Acción Marítima, el Mando Aéreo de Combate y la Fuerza Terrestre de cada Ejército.",
    "el Cuartel General del EMAD, su Asesoría Jurídica y su Intervención Delegada permanente.",
-   "el Mando de Vigilancia y Seguridad Marítima, el Mando de Defensa y Operaciones Aéreas y la Unidad Militar de Emergencias."
+   "el Mando Operativo Terrestre, el Mando Operativo Marítimo, el Mando Operativo Aéreo, el Mando Operativo Espacial y el Mando Operativo Ciberespacial."
   ],
   a: 3,
-  x: "Temario oficial: «Además, en el Estado Mayor de la Defensa se integran: a) Las organizaciones operativas permanentes: El Mando de Vigilancia y Seguridad Marítima. El Mando de Defensa y Operaciones Aéreas. La Unidad Militar de Emergencias». Mando de Operaciones, CIFAS y MCCD son estructura del EMAD, no organizaciones operativas permanentes integradas.",
-  r: "RD 872/2014 · organizaciones operativas permanentes del EMAD"
+  x: "RD 521/2020, art. 9.4.a): en el EMAD se integran «Las organizaciones operativas permanentes», que el art. 7.2 subordina directamente al JEMAD. La Orden DEF/710/2020, art. 1.2.a) (redacción de la DEF/1110/2023), las enumera: «1.º El Mando Operativo Terrestre. 2.º El Mando Operativo Marítimo. 3.º El Mando Operativo Aéreo. 4.º El Mando Operativo Espacial. 5.º El Mando Operativo Ciberespacial». La UME no es una de ellas: depende orgánicamente de la persona titular del Ministerio de Defensa (RD 521/2020, art. 21.1).",
+  r: "RD 521/2020 · arts. 7.2 y 9.4.a); Orden DEF/710/2020 · art. 1.2.a)"
  },
  {
   c: "perm", b: "B2", t: "Igualdad", d: "F", id: "pim005",
@@ -127,20 +130,20 @@ window.QUESTIONS174 = [
  },
  {
   c: "perm", b: "B1", t: "MINISDEF", d: "M", id: "pim010",
-  q: "La Subsecretaría de Defensa, como órgano directivo impulsor de la difusión del patrimonio cultural de la Defensa, dirige y coordina…",
+  q: "La Subsecretaría de Defensa, a la que corresponde impulsar la difusión del patrimonio cultural de la Defensa, dirige y coordina…",
   o: [
-   "el sistema Archivístico de la Defensa, la Red de Bibliotecas de Defensa y la Red de Museos de Defensa.",
+   "el Sistema Archivístico de la Defensa, la Red de Bibliotecas de Defensa y la Red de Museos de Defensa.",
    "los institutos de historia y cultura militar de cada Ejército y todo su patrimonio bibliográfico propio.",
    "el Plan de Diplomacia de Defensa y la promoción de la cultura de seguridad nacional en la sociedad.",
    "las delegaciones y subdelegaciones de Defensa en las comunidades autónomas y provincias españolas."
   ],
   a: 0,
-  x: "Temario oficial (Orden DEF/166/2015): la Subsecretaría de Defensa es el «órgano directivo impulsor de la difusión del patrimonio cultural de la Defensa, que dirige y coordina el sistema Archivístico de la Defensa, la Red de Bibliotecas de Defensa y la Red de Museos de defensa».",
-  r: "Orden DEF/166/2015 · Subsecretaría y patrimonio cultural"
+  x: "RD 205/2024, art. 8.2: a la Subsecretaría de Defensa le corresponde «l) Impulsar la difusión del patrimonio cultural de la Defensa» y «o) Dirigir y coordinar el Sistema Archivístico de la Defensa, la Red de Bibliotecas de Defensa y la Red de Museos de Defensa».",
+  r: "RD 205/2024 · art. 8.2.l) y o) (Subsecretaría y patrimonio cultural)"
  },
  {
   c: "perm", b: "B1", t: "MINISDEF", d: "D", id: "pim011",
-  q: "La planificación, dirección, supervisión y coordinación técnica de todas las bibliotecas, archivos y museos del Departamento corresponde a…",
+  q: "Planificar, dirigir, supervisar y coordinar técnica y directamente la actividad de las bibliotecas, archivos y museos del Departamento corresponde a…",
   o: [
    "la Secretaría General de Política de Defensa, a través de su Gabinete Técnico y de las divisiones y subdirecciones generales que de ella dependen orgánicamente.",
    "la Dirección General de Personal, a través de la División de Igualdad y Apoyo al Personal militar.",
@@ -148,8 +151,8 @@ window.QUESTIONS174 = [
    "la Secretaría General Técnica, a través de la Subdirección General de Publicaciones y Patrimonio Cultural."
   ],
   a: 3,
-  x: "Temario oficial: «la Secretaría General Técnica que planifica, dirige, supervisa y coordina técnicamente, a través de la Subdirección General de Publicaciones y Patrimonio Cultural, todas la bibliotecas, archivos y museos del Departamento e impulsa la difusión de su patrimonio cultural». No confundir con la Subsecretaría, que dirige y coordina las redes.",
-  r: "Orden DEF/166/2015 · Secretaría General Técnica y patrimonio"
+  x: "RD 205/2024, art. 9.2.l): a la Secretaría General Técnica le corresponde «Planificar, dirigir, supervisar y coordinar técnica y directamente la actividad de las bibliotecas, archivos y museos del Departamento; impulsar la difusión de su patrimonio cultural». El art. 9.3.c) atribuye esas funciones a la Subdirección General de Publicaciones y Patrimonio Cultural, dependiente de ella. No confundir con la Subsecretaría, que dirige y coordina el Sistema Archivístico y las Redes de Bibliotecas y Museos (art. 8.2.o).",
+  r: "RD 205/2024 · arts. 9.2.l) y 9.3.c) (Secretaría General Técnica y patrimonio)"
  },
  {
   c: "perm", b: "B1", t: "MINISDEF", d: "F", id: "pim012",
@@ -167,17 +170,17 @@ window.QUESTIONS174 = [
 ];
 /* CONTRASTE (id → fuente → literal localizado por grep en teoria-txt/):
    pim001 LO 5/2005 principios → «respondiendo a los principios de jerarquía, disciplina, unidad y eficacia»
-   pim002 RD 872/2014 estructuras → «una orgánica, cuyo cometido es la preparación de la Fuerza, y otra operativa, para el empleo de las capacidades militares»
-   pim003 RD 872/2014 EMAD → «El Mando de Operaciones» / «El Centro de Inteligencia de las Fuerzas Armadas» / «El Mando Conjunto de Ciberdefensa»
-   pim004 RD 872/2014 org. operativas → «Las organizaciones operativas permanentes: El Mando de Vigilancia y Seguridad Marítima… La Unidad Militar de Emergencias»
+   pim002 LOTE4 RD 521/2020 arts. 6.1/16.1 → operativa «dispuesta para el empleo de la fuerza»; orgánica «encargada de la preparación de la fuerza»
+   pim003 LOTE4 RD 521/2020 art. 9.3 → Cuartel General, Mando de Operaciones, CIFAS, «El Mando Conjunto del Ciberespacio», CESEDEN
+   pim004 LOTE4 RD 521/2020 arts. 7.2/9.4.a) + DEF/710/2020 art. 1.2.a) (mod. DEF/1110/2023) → Mandos Operativos Terrestre, Marítimo, Aéreo, Espacial y Ciberespacial
    pim005 Orden DEF/111/2019 art. 1.3.c) → «Dos Vocales pertenecientes a los Cuerpos Comunes… uno de la Escala de Oficiales y otro de la Escala de Suboficiales»
    pim006 Orden DEF/111/2019 art. 2.b) → «principales aportaciones del Comité de Perspectivas de Género de la OTAN… mujeres, paz y seguridad»
    pim007 Orden DEF/482/2016 art. 3 → «con independencia de si el presunto acosador es civil o militar» / reservistas / alumnos de centros docentes militares
    pim008 Orden DEF/482/2016 art. 6.2 → «personal del Cuerpo Jurídico Militar y Cuerpo Militar de Sanidad (médico y psicólogo)»
    pim009 PDC-01(B) apdo. 69 → «La promoción de la cultura de defensa le corresponde a la Secretaría General de Política de Defensa (SEGENPOL)»
-   pim010 Orden DEF/166/2015 → «dirige y coordina el sistema Archivístico de la Defensa, la Red de Bibliotecas de Defensa y la Red de Museos de defensa»
-   pim011 Orden DEF/166/2015 → «Secretaría General Técnica que planifica, dirige, supervisa y coordina técnicamente, a través de la Subdirección General de Publicaciones y Patrimonio Cultural»
+   pim010 LOTE4 RD 205/2024 art. 8.2.l)/o) → «Impulsar la difusión del patrimonio cultural» / «Dirigir y coordinar el Sistema Archivístico de la Defensa, la Red de Bibliotecas de Defensa y la Red de Museos de Defensa»
+   pim011 LOTE4 RD 205/2024 arts. 9.2.l)/9.3.c) → «Planificar, dirigir, supervisar y coordinar técnica y directamente la actividad de las bibliotecas, archivos y museos» (Subdirección General de Publicaciones y Patrimonio Cultural)
    pim012 LO 8/2014 art. 32 → «El Ministro de Defensa, todas las sanciones disciplinarias» / Subsecretario «estructuras central y periférica del Ministerio de Defensa y los organismos autónomos dependientes»
-   Descartado: estructura orgánica RD 998/2017/1399/2018 sin literal en teoria-txt (solo la cita en el temario);
+   Descartado en su día: estructura orgánica ministerial sin literal en teoria-txt (hoy RD 205/2024; pim010/pim011 recitadas a él en lote 4);
    LO 3/2007 sin texto en el workspace (fichero Tema 6 vacío), no se inventan preguntas de sus artículos;
    naturaleza del Observatorio ya preguntada (pv113), sustituida por vocales de Cuerpos Comunes. */

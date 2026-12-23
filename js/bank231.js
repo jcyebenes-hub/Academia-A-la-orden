@@ -1,10 +1,13 @@
+/* LOTE 4 (2026-12-22, sin publicar): pfm004-pfm006 recitadas y pfm002/pfm003 reescritas
+   a norma vigente — RD 521/2020 (BOE-A-2020-5190), DEF/708/2020 (BOE-A-2020-8636),
+   DEF/710/2020 (BOE-A-2020-8638) y DEF/707/2020 (BOE-A-2020-8635). Ids y respuestas sin cambiar. */
 /* bank231 · PERMANENCIA · FAS + MINISDEF — 12 preguntas (pfm001-pfm012) · d=F4/M6/D2
    FUENTES (teoria-txt/): FAS — temario oficial Cabo CEFOT 1, Tema 1 «Organización de las
-   FAS» (Ley 6/1997 disp. adic. 1ª, RD 872/2014 y Orden DEF/166/2015: CG del EMAD,
+   FAS» (Ley 6/1997 disp. adic. 1ª y organización FAS; pfm002-pfm006 a RD 521/2020, DEF/708/2020, DEF/710/2020 y DEF/707/2020 en lote 4: CG del EMAD,
    órganos integrados en el EMAD, articulación del Estado Mayor de cada Ejército y
    órganos de asistencia técnica). MINISDEF — PDC-01(B) Doctrina para el empleo de las
    FAS (Seguridad Nacional/Acción Conjunta), apdos. 68, 70, 116, 316, 317 y 321.
-   Nota: sin literal de la estructura del RD 998/2017 en teoria-txt, las de MINISDEF
+   Nota: sin literal de la estructura ministerial (hoy RD 205/2024) en teoria-txt, las de MINISDEF
    salen de funciones del Departamento/JEMAD con literal en la PDC-01(B).
    Sin duplicar pim/pin/pfp/pfq/pif (FAS/MINISDEF) ni pfd007-012 (apdos. 50, 51 y 64).
    Auditoría: 4 opciones · correctas A3/B3/C3/D3 · F4/M6/D2 · fuga ≤3/12 · sin duplicados. */
@@ -25,7 +28,7 @@ window.QUESTIONS231 = [
  },
  {
   c: "perm", b: "B1", t: "FAS", d: "M", id: "pfm002",
-  q: "El Estado Mayor de cada Ejército podrá articularse en la Jefatura, la Secretaría General y tres divisiones. ¿Cuál de las siguientes NO es una de esas divisiones?",
+  q: "El Estado Mayor del Ejército de Tierra se articula en la Jefatura, la Secretaría General y tres divisiones. ¿Cuál de las siguientes NO es una de esas divisiones?",
   o: [
    "La División de Planes, responsable del planeamiento global a medio y largo plazo.",
    "La División de Personal, responsable de los destinos y ascensos del personal.",
@@ -33,21 +36,21 @@ window.QUESTIONS231 = [
    "La División de Logística, responsable del planeamiento del apoyo logístico."
   ],
   a: 1,
-  x: "Temario CEFOT 1, Tema 1: «El Estado Mayor podrá articularse en: La Jefatura. La Secretaría General del Estado Mayor. La División de Planes. La División de Operaciones. La División de Logística». No hay División de Personal en esa articulación.",
-  r: "Orden DEF/166/2015 · articulación del Estado Mayor"
+  x: "Orden DEF/708/2020, art. 2.2: «El EME se articula en: a) La Jefatura. b) La Secretaría General del Estado Mayor. c) La División de Planes. d) La División de Operaciones. e) La División de Logística». No hay División de Personal en esa articulación.",
+  r: "Orden DEF/708/2020 · art. 2.2 (articulación del EME)"
  },
  {
   c: "perm", b: "B1", t: "FAS", d: "M", id: "pfm003",
-  q: "Según el RD 872/2014, ¿cuál de los siguientes NO forma parte del Cuartel General del Estado Mayor de la Defensa, aunque sí del EMAD?",
+  q: "¿Cuál de los siguientes NO forma parte del Cuartel General del Estado Mayor de la Defensa, aunque sí de la estructura del EMAD?",
   o: [
    "El Estado Mayor Conjunto de la Defensa, órgano principal de planeamiento conjunto.",
-   "La Jefatura de Apoyo para la Acción Conjunta, integrada en el Cuartel General.",
+   "La Jefatura de Recursos Humanos, integrada en el Cuartel General.",
    "El Mando de Operaciones, responsable de la conducción de las operaciones.",
    "La Asesoría Jurídica y la Intervención Delegada del Cuartel General."
   ],
   a: 2,
-  x: "Temario CEFOT 1, Tema 1: el Cuartel General del EMAD está «integrado por: El Estado Mayor Conjunto de la Defensa. La Jefatura de Apoyo para la Acción Conjunta. Los órganos de apoyo al mando, de asistencia y de servicios generales… La Asesoría Jurídica. La Intervención Delegada»; el Mando de Operaciones figura como elemento del EMAD, fuera de su Cuartel General.",
-  r: "RD 872/2014 · Cuartel General del EMAD"
+  x: "RD 521/2020, art. 9.3: el EMAD se estructura en un Cuartel General y, entre otros órganos, «a) El Mando de Operaciones», que por tanto no forma parte de su Cuartel General. La Orden DEF/710/2020, art. 2.2, integra el Cuartel General del EMAD con el Estado Mayor Conjunto de la Defensa, la Jefatura de Recursos Humanos, los Órganos de Asistencia y Asesoramiento y la Jefatura de Asuntos Económicos; la Asesoría Jurídica y la Intervención Delegada constan en el RD 521/2020, arts. 10.3 y 10.4.",
+  r: "RD 521/2020 · art. 9.3; Orden DEF/710/2020 · art. 2.2 (Cuartel General del EMAD)"
  },
  {
   c: "perm", b: "B1", t: "FAS", d: "F", id: "pfm004",
@@ -56,15 +59,15 @@ window.QUESTIONS231 = [
    "las Delegaciones y Subdelegaciones de Defensa de cada provincia.",
    "los órganos de historia y cultura militar de los tres Ejércitos.",
    "las unidades de la Fuerza de cada Ejército que se encuentren en situación de disponibilidad operativa permanente.",
-   "los órganos nacionales militares relacionados con organizaciones internacionales."
+   "los órganos nacionales militares relacionados con organizaciones internacionales o multinacionales."
   ],
   a: 3,
-  x: "Temario CEFOT 1, Tema 1: «Además, en el Estado Mayor de la Defensa se integran: a) Las organizaciones operativas permanentes… b) Los órganos nacionales militares relacionados con organizaciones internacionales».",
-  r: "RD 872/2014 · órganos integrados en el EMAD"
+  x: "RD 521/2020, art. 9.4: «Además, en el Estado Mayor de la Defensa se integrarán: a) Las organizaciones operativas permanentes. b) Los órganos nacionales militares relacionados con organizaciones internacionales o multinacionales».",
+  r: "RD 521/2020 · art. 9.4.b) (órganos integrados en el EMAD)"
  },
  {
   c: "perm", b: "B1", t: "FAS", d: "M", id: "pfm005",
-  q: "El Estado Mayor del Ejército, como principal órgano de apoyo del Jefe de Estado Mayor, es responsable de…",
+  q: "El Estado Mayor de cada Ejército o de la Armada, como principal órgano de apoyo del Jefe de Estado Mayor, es responsable de…",
   o: [
    "proporcionarle los elementos de juicio para fundamentar sus decisiones y traducir éstas en órdenes.",
    "ejercer el mando directo de las unidades de la Fuerza en operaciones y ejercicios.",
@@ -72,8 +75,8 @@ window.QUESTIONS231 = [
    "representar institucionalmente al Ejército ante las organizaciones internacionales de las que España forma parte como miembro."
   ],
   a: 0,
-  x: "Temario CEFOT 1, Tema 1: «El Estado Mayor del Ejército es el principal órgano de apoyo del Jefe de Estado Mayor del Ejército de Tierra, responsable de proporcionarle los elementos de juicio necesarios para fundamentar sus decisiones, traducir éstas en órdenes y velar por su cumplimiento».",
-  r: "Orden DEF/166/2015 · Estado Mayor, órgano de apoyo"
+  x: "RD 521/2020, art. 18.2: «El Estado Mayor, como principal órgano de apoyo del Jefe de Estado Mayor, es responsable de proporcionarle los elementos de juicio necesarios para fundamentar sus decisiones, traducir estas en órdenes y velar por su cumplimiento».",
+  r: "RD 521/2020 · art. 18.2 (Estado Mayor, principal órgano de apoyo)"
  },
  {
   c: "perm", b: "B1", t: "FAS", d: "D", id: "pfm006",
@@ -85,8 +88,8 @@ window.QUESTIONS231 = [
    "el Instituto de Historia y Cultura Naval, dependiente del Almirante Jefe."
   ],
   a: 1,
-  x: "Temario CEFOT 1, Tema 1: «Estos órganos serán la Jefatura de los Sistemas de Información, Telecomunicaciones y Asistencia Técnica, en el Ejército de Tierra; la Jefatura de Servicios Generales y Asistencia Técnica, en la Armada; y la Jefatura de Servicios Técnicos y de Sistemas de Información y Telecomunicaciones en el Ejército del Aire».",
-  r: "Orden DEF/166/2015 · asistencia técnica en la Armada"
+  x: "Orden DEF/707/2020, art. 1.1.d): el Cuartel General de la Armada incluye «La Jefatura de Servicios Generales y Asistencia Técnica». Su art. 5.2: «Los órganos de asistencia técnica son responsables de proporcionar a la Armada los servicios de publicaciones, sociología, normalización de materiales o investigación en el campo científico».",
+  r: "Orden DEF/707/2020 · arts. 1.1.d) y 5 (asistencia técnica en la Armada)"
  },
  {
   c: "perm", b: "B1", t: "MINISDEF", d: "F", id: "pfm007",
@@ -169,11 +172,11 @@ window.QUESTIONS231 = [
 ];
 /* CONTRASTE id → fuente → literal (grep en teoria-txt/)
    pfm001 → Ley 6/1997 disp. adic. 1ª (CEFOT 1 Tema 1) → «la organización militar se rige por su legislación peculiar»
-   pfm002 → Orden DEF/166/2015 (CEFOT 1 Tema 1) → «El Estado Mayor podrá articularse en: La Jefatura. La Secretaría General del Estado Mayor. La División de Planes. La División de Operaciones. La División de Logística»
-   pfm003 → RD 872/2014 (CEFOT 1 Tema 1) → CG del EMAD «integrado por: El Estado Mayor Conjunto de la Defensa. La Jefatura de Apoyo para la Acción Conjunta… La Asesoría Jurídica. La Intervención Delegada» (el Mando de Operaciones es del EMAD, no de su CG)
-   pfm004 → RD 872/2014 (CEFOT 1 Tema 1) → «Los órganos nacionales militares relacionados con organizaciones internacionales»
-   pfm005 → Orden DEF/166/2015 (CEFOT 1 Tema 1) → «responsable de proporcionarle los elementos de juicio necesarios para fundamentar sus decisiones, traducir éstas en órdenes y velar por su cumplimiento»
-   pfm006 → Orden DEF/166/2015 (CEFOT 1 Tema 1) → «la Jefatura de Servicios Generales y Asistencia Técnica, en la Armada»
+   pfm002 LOTE4 → DEF/708/2020 art. 2.2 (EME) → «El EME se articula en: a) La Jefatura. b) La Secretaría General del Estado Mayor. c) La División de Planes. d) La División de Operaciones. e) La División de Logística»
+   pfm003 LOTE4 → RD 521/2020 art. 9.3 + DEF/710/2020 art. 2.2 → CG del EMAD: EMACON, Jefatura de Recursos Humanos, Órganos de Asistencia y Asesoramiento, Jefatura de Asuntos Económicos (el Mando de Operaciones es del EMAD, no de su CG)
+   pfm004 LOTE4 → RD 521/2020 art. 9.4.b) → «Los órganos nacionales militares relacionados con organizaciones internacionales o multinacionales»
+   pfm005 LOTE4 → RD 521/2020 art. 18.2 → «responsable de proporcionarle los elementos de juicio necesarios para fundamentar sus decisiones, traducir estas en órdenes y velar por su cumplimiento»
+   pfm006 LOTE4 → DEF/707/2020 arts. 1.1.d)/5 → «La Jefatura de Servicios Generales y Asistencia Técnica» en el Cuartel General de la Armada
    pfm007 → PDC-01(B) apdo. 70 → «deben contribuir a difundir la cultura de defensa»
    pfm008 → PDC-01(B) apdo. 68 → «El Gobierno es responsable de promover la implicación activa de la sociedad»
    pfm009 → PDC-01(B) apdo. 116 → «elementos del Ministerio ajenos a las FAS, así como elementos de la Guardia Civil en cumplimiento de misiones de carácter militar»

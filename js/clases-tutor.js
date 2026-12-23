@@ -70,7 +70,7 @@ window.CLASES_TUTOR = {
   gancho: "Aquí el examen no pregunta filosofía: pregunta números. Tres tipos de falta y tres escaleras de sanción con días exactos. Se aprende con una tabla, no leyendo la ley entera.",
   esquema: [
     "Art. 5 · Faltas disciplinarias: acciones y omisiones dolosas o imprudentes previstas en la ley. Pueden ser leves, graves y muy graves.",
-    "Art. 11 · Leves: reprensión · privación de salida 1-8 días · sanción económica 1-7 días · arresto 1-14 días.",
+    "Art. 11 · Leves: reprensión · privación de salida 1-8 días (solo alumnos, art. 13) · sanción económica 1-7 días · arresto 1-14 días.",
     "Art. 11 · Graves: sanción económica 8-15 días · arresto 15-30 días · pérdida de destino · baja en el centro docente.",
     "Art. 11 · Muy graves: arresto 31-60 días · suspensión de empleo · separación del servicio · resolución de compromiso.",
     "Art. 12 · Reprensión: por escrito, para anotación en hoja de servicios. La advertencia verbal NO es sanción.",
@@ -142,7 +142,7 @@ window.CLASES_TUTOR = {
   esquema: [
     "El modelo tiene 4 perspectivas (según grado de responsabilidad), 8 etapas y 3 dimensiones.",
     "3 dimensiones: aptitud (habilidades técnicas, humanas y conceptuales), actitud (competencias personales, técnicas y directivas) y ética (responsabilidad, límites, sostenibilidad y valores).",
-    "Perspectivas en orden: autoliderazgo → microliderazgo (nivel directo, tu escuadra) → macroliderazgo (liderar a líderes)…",
+    "Perspectivas en orden: autoliderazgo → microliderazgo (nivel directo, tu escuadra) → macroliderazgo (liderar a líderes) → metaliderazgo (nivel estratégico).",
     "El microliderazgo es el tuyo: se forma en los cursos de capacitación para cabos y cabos primeros en la escala de tropa.",
     "5 retos: revertir el individualismo, pensamiento global, inspirar y ceder poder, jugar en equipo, anticiparse.",
     "Horizonte 2035: liderar en la incertidumbre, basado en el equipo, en cualquier nivel de la jerarquía."
@@ -1151,6 +1151,752 @@ window.CLASES_TUTOR = {
     ["Si el jefe de unidad no es competente para resolver tu queja, ¿qué hace?", "La traslada por escrito a quien corresponda, dándote conocimiento del traslado (art. 11)."]
   ],
   repaso: "Mañana repite «Idea para todos, queja para mí» con los arts. 6 y 11. A los 3 días mezcla con derechos LO 9/2011. A los 7 días, test del bloque."
-}
+},
+/* MICABO · Tutor lote 5 mitad A · preparación local 21-dic-2026
+   Fragmento para insertar en window.CLASES_TUTOR (antes del cierre };).
+   Literales contrastados en el texto consolidado BOE citado en cada fuente
+   y en el comentario final. Sin publicar. */
 
+"cabo1:2:8": {
+  titulo: "Constitución Española: el mapa en una clase",
+  minutos: 10, peso: "Bloque de formación sociocultural del temario de Cabo 1º",
+  gancho: "La Constitución no se estudia artículo a artículo: se estudia como un mapa. Si sabes qué institución vive en cada título, la pregunta se responde sola.",
+  esquema: [
+    "Art. 1 · España: Estado social y democrático de Derecho; valores superiores: libertad, justicia, igualdad y pluralismo político.",
+    "Art. 1.2-1.3 · Soberanía nacional en el pueblo español; forma política: Monarquía parlamentaria.",
+    "Art. 2 · Unidad indisoluble de la Nación española + autonomía de nacionalidades y regiones + solidaridad entre todas ellas.",
+    "Art. 14 · Igualdad ante la ley: sin discriminación por nacimiento, raza, sexo, religión, opinión u otra condición personal o social.",
+    "Título II, art. 56 · El Rey es Jefe del Estado, símbolo de su unidad y permanencia; arbitra y modera las instituciones.",
+    "Art. 66 · Cortes Generales = Congreso + Senado: potestad legislativa, aprueban Presupuestos y controlan al Gobierno.",
+    "Art. 97 · El Gobierno dirige política interior y exterior, Administración civil y militar y defensa del Estado.",
+    "Art. 117 · Poder Judicial: justicia que emana del pueblo, Jueces y Magistrados independientes e inamovibles."
+  ],
+  literal: "«La soberanía nacional reside en el pueblo español, del que emanan los poderes del Estado.»",
+  fuente: "Constitución Española, art. 1.2 (texto consolidado BOE-A-1978-31229)",
+  mnemotecnia: "L-J-I-P: Libertad, Justicia, Igualdad, Pluralismo, en ese orden, como las cuatro patas de una mesa: si el distractor cambia una pata (p. ej. «seguridad» por «justicia»), la mesa cojea y se descarta.",
+  trampa: "Confundir quién manda en qué: el Rey es Jefe del Estado (art. 56) y tiene el mando supremo de las Fuerzas Armadas (art. 62.h), pero quien dirige la defensa del Estado es el Gobierno (art. 97).",
+  preguntas: [
+    ["¿Cuáles son los valores superiores del art. 1.1, en orden?", "Libertad, justicia, igualdad y pluralismo político (L-J-I-P)."],
+    ["¿Dónde reside la soberanía nacional según el art. 1.2?", "En el pueblo español, del que emanan los poderes del Estado."],
+    ["¿Qué tres funciones nombra el art. 66.2 para las Cortes Generales?", "Ejercer la potestad legislativa, aprobar los Presupuestos y controlar la acción del Gobierno."]
+  ],
+  repaso: "Mañana: L-J-I-P y arts. 1-2-14 sin mirar. A los 3 días: repite el mapa Rey-Cortes-Gobierno-Jueces. A los 7 días: test del tema."
+},
+
+"cabo1:2:9": {
+  titulo: "Organización del Estado: tres pisos y quién vive en cada uno",
+  minutos: 10, peso: "Bloque de formación sociocultural del temario de Cabo 1º",
+  gancho: "Municipio, provincia, comunidad autónoma: tres pisos con autonomía. La trampa clásica es mezclar qué órgano gobierna cada piso.",
+  esquema: [
+    "Art. 137 · Organización territorial: municipios, provincias y Comunidades Autónomas; todas con autonomía para gestionar sus intereses.",
+    "Art. 140 · Municipio: gobierno y administración por su Ayuntamiento (Alcalde y Concejales); concejales elegidos por sufragio universal, igual, libre, directo y secreto.",
+    "Art. 141 · Provincia: entidad local con personalidad jurídica propia, agrupación de municipios; gobierno autónomo en Diputaciones u otras corporaciones representativas.",
+    "Art. 141.4 · En los archipiélagos, las islas tienen administración propia: Cabildos o Consejos.",
+    "Art. 147 · El Estatuto es la norma institucional básica de cada Comunidad Autónoma, parte del ordenamiento jurídico.",
+    "Art. 103 · La Administración Pública sirve con objetividad los intereses generales: eficacia, jerarquía, descentralización, desconcentración y coordinación, con sometimiento pleno a la ley y al Derecho.",
+    "Art. 138.2 · Las diferencias entre Estatutos no pueden implicar privilegios económicos o sociales."
+  ],
+  literal: "«El Estado se organiza territorialmente en municipios, en provincias y en las Comunidades Autónomas que se constituyan.»",
+  fuente: "Constitución Española, art. 137 (texto consolidado BOE-A-1978-31229)",
+  mnemotecnia: "M-P-C, de menor a mayor, como subir de escuadra a compañía: Municipio (Ayuntamiento), Provincia (Diputación), Comunidad (Estatuto). Y los cinco principios del 103: E-J-D-D-C, «El Jefe Decide, Desconcentra y Coordina».",
+  trampa: "Decir que la provincia la gobierna el Ayuntamiento o que el municipio lo gobierna la Diputación: Ayuntamiento = municipio (art. 140); Diputación = provincia (art. 141.2).",
+  preguntas: [
+    ["¿En qué tres entidades se organiza territorialmente el Estado (art. 137)?", "Municipios, provincias y Comunidades Autónomas."],
+    ["¿Quién gobierna el municipio y quién la provincia?", "El Ayuntamiento (Alcalde y Concejales, art. 140); la Diputación u otra corporación representativa (art. 141.2)."],
+    ["¿Qué es el Estatuto de autonomía según el art. 147.1?", "La norma institucional básica de cada Comunidad Autónoma."]
+  ],
+  repaso: "Mañana: M-P-C con su órgano. A los 3 días: los cinco principios del art. 103. A los 7 días: mezcla con la clase de Constitución y haz el test."
+},
+
+"perm:1:1": {
+  titulo: "Organización política y territorial: títulos III, IV, V, VI y VIII",
+  minutos: 12, peso: "Bloque de organización del temario de Permanencia 2026",
+  gancho: "Cinco títulos, cinco preguntas tipo: Cortes, Gobierno, relaciones entre ambos, Jueces y territorio. Esta clase fija el titular de cada título y su artículo ancla.",
+  esquema: [
+    "Título III, art. 66 · Cortes Generales: representan al pueblo español; Congreso + Senado; legislan, aprueban Presupuestos y controlan al Gobierno.",
+    "Art. 68 · Congreso: mínimo 300 y máximo 400 Diputados, elegidos por cuatro años; circunscripción electoral: la provincia.",
+    "Art. 69 · Senado: Cámara de representación territorial; cuatro Senadores por provincia; elegido por cuatro años.",
+    "Título IV, arts. 97-98 · Gobierno: Presidente, Vicepresidentes en su caso, Ministros y demás miembros que establezca la ley; dirige la defensa del Estado.",
+    "Art. 99 · Investidura: el Rey propone candidato tras consultar a los grupos; mayoría absoluta en primera votación, simple 48 horas después.",
+    "Título V, arts. 108 y 113 · El Gobierno responde solidariamente ante el Congreso; moción de censura por mayoría absoluta, propuesta por al menos la décima parte de los Diputados e incluyendo candidato.",
+    "Título VI, art. 117 · Poder Judicial independiente; la unidad jurisdiccional es la base de la organización de los Tribunales.",
+    "Título VIII, art. 137 · Territorio: municipios, provincias y Comunidades Autónomas, con autonomía para sus intereses."
+  ],
+  literal: "«Las Cortes Generales ejercen la potestad legislativa del Estado, aprueban sus Presupuestos, controlan la acción del Gobierno y tienen las demás competencias que les atribuya la Constitución.»",
+  fuente: "Constitución Española, art. 66.2 (texto consolidado BOE-A-1978-31229)",
+  mnemotecnia: "3-4-5-6-8: «Cortes Gobiernan, se Controlan, Juzgan y se Reparten el territorio». Y el 300-400 del Congreso como una horquilla de tiro: ni un Diputado por debajo de 300 ni por encima de 400.",
+  trampa: "La moción de censura no la aprueba el Senado ni basta mayoría simple: la adopta el Congreso por mayoría absoluta e incluye candidato a Presidente (art. 113). La cuestión de confianza, en cambio, se entiende otorgada con mayoría simple (art. 112).",
+  preguntas: [
+    ["¿Cuántos Diputados tiene el Congreso según el art. 68.1?", "Un mínimo de 300 y un máximo de 400."],
+    ["¿Qué Cámara es la de representación territorial y cuántos Senadores se eligen por provincia?", "El Senado (art. 69.1); cuatro por provincia (art. 69.2)."],
+    ["Moción de censura: ¿quién la adopta, con qué mayoría y qué debe incluir?", "El Congreso, por mayoría absoluta, e incluyendo un candidato a la Presidencia del Gobierno (art. 113)."]
+  ],
+  repaso: "Mañana: títulos 3-4-5-6-8 con su ancla. A los 3 días: investidura 99 frente a censura 113 y confianza 112. A los 7 días: test del bloque."
+},
+
+"perm:1:2": {
+  titulo: "Defensa Nacional (LO 5/2005): quién decide, quién ejecuta, qué misiones",
+  minutos: 12, peso: "Bloque de organización del temario de Permanencia 2026",
+  gancho: "Esta ley es una cadena de mando escrita: Rey, Cortes, Gobierno, Presidente, Ministro. Si colocas cada eslabón en su artículo, las misiones del art. 15 salen solas.",
+  esquema: [
+    "Art. 1 · Objeto: regula la defensa nacional y establece las bases de la organización militar conforme a la Constitución.",
+    "Art. 3 · Al Rey corresponde el mando supremo de las Fuerzas Armadas.",
+    "Art. 4 · Cortes Generales: aprueban leyes de defensa y créditos, debaten la política de defensa y controlan al Gobierno; el Congreso autoriza previamente las misiones fuera del territorio nacional.",
+    "Art. 5 · Gobierno: determina la política de defensa, asegura su ejecución, dirige la Administración militar y acuerda la participación en misiones fuera del territorio nacional.",
+    "Art. 6 · Presidente del Gobierno: dirige la política de defensa, gestiona crisis, dirección estratégica en caso de uso de la fuerza y ordena las misiones.",
+    "Art. 7 · Ministro de Defensa: desarrollo y ejecución de la política de defensa; dirige la actuación de las Fuerzas Armadas bajo la autoridad del Presidente.",
+    "Art. 10 · Las Fuerzas Armadas son el elemento esencial de la defensa: Ejército de Tierra, Armada y Ejército del Aire como entidad única.",
+    "Art. 15 · Misiones: garantizar soberanía e independencia, defender integridad territorial y ordenamiento constitucional; contribuir a seguridad y defensa de aliados, paz, estabilidad y ayuda humanitaria; preservar seguridad y bienestar en grave riesgo o catástrofe; evacuación de residentes españoles en el extranjero."
+  ],
+  literal: "«Esta Ley Orgánica regula la defensa nacional y establece las bases de la organización militar conforme a los principios establecidos en la Constitución.»",
+  fuente: "Ley Orgánica 5/2005, de la Defensa Nacional, art. 1 (BOE-A-2005-18933)",
+  mnemotecnia: "La cadena 3-4-5-6-7: Rey manda supremo, Cortes autorizan, Gobierno determina, Presidente dirige y ordena, Ministro ejecuta. Como una orden de operaciones: cada escalón hace una sola cosa y la hace en ese orden.",
+  trampa: "El Congreso autoriza previamente las misiones fuera del territorio nacional (art. 4.2) y el Gobierno las acuerda (art. 5): si el distractor pone «el Gobierno autoriza y el Congreso acuerda», está invertido.",
+  preguntas: [
+    ["¿Qué regula la LO 5/2005 según su art. 1?", "La defensa nacional y las bases de la organización militar conforme a la Constitución."],
+    ["¿Quién ordena las misiones de las Fuerzas Armadas y quién las acuerda si son fuera del territorio nacional?", "Las ordena el Presidente del Gobierno (art. 6.3.d); la participación fuera la acuerda el Gobierno (art. 5), con autorización previa del Congreso (art. 4.2)."],
+    ["¿Cuál es la misión del art. 15.1?", "Garantizar la soberanía e independencia de España, defender su integridad territorial y el ordenamiento constitucional."]
+  ],
+  repaso: "Mañana: cadena 3-4-5-6-7 de memoria. A los 3 días: las cuatro misiones del art. 15. A los 7 días: test mezclado con organización política."
+},
+
+"perm:2:6": {
+  titulo: "Igualdad (LO 3/2007): directa, indirecta y empleo público",
+  minutos: 10, peso: "Bloque jurídico-social del temario de Permanencia 2026",
+  gancho: "Dos definiciones gemelas que el examen permuta: discriminación directa e indirecta. Aprende la palabra que las separa y el resto del tema cuelga de ahí.",
+  esquema: [
+    "Art. 1 · Objeto: hacer efectivo el derecho de igualdad de trato y de oportunidades entre mujeres y hombres, eliminando la discriminación de la mujer en todos los ámbitos de la vida.",
+    "Art. 3 · Principio de igualdad de trato: ausencia de toda discriminación, directa o indirecta, por razón de sexo; especialmente las derivadas de maternidad, obligaciones familiares y estado civil.",
+    "Art. 6.1 · Discriminación directa: persona tratada, en atención a su sexo, de manera menos favorable que otra en situación comparable.",
+    "Art. 6.2 · Discriminación indirecta: disposición, criterio o práctica aparentemente neutros que pone a personas de un sexo en desventaja particular, salvo justificación objetiva con finalidad legítima y medios necesarios y adecuados.",
+    "Art. 6.3 · Toda orden de discriminar, directa o indirectamente, por razón de sexo es discriminatoria.",
+    "Art. 8 · Todo trato desfavorable a las mujeres relacionado con embarazo o maternidad es discriminación directa.",
+    "Art. 51 · Empleo público: remover obstáculos, facilitar conciliación, fomentar formación en igualdad, presencia equilibrada en órganos de selección y protección frente al acoso.",
+    "Art. 65 · En las Fuerzas Armadas, las normas de personal procurarán la efectividad del principio de igualdad: acceso, formación, ascensos, destinos y situaciones administrativas."
+  ],
+  literal: "«El principio de igualdad de trato entre mujeres y hombres supone la ausencia de toda discriminación, directa o indirecta, por razón de sexo, y, especialmente, las derivadas de la maternidad, la asunción de obligaciones familiares y el estado civil.»",
+  fuente: "Ley Orgánica 3/2007, para la igualdad efectiva de mujeres y hombres, art. 3 (texto consolidado BOE-A-2007-6115)",
+  mnemotecnia: "Directa = «a ti, por tu sexo, peor que a otro igual»: trato menos favorable en situación comparable. Indirecta = «regla neutra, resultado torcido»: aparentemente neutra, desventaja particular. Si la norma parece neutra, es indirecta.",
+  trampa: "La discriminación indirecta admite justificación objetiva (finalidad legítima y medios necesarios y adecuados, art. 6.2); la directa del art. 6.1 no lleva esa cláusula. Y el trato desfavorable por embarazo o maternidad es siempre directa (art. 8), nunca indirecta.",
+  preguntas: [
+    ["¿Qué tres derivaciones destaca el art. 3?", "Maternidad, asunción de obligaciones familiares y estado civil."],
+    ["Una práctica aparentemente neutra pone a un sexo en desventaja particular. ¿Directa o indirecta?", "Indirecta (art. 6.2), salvo justificación objetiva con finalidad legítima y medios necesarios y adecuados."],
+    ["¿En qué ámbitos cita el art. 65 la igualdad en las Fuerzas Armadas?", "Acceso, formación, ascensos, destinos y situaciones administrativas."]
+  ],
+  repaso: "Mañana: directa frente a indirecta con un ejemplo propio de cada una. A los 3 días: arts. 3, 6 y 8. A los 7 días: test del tema."
+},
+
+"perm:2:8": {
+  titulo: "Procedimiento Administrativo Común (Ley 39/2015): plazos y recursos",
+  minutos: 12, peso: "Bloque jurídico-social del temario de Permanencia 2026",
+  gancho: "Aquí mandan los números: días hábiles, tres meses, un mes de alzada. Es el tema más «de calculadora» del bloque y el más rentable de memorizar.",
+  esquema: [
+    "Art. 1 · Objeto: requisitos de validez y eficacia de los actos administrativos y procedimiento común a todas las Administraciones, incluido el sancionador y el de responsabilidad patrimonial.",
+    "Art. 4 · Interesados: quienes promueven el procedimiento, quienes tienen derechos afectados y quienes pueden resultar afectados y se personan antes de la resolución definitiva.",
+    "Art. 21 · Obligación de resolver y notificar; plazo máximo el de la norma del procedimiento, sin exceder de seis meses salvo ley o Derecho de la UE; si la norma no fija plazo, tres meses.",
+    "Art. 30.2 · Plazos por días: se entienden hábiles, excluyéndose sábados, domingos y festivos, salvo que la ley o el Derecho de la UE digan otro cómputo.",
+    "Art. 30.3-30.5 · Se cuenta desde el día siguiente a la notificación o publicación; meses y años concluyen el mismo día del mes o año de vencimiento; si el último día es inhábil, se prorroga al primer día hábil siguiente.",
+    "Art. 47 · Nulidad de pleno derecho: lesionar derechos susceptibles de amparo, órgano manifiestamente incompetente por materia o territorio, contenido imposible, infracción penal, prescindir total y absolutamente del procedimiento.",
+    "Art. 48 · Anulabilidad: cualquier otra infracción del ordenamiento, incluida la desviación de poder; el defecto de forma solo anula si falta un requisito indispensable o hay indefensión.",
+    "Arts. 121-124 · Alzada: ante el superior jerárquico, un mes para interponer y tres meses para resolver. Reposición potestativa: ante el mismo órgano, un mes y un mes."
+  ],
+  literal: "«cuando los plazos se señalen por días, se entiende que éstos son hábiles, excluyéndose del cómputo los sábados, los domingos y los declarados festivos.»",
+  fuente: "Ley 39/2015, del Procedimiento Administrativo Común, art. 30.2 (texto consolidado BOE-A-2015-10565)",
+  mnemotecnia: "«Sábado y domingo no cuentan, y el reloj arranca mañana»: días hábiles sin fin de semana y cómputo desde el día siguiente. Recursos: «Alzada sube y tarda tres; reposición se queda y tarda uno» (alzada al superior, resolución en 3 meses; reposición al mismo órgano, en 1 mes).",
+  trampa: "El plazo por defecto para resolver no es seis meses: seis es el techo general y tres meses el plazo cuando la norma no fija ninguno (art. 21.2-21.3). Y la reposición es potestativa: puedes ir directo al contencioso-administrativo (art. 123.1).",
+  preguntas: [
+    ["Plazo señalado por días sin más: ¿hábiles o naturales y desde cuándo se cuenta?", "Hábiles, excluidos sábados, domingos y festivos (art. 30.2), desde el día siguiente a la notificación o publicación (art. 30.3)."],
+    ["Si la norma del procedimiento no fija plazo máximo para resolver, ¿cuál es?", "Tres meses (art. 21.3); el techo general es seis meses salvo ley o Derecho de la UE (art. 21.2)."],
+    ["Alzada frente a reposición: órgano y plazo de resolución.", "Alzada: superior jerárquico, tres meses (arts. 121-122). Reposición potestativa: mismo órgano, un mes (arts. 123-124)."]
+  ],
+  repaso: "Mañana: art. 30 y la frase del reloj. A los 3 días: nulidad 47 frente a anulabilidad 48. A los 7 días: alzada/reposición y test del tema."
+},
+
+/* Fuentes BOE consultadas el 21-dic-2026 (texto consolidado):
+   - Constitución Española (BOE-A-1978-31229):
+     https://www.boe.es/eli/es/c/1978/12/27/(1)
+   - Ley Orgánica 5/2005, de la Defensa Nacional (BOE-A-2005-18933):
+     https://www.boe.es/buscar/doc.php?id=BOE-A-2005-18933
+   - Ley Orgánica 3/2007, de igualdad (BOE-A-2007-6115):
+     https://www.boe.es/eli/es/lo/2007/03/22/3/con
+   - Ley 39/2015, PAC (BOE-A-2015-10565):
+     https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565&tn=1&p=20220330
+   PENDIENTE: ninguno en estas 6 clases; no se han usado datos fuera de
+   los artículos citados. La Ley 39/2015 consolidada consultada es la
+   versión con modificación publicada el 30/03/2022; los artículos usados
+   (1, 4, 21, 30, 47, 48, 121-124) no constan modificados en el análisis
+   de referencias posteriores revisado. */
+/* ============================================================
+   MICABO · CLASES DEL TUTOR · Lote 5 mitad B (preparación local)
+   Permanencia: bloque 1 temas 3-6, bloque 2 tema 7, bloque 3 tema 1.
+   Fragmento listo para insertar en window.CLASES_TUTOR (claves
+   "perm:<bloque>:<tema>"). SIN publicar: pendiente de lote y check.
+   Regla de oro: la mnemotecnia es nuestra; cada dato es literal y
+   verificable en la norma oficial consolidada del BOE citada en
+   `fuente`. Donde la norma del temario está derogada, la clase lo
+   dice, enseña la vigente y marca PENDIENTE confirmar qué texto
+   exige la convocatoria 2026. Contraste: 21-dic-2026.
+   ============================================================ */
+
+"perm:1:3": {
+  titulo: "Régimen Jurídico del Sector Público (Ley 40/2015): principios, competencia y ministerios",
+  minutos: 11,
+  peso: "Bloque de Organización del temario de Permanencia 2026",
+  gancho: "Es la ley que ordena la casa por dentro: cómo se organiza la Administración, quién puede decidir qué y cómo se relacionan unas administraciones con otras. Si entiendes competencia, delegación y avocación, el tema se desinfla.",
+  esquema: [
+    "Art. 1 · Objeto: bases del régimen jurídico de las Administraciones, responsabilidad, potestad sancionadora y organización de la AGE y su sector público institucional.",
+    "Art. 3.1 · Principios constitucionales: eficacia, jerarquía, descentralización, desconcentración y coordinación, con sometimiento pleno a la Constitución, la Ley y el Derecho.",
+    "Art. 8.1 · La competencia es irrenunciable: la ejerce el órgano que la tiene atribuida como propia, salvo delegación o avocación.",
+    "Art. 9 · Delegación: se delega el ejercicio, no la titularidad; en la AGE requiere aprobación previa del órgano ministerial del que dependa el delegante.",
+    "Art. 55 · AGE: organización central (Ministerios y servicios comunes), territorial y en el exterior. Órganos superiores: Ministros y Secretarios de Estado; directivos: Subsecretarios/Secretarios generales, Secretarios generales técnicos/Directores generales y Subdirectores generales.",
+    "Art. 58 · Todo Ministerio cuenta con una Subsecretaría y, dependiendo de ella, una Secretaría General Técnica; las Direcciones Generales gestionan áreas homogéneas y se organizan en Subdirecciones Generales.",
+    "Art. 140 · Relaciones interadministrativas: lealtad institucional, adecuación al reparto competencial, colaboración, cooperación, coordinación, eficiencia y responsabilidad."
+  ],
+  literal: "«La competencia es irrenunciable y se ejercerá por los órganos administrativos que la tengan atribuida como propia, salvo los casos de delegación o avocación, cuando se efectúen en los términos previstos en ésta u otras leyes.»",
+  fuente: "Ley 40/2015, de 1 de octubre, de Régimen Jurídico del Sector Público, arts. 1, 3, 8, 9, 55, 58 y 140 (BOE-A-2015-10566, texto consolidado)",
+  mnemotecnia: "E-J-D-D-C para los cinco principios del art. 3: Eficacia, Jerarquía, Descentralización, Desconcentración, Coordinación. Y para la competencia: «la competencia no se renuncia, solo se presta» — delegar presta el ejercicio; la titularidad se queda en casa.",
+  trampa: "Confundir descentralización (competencias a otra Administración) con desconcentración (a un órgano inferior de la misma Administración). Y creer que delegar transfiere la titularidad: solo se delega el ejercicio, y la avocación es el superior que recupera un asunto concreto.",
+  preguntas: [
+    ["¿Cuáles son los cinco principios del art. 3.1, en orden?", "Eficacia, jerarquía, descentralización, desconcentración y coordinación (E-J-D-D-C)."],
+    ["¿Qué se delega según los arts. 8 y 9: la titularidad o el ejercicio?", "Solo el ejercicio; la titularidad de la competencia no cambia."],
+    ["¿Qué órganos superiores y directivos hay en la organización central (art. 55)?", "Superiores: Ministros y Secretarios de Estado. Directivos: Subsecretarios y Secretarios generales; Secretarios generales técnicos y Directores generales; Subdirectores generales."]
+  ],
+  repaso: "Mañana recita E-J-D-D-C y «la competencia no se renuncia, solo se presta». A los 3 días distingue descentralizar/desconcentrar y delegación/avocación. A los 7 días, test del bloque de Organización."
+},
+
+"perm:1:4": {
+  titulo: "Ministerio de Defensa: estructura vigente (el RD 998/2017 del temario está derogado)",
+  minutos: 10,
+  peso: "Bloque de Organización del temario de Permanencia 2026",
+  gancho: "Ojo con este tema: el temario cita el RD 998/2017, pero esa norma ya no existe. Aquí aprendes la cadena de derogaciones y la estructura vigente, para que ningún distractor te pille con una norma muerta.",
+  esquema: [
+    "Vigencia · RD 998/2017 derogado con efectos de 25-nov-2018 por el RD 1399/2018; este, derogado por el RD 372/2020; y este, por el RD 205/2024, de 27 de febrero, hoy vigente (con modificaciones posteriores).",
+    "Art. 1.1 RD 205/2024 · Al Ministerio de Defensa le corresponde la preparación, desarrollo y ejecución de la política de defensa del Gobierno y la gestión de la administración militar.",
+    "Art. 1.3 · Se estructura en cuatro: Fuerzas Armadas, Secretaría de Estado de Defensa, Subsecretaría de Defensa y Secretaría General de Política de Defensa.",
+    "Art. 1.4 · El Centro Nacional de Inteligencia está adscrito al Ministerio, con dependencia directa de su titular.",
+    "Art. 2 · JEMAD con rango de secretario de estado; Jefes de Estado Mayor de Tierra, Armada y Aire y del Espacio con rango de subsecretario; la UME depende orgánicamente del titular del Ministerio.",
+    "PENDIENTE: confirmar en la convocatoria 2026 si el tema se examina por la estructura vigente (RD 205/2024) o por el texto citado en el temario; hasta confirmarlo, estudia la vigente y reconoce la derogada."
+  ],
+  literal: "«El Ministerio de Defensa, bajo la dirección de la persona titular del Departamento, se estructura en: a) Las Fuerzas Armadas. b) La Secretaría de Estado de Defensa. c) La Subsecretaría de Defensa. d) La Secretaría General de Política de Defensa.»",
+  fuente: "RD 205/2024, de 27 de febrero, art. 1 (BOE-A-2024-3791); derogación del RD 998/2017: BOE-A-2017-13645, nota de derogación por RD 1399/2018 (BOE-A-2018-16040)",
+  mnemotecnia: "F-E-S-P, las cuatro patas de la mesa de Defensa: Fuerzas Armadas, Estado (Secretaría de Estado), Subsecretaría y Política de Defensa. Y la cadena de normas como relevos: 998 → 1399 → 372 → 205; cada relevo deroga al anterior.",
+  trampa: "Responder con el RD 998/2017 como si siguiera vigente, o colocar el CNI dentro de una Secretaría: está adscrito al Ministerio con dependencia directa de su titular. Tampoco la UME depende del JEMAD orgánicamente: depende del titular del Ministerio.",
+  preguntas: [
+    ["¿Sigue vigente el RD 998/2017 que cita el temario?", "No: derogado en 2018 por el RD 1399/2018; la estructura vigente es la del RD 205/2024."],
+    ["¿En qué cuatro órganos se estructura el Ministerio (art. 1.3 RD 205/2024)?", "Fuerzas Armadas, Secretaría de Estado de Defensa, Subsecretaría de Defensa y Secretaría General de Política de Defensa (F-E-S-P)."],
+    ["¿De quién depende orgánicamente la UME?", "De la persona titular del Ministerio de Defensa (art. 2.6 RD 205/2024)."]
+  ],
+  repaso: "Mañana recita F-E-S-P y la cadena 998 → 1399 → 372 → 205. A los 3 días, rangos: JEMAD secretario de estado, JEME/AJEMA/JEMA subsecretario. A los 7 días, test del bloque."
+},
+
+"perm:1:5": {
+  titulo: "Organización básica de las FAS: del RD 872/2014 derogado al RD 521/2020 vigente",
+  minutos: 11,
+  peso: "Bloque de Organización del temario de Permanencia 2026",
+  gancho: "Mismo aviso que en el tema anterior: el RD 872/2014 y la Orden DEF/166/2015 del temario están derogados. La idea que sí perdura y cae en examen es la doble estructura: orgánica para preparar la Fuerza, operativa para emplearla.",
+  esquema: [
+    "Vigencia · RD 872/2014 derogado con efectos de 22-may-2020 por el RD 521/2020, de 19 de mayo, hoy vigente; Orden DEF/166/2015 derogada con efectos de 29-jul-2020 por la Orden DEF/710/2020.",
+    "Estructura orgánica: bajo los Jefes de Estado Mayor de los Ejércitos y la Armada; su cometido es la preparación de la Fuerza (preámbulo RD 521/2020, conforme a la LO 5/2005).",
+    "Estructura operativa: mando del JEMAD; encargada del empleo de la Fuerza y de la acción conjunta y combinada.",
+    "Art. 6 RD 521/2020 · La estructura operativa se organiza en tres niveles: estratégico (JEMAD), operacional (Comandante del Mando de Operaciones y comandantes que determine el JEMAD) y táctico (comandantes de las organizaciones operativas que se generen).",
+    "Art. 17 · Ejército de Tierra, Armada y Ejército del Aire componen la estructura orgánica y aportan las capacidades básicas a la operativa; sus órganos principales: Cuartel General, Fuerza y Apoyo a la Fuerza (arts. 18-20).",
+    "PENDIENTE: confirmar en la convocatoria 2026 si se examina por el RD 521/2020 vigente o por las normas derogadas citadas en el temario."
+  ],
+  literal: "«La estructura operativa de las Fuerzas Armadas se organiza en una cadena de autoridades militares situadas en tres niveles: a) Nivel estratégico: el Jefe de Estado Mayor de la Defensa. b) Nivel operacional: el Comandante del Mando de Operaciones y los comandantes de aquellas organizaciones operativas que determine el Jefe de Estado Mayor de la Defensa para la ejecución de los planes de contingencia. c) Nivel táctico: los comandantes de las organizaciones operativas que se generen.»",
+  fuente: "RD 521/2020, de 19 de mayo, arts. 6 y 17-20 y preámbulo (BOE-A-2020-5190); derogaciones: RD 872/2014 (BOE-A-2014-10520) y Orden DEF/166/2015 (BOE-A-2015-1232)",
+  mnemotecnia: "«Orgánica prepara, operativa emplea»: los Ejércitos preparan la Fuerza en casa; el JEMAD la emplea fuera. Y los tres niveles como un embudo: Estratégico decide, Operacional coordina, Táctico ejecuta (E-O-T).",
+  trampa: "Atribuir el empleo de la Fuerza a los Jefes de Estado Mayor de los Ejércitos: preparan, no emplean en operaciones conjuntas. Y citar el RD 872/2014 o la DEF/166/2015 como vigentes: murieron en 2020.",
+  preguntas: [
+    ["¿Qué normas sustituyeron al RD 872/2014 y a la Orden DEF/166/2015?", "El RD 521/2020 (organización básica de las FAS) y, para el EMAD, la Orden DEF/710/2020."],
+    ["¿Quién manda la estructura operativa y quién prepara la Fuerza?", "El JEMAD manda la operativa (empleo); los Jefes de Estado Mayor de los Ejércitos y la Armada, la orgánica (preparación)."],
+    ["¿Cuáles son los tres niveles de la estructura operativa (art. 6)?", "Estratégico (JEMAD), operacional (Mando de Operaciones y comandantes designados) y táctico (comandantes de las organizaciones operativas generadas)."]
+  ],
+  repaso: "Mañana: «orgánica prepara, operativa emplea» + E-O-T. A los 3 días repite las derogaciones de 2020 sin mirar. A los 7 días, test del bloque mezclado con el tema 4."
+},
+
+"perm:1:6": {
+  titulo: "Desarrollo de la organización básica: EMAD y los tres Ejércitos (órdenes vigentes)",
+  minutos: 11,
+  peso: "Bloque de Organización del temario de Permanencia 2026",
+  gancho: "El temario cita la Orden DEF/1887/2015 y una Instrucción del JEME: la primera está derogada y el desarrollo vigente cuelga del RD 521/2020. Aprende el mapa de órdenes que hoy desarrolla cada componente; es la pregunta natural de este tema.",
+  esquema: [
+    "Vigencia · Orden DEF/1887/2015 (EMAD) derogada con efectos de 29-jul-2020 por la Orden DEF/710/2020, que hoy desarrolla la organización básica del Estado Mayor de la Defensa.",
+    "Art. 1 Orden DEF/710/2020 · El EMAD se estructura en: Cuartel General del EMAD, Mando de Operaciones, Centro de Inteligencia de las FAS (CIFAS), Mando Conjunto del Ciberespacio y Centro Superior de Estudios de la Defensa Nacional (CESEDEN).",
+    "Desarrollo por componente (disposición final segunda RD 521/2020): Ejército de Tierra, Orden DEF/708/2020; Armada, Orden DEF/707/2020; Ejército del Aire, Orden DEF/709/2020, sustituida después por la DEF/264/2023 para el Ejército del Aire y del Espacio.",
+    "Patrón común de cada Ejército (RD 521/2020, arts. 18-20): Cuartel General, Fuerza y Apoyo a la Fuerza.",
+    "PENDIENTE: la Instrucción 7/2016 del JEME citada en el temario no se ha contrastado en BOE/BOD para esta clase; no afirmes su vigencia ni su contenido hasta verificarla, y confirma qué desarrollo exige la convocatoria 2026."
+  ],
+  literal: "«El Estado Mayor de la Defensa (EMAD) se estructura de la siguiente forma: a) El Cuartel General del Estado Mayor de la Defensa. b) El Mando de Operaciones. c) El Centro de Inteligencia de las Fuerzas Armadas. d) El Mando Conjunto del Ciberespacio. e) El Centro Superior de Estudios de la Defensa Nacional.»",
+  fuente: "Orden DEF/710/2020, de 27 de julio, art. 1 de su anexo (BOE-A-2020-8638); desarrollo por Ejércitos: Órdenes DEF/707, 708 y 709/2020 y DEF/264/2023, según referencias del RD 521/2020 (BOE-A-2020-5190)",
+  mnemotecnia: "EMAD en cinco dedos: Cuartel, Operaciones, Inteligencia, Ciberespacio, Estudios (C-O-I-C-E). Y las órdenes de 2020 en escalera: 707 Armada, 708 Tierra, 709 Aire, 710 EMAD; el número sube de la mar a la tierra, al aire y al mando conjunto.",
+  trampa: "Citar la DEF/1887/2015 como vigente o meter el CESEDEN fuera del EMAD: forma parte de su estructura. Y confundir el Mando Conjunto del Ciberespacio (EMAD) con mandos de cada Ejército.",
+  preguntas: [
+    ["¿Qué orden desarrolla hoy la organización básica del EMAD?", "La Orden DEF/710/2020, que derogó la DEF/1887/2015 del temario."],
+    ["¿Qué cinco órganos componen el EMAD (art. 1 DEF/710/2020)?", "Cuartel General, Mando de Operaciones, CIFAS, Mando Conjunto del Ciberespacio y CESEDEN (C-O-I-C-E)."],
+    ["¿Qué orden desarrolla la organización básica del Ejército de Tierra?", "La Orden DEF/708/2020 (Armada: DEF/707/2020; Aire y del Espacio: DEF/264/2023)."]
+  ],
+  repaso: "Mañana recita C-O-I-C-E y la escalera 707-708-709-710. A los 3 días une este tema con el 5 (orgánica/operativa). A los 7 días, test del bloque de Organización completo."
+},
+
+"perm:2:7": {
+  titulo: "Observatorio Militar para la Igualdad y prevención del acoso: órgano, protocolo y UPA",
+  minutos: 11,
+  peso: "Bloque jurídico-social del temario de Permanencia 2026",
+  gancho: "Tres piezas que el examen mezcla a propósito: el Observatorio (promueve igualdad), el Protocolo de 2015 (tolerancia cero) y las UPA (protegen a la víctima fuera de la cadena de mando). Si sabes quién hace qué, el tema es tuyo.",
+  esquema: [
+    "Vigencia · La Orden Ministerial 51/2011 del temario fue derogada por la Orden DEF/111/2019, que hoy regula estructura y funcionamiento del Observatorio.",
+    "Art. 1 DEF/111/2019 · El Observatorio es un órgano colegiado (art. 22.3 Ley 40/2015), integrado orgánicamente en la Subsecretaría de Defensa; su fin fundamental es promover la igualdad real y efectiva entre los miembros de las FAS.",
+    "Art. 2 · Funciones: analizar y proponer mejoras sobre carrera militar, igualdad y conciliación; seguir datos y difundir información que favorezca la igualdad.",
+    "Protocolo (Acuerdo de Consejo de Ministros de 20-nov-2015, Resolución 400/38199/2015): cultura de «tolerancia cero» frente al acoso sexual y por razón de sexo; el Observatorio coordina la información de atención y asesora, canalizándolo a través de la UPA.",
+    "Art. 2 Orden DEF/482/2016 · La UPA es una unidad externa a la cadena orgánica de mando; su finalidad es prevenir y proteger ante conductas susceptibles de acoso sexual o por razón de sexo.",
+    "Art. 5 DEF/482/2016 · Función principal de la UPA: asesoramiento y apoyo integral a la víctima, con labores de prevención, protección, control y seguimiento; es cauce voluntario de las denuncias."
+  ],
+  literal: "«La Unidad de Protección frente al Acoso es una unidad externa a la cadena orgánica de mando que tiene por finalidad prevenir y proteger ante cualquier conducta susceptible de ser acoso sexual o por razón de sexo en las Fuerzas Armadas y profesional cuando derive de los anteriores.»",
+  fuente: "Orden DEF/482/2016, de 30 de marzo, arts. 2 y 5 (BOE-A-2016-3332); Orden DEF/111/2019, arts. 1-2 (BOE-A-2019-1785); Protocolo, Resolución 400/38199/2015 (BOE-A-2015-14265)",
+  mnemotecnia: "«El Observatorio observa y propone; la UPA protege y acompaña». Y la UPA con tres escudos: Prevención, Protección, Seguimiento (P-P-S), siempre fuera de la cadena de mando.",
+  trampa: "Decir que la UPA depende de la cadena orgánica de mando de la unidad: es externa a ella, precisamente para garantizar confidencialidad. Y citar la OM 51/2011 como vigente: la sustituyó la DEF/111/2019.",
+  preguntas: [
+    ["¿Dónde se integra orgánicamente el Observatorio y cuál es su fin?", "En la Subsecretaría de Defensa; promover la igualdad real y efectiva entre los miembros de las FAS (art. 1 DEF/111/2019)."],
+    ["¿Qué es la UPA y de quién depende?", "Unidad externa a la cadena orgánica de mando que previene y protege frente al acoso sexual o por razón de sexo (art. 2 DEF/482/2016)."],
+    ["¿Cuál es la función principal de la UPA?", "Asesoramiento y apoyo integral a la víctima: prevención, protección, control y seguimiento (art. 5 DEF/482/2016)."]
+  ],
+  repaso: "Mañana: «Observatorio propone, UPA protege» + P-P-S. A los 3 días repite vigencia (51/2011 → DEF/111/2019) y tolerancia cero. A los 7 días, test de Igualdad (temas 6 y 7 comparten banco)."
+},
+
+"perm:3:1": {
+  titulo: "Seguridad Nacional (Ley 36/2015): concepto, principios, Sistema y Estrategia",
+  minutos: 11,
+  peso: "Bloque de Seguridad nacional, acción conjunta y organizaciones internacionales del temario de Permanencia 2026",
+  gancho: "La definición del art. 3 es de las que se preguntan palabra por palabra. Alrededor de ella, tres anclas: los principios de la política, el Consejo como Comisión Delegada y la Estrategia que se revisa cada cinco años.",
+  esquema: [
+    "Art. 3 · Seguridad Nacional: acción del Estado para proteger libertad, derechos y bienestar de los ciudadanos, garantizar la defensa de España y sus principios y valores constitucionales y contribuir con socios y aliados a la seguridad internacional.",
+    "Art. 4 · Política de Seguridad Nacional: liderazgo del Presidente del Gobierno; principios básicos de unidad de acción, anticipación, prevención, eficiencia, sostenibilidad en el uso de los recursos, capacidad de resistencia y recuperación, y coordinación y colaboración.",
+    "Art. 4.3 · La Estrategia de Seguridad Nacional es el marco político estratégico de referencia: analiza el entorno, concreta riesgos y amenazas y define líneas de acción; se elabora a iniciativa del Presidente, la aprueba el Consejo de Ministros y se revisa cada cinco años o cuando lo aconsejen las circunstancias.",
+    "Art. 5 · Cultura de Seguridad Nacional: el Gobierno promueve la implicación activa de la sociedad en su preservación y garantía.",
+    "Art. 17 · El Consejo de Seguridad Nacional, como Comisión Delegada del Gobierno, asiste al Presidente en la dirección de la política y del Sistema de Seguridad Nacional.",
+    "Art. 18 · El Sistema de Seguridad Nacional es el conjunto de órganos, organismos, recursos y procedimientos que permite a los órganos competentes ejercer sus funciones."
+  ],
+  literal: "«A los efectos de esta ley se entenderá por Seguridad Nacional la acción del Estado dirigida a proteger la libertad, los derechos y bienestar de los ciudadanos, a garantizar la defensa de España y sus principios y valores constitucionales, así como a contribuir junto a nuestros socios y aliados a la seguridad internacional en el cumplimiento de los compromisos asumidos.»",
+  fuente: "Ley 36/2015, de 28 de septiembre, de Seguridad Nacional, arts. 3, 4, 5, 17 y 18 (BOE-A-2015-10389, texto consolidado)",
+  mnemotecnia: "La definición en tres verbos: Proteger (ciudadanos), Garantizar (defensa y valores), Contribuir (con socios y aliados) — P-G-C, de dentro a fuera. Y la Estrategia con su reloj: iniciativa del Presidente, aprobación del Consejo de Ministros, revisión cada 5 años.",
+  trampa: "Confundir Seguridad Nacional (acción del Estado, art. 3) con Defensa Nacional (LO 5/2005, tema 2 del bloque 1): la primera es más amplia e incluye bienestar, derechos y seguridad internacional. Y atribuir la aprobación de la Estrategia al Consejo de Seguridad Nacional: la aprueba el Consejo de Ministros.",
+  preguntas: [
+    ["Define Seguridad Nacional según el art. 3 (tres verbos).", "Acción del Estado dirigida a proteger la libertad, derechos y bienestar de los ciudadanos, garantizar la defensa de España y sus principios y valores constitucionales, y contribuir con socios y aliados a la seguridad internacional."],
+    ["¿Cada cuánto se revisa la Estrategia de Seguridad Nacional y quién la aprueba?", "Cada cinco años o cuando lo aconsejen las circunstancias; la aprueba el Consejo de Ministros, a iniciativa del Presidente del Gobierno (art. 4.3)."],
+    ["¿Qué es el Consejo de Seguridad Nacional (art. 17)?", "La Comisión Delegada del Gobierno para la Seguridad Nacional, que asiste al Presidente en la dirección de la política y del Sistema de Seguridad Nacional."]
+  ],
+  repaso: "Mañana recita P-G-C y la definición completa sin mirar. A los 3 días, principios del art. 4 y reloj de la Estrategia. A los 7 días, test del bloque 3 mezclado con Defensa Nacional."
+},
+
+/* ============================================================
+   FUENTES (contraste 21-dic-2026, textos consolidados BOE)
+   - Ley 40/2015: https://www.boe.es/eli/es/l/2015/10/01/40
+   - RD 998/2017 (derogado): https://www.boe.es/eli/es/rd/2017/11/24/998/con
+   - RD 205/2024 vigente: https://www.boe.es/eli/es/rd/2024/02/27/205
+   - RD 872/2014 (derogado): https://www.boe.es/buscar/act.php?id=BOE-A-2014-10520
+   - RD 521/2020 vigente: https://www.boe.es/eli/es/rd/2020/05/19/521/con
+   - Orden DEF/166/2015 (derogada): https://www.boe.es/eli/es/o/2015/01/21/def166/con
+   - Orden DEF/1887/2015 (derogada): https://www.boe.es/eli/es/o/2015/09/16/def1887/con
+   - Orden DEF/710/2020 (EMAD): https://www.boe.es/eli/es/o/2020/07/27/def710/con
+   - Orden DEF/708/2020 (ET): https://www.boe.es/eli/es/o/2020/07/27/def708
+   - Orden DEF/111/2019 (Observatorio): https://www.boe.es/buscar/act.php?id=BOE-A-2019-1785&tn=6&p=20190209
+   - Orden DEF/482/2016 (UPA): https://www.boe.es/eli/es/o/2016/03/30/def482
+   - Protocolo acoso Res. 400/38199/2015: https://www.boe.es/eli/es/res/2015/12/21/40038199
+   - Ley 36/2015: https://www.boe.es/eli/es/l/2015/09/28/36/con
+   HUECOS PENDIENTES: qué texto exige la convocatoria 2026 en temas
+   1:4, 1:5 y 1:6 (normas del temario derogadas); vigencia y
+   contenido de la Instrucción 7/2016 del JEME sin contrastar.
+   ============================================================ */
+/* Tutor lote 6 mitad A · Cabo 1º geografía/historia/cultura · fragmento para CLASES_TUTOR
+   Literales y datos verificados en fuente oficial (URLs al final). Sin publicar. */
+
+"cabo1:3:11": {
+  titulo: "Geografía física de España: relieve, ríos y vertientes",
+  minutos: 12, peso: "Bloque de geografía e historia del temario de Cabo 1º",
+  gancho: "El mapa físico se aprende como un parte de situación: una meseta en el centro, cordilleras alrededor y tres vertientes que deciden a qué mar va cada río.",
+  esquema: [
+    "Meseta Central: gran altiplanicie interior, dividida por el Sistema Central en submeseta norte y sur; dentro, Montes de Toledo.",
+    "Rebordes de la Meseta: Macizo Galaico-Leonés, Cordillera Cantábrica, Sistema Ibérico y Sierra Morena.",
+    "Sistemas exteriores: Pirineos (Aneto, 3.404 m), cordilleras Costero-Catalanas y Sistemas Béticos (Mulhacén, 3.479 m, techo peninsular).",
+    "Techo de España: Teide, 3.715 m, en Canarias, relieve volcánico; en Baleares destaca la serra de Tramuntana (Puig Major, 1.436 m).",
+    "Vertiente atlántica: Miño, Duero, Tajo, Guadiana y Guadalquivir. El Tajo, 847 km en la tabla del Atlas Nacional (tramo español).",
+    "Vertiente mediterránea: Ebro (938 km, el más largo de la tabla), Júcar y Segura.",
+    "Vertiente cantábrica: ríos cortos y caudalosos que bajan de la Cordillera Cantábrica al Cantábrico (p. ej. Nalón, Bidasoa).",
+    "Climas en esquema: oceánico en el norte atlántico-cantábrico, mediterráneo en gran parte de la Península y Baleares, continentalizado en el interior meseteño y subtropical en Canarias."
+  ],
+  literal: "«el pico más alto de España es el Teide (3715 m), situado en Canarias»",
+  fuente: "IGN · Atlas Nacional de España, Cartografía general y Aguas continentales (tabla de ríos principales, CEDEX 2016); AEMET para el esquema climático",
+  mnemotecnia: "Techos 37-34-34: Teide 3.715, Mulhacén 3.479, Aneto 3.404. Y ríos atlánticos de norte a sur «Mi Duero Tiene Guantes Guapos»: Miño, Duero, Tajo, Guadiana, Guadalquivir. El Ebro es el rebelde: el más largo y va al Mediterráneo.",
+  trampa: "Decir que el Mulhacén es el pico más alto de España: es el de la Península; el de España es el Teide. Y ojo con longitudes del Tajo: según se mida el curso total o el tramo español, la cifra cambia; en el Atlas Nacional figura 847 km.",
+  preguntas: [
+    ["¿Cuál es el pico más alto de España y cuánto mide?", "El Teide, 3.715 m, en Canarias (IGN)."],
+    ["¿Qué sistema divide la Meseta en dos submesetas?", "El Sistema Central."],
+    ["¿A qué vertiente va el Ebro y qué longitud le da el Atlas Nacional?", "Mediterránea; 938 km, el mayor de la tabla de ríos principales."]
+  ],
+  repaso: "Mañana: techos 37-34-34 y ríos atlánticos de memoria. A los 3 días: dibuja el mapa mudo con Meseta, rebordes y tres vertientes. A los 7: test de geografía."
+},
+
+"cabo1:3:12": {
+  titulo: "Geografía política: comunidades, provincias y capitales",
+  minutos: 12, peso: "Bloque de geografía e historia del temario de Cabo 1º",
+  gancho: "17 comunidades, 2 ciudades autónomas y 50 provincias: tres cifras y un mapa. Las capitales que no coinciden con el nombre de la comunidad son las que caen.",
+  esquema: [
+    "España: 17 comunidades autónomas y 2 ciudades autónomas, Ceuta y Melilla (estatutos propios de 1995; no son provincias ni comunidades).",
+    "50 provincias (relación oficial del INE, que además codifica Ceuta 51 y Melilla 52 a efectos estadísticos).",
+    "Capitales «con truco»: Galicia–Santiago de Compostela, Extremadura–Mérida, La Rioja–Logroño, Asturias–Oviedo, Cantabria–Santander, Baleares–Palma, Navarra–Pamplona.",
+    "Canarias: capitalidad compartida entre Las Palmas de Gran Canaria y Santa Cruz de Tenerife.",
+    "Castilla y León y País Vasco: sin capital fijada como tal; sede de las instituciones en Valladolid y Vitoria-Gasteiz, respectivamente.",
+    "Las demás, capital homónima o sede conocida: Andalucía–Sevilla, Aragón–Zaragoza, Castilla-La Mancha–Toledo, Cataluña–Barcelona, Comunitat Valenciana–València, Madrid–Madrid, Murcia–Murcia.",
+    "Provincias por comunidad: Andalucía 8, Castilla y León 9, Castilla-La Mancha 5, Cataluña 4, Galicia 4, Aragón 3, Comunitat Valenciana 3, País Vasco 3, Canarias 2, Extremadura 2 y el resto uniprovinciales.",
+    "Límites: Francia y Andorra al norte (Pirineos), Portugal al oeste, mar Cantábrico al norte, Atlántico al oeste y suroeste, Mediterráneo al este y sur; Ceuta y Melilla, en el norte de África."
+  ],
+  literal: "«El Estado se organiza territorialmente en municipios, en provincias y en las Comunidades Autónomas que se constituyan.»",
+  fuente: "Constitución Española, art. 137 (BOE); INE, relación de comunidades, ciudades autónomas y provincias con sus códigos",
+  mnemotecnia: "17-2-50: diecisiete comunidades, dos ciudades, cincuenta provincias. Capitales con truco en una frase: «Santiago reza, Mérida manda, Logroño brinda, Oviedo escucha, Santander navega y Palma flota». Canarias, dos capitales porque son dos provincias insulares: Las Palmas y Santa Cruz.",
+  trampa: "Contar 52 provincias: son 50; Ceuta y Melilla llevan código 51 y 52 en el INE pero son ciudades autónomas. Y decir que la capital de Galicia es A Coruña (es Santiago) o la de Extremadura Badajoz (es Mérida).",
+  preguntas: [
+    ["¿Cuántas comunidades autónomas, ciudades autónomas y provincias hay?", "17 comunidades, 2 ciudades autónomas (Ceuta y Melilla) y 50 provincias."],
+    ["¿Capitales de Galicia y Extremadura?", "Santiago de Compostela y Mérida."],
+    ["¿Qué comunidad tiene capitalidad compartida y entre qué ciudades?", "Canarias: Las Palmas de Gran Canaria y Santa Cruz de Tenerife."]
+  ],
+  repaso: "Mañana: 17-2-50 y capitales con truco sin mirar. A los 3 días: mapa mudo de comunidades y provincias. A los 7: test de geografía mezclado con el tema 11."
+},
+
+"cabo1:3:13": {
+  titulo: "Historia de España en una línea: de Hispania a 1978",
+  minutos: 12, peso: "Bloque de geografía e historia del temario de Cabo 1º",
+  gancho: "La historia de España cabe en siete anclas: 711, 1492, 1516, 1700, 1808, 1812 y 1978. Coloca cada hecho en su ancla y el test se ordena solo.",
+  esquema: [
+    "Hispania romana y reino hispanovisigodo (507-711), con capital en Toledo; en 589 Recaredo se convierte al catolicismo.",
+    "711: los musulmanes derrotan a la monarquía hispano-visigoda y conquistan la Península; comienza al-Ándalus y, en el norte, los reinos cristianos.",
+    "1492: fin del reino nazarí de Granada, expulsión de los judíos y llegada de Colón a América (12 de octubre) bajo los Reyes Católicos.",
+    "1516-1700: Austrias, de Carlos I a Carlos II; monarquía hispánica de alcance europeo y americano.",
+    "1700: llegada de los Borbones tras la Guerra de Sucesión; siglo XVIII de reformas y centralización.",
+    "1808-1814: Guerra de la Independencia contra Napoleón; 2 de mayo de 1808, levantamiento de Madrid.",
+    "19 de marzo de 1812: Constitución de Cádiz, «la Pepa», primera Constitución propiamente española; soberanía nacional y separación de poderes.",
+    "Siglos XIX y XX: constituciones, Restauración, Segunda República, Guerra Civil (1936-1939), dictadura franquista y Transición; 6 de diciembre de 1978, referéndum de la Constitución vigente."
+  ],
+  literal: "«es la primera Constitución propiamente española»",
+  fuente: "Congreso de los Diputados, Constitución de 1812; Ministerio de Cultura, Tesauros (Reino Hispanovisigodo 507-711); Real Academia de la Historia para 1492",
+  mnemotecnia: "Anclas 7-14-15-17-18-19: 711 cae Toledo, 1492 triple (Granada, judíos, América), 1516 Austrias, 1700 Borbones, 1808 guerra y 1812 Pepa, 1978 Constitución. Frase: «Siete siglos de al-Ándalus, un año de tres golpes y dos constituciones que abren y cierran la democracia».",
+  trampa: "Fechar la Constitución de Cádiz en 1810 (ese año se reúnen las Cortes; la Constitución es del 19 de marzo de 1812) y decir que 1492 es solo el Descubrimiento: en el examen suele venir el triple hecho.",
+  preguntas: [
+    ["¿Qué tres hechos coinciden en 1492?", "Fin del reino nazarí de Granada, expulsión de los judíos y llegada de Colón a América."],
+    ["¿Cuándo se aprobó la Constitución de Cádiz y cómo se la conoce?", "El 19 de marzo de 1812; «la Pepa»."],
+    ["¿Qué dinastías se suceden en 1516 y 1700?", "En 1516 comienzan los Austrias con Carlos I; en 1700 llegan los Borbones."]
+  ],
+  repaso: "Mañana: recita las anclas 711-1492-1516-1700-1808-1812-1978 con su hecho. A los 3 días: ordena diez hechos mezclados. A los 7: test de historia."
+},
+
+"cabo1:2:10": {
+  titulo: "Cultura general: instituciones y conceptos básicos",
+  minutos: 10, peso: "Bloque sociocultural del temario de Cabo 1º · PENDIENTE: alcance exacto del programa de cultura general, no consta en el temario; esta clase cubre instituciones y conceptos constitucionales básicos",
+  gancho: "Cultura general en un examen de tropa suele ser España en preguntas cortas: qué es el Estado, quién hace qué y cuatro conceptos que no se pueden confundir.",
+  esquema: [
+    "Art. 1 CE: España es un Estado social y democrático de Derecho; valores superiores: libertad, justicia, igualdad y pluralismo político.",
+    "Art. 1.2: la soberanía nacional reside en el pueblo español, del que emanan los poderes del Estado.",
+    "Art. 1.3: la forma política del Estado español es la Monarquía parlamentaria; el Rey es Jefe del Estado (art. 56).",
+    "Art. 2: indisoluble unidad de la Nación española, con derecho a la autonomía de nacionalidades y regiones y solidaridad entre ellas.",
+    "Art. 3: el castellano es la lengua española oficial del Estado; las demás lenguas españolas son oficiales en sus comunidades según sus Estatutos.",
+    "Art. 5: la capital del Estado es la villa de Madrid. Art. 12: los españoles son mayores de edad a los 18 años.",
+    "Separación de poderes en esquema: Cortes Generales (legislativo), Gobierno (ejecutivo) y jueces y tribunales (judicial).",
+    "Art. 8: las Fuerzas Armadas (Ejército de Tierra, Armada y Ejército del Aire) garantizan la soberanía e independencia de España y defienden su integridad territorial y el ordenamiento constitucional."
+  ],
+  literal: "«La forma política del Estado español es la Monarquía parlamentaria.»",
+  fuente: "Constitución Española, arts. 1, 2, 3, 5, 8 y 12 (BOE)",
+  mnemotecnia: "Art. 1 en tres pasos «qué-de quién-qué forma»: qué Estado (social y democrático de Derecho), de quién el poder (del pueblo), qué forma (Monarquía parlamentaria). Valores L-J-I-P: Libertad, Justicia, Igualdad, Pluralismo.",
+  trampa: "Decir «forma de gobierno» o «república parlamentaria»: el art. 1.3 dice forma política y es Monarquía parlamentaria. Y confundir soberanía nacional (del pueblo, art. 1.2) con autonomía (de nacionalidades y regiones, art. 2).",
+  preguntas: [
+    ["¿Cuáles son los valores superiores del art. 1.1?", "Libertad, justicia, igualdad y pluralismo político (L-J-I-P)."],
+    ["¿Dónde reside la soberanía nacional según el art. 1.2?", "En el pueblo español, del que emanan los poderes del Estado."],
+    ["¿Cuál es la capital del Estado según el art. 5?", "La villa de Madrid."]
+  ],
+  repaso: "Mañana: art. 1 en tres pasos y L-J-I-P. A los 3 días: mezcla con Constitución y organización del Estado. A los 7: test sociocultural."
+},
+
+/* Fuentes abiertas y verificadas (2026-12-22):
+   - IGN Atlas Nacional, Aguas continentales y marinas (tabla ríos CEDEX 2016):
+     https://atlasnacional.ign.es/wane/Aguas_continentales_y_marinas
+   - IGN Atlas Nacional, Cartografía general de España (Teide 3715, Mulhacén 3479, Aneto 3404):
+     https://atlasnacional.ign.es/wane/Cartograf%C3%ADa_general_de_Espa%C3%B1a
+   - INE, comunidades/ciudades autónomas y provincias con códigos:
+     https://www.ine.es/daco/daco42/codmun/cod_ccaa_provincia.htm
+   - Constitución Española (BOE): https://www.boe.es/eli/es/c/1978/12/27/(1)
+   - Congreso, Constitución de 1812: https://constitucion.congreso.es/w/constituci%C3%B3n-de-1812
+   - Ministerio de Cultura, Tesauros, Reino Hispanovisigodo (507-711):
+     https://tesauros.cultura.gob.es/tesauros/contextosculturales/1039796.html
+   - RAH Historia Hispánica (Colón, 12-oct-1492): https://historia-hispanica.rah.es/biografias/14821
+   Huecos PENDIENTE: alcance exacto de cultura general (2:10) no consta en el temario;
+   capitales autonómicas contrastadas en tablas públicas concordantes, sin una única
+   página oficial que las liste todas (sedes señaladas donde no hay capital fijada);
+   longitudes fluviales según tabla Atlas/CEDEX (el Tajo varía según tramo medido).
+*/
+/* Tutor lote 6 mitad B · Inglés Cabo 1º (temas 14-16) · 22-dic-2026
+   Fragmento listo para insertar antes del }; final de window.CLASES_TUTOR.
+   Nivel elemental tipo A1-A2 de trabajo; nivel oficial del examen: PENDIENTE
+   (no consta en el temario). Ejemplos originales; reglas según British
+   Council LearnEnglish y Cambridge Grammar (URLs al final). */
+
+"cabo1:4:14": {
+  titulo: "Gramática inglesa: los tiempos que caen y sus trampas",
+  minutos: 10, peso: "Bloque de inglés del temario de Cabo 1º (temas 14-16, banco compartido)",
+  gancho: "El inglés de examen no pide literatura: pide reconocer la foto del verbo. Rutina, ahora, ayer o mañana: si sabes en qué foto estás, la opción correcta se delata sola.",
+  esquema: [
+    "To be: I am, he/she/it is, we/you/they are. To have: I/you/we/they have, he/she/it has.",
+    "Present simple (rutina/hecho): verbo base; con he/she/it se añade -s/-es. Negativa y pregunta con do/does + verbo base: «She doesn't work on Sundays», «Does he speak English?».",
+    "Present continuous (ahora): am/is/are + verbo-ing. «I am studying now». Ojo: verbos de estado (know, want, like) no van en -ing.",
+    "Past simple (ayer, cerrado): regular -ed (worked); irregulares de memoria (go→went, see→saw, have→had). Negativa/pregunta con did + verbo base: «Did you go?», nunca «did you went».",
+    "Futuro: will + verbo para decisión del momento y promesa («I will help you»); be going to + verbo para plan ya decidido («We are going to travel in June»).",
+    "Comparativos: corto + -er than (taller than), largo more + adjetivo than (more interesting than); irregulares good→better, bad→worse.",
+    "Modales can (poder/saber) y must (deber/obligación): van seguidos de verbo base sin to y sin -s: «She can swim», «You must wear the uniform».",
+    "Preposiciones: tiempo at + hora (at 7), on + día/fecha (on Monday), in + mes/año/parte del día (in June, in the morning); lugar in (dentro), on (sobre), at (punto: at the barracks), next to, behind, between."
+  ],
+  literal: "«Remember that we add s or es for he, she and it.»",
+  fuente: "British Council LearnEnglish, «Present simple» (regla literal citada); comparativos y demás reglas según British Council LearnEnglish y Cambridge Grammar, páginas citadas al final del fragmento",
+  mnemotecnia: "La foto del verbo: RUTINA = simple (con su -s de tercera persona, «él lleva la s de soldado»); AHORA = -ing con am/is/are; AYER = -ed o irregular, y did se queda el pasado para que el verbo vuelva a base; MAÑANA = will si decides al momento, going to si el plan ya estaba en la orden del día. Y el triángulo de preposiciones: at = punto (hora, sitio concreto), on = superficie/día, in = caja (mes, ciudad, mañana).",
+  trampa: "Tres clásicas del español: 1) olvidar la -s («She work» ✗ → «She works»); 2) doble pasado («Did you went?» ✗ → «Did you go?»); 3) «I am agree» y «I have 25 years» calcados del español: se dice «I agree» y «I am 25 years old». Y «people is» ✗: people es plural, «people are».",
+  preguntas: [
+    ["Completa: «She ___ (work) every day, but today she ___ (rest).»", "works (rutina, present simple con -s) / is resting (ahora, present continuous)."],
+    ["¿Cuál es correcta: «Did you went yesterday?» o «Did you go yesterday?»? ¿Por qué?", "«Did you go yesterday?»: did ya lleva el pasado y el verbo va en forma base."],
+    ["Traduce: «Puedo nadar, pero debo llevar el uniforme» y «Él es más alto que yo».", "«I can swim, but I must wear the uniform» / «He is taller than me». Modales + verbo base sin to; comparativo corto -er + than."]
+  ],
+  repaso: "Mañana: di en voz alta tu rutina (simple), lo que haces ahora (continuous) y lo de ayer (past). A los 3 días: mezcla con vocabulario del tema 15. A los 7 días: test de inglés del bloque."
+},
+
+"cabo1:4:15": {
+  titulo: "Vocabulario: números, horas, familia y vida en la unidad",
+  minutos: 9, peso: "Bloque de inglés del temario de Cabo 1º (temas 14-16, banco compartido)",
+  gancho: "El vocabulario elemental es el que más rinde por minuto: números, horas y rutinas aparecen en casi cualquier texto corto. Y el militar elemental es tu ventaja: ya vives esas palabras en español.",
+  esquema: [
+    "Números: 1-12 de memoria; 13-19 acaban en -teen (thirteen, fifteen); decenas en -ty (twenty, thirty). Ojo oído: fifteen (15) frente a fifty (50), el acento manda.",
+    "Ordinales para fechas: first (1st), second (2nd), third (3rd), fourth (4th)… Fecha: «on 5 May» / «May the fifth».",
+    "Horas: «It's seven o'clock», «half past seven» (7:30), «quarter past/to» (y cuarto / menos cuarto). En la unidad, formato 24 h: «at nineteen hundred hours» para las 19:00 en contexto militar.",
+    "Familia: parents (padres), mother/father, brother/sister, son/daughter, husband/wife, children (hijos, plural irregular).",
+    "Profesiones con a/an: «She is a teacher», «He is an officer». Nunca sin artículo: «I am soldier» ✗ → «I am a soldier».",
+    "Lugares: barracks (acuartelamiento), office, hospital, school, station, airport, city/town/village, street, bridge, river, mountain.",
+    "Rutinas: get up, have breakfast, go to work, start/finish, have lunch, come home, go to bed; always/usually/often/sometimes/never antes del verbo.",
+    "Militar elemental: soldier, corporal (cabo), sergeant (sargento), officer, unit, platoon (sección), squad (escuadra), uniform, weapon, guard duty (servicio de guardia), training (instrucción), order (orden), mission."
+  ],
+  literal: "«I am a soldier.»",
+  fuente: "Frase modelo original con la regla de a/an + profesión (British Council LearnEnglish, nivel elemental); equivalencias de vocabulario de uso general A1-A2, nivel oficial del examen PENDIENTE",
+  mnemotecnia: "Pares que se confunden, con imagen: fifteen = quinceañero (teen = adolescente, el 15 lleva -teen); fifty = cincuenta, redondo y acabado en -ty como las decenas. Y para la hora: past = «pasada» la hora (half past seven, siete y media ya pasadas), to = «hacia» la siguiente (quarter to eight, cuarto para las ocho).",
+  trampa: "Falsos amigos de vocabulario básico: actually = en realidad (no actualmente: currently); sensible = sensato (sensible = sensitive); library = biblioteca (librería = bookshop); assist = ayudar (asistir a un acto = attend). Y «constipated» no es constipado: es estreñido; constipado se dice «I have a cold».",
+  preguntas: [
+    ["Di la hora: 7:30 y 7:45, de las dos maneras si puedes.", "«Half past seven» (7:30); «quarter to eight» (7:45)."],
+    ["¿Cómo se dice «Soy cabo y trabajo en una unidad»?", "«I am a corporal and I work in a unit» (con a antes de la profesión)."],
+    ["Escuchas «fifty» y «fifteen»: ¿cuál es 50 y cuál 15? ¿Y qué significa actually?", "fifty = 50 (decena en -ty); fifteen = 15 (-teen). Actually = en realidad, no actualmente."]
+  ],
+  repaso: "Mañana: números y horas en voz alta (15/fifty, half past, quarter to). A los 3 días: describe tu rutina y tu unidad en 6 frases. A los 7 días: test de inglés mezclado con gramática."
+},
+
+"cabo1:4:16": {
+  titulo: "Comprensión escrita: leer como un reconocimiento",
+  minutos: 8, peso: "Bloque de inglés del temario de Cabo 1º (temas 14-16, banco compartido)",
+  gancho: "No necesitas entender cada palabra: necesitas encontrar la respuesta antes de que se acabe el tiempo. Leer un texto de examen es un reconocimiento: primero el terreno, luego el objetivo.",
+  esquema: [
+    "Skimming (vista general): título, primera y última frase de cada párrafo. En 30 segundos sabes de qué va y en qué tiempo está escrito.",
+    "Scanning (búsqueda): lee primero las preguntas, subraya la palabra clave (nombre, fecha, número) y busca solo eso en el texto, sin leerlo entero.",
+    "Preguntas wh-: who (quién), what (qué), where (dónde), when (cuándo), why (por qué), how many/much (cuántos/cuánto), what time (a qué hora). Cada una pide un dato distinto: no respondas el dónde con un cuándo.",
+    "Identifica el tiempo verbal por las marcas: every day/always = present simple; now/at the moment = continuous; yesterday/last week/ago = past simple; tomorrow/next week = futuro will/going to.",
+    "Vocabulario en contexto: palabra desconocida no es muro; deduce por la frase y sigue. Solo detente si la pregunta depende de ella.",
+    "Falsos amigos en el texto: actually (en realidad), eventually (finalmente), sensible (sensato), library (biblioteca), assist (ayudar). Si una opción se apoya en el falso amigo, es el distractor.",
+    "Negaciones y absolutos: not, never, always, only cambian el sentido entero. La opción que copia palabras del texto pero invierte el not es la trampa clásica."
+  ],
+  literal: "«What time does he have lunch?»",
+  fuente: "British Council LearnEnglish, «Present simple» (pregunta modelo con wh- citada); estrategia skimming/scanning y falsos amigos de uso docente general, nivel oficial del examen PENDIENTE",
+  mnemotecnia: "Reconocimiento en tres pasadas: 1) MAPA (skimming: título y bordes del texto), 2) OBJETIVO (preguntas primero, palabra clave subrayada), 3) DISPARO (scanning hasta el dato y verificación del tiempo verbal y del not). Y las wh- con su dato: who=persona, where=lugar, when=tiempo, why=motivo: «quién-dónde-cuándo-por qué» en ese orden, como un parte de novedades.",
+  trampa: "La opción que repite las palabras exactas del texto suele ser la trampa: cambia un dato (fecha, nombre, negación) y parece correcta. La buena suele decir lo mismo con otras palabras. Y ojo con eventually: si el texto dice «eventually he arrived», llegó finalmente, no «eventualmente».",
+  preguntas: [
+    ["Texto: «Last Monday, Ana went to the library. She usually studies at home.» ¿Qué tiempo es went y qué significa library?", "Past simple (last Monday); library = biblioteca, no librería."],
+    ["Pregunta: «How many soldiers are in the squad?» ¿Qué buscas en el texto: un lugar, un número o un motivo?", "Un número: how many pide cantidad; scanning directo a la cifra."],
+    ["El texto dice «He doesn't work on Sundays» y una opción afirma «He works every day». ¿Vale?", "No: el not/doesn't invierte el sentido; la opción copia palabras pero contradice el texto."]
+  ],
+  repaso: "Mañana: coge un texto corto en inglés y haz mapa-objetivo-disparo cronometrado. A los 3 días: repite marcando tiempos verbales y falsos amigos. A los 7 días: test de inglés del bloque completo."
+},
+
+/* Fuentes consultadas (22-dic-2026):
+   - British Council LearnEnglish, Present simple:
+     https://learnenglish.britishcouncil.org/comment/184685
+   - British Council LearnEnglish, Comparative adjectives:
+     https://learnenglish.britishcouncil.org/comment/224009
+   - Cambridge Grammar, Present:
+     https://dictionary.cambridge.org/us/grammar/british-grammar/present
+   - Cambridge Grammar, Past simple or present perfect:
+     https://dictionary.cambridge.org/grammar/british-grammar/past-perfect
+     (URL devuelta por el buscador para esa página)
+   - Falsos amigos EN-ES (contraste actually/sensible/eventually/library/assist):
+     https://www.aprendeasy.com/blog/en/false-friends-english-spanish-classic-mistakes/
+   PENDIENTE: nivel oficial de inglés exigido en la convocatoria (no consta
+   en temario-cabo1.js); clases redactadas en elemental tipo A1-A2. */
+/* Tutor lote 6 mitad C · Permanencia bloque 3 temas 2-7 · 22-dic-2026
+   Fragmento para insertar antes del }; final de window.CLASES_TUTOR.
+   Literales de fuente oficial abierta citada en cada clase.
+   PDC-01: texto doctrinal de uso oficial no público; clase de marco
+   con lo publicado por EMAD/CESEDEN y PENDIENTE explícito. */
+
+"perm:3:2": {
+  titulo: "Doctrina para la acción conjunta (PDC-01)",
+  minutos: 8, peso: "Bloque de seguridad nacional, acción conjunta y organizaciones internacionales del temario de Permanencia",
+  gancho: "La PDC-01 es el manual de más alto nivel de cómo se emplean juntas las Fuerzas Armadas. Ojo: el temario la cita sin letra, pero la edición vigente es la (B); si estudias la antigua, estudias doctrina derogada.",
+  esquema: [
+    "Edición vigente: PDC-01 (B) «Doctrina para el empleo de las FAS», sancionada por el JEMAD (boletín CCDC del EMAD, agosto de 2024).",
+    "Nivel: es la publicación doctrinal militar de más alto nivel; describe la forma de empleo de las FAS y las normas fundamentales bajo las que actúan.",
+    "Revisión: actualiza la edición anterior alineándose con los cambios de la doctrina aliada, manteniendo las especificidades de nuestras FAS.",
+    "Dominios de las operaciones (citados en publicaciones oficiales): terrestre, marítimo, aéreo, espacial, ciberespacial y cognitivo; no actúan aislados, las acciones en uno generan efectos en los demás.",
+    "Unidad de esfuerzo: concurrencia a un mismo fin de cuantos elementos y escalones de mando intervienen; se logra mediante la acción conjunta e integrada.",
+    "PENDIENTE: el texto completo de la PDC-01 (B) es de uso oficial y no consta público; el detalle por capítulos debe estudiarse del documento que facilite la convocatoria, no de resúmenes de terceros."
+  ],
+  literal: "«La PDC-01 (B) es la publicación doctrinal militar de más alto nivel, que describe la forma de empleo de las FAS y las normas fundamentales bajo las que estas actúan.»",
+  fuente: "EMAD · Boletín Informativo CCDC n.º 27, agosto 2024 (emad.defensa.gob.es)",
+  mnemotecnia: "PDC = «Primero Doctrina Conjunta»: antes que la doctrina de cada Ejército va la conjunta. Y la letra manda: (B) de «Buena, la vigente»; la (A) es «Antigua». Dominios en orden de la tierra al cerebro: Tierra-Mar-Aire-Espacio-Ciber-Cognitivo.",
+  trampa: "Citar la PDC-01 a secas o la edición (A): la nota de actualización del temario de Permanencia de 2025 sustituyó la (A) por la (B). Si un distractor habla de «doctrina para la acción conjunta» como título vigente, es el título antiguo; el de la (B) es «Doctrina para el empleo de las FAS».",
+  preguntas: [
+    ["¿Cuál es la edición vigente de la PDC-01 y quién la sanciona?", "La PDC-01 (B), sancionada por el JEMAD."],
+    ["¿Qué describe la PDC-01 (B) según el EMAD?", "La forma de empleo de las FAS y las normas fundamentales bajo las que actúan; es la publicación doctrinal militar de más alto nivel."],
+    ["¿Cómo se logra la unidad de esfuerzo?", "Mediante la acción conjunta e integrada de todos los elementos y escalones de mando que intervienen en la operación."]
+  ],
+  repaso: "Mañana: (B) vigente + título exacto. A los 3 días: dominios en orden. A los 7 días: mezcla con Organización básica de las FAS y distingue doctrina (cómo se emplea) de organización (quién prepara y quién emplea)."
+},
+
+"perm:3:3": {
+  titulo: "Organización de las Naciones Unidas (ONU)",
+  minutos: 9, peso: "Bloque de seguridad nacional, acción conjunta y organizaciones internacionales del temario de Permanencia",
+  gancho: "193 Estados, una Carta y un Consejo de 15 que puede autorizar la fuerza. España entró en 1955 y ha estado cinco veces en ese Consejo: son las tres cifras que el examen puede pedir.",
+  esquema: [
+    "Fundación: Carta de San Francisco, 1945; la ONU inicia sus labores en 1945 para mantener la paz y la seguridad internacionales.",
+    "Miembros: 193 Estados (de los 51 reunidos en San Francisco a los 193 actuales).",
+    "Art. 1 de la Carta, cuatro propósitos: paz y seguridad; relaciones de amistad e igualdad de derechos; cooperación internacional y derechos humanos; centro que armonice los esfuerzos.",
+    "Asamblea General: máximo foro de deliberación mundial, reúne a todos los Estados Miembros.",
+    "Consejo de Seguridad: 15 miembros (art. 23 de la Carta), responsable de la paz y la seguridad; puede autorizar el uso de la fuerza.",
+    "España: ingresó el 14 de diciembre de 1955; miembro no permanente del Consejo en cinco bienios (1969-70, 1981-82, 1993-94, 2003-04 y 2015-16)."
+  ],
+  literal: "«Mantener la paz y la seguridad internacionales» es el primer propósito de la Carta, y el cuarto es «Servir de centro que armonice los esfuerzos de las naciones por alcanzar estos propósitos comunes.»",
+  fuente: "Carta de las Naciones Unidas, art. 1 (un.org) · Exteriores, ingreso de España 14-dic-1955",
+  mnemotecnia: "Escalera ONU: 45-55-93-15. 1945 nace, 1955 entra España, 193 miembros, 15 en el Consejo. Y los propósitos en P-A-C-C: Paz, Amistad, Cooperación, Centro armonizador.",
+  trampa: "España no es miembro permanente del Consejo de Seguridad: ha sido miembro no permanente cinco veces, por bienios. Permanente solo hay cinco Estados según el art. 23 de la Carta, y España no está entre ellos.",
+  preguntas: [
+    ["¿Cuándo ingresó España en la ONU?", "El 14 de diciembre de 1955."],
+    ["¿Cuántos miembros tiene el Consejo de Seguridad?", "Quince (art. 23 de la Carta)."],
+    ["¿Cuántas veces ha sido España miembro no permanente del Consejo?", "Cinco bienios, el último 2015-2016."]
+  ],
+  repaso: "Mañana: escalera 45-55-93-15 sin mirar. A los 3 días: propósitos P-A-C-C. A los 7 días: contrasta ONU (universal, 193) con OTAN (alianza, 32) y OSCE (57 participantes)."
+},
+
+"perm:3:4": {
+  titulo: "Organización del Tratado del Atlántico Norte (OTAN)",
+  minutos: 9, peso: "Bloque de seguridad nacional, acción conjunta y organizaciones internacionales del temario de Permanencia",
+  gancho: "Todo lo que la OTAN es cabe en un artículo: el 5. Un ataque contra uno es un ataque contra todos. España entró en 1982 y hoy son 32 aliados.",
+  esquema: [
+    "Finalidad: garantizar la libertad y la seguridad de sus países miembros por medios políticos y militares.",
+    "Tratado fundacional: Tratado del Atlántico Norte, 1949 (12 aliados al inicio).",
+    "Art. 5: defensa colectiva; un ataque armado contra una o más Partes en Europa o América del Norte se considera ataque contra todas.",
+    "Art. 4 y consultas: estructura permanente para consultarse y cooperar en defensa y seguridad; decisiones por consenso de los aliados.",
+    "Miembros hoy: 32 aliados; las incorporaciones más recientes, Finlandia (2023) y Suecia (2024).",
+    "España: se incorporó en 1982; en 1996 las Cortes decidieron participar plenamente en la nueva estructura de mandos."
+  ],
+  literal: "«Las Partes acuerdan que un ataque armado contra una o más de ellas, que tenga lugar en Europa o en América del Norte, será considerado como un ataque dirigido contra todas ellas.»",
+  fuente: "Tratado del Atlántico Norte, art. 5 (nato.int, texto oficial) · OTAN, «¿Qué es la OTAN?»",
+  mnemotecnia: "OTAN en tres números: 49-82-32. 1949 nace, 1982 entra España, 32 aliados hoy. Y el artículo que la define es el 5, como los cinco dedos de una mano: si te tocan un dedo, responde la mano entera.",
+  trampa: "El art. 5 no obliga a una respuesta militar automática e idéntica: cada Parte adopta «las medidas que juzgue necesarias, incluso el empleo de la fuerza armada». El distractor «respuesta automática» es falso; lo automático es considerarlo ataque contra todas.",
+  preguntas: [
+    ["¿En qué año se incorporó España a la OTAN?", "En 1982."],
+    ["¿Cuántos aliados tiene hoy la OTAN?", "32 (Finlandia 2023 y Suecia 2024, los últimos)."],
+    ["¿Qué establece el artículo 5?", "La defensa colectiva: un ataque armado contra una Parte en Europa o América del Norte se considera ataque contra todas."]
+  ],
+  repaso: "Mañana: 49-82-32 y art. 5 literal. A los 3 días: diferencia art. 4 (consultas) y art. 5 (defensa colectiva). A los 7 días: mezcla con UE y OSCE por número de miembros."
+},
+
+"perm:3:5": {
+  titulo: "Organización para la Seguridad y la Cooperación en Europa (OSCE)",
+  minutos: 8, peso: "Bloque de seguridad nacional, acción conjunta y organizaciones internacionales del temario de Permanencia",
+  gancho: "La OSCE no tiene ejército ni artículo 5: su arma es sentar a 57 Estados en la misma mesa, de Vancouver a Vladivostok, y hablar de seguridad en tres dimensiones.",
+  esquema: [
+    "Origen: Conferencia sobre la Seguridad y la Cooperación en Europa (CSCE) en la distensión de los años setenta; base en el Acta Final de Helsinki de 1975.",
+    "Miembros: 57 Estados participantes de América del Norte, Europa y Asia; es la mayor organización regional de seguridad del mundo. España está entre ellos.",
+    "Socios: relación privilegiada con 11 Estados Socios para la Cooperación.",
+    "Tres dimensiones de la seguridad: político-militar, económica y medioambiental, y humana (las tres «cestas» de Helsinki).",
+    "Órgano de decisión: Consejo Permanente, con delegados de los 57 Estados participantes, que se reúne semanalmente en Viena.",
+    "Presidencia rotatoria anual entre los Estados participantes; España la ejerció en 2007."
+  ],
+  literal: "«Con 57 Estados participantes en América del Norte, Europa y Asia, la OSCE es la mayor organización regional de seguridad del mundo.»",
+  fuente: "OSCE, «Quiénes somos» y «Las dimensiones de la OSCE» (osce.org)",
+  mnemotecnia: "OSCE = 57 y 3 cestas. Imagina tres cestas de la compra de Helsinki: 1) político-militar (armas y confianza), 2) económica y medioambiental, 3) humana (derechos). 57 Estados llenando las tres.",
+  trampa: "En la OSCE no se habla de «Estados miembros» sino de «Estados participantes», y no es una alianza militar: no hay defensa colectiva tipo art. 5. Si el distractor la describe como alianza defensiva, descártalo.",
+  preguntas: [
+    ["¿Cuántos Estados participantes tiene la OSCE?", "57, de América del Norte, Europa y Asia."],
+    ["¿Cuáles son las tres dimensiones de la seguridad de la OSCE?", "Político-militar, económica y medioambiental, y humana."],
+    ["¿En qué documento de 1975 se basa la OSCE?", "En el Acta Final de Helsinki."]
+  ],
+  repaso: "Mañana: 57 + tres cestas. A los 3 días: participantes, no miembros. A los 7 días: tabla comparativa ONU 193 / OSCE 57 / OTAN 32 / UE 27."
+},
+
+"perm:3:6": {
+  titulo: "Unión Europea (UE)",
+  minutos: 9, peso: "Bloque de seguridad nacional, acción conjunta y organizaciones internacionales del temario de Permanencia",
+  gancho: "La UE no es una alianza militar ni un Estado: son 27 países que legislan juntos y, en defensa, actúan con las fuerzas que aporta cada uno. España entró en 1986.",
+  esquema: [
+    "Miembros: 27 países. España es Estado miembro desde 1986 (entró con Portugal en las Comunidades Europeas el 1 de enero de 1986).",
+    "Parlamento Europeo: elegido por los ciudadanos europeos; legisla junto al Consejo.",
+    "Consejo de la UE: reúne a los ministros nacionales para adoptar legislación y coordinar políticas; su presidencia rota cada seis meses entre países.",
+    "Comisión Europea: propone las leyes y vela por su aplicación.",
+    "Consejo Europeo: jefes de Estado y de Gobierno; en política exterior es el máximo órgano decisorio y la mayoría de decisiones requieren consenso.",
+    "Defensa (PCSD): la UE no tiene ejército permanente; recurre a las fuerzas que aportan los países y envía misiones de gestión de crisis, mantenimiento de la paz y ayuda humanitaria."
+  ],
+  literal: "«La UE no tiene un ejército permanente, por lo que recurre a las fuerzas que aportan los países de la UE.»",
+  fuente: "Unión Europea, «España. País de la UE» y «Política exterior y seguridad» (european-union.europa.eu)",
+  mnemotecnia: "UE en cadena: 86-27-6. España entra en el 86, hoy son 27, y la presidencia del Consejo rota cada 6 meses. Instituciones en orden de ley: Comisión propone, Parlamento y Consejo deciden, Consejo Europeo marca el rumbo.",
+  trampa: "Confundir Consejo Europeo (jefes de Estado y de Gobierno) con Consejo de la UE (ministros). Son dos órganos distintos con nombres casi iguales: es la trampa clásica de este tema.",
+  preguntas: [
+    ["¿Desde cuándo es España miembro de la UE?", "Desde 1986 (1 de enero, junto a Portugal)."],
+    ["¿Tiene la UE un ejército permanente?", "No: recurre a las fuerzas que aportan los países miembros."],
+    ["¿Qué diferencia hay entre Consejo Europeo y Consejo de la UE?", "El Europeo reúne a jefes de Estado y de Gobierno; el de la UE, a los ministros nacionales."]
+  ],
+  repaso: "Mañana: 86-27-6 y los dos Consejos. A los 3 días: quién propone y quién decide las leyes. A los 7 días: PCSD frente a art. 5 OTAN: misiones de crisis sin ejército propio frente a defensa colectiva."
+},
+
+"perm:3:7": {
+  titulo: "España y las misiones internacionales",
+  minutos: 9, peso: "Bloque de seguridad nacional, acción conjunta y organizaciones internacionales del temario de Permanencia",
+  gancho: "España despliega bajo tres banderas: ONU, OTAN y UE. La foto oficial de diciembre de 2025: 15 países y cerca de 4.000 militares, prorrogadas las misiones hasta fin de 2026.",
+  esquema: [
+    "Marco: las operaciones en el exterior se prorrogan por acuerdo del Consejo de Ministros; la prórroga de 23-dic-2025 cubre hasta el 31 de diciembre de 2026.",
+    "Foto oficial (dic-2025): España presente en 15 países con cerca de 4.000 militares desplegados.",
+    "ONU: la misión más numerosa bajo bandera de Naciones Unidas es Líbano, con cerca de 700 militares (dic-2025).",
+    "OTAN: refuerzo del flanco este con efectivos terrestres en Letonia, Eslovaquia y Rumanía, operación Persistent Effort de policía aérea y Agrupaciones Navales Permanentes.",
+    "UE: operación Atalanta contra la piratería en el Índico, donde España es clave y mantiene presencia desde 2008.",
+    "Objetivos estratégicos (Defensa): estabilidad y seguridad en regiones conflictivas, lucha contra el terrorismo y otras amenazas, y disuasión y defensa del territorio aliado en el marco OTAN y UE.",
+    "Trayectoria: desde 1989, más de 137.000 militares y fuerzas de seguridad españoles en más de cincuenta operaciones de paz (Exteriores, 2024)."
+  ],
+  literal: "«A día de hoy, España está presente en 15 países con cerca de 4.000 militares desplegados» y «bajo bandera de la ONU, la misión más numerosa sigue siendo la de Líbano, con cerca de 700 militares».",
+  fuente: "Ministerio de Defensa, nota de 23-dic-2025 sobre prórroga de misiones hasta el 31-dic-2026 (defensa.gob.es)",
+  mnemotecnia: "Tres banderas, tres misiones-foto: ONU = Líbano (700), OTAN = flanco este (Letonia-Eslovaquia-Rumanía), UE = Atalanta en el Índico. Y la cifra marco: 15 países, 4.000 militares.",
+  trampa: "Las cifras de despliegue caducan: son foto de diciembre de 2025 con prórroga hasta fin de 2026. Si el examen pregunta «en curso», responde con la foto fechada, no con un número de memoria sin fecha.",
+  preguntas: [
+    ["¿Bajo qué tres marcos despliega España en misiones internacionales?", "ONU, OTAN y Unión Europea."],
+    ["¿Cuál es la misión más numerosa bajo bandera ONU según Defensa (dic-2025)?", "Líbano, con cerca de 700 militares."],
+    ["¿Qué operación de la UE combate la piratería en el Índico con participación española desde 2008?", "La operación Atalanta."]
+  ],
+  repaso: "Mañana: tres banderas con su misión-foto. A los 3 días: 15 países / 4.000 / prórroga 2026 con fecha. A los 7 días: mezcla con ONU, OTAN y UE y asigna cada misión a su organización sin mirar."
+},
+
+/* Fuentes abiertas consultadas (22-dic-2026):
+   - EMAD, Boletín CCDC n.º 27 (ago-2024), PDC-01 (B):
+     https://emad.defensa.gob.es/Galerias/CCDC/files/BOLETIN_27_AGOSTO_2024.pdf
+   - Carta ONU art. 1: https://www.un.org/es/about-us/un-charter/chapter-1
+   - Exteriores, ingreso España ONU 14-dic-1955:
+     https://exteriores.gob.es/RepresentacionesPermanentes/onu/es/Representacion/Paginas/Historia-.aspx
+   - Tratado Atlántico Norte art. 5:
+     https://www.nato.int/en/about-us/official-texts-and-resources/official-texts/1949/04/04/the-north-atlantic-treaty?selectedLocale=es
+   - OTAN qué es / 32 aliados: https://www.nato.int/es/what-is-nato.html
+     https://www.nato.int/en/news-and-events/articles/news/2024/04/04/nato-marks-75th-anniversary-as-foreign-ministers-meet-in-brussels
+   - OSCE quiénes somos / dimensiones: https://www.osce.org/es/sobre-nosotros
+     https://www.osce.org/es/ambitos-de-trabajo
+   - UE España / política exterior:
+     https://european-union.europa.eu/principles-countries-history/eu-countries/spain_es
+     https://european-union.europa.eu/priorities-and-actions/actions-topic/foreign-and-security-policy_es
+   - Defensa, prórroga misiones 23-dic-2025:
+     https://www.defensa.gob.es/gabinete/notasPrensa/2025/12/DGC-251223-prorroga-misiones-exterior.html
+   PENDIENTE: texto íntegro PDC-01 (B) (uso oficial, no público);
+   detalle de estructura militar OTAN y órganos UE más allá de lo
+   citado; cifras de misiones actualizadas tras la prórroga 2026. */
 };
