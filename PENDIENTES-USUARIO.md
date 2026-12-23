@@ -1,3 +1,14 @@
+## 🔧 v335 — QA CONVOCATORIAS + REDISEÑO TEST (23-dic-2026)
+
+- Ver otra ficha de convocatoria ya no cambia tu curso ni el aviso.
+- El Sargento detecta el curso nombrado en la pregunta y responde
+  de ese curso.
+- Diseño: verde con mesura. Fondo neutro, tarjeta crema, respuestas
+  neutras, verde solo progreso/selección/acierto, oro acentos,
+  error rojo suave, estados con icono y borde, foco visible.
+
+---
+
 ## 🧾 v334 — ASISTENTE SOLICITUD FASE 1 + PRIVACIDAD + QA (23-dic-2026)
 
 - Asistente guiado por curso en `#/asistente/<curso>`, entrada desde
