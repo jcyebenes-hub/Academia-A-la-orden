@@ -1,3 +1,20 @@
+## 🚪 v337 — PUERTA SUAVE DE REGISTRO (preparada, APAGADA)
+
+- Interruptor único `PUERTA_SUAVE=false` en `js/puerta.js`. Activar
+  solo tras verificar persistencia de cuentas tras despliegue:
+  ponerlo a `true` y publicar lote normal.
+- Encendida: sin registro portada/convocatorias/asistente/clases
+  muestra/test 10 preguntas; con cuenta todo. Pantalla de beneficio
+  con Google/correo y «seguir probando». Progreso invitado se fusiona
+  al registrarse (mergeStates). Apagada: comportamiento actual intacto.
+- Probada encendida en local (decisión por ruta) y check en verde.
+- Panel inferior de corrección en test estudio: ✓/✗ grande con texto,
+  respuesta correcta, explicación/truco solo si constan, fuente/tema;
+  acierto compacto con avance rápido, fallo completo sin autoavance;
+  examen sin corrección hasta entregar y repaso final con el panel.
+
+---
+
 ## 🎨 v336 — DISEÑO TEST (auditoría Arena verificada)
 
 - Verde máximo 3 sitios por pantalla; selección oro con borde 3px

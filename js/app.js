@@ -2,7 +2,7 @@
 (function () {
 "use strict";
 window.WEBURL = "https://academia-a-la-orden.onrender.com"; /* ← cambiar aquí el día que exista el dominio propio */
-window.APPV = "336" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
+window.APPV = "337" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
 const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -115,6 +115,7 @@ function startTest(cfg) {
     }
   }
   if (!list.length) { toast("No hay preguntas disponibles para ese filtro"); return; }
+  if (window.PUERTA_SUAVE && !(window.cloudUser && window.cloudUser())) { list = list.slice(0, Math.max(0, (window.PUERTA_LIMITE || 10) - store.get("puertaUsadas", 0))); if (!list.length) { location.hash = "#/entrenar"; return; } store.set("puertaUsadas", store.get("puertaUsadas", 0) + list.length); }
   S = { cfg, list, idx: 0, ans: {}, flagged: {}, locked: {}, study: cfg.mode === "study", check: cfg.mode !== "study" && !cfg.simulacro && !cfg.perQ && state.opts.inmediata !== false, remaining: cfg.minutes ? cfg.minutes * 60 : null, timerId: null, capped };
   list.forEach(q => S.ans[q.id] = null);
   if (refuerzos) { S.reinforced = refuerzos; toast("🔁 Este test incluye " + refuerzos + " refuerzos de tus fallos"); }
@@ -494,6 +495,17 @@ function vTest() {
     }, 1000);
   }
 }
+function panelCorreccion(q, ans, compacto) {
+  const good = ans === q.a, sin = ans === null || ans === undefined;
+  const truco = q.truco || q.mnemo || q.mnemotecnia || "";
+  return '<div class="corr-panel ' + (good ? "ok" : "ko") + (compacto ? " compacto" : "") + '" role="status" aria-live="polite">' +
+    '<div class="corr-tit"><span class="corr-ico" aria-hidden="true">' + (good ? "✓" : "✗") + '</span><span>' +
+    (good ? "¡Correcta!" : sin ? "Sin responder" : "No es esa") + '</span></div>' +
+    (compacto ? "" : '<p><b>Respuesta correcta: ' + "ABCD"[q.a] + ".</b> " + esc(q.o[q.a]) + "</p>") +
+    (!compacto && q.x ? "<p>" + esc(q.x) + "</p>" : "") +
+    (!compacto && truco ? "<p>🧠 <b>Truco:</b> " + esc(truco) + "</p>" : "") +
+    '<span class="corr-ref">📖 ' + esc(q.r || "") + " · " + esc(q.t || "") + " · " + diffLabel(q.d) + "</span></div>";
+}
 function paintOpts() {
   const q = S.list[S.idx];
   const locked = (S.study || S.check) && S.locked[q.id];
@@ -506,7 +518,7 @@ function paintOpts() {
   });
   if (locked) {
     const good = S.ans[q.id] === q.a;
-    let expl = '<div class="explain" style="border-left:4px solid ' + (good ? "#22c55e" : "#ef4444") + '"><b>' + (good ? "¡Correcta! ✅" : "❌ Fallada · la buena es la " + "ABCD"[q.a]) + "</b>" + (q.x ? "<br>" + esc(q.x) : "") + '<span class="ref">📖 ' + esc(q.r) + " · " + diffLabel(q.d) + "</span></div>"; /* sin repetir el enunciado de la respuesta: el verde/rojo ya lo señala */
+    let expl = panelCorreccion(q, S.ans[q.id], good && S.study);
     if (!good && window.GalonTutor) expl += window.GalonTutor.html(q, S.ans[q.id]);
     $("#explain").innerHTML = expl;
   } else $("#explain").innerHTML = "";
@@ -547,7 +559,7 @@ function answer(q, i) {
     save();
     /* avance automático al acertar (ajustable en Ajustes; el fallo SIEMPRE pausa para leer la corrección) */
     if (i === q.a && state.opts && state.opts.auto !== false && S.idx < S.list.length - 1) {
-      $("#explain").innerHTML = '<div class="explain" style="border-left:4px solid var(--ok)">✅ Correcta · +5 XP' + (q.x ? "<br>" + esc(q.x) + '<span class="ref">📖 ' + esc(q.r) + "</span>" : "") + "</div>";
+      $("#explain").innerHTML = panelCorreccion(q, i, true);
       const qid = q.id;
       S.autoT = setTimeout(() => {
         if (S && S.list[S.idx] && S.list[S.idx].id === qid && S.ans[qid] !== null) { S.idx++; vTest(); }
@@ -613,7 +625,7 @@ function vResults() {
       const cls = a === null ? "blank" : a === q.a ? "ok" : "ko";
       const mark = a === null ? "⚪ Sin responder" : a === q.a ? "✅ Correcta" : "❌ Fallada (tuya: " + "ABCD"[a] + " · correcta: " + "ABCD"[q.a] + ")";
       return '<div class="rev ' + cls + '"><span class="badge">#' + (i + 1) + " · " + esc(q.t) + '</span> <span class="pill-diff d' + q.d + '">' + diffLabel(q.d) + "</span>" +
-        "<p><b>" + esc(q.q) + "</b></p><p>" + mark + "</p><p class=\"muted\">" + esc(q.x) + " <b>📖 " + esc(q.r) + "</b></p></div>";
+        "<p><b>" + esc(q.q) + "</b></p>" + panelCorreccion(q, a, false) + "</div>";
     }).join("");
 }
 
@@ -2839,12 +2851,26 @@ function vRincon() {
   };
 }
 
+function vPuerta() {
+  const usadas = store.get("puertaUsadas", 0), quedan = Math.max(0, (window.PUERTA_LIMITE || 10) - usadas);
+  view().innerHTML = '<div class="card" style="margin-top:16px"><h2>🎓 Tu cuenta gratuita, cuando quieras</h2>' +
+    '<p>Has probado MICABO sin registro. Con tu cuenta gratuita se guarda tu <b>progreso y tu racha</b>, repasas tus <b>fallos</b>, entras al <b>ranking</b>, haces <b>exámenes completos</b> con todo el banco y recibes <b>avisos</b> de tu convocatoria. Tu progreso de invitado se conserva al registrarte.</p>' +
+    '<p class="small muted">Sin tarjeta y sin datos de más. Las convocatorias y el asistente de solicitud siguen abiertos sin cuenta.</p>' +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><a class="btn btn-green" href="#/cuenta">Continuar con Google o correo</a>' +
+    (quedan > 0 ? '<a class="btn btn-ghost" href="#/entrenar">Seguir probando (' + quedan + ' preguntas)</a>' : '<a class="btn btn-ghost" href="#/convocatoria">Ver convocatorias</a>') + '</div></div>';
+}
+function puertaBloquea(h) {
+  if (!window.PUERTA_SUAVE || !window.puertaDecision) return false;
+  const conCuenta = !!(window.cloudUser && window.cloudUser());
+  return window.puertaDecision(h, conCuenta, store.get("puertaUsadas", 0)) === "puerta";
+}
 function render() {
   const h = (location.hash || "#/home").replace("#/", "");
   stopTimer();
   try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {}
   $$("#tabbar a").forEach(a => a.classList.toggle("on", a.getAttribute("data-tab") === (TABS[h] || TABS[h.split("/")[0]] || "home")));
   window.scrollTo(0, 0);
+  if (puertaBloquea(h)) { vPuerta(); return; }
   if (h === "home") vHome();
   else if (h.indexOf("entrenar/") === 0) vTrainSec(h.split("entrenar/")[1]);
   else if (h === "entrenar") vTrain();
