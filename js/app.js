@@ -2,7 +2,7 @@
 (function () {
 "use strict";
 window.WEBURL = "https://academia-a-la-orden.onrender.com"; /* ← cambiar aquí el día que exista el dominio propio */
-window.APPV = "336" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
+window.APPV = "337" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
 const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -115,6 +115,7 @@ function startTest(cfg) {
     }
   }
   if (!list.length) { toast("No hay preguntas disponibles para ese filtro"); return; }
+  if (window.PUERTA_SUAVE && !(window.cloudUser && window.cloudUser())) { list = list.slice(0, Math.max(0, (window.PUERTA_LIMITE || 10) - store.get("puertaUsadas", 0))); if (!list.length) { location.hash = "#/entrenar"; return; } store.set("puertaUsadas", store.get("puertaUsadas", 0) + list.length); }
   S = { cfg, list, idx: 0, ans: {}, flagged: {}, locked: {}, study: cfg.mode === "study", check: cfg.mode !== "study" && !cfg.simulacro && !cfg.perQ && state.opts.inmediata !== false, remaining: cfg.minutes ? cfg.minutes * 60 : null, timerId: null, capped };
   list.forEach(q => S.ans[q.id] = null);
   if (refuerzos) { S.reinforced = refuerzos; toast("🔁 Este test incluye " + refuerzos + " refuerzos de tus fallos"); }
@@ -2839,12 +2840,26 @@ function vRincon() {
   };
 }
 
+function vPuerta() {
+  const usadas = store.get("puertaUsadas", 0), quedan = Math.max(0, (window.PUERTA_LIMITE || 10) - usadas);
+  view().innerHTML = '<div class="card" style="margin-top:16px"><h2>🎓 Tu cuenta gratuita, cuando quieras</h2>' +
+    '<p>Has probado MICABO sin registro. Con tu cuenta gratuita se guarda tu <b>progreso y tu racha</b>, repasas tus <b>fallos</b>, entras al <b>ranking</b>, haces <b>exámenes completos</b> con todo el banco y recibes <b>avisos</b> de tu convocatoria. Tu progreso de invitado se conserva al registrarte.</p>' +
+    '<p class="small muted">Sin tarjeta y sin datos de más. Las convocatorias y el asistente de solicitud siguen abiertos sin cuenta.</p>' +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><a class="btn btn-green" href="#/cuenta">Continuar con Google o correo</a>' +
+    (quedan > 0 ? '<a class="btn btn-ghost" href="#/entrenar">Seguir probando (' + quedan + ' preguntas)</a>' : '<a class="btn btn-ghost" href="#/convocatoria">Ver convocatorias</a>') + '</div></div>';
+}
+function puertaBloquea(h) {
+  if (!window.PUERTA_SUAVE || !window.puertaDecision) return false;
+  const conCuenta = !!(window.cloudUser && window.cloudUser());
+  return window.puertaDecision(h, conCuenta, store.get("puertaUsadas", 0)) === "puerta";
+}
 function render() {
   const h = (location.hash || "#/home").replace("#/", "");
   stopTimer();
   try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {}
   $$("#tabbar a").forEach(a => a.classList.toggle("on", a.getAttribute("data-tab") === (TABS[h] || TABS[h.split("/")[0]] || "home")));
   window.scrollTo(0, 0);
+  if (puertaBloquea(h)) { vPuerta(); return; }
   if (h === "home") vHome();
   else if (h.indexOf("entrenar/") === 0) vTrainSec(h.split("entrenar/")[1]);
   else if (h === "entrenar") vTrain();
