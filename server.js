@@ -89,9 +89,23 @@ function nuevoCodigo() {
   let c = "";
   do {
     c = "";
-    for (let i = 0; i < 6; i++) c += ABC[Math.floor(Math.random() * ABC.length)];
-  } while (Object.values(duelos).some(d => d.codigo === c && d.estado === "pendiente"));
+    for (let i = 0; i < 6; i++) c += ABC[crypto.randomInt(ABC.length)]; // crypto, no Math.random (M3)
+  } while (Object.values(duelos).some(d => d.codigo === c && d.estado === "pendiente")
+        || (typeof triviales !== "undefined" && Object.values(triviales).some(t => t.codigo === c && t.estado === "pendiente")));
   return c;
+}
+/* identidad de partida: con sesión manda el nombre de la cuenta, no el que
+   declare el cliente (M3); sin sesión sigue valiendo el nombre de invitado */
+function jugadorNombre(u, raw) {
+  if (u && u.name) return String(u.name).trim().slice(0, 24);
+  return String(raw || "").trim().slice(0, 24) || "Anónimo";
+}
+function cursoValido(raw) { return ["cabo", "cabo1", "perm"].includes(raw) ? raw : "cabo"; }
+function idPartida(prefijo) { return prefijo + Date.now().toString(36) + crypto.randomBytes(4).toString("hex"); }
+function barajarCrypto(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = crypto.randomInt(i + 1); const t = a[i]; a[i] = a[j]; a[j] = t; }
+  return a;
 }
 const BANK_IDS_CACHE = {};
 /* ---------- TRIVIAL DE LA TROPA (solitario o por código: misma semilla para ambos) ---------- */
@@ -111,10 +125,10 @@ function trivialVista(t, quien) {
 function bankIdsCurso(curso) {
   if (BANK_IDS_CACHE[curso]) return BANK_IDS_CACHE[curso];
   const out = [];
-  const BFILES = ["data", "study"].concat(fs.readdirSync(path.join(ROOT, "js")).filter(f => /^bank\d+\.js$/.test(f)).sort((a, b) => parseInt(a.slice(4)) - parseInt(b.slice(4))));
+  const BFILES = ["data.js", "study.js"].concat(fs.readdirSync(path.join(ROOT, "js")).filter(f => /^bank\d+\.js$/.test(f)).sort((a, b) => parseInt(a.slice(4)) - parseInt(b.slice(4))));
   for (const f of BFILES) {
     try {
-      const txt = fs.readFileSync(path.join(ROOT, "js", f + ".js"), "utf8");
+      const txt = fs.readFileSync(path.join(ROOT, "js", f), "utf8");
       for (const m of txt.matchAll(/\{[^{}]*\}/g)) {
         const o = m[0];
         const c = (o.match(/[{,]\s*c\s*:\s*"([^"]+)"/) || o.match(/"c"\s*:\s*"([^"]+)"/) || [])[1];
@@ -123,8 +137,8 @@ function bankIdsCurso(curso) {
       }
     } catch (e) {}
   }
-  BANK_IDS_CACHE[curso] = out;
-  return out;
+  BANK_IDS_CACHE[curso] = [...new Set(out)];
+  return BANK_IDS_CACHE[curso];
 }
 const checkouts = jread(path.join(DATA, "checkouts.json"), {});
 const saveUsers = () => jsave(path.join(DATA, "users.json"), users);
@@ -147,6 +161,14 @@ function safeEq(a, b) { const A = Buffer.from(String(a)), B = Buffer.from(String
 let SUPPORTERS = new Set(Object.keys(jread(path.join(DATA, "supporters.json"), {})));
 function isSupporter(email) { return !!(email && SUPPORTERS.has(String(email).trim().toLowerCase())); }
 function makeToken() { return crypto.randomBytes(24).toString("hex"); }
+function nuevaSesion(uidv) {
+  const tok = makeToken();
+  tokens[tok] = { uid: uidv, created: now() };
+  const mias = Object.keys(tokens).filter(k => tokens[k].uid === uidv).sort((a, b) => tokens[a].created - tokens[b].created);
+  while (mias.length > 10) delete tokens[mias.shift()];
+  saveTokens();
+  return tok;
+}
 function userFromReq(req) {
   const m = /(?:^|;\s*)galon_token=([a-f0-9]+)/.exec(req.headers.cookie || "");
   const t = m && tokens[m[1]];
@@ -154,7 +176,7 @@ function userFromReq(req) {
   return users[t.uid] || null;
 }
 /* cuentas QA de Alumnos de prueba: fuera de fundadores, ranking y listas públicas */
-function esQA(email) { return /^academiamicabo\+prueba-/i.test(String(email || "")); }
+function esQA(email) { return /^academiamicabo\+prueba-[a-z0-9-]+@hotmail\.com$/i.test(String(email || "")); }
 function publicUser(u) {
   return { id: u.id, name: u.name, email: u.email, curso: ["cabo", "cabo1", "perm"].includes(u.curso) ? u.curso : "cabo", plan: "free", planLabel: "RECLUTA · gratis", planEnds: null, founder: !!u.founder && !esQA(u.email), supporter: isSupporter(u.email), emailVerified: !!u.emailVerified, createdAt: u.createdAt };
 }
@@ -200,6 +222,12 @@ function ghRepoEsPublico() {
   return String(GH.repo).trim().toLowerCase().replace(/\.git$/, "").replace(/^https?:\/\/github\.com\//, "") === GH_REPO_PUBLICO;
 }
 const GH_OK = !!(GH.tok && GH.repo) && !ghRepoEsPublico();
+let GH_ULTIMO = null; // {ok, ts, detalle} del último volcado, para el panel admin
+function persistenciaEstado() {
+  if (GH.tok && GH.repo && ghRepoEsPublico()) return "desactivada-repo-publico";
+  if (GH_OK) return "activa";
+  return "sin-configurar";
+}
 const GH_PATH = "data/bundle.json";
 function ghHeaders() { return { Authorization: "Bearer " + GH.tok, Accept: "application/vnd.github+json", "User-Agent": "galon-server" }; }
 function ghBundle() {
@@ -213,7 +241,7 @@ function ghBundle() {
 }
 async function ghGetBundle() {
   try {
-    const r = await fetch("https://api.github.com/repos/" + GH.repo + "/contents/" + GH_PATH + "?ref=" + GH.br, { headers: ghHeaders() });
+    const r = await fetch("https://api.github.com/repos/" + GH.repo + "/contents/" + GH_PATH + "?ref=" + GH.br, { headers: ghHeaders(), signal: AbortSignal.timeout(15000) });
     if (!r.ok) return null;
     const j = await r.json();
     return JSON.parse(Buffer.from(j.content, "base64").toString("utf8"));
@@ -237,17 +265,24 @@ function ghRestore(b) {
   } catch (e) { log("restauración de datos:", e.message); }
   return n;
 }
+let GH_PUSHING = false, GH_HASH = "";
 async function ghPush() {
-  if (!GH_OK) return;
+  if (!GH_OK || GH_PUSHING) return;
+  const bundle = ghBundle();
+  const hash = crypto.createHash("sha256").update(bundle).digest("hex");
+  if (hash === GH_HASH) return; /* sin cambios: no gastar llamadas ni commits */
+  GH_PUSHING = true;
   try {
-    const cur = await fetch("https://api.github.com/repos/" + GH.repo + "/contents/" + GH_PATH + "?ref=" + GH.br, { headers: ghHeaders() });
+    const cur = await fetch("https://api.github.com/repos/" + GH.repo + "/contents/" + GH_PATH + "?ref=" + GH.br, { headers: ghHeaders(), signal: AbortSignal.timeout(15000) });
     const sha = cur.ok ? (await cur.json()).sha : undefined;
     const r = await fetch("https://api.github.com/repos/" + GH.repo + "/contents/" + GH_PATH, {
-      method: "PUT", headers: Object.assign(ghHeaders(), { "Content-Type": "application/json" }),
-      body: JSON.stringify({ message: "volcado automático de datos MICABO", content: Buffer.from(ghBundle()).toString("base64"), branch: GH.br, sha: sha })
+      method: "PUT", signal: AbortSignal.timeout(20000), headers: Object.assign(ghHeaders(), { "Content-Type": "application/json" }),
+      body: JSON.stringify({ message: "volcado automático de datos MICABO", content: Buffer.from(bundle).toString("base64"), branch: GH.br, sha: sha })
     });
+    GH_ULTIMO = { ok: r.ok, ts: now(), detalle: r.ok ? "subido" : "HTTP " + r.status };
     if (r.ok) log("☁️ volcado de datos subido al repo"); else log("volcado de datos KO:", r.status);
-  } catch (e) { log("volcado de datos:", e.message); }
+  } catch (e) { GH_ULTIMO = { ok: false, ts: now(), detalle: e.message }; log("volcado de datos:", e.message); }
+  finally { GH_PUSHING = false; if (GH_ULTIMO && GH_ULTIMO.ok) GH_HASH = hash; }
 }
 (async () => {
   if (GH.tok && GH.repo && ghRepoEsPublico()) return log("⚠️ persistencia DESACTIVADA: GITHUB_REPO apunta al repo público; el volcado de datos exige un repo privado");
@@ -261,6 +296,7 @@ async function ghPush() {
 
 /* bloqueo de fuerza bruta por email */
 const LOCK = new Map();
+setInterval(() => { const t = now(); for (const [k, v] of RL) if (v.reset < t) RL.delete(k); for (const [k, v] of LOCK) if (!v.until || v.until < t) LOCK.delete(k); if (typeof chatLimit !== "undefined") { const dia = Math.floor(t / 86400e3); for (const [k, v] of chatLimit) if (v.d !== dia) chatLimit.delete(k); } }, 10 * 60e3).unref();
 function locked(email) { const e = LOCK.get(email); return e && e.until > now() ? e : null; }
 function registerFail(email) {
   const e = LOCK.get(email) || { n: 0, until: 0 };
@@ -273,7 +309,7 @@ function registerFail(email) {
 async function sendMail(to, subject, text) {
   if (ENV.RESEND_API_KEY) {
     try {
-      const r = await fetch("https://api.resend.com/emails", {
+      const r = await fetch("https://api.resend.com/emails", { signal: AbortSignal.timeout(10000),
         method: "POST",
         headers: { Authorization: "Bearer " + ENV.RESEND_API_KEY, "Content-Type": "application/json" },
         body: JSON.stringify({ from: ENV.MAIL_FROM, to, subject, text })
@@ -289,7 +325,9 @@ async function sendMail(to, subject, text) {
 
 /* ---------- respuestas ---------- */
 function send(res, code, obj, headers) {
-  res.writeHead(code, Object.assign({ "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }, headers || {}));
+  const base = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" };
+  if (IS_PROD) base["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains";
+  res.writeHead(code, Object.assign(base, headers || {}));
   res.end(typeof obj === "string" ? obj : JSON.stringify(obj));
 }
 const bad = (res, msg) => send(res, 400, { error: msg });
@@ -300,7 +338,7 @@ function presenceSnapshot() {
   const t = now(), users = []; let anon = 0;
   for (const v of PRESENCE.values()) {
     if (t - v.ts > 120000) continue;
-    if (v.name) users.push(v.name); else anon++;
+    if (v.name && !/^Prueba (Cabo|Permanencia)/.test(v.name)) users.push(v.name); else if (!v.name) anon++; /* QA invisible en público */
   }
   return { total: users.length + anon, users: users.slice(0, 20), anon };
 }
@@ -327,13 +365,17 @@ function sameOrigin(req) {
   } catch (e) { return false; }
 }
 /* ---------- panel interno: sesión admin por cookie/cabecera (sin token en URL) ---------- */
-function adminCookieValue() { return crypto.createHmac("sha256", ENV.ADMIN_TOKEN).update("micabo-admin-v1").digest("hex"); }
+function adminCookieValue() {
+  const exp = String(now() + 12 * 3600e3);
+  return exp + "." + crypto.createHmac("sha256", ENV.ADMIN_TOKEN).update("micabo-admin-v1." + exp).digest("hex");
+}
 function adminOk(req) {
   if (!ENV.ADMIN_TOKEN) return false;
   const h = req.headers["x-admin-token"];
   if (h && safeEq(h, ENV.ADMIN_TOKEN)) return true;
-  const m = /(?:^|;\s*)galon_admin=([a-f0-9]+)/.exec(req.headers.cookie || "");
-  return !!(m && safeEq(m[1], adminCookieValue()));
+  const m = /(?:^|;\s*)galon_admin=([0-9]+)\.([a-f0-9]+)/.exec(req.headers.cookie || "");
+  if (!m || Number(m[1]) < now()) return false;
+  return safeEq(m[2], crypto.createHmac("sha256", ENV.ADMIN_TOKEN).update("micabo-admin-v1." + m[1]).digest("hex"));
 }
 function setAdminCookie(req, res) {
   const parts = ["galon_admin=" + adminCookieValue(), "Path=/", "HttpOnly", "SameSite=Strict", "Max-Age=" + 12 * 3600];
@@ -484,11 +526,12 @@ const api = {
     });
   },
   "POST /api/register": async (req, res, b, u, q, ip) => {
-    const name = String(b.name || "").trim().slice(0, 24);
-    const email = String(b.email || "").trim().toLowerCase();
+    if (!rateLimit(req, "register", 10, 3600e3)) return send(res, 429, { error: "Demasiados registros desde esta conexión; inténtalo más tarde" });
+    const name = String(b.name || "").replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 24);
+    const email = String(b.email || "").trim().toLowerCase().slice(0, 254);
     const pass = String(b.password || "");
     if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return bad(res, "Nombre o email no válidos");
-    if (pass.length < 8) return bad(res, "La contraseña necesita al menos 8 caracteres");
+    if (pass.length < 8 || pass.length > 128) return bad(res, "La contraseña necesita entre 8 y 128 caracteres");
     if (Object.keys(users).some(k => users[k].email === email)) return send(res, 409, { error: "Ese email ya tiene cuenta" });
     const founders = Object.keys(users).filter(k => users[k].founder && !esQA(users[k].email)).length;
     const salt = crypto.randomBytes(16).toString("hex");
@@ -498,7 +541,7 @@ const api = {
     const curso = ["cabo", "cabo1", "perm"].includes(b.curso) ? b.curso : "cabo"; /* el curso elegido en el registro VIAJA con la cuenta */
     users[id] = { id, name, email, curso, salt, passHash: hashPass(pass, salt), founder: !esQA(email) && founders < FOUNDER_LIMIT, createdAt: now(), subscriptions: [], emailVerified: !ENV.RESEND_API_KEY, verifyToken: vtok, verifyUntil: now() + 48 * 3600e3 };
     saveUsers();
-    const tok = makeToken(); tokens[tok] = { uid: id, created: now() }; saveTokens();
+    const tok = nuevaSesion(id);
     setCookie(req, res, tok);
     sendMail(email, "Confirma tu cuenta de MICABO", "¡A su mando, " + name + "! Confirma tu email: " + (ENV.PUBLIC_URL || "") + "/api/verify?t=" + vtok).catch(() => {});
     audit("register", ip, id);
@@ -514,15 +557,15 @@ const api = {
     res.writeHead(302, { Location: "/app.html#/cuenta" }); res.end();
   },
   "POST /api/login": (req, res, b, u, q, ip) => {
-    const email = String(b.email || "").trim().toLowerCase();
-    const pass = String(b.password || "");
+    const email = String(b.email || "").trim().toLowerCase().slice(0, 254);
+    const pass = String(b.password || "").slice(0, 128);
     const lk = locked(email);
     if (lk) return send(res, 429, { error: "Demasiados intentos. Espera " + Math.ceil((lk.until - now()) / 60000) + " min" });
     const id = Object.keys(users).find(k => users[k].email === email);
     /* scrypt también si el email no existe: que el tiempo no revele cuentas */
     const hash = hashPass(pass, id ? users[id].salt : "00000000000000000000000000000000");
-    if (!id || !safeEq(users[id].passHash, hash)) { registerFail(email); audit("login_fail", ip, null, email); return send(res, 401, { error: "Email o contraseña incorrectos" }); }
-    const tok = makeToken(); tokens[tok] = { uid: id, created: now() }; saveTokens();
+    if (!id || !safeEq(users[id].passHash, hash)) { registerFail(email); audit("login_fail", ip, null, crypto.createHash("sha256").update(email).digest("hex").slice(0, 12)); return send(res, 401, { error: "Email o contraseña incorrectos" }); }
+    const tok = nuevaSesion(id);
     setCookie(req, res, tok); audit("login", ip, id);
     send(res, 200, { ok: true, user: publicUser(users[id]) });
   },
@@ -538,7 +581,7 @@ const api = {
       const header = JSON.parse(b64u(parts[0]).toString("utf8"));
       const claims = JSON.parse(b64u(parts[1]).toString("utf8"));
       if (!GOOGLE_JWKS || GOOGLE_JWKS.at < now() - 6 * 3600e3) {
-        const r = await fetch("https://www.googleapis.com/oauth2/v3/certs");
+        const r = await fetch("https://www.googleapis.com/oauth2/v3/certs", { signal: AbortSignal.timeout(10000) });
         if (!r.ok) throw new Error("JWKS no disponible");
         GOOGLE_JWKS = { at: now(), keys: (await r.json()).keys };
       }
@@ -562,7 +605,7 @@ const api = {
         saveUsers();
         audit("register_google", ip, id);
       } else { audit("login_google", ip, id); }
-      const tok = makeToken(); tokens[tok] = { uid: id, created: now() }; saveTokens();
+      const tok = nuevaSesion(id);
       setCookie(req, res, tok);
       send(res, 200, { ok: true, user: publicUser(users[id]) });
     } catch (e) { log("google_err", e.message); return bad(res, "No se pudo validar el acceso con Google"); }
@@ -626,11 +669,11 @@ const api = {
     }
     /* Con GEMINI_API_KEY: la IA redacta SOLO con el material recuperado (RAG). Si falla, vale la respuesta local. */
     const GKEY = process.env.GEMINI_API_KEY || "";
-    if (GKEY && !cmd) {
+    if (GKEY && !cmd && fuentes.length) {
       try {
         const ctx = fuentes.map(f => "- [" + f.id + "] " + f.t + ". Pregunta: " + f.q + " Respuesta correcta: " + f.a + ". Justificación: " + f.x).join("\n") || "(sin coincidencias del banco)";
         const sys = "Eres el Sargento MICABO, instructor de una academia gratis para el ascenso a Cabo del Ejército de Tierra español. Responde SOLO con el MATERIAL aportado; nunca inventes normas, artículos ni datos. Español de España, trato de tú, claro y cercano, máximo 130 palabras. Si la respuesta no está en el material, dilo con honestidad y sugiere escribir «hablar con vosotros» para contactar al equipo. Cuando el material cite norma y artículo, menciónalos." + (uname ? " El alumno se llama " + uname + "; trátalo por su nombre con naturalidad." : "");
-        const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + (process.env.GEMINI_MODEL || "gemini-2.5-flash") + ":generateContent", {
+        const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + (process.env.GEMINI_MODEL || "gemini-2.5-flash") + ":generateContent", { signal: AbortSignal.timeout(15000),
           method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": GKEY },
           body: JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents: [{ role: "user", parts: [{ text: "MATERIAL:\n" + ctx + "\n\nPREGUNTA DEL ALUMNO: " + msg }] }], generationConfig: { temperature: 0.3, maxOutputTokens: 400 } })
         });
@@ -657,9 +700,11 @@ const api = {
     send(res, 200, { ok: true });
   },
   "POST /api/reset-request": (req, res, b) => {
-    const email = String(b.email || "").trim().toLowerCase();
+    const email = String(b.email || "").trim().toLowerCase().slice(0, 254);
     const id = Object.keys(users).find(k => users[k].email === email);
-    if (id) {
+    /* enfriamiento: si ya hay un enlace vigente de hace <10 min, no se
+       sobrescribe ni se reenvia (anti-bombardeo de buzon y de cuota) */
+    if (id && !(users[id].resetToken && users[id].resetUntil > now() + 50 * 60e3)) {
       const t = makeToken();
       users[id].resetToken = t; users[id].resetUntil = now() + 3600e3; saveUsers();
       sendMail(email, "Recupera tu contraseña de MICABO", "Enlace (1h): " + (ENV.PUBLIC_URL || "") + "/reset.html?t=" + t).catch(() => {});
@@ -667,8 +712,8 @@ const api = {
     send(res, 200, { ok: true }); // no revela si existe
   },
   "POST /api/reset-confirm": (req, res, b) => {
-    const t = String(b.token || ""), pass = String(b.password || "");
-    if (pass.length < 8) return bad(res, "Mínimo 8 caracteres");
+    const t = String(b.token || "").slice(0, 128), pass = String(b.password || "");
+    if (pass.length < 8 || pass.length > 128) return bad(res, "La contraseña necesita entre 8 y 128 caracteres");
     const id = Object.keys(users).find(k => users[k].resetToken === t);
     if (!id || users[id].resetUntil < now()) return send(res, 400, { error: "Enlace caducado" });
     users[id].salt = crypto.randomBytes(16).toString("hex");
@@ -749,7 +794,13 @@ const api = {
   },
   "POST /api/progress": (req, res, b, u) => {
     const st = b.state;
-    if (!st || typeof st !== "object") return bad(res, "Estado no válido");
+    if (!st || typeof st !== "object" || Array.isArray(st)) return bad(res, "Estado no válido");
+    /* M3: el cliente declara su progreso; se acota lo que alimenta el ranking
+       y el disco. XP legítimo: ~5 por acierto; 1.000.000 es techo holgado. */
+    if (JSON.stringify(st).length > 512 * 1024) return bad(res, "Estado demasiado grande");
+    for (const k of ["__proto__", "constructor", "prototype"]) delete st[k];
+    st.xp = Math.max(0, Math.min(1000000, Math.floor(Number(st.xp) || 0)));
+    if (st.streak != null) st.streak = Math.max(0, Math.min(3650, Math.floor(Number(st.streak) || 0)));
     st.updatedAt = now();
     jsave(path.join(DATA, "progress", u.id + ".json"), st);
     send(res, 200, { ok: true, updatedAt: st.updatedAt });
@@ -799,7 +850,8 @@ const api = {
     Object.keys(users).forEach(k => {
       if (esQA(users[k].email)) return;
       const st = jread(path.join(DATA, "progress", k + ".json"), null);
-      if (st && st.xp > 0) rows.push({ name: users[k].name, xp: st.xp });
+      const xp = Math.max(0, Math.min(1000000, Math.floor(Number(st && st.xp) || 0)));
+      if (xp > 0) rows.push({ name: users[k].name, xp });
     });
     rows.sort((a, b) => b.xp - a.xp);
     send(res, 200, { total: rows.length, users: rows.slice(0, 50) });
@@ -821,22 +873,22 @@ const api = {
     const fundadores = Object.values(users).filter(x => x.founder && !esQA(x.email)).map(x => x.name);
     send(res, 200, { recaudado, cafes, fundadores, fundadores_limite: FOUNDER_LIMIT });
   },
-  "POST /api/duelo/crear": (req, res, b) => {
-    const de = String((b || {}).de || "").trim().slice(0, 24) || "Anónimo";
-    const curso = String((b || {}).curso || "cabo").replace(/[^a-z0-9]/g, "").slice(0, 8) || "cabo";
+  "POST /api/duelo/crear": (req, res, b, u) => {
+    const de = jugadorNombre(u, (b || {}).de);
+    const curso = cursoValido((b || {}).curso);
     const pool = bankIdsCurso(curso);
     if (pool.length < 10) return send(res, 500, { error: "Banco insuficiente para ese curso" });
     /* cap 60 duelos pendientes por retador */
     const propios = Object.values(duelos).filter(d => d.estado === "pendiente" && normName(d.de) === normName(de)).length;
     if (propios >= 60) return send(res, 429, { error: "Tienes demasiados duelos pendientes lanzados" });
-    const ids = pool.slice().sort(() => Math.random() - 0.5).slice(0, 10);
-    const id = "D" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    const ids = barajarCrypto(pool).slice(0, 10);
+    const id = idPartida("D");
     duelos[id] = { id, de, para: null, codigo: nuevoCodigo(), curso, ids, res: {}, estado: "pendiente", terminado: 0, ganador: "", creado: now() };
     saveDuelos();
     send(res, 200, dueloVista(duelos[id], de));
   },
-  "POST /api/duelo/unir": (req, res, b) => {
-    const jugador = String((b || {}).jugador || "").trim().slice(0, 24) || "Anónimo";
+  "POST /api/duelo/unir": (req, res, b, u) => {
+    const jugador = jugadorNombre(u, (b || {}).jugador);
     const codigo = String((b || {}).codigo || "").trim().toUpperCase();
     const d = Object.values(duelos).find(x => x.codigo === codigo);
     if (!d) return send(res, 404, { error: "Código no encontrado, revisa las letras" });
@@ -845,9 +897,9 @@ const api = {
     if (d.para == null) { d.para = jugador; saveDuelos(); }
     send(res, 200, dueloVista(d, jugador));
   },
-  "POST /api/duelo/azar": (req, res, b) => {
-    const jugador = String((b || {}).jugador || "").trim().slice(0, 24) || "Anónimo";
-    const curso = String((b || {}).curso || "cabo").replace(/[^a-z0-9]/g, "").slice(0, 8) || "cabo";
+  "POST /api/duelo/azar": (req, res, b, u) => {
+    const jugador = jugadorNombre(u, (b || {}).jugador);
+    const curso = cursoValido((b || {}).curso);
     /* empareja con la primera partida al azar abierta de otro jugador en el mismo curso */
     const abierta = Object.values(duelos).find(d => d.azar && d.estado === "pendiente" && d.para == null && d.curso === curso && normName(d.de) !== normName(jugador));
     if (abierta) { abierta.para = jugador; saveDuelos(); return send(res, 200, { matched: true, duelo: dueloVista(abierta, jugador) }); }
@@ -855,14 +907,14 @@ const api = {
     if (pool.length < 10) return send(res, 500, { error: "Banco insuficiente para ese curso" });
     const propios = Object.values(duelos).filter(d => d.estado === "pendiente" && normName(d.de) === normName(jugador)).length;
     if (propios >= 60) return send(res, 429, { error: "Tienes demasiados duelos pendientes lanzados" });
-    const ids = pool.slice().sort(() => Math.random() - 0.5).slice(0, 10);
-    const id = "D" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    const ids = barajarCrypto(pool).slice(0, 10);
+    const id = idPartida("D");
     duelos[id] = { id, de: jugador, para: null, codigo: nuevoCodigo(), curso, ids, res: {}, estado: "pendiente", terminado: 0, ganador: "", creado: now(), azar: true };
     saveDuelos();
     send(res, 200, { matched: false, duelo: dueloVista(duelos[id], jugador) });
   },
   "GET /api/duelo/mis": (req, res, b, u, q) => {
-    const quien = String(q.get("u") || "").trim().slice(0, 24);
+    const quien = u ? jugadorNombre(u) : String(q.get("u") || "").trim().slice(0, 24);
     if (!quien) return send(res, 200, { duelos: [] });
     const lista = Object.values(duelos)
       .filter(d => normName(d.de) === normName(quien) || normName(d.para) === normName(quien))
@@ -870,10 +922,10 @@ const api = {
       .map(d => dueloVista(d, quien));
     send(res, 200, { duelos: lista });
   },
-  "POST /api/duelo/resultado": (req, res, b) => {
+  "POST /api/duelo/resultado": (req, res, b, u) => {
     const d = duelos[String((b || {}).id || "")];
     if (!d) return send(res, 404, { error: "Duelo no encontrado" });
-    const jugador = String((b || {}).jugador || "").trim();
+    const jugador = jugadorNombre(u, (b || {}).jugador);
     const rol = normName(jugador) === normName(d.de) ? "de" : normName(jugador) === normName(d.para) ? "para" : null;
     if (!rol) return send(res, 403, { error: "No participas en este duelo" });
     if (d.res[rol] != null) return send(res, 200, dueloVista(d, jugador));
@@ -893,22 +945,19 @@ const api = {
       .map(d => ({ id: d.id, de: d.de, para: d.para, resDe: d.res.de, resPara: d.res.para, ganador: d.ganador, terminado: d.terminado }));
     send(res, 200, { duelos: lista });
   },
-  "POST /api/trivial/crear": (req, res, b) => {
-    const de = String((b || {}).de || "").trim().slice(0, 24) || "Anónimo";
-    const curso = String((b || {}).curso || "cabo").replace(/[^a-z0-9]/g, "").slice(0, 8) || "cabo";
+  "POST /api/trivial/crear": (req, res, b, u) => {
+    const de = jugadorNombre(u, (b || {}).de);
+    const curso = cursoValido((b || {}).curso);
     const propios = Object.values(triviales).filter(t => t.estado === "pendiente" && normName(t.de) === normName(de)).length;
     if (propios >= 30) return send(res, 429, { error: "Tienes demasiadas partidas de trivial abiertas" });
-    const ABC = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
-    let codigo = "";
-    do { codigo = ""; for (let i = 0; i < 6; i++) codigo += ABC[Math.floor(Math.random() * ABC.length)]; }
-    while (Object.values(triviales).some(t => t.codigo === codigo && t.estado === "pendiente") || Object.values(duelos).some(d => d.codigo === codigo && d.estado === "pendiente"));
-    const id = "T" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-    triviales[id] = { id, de, para: null, codigo, curso, seed: Math.floor(Math.random() * 2147483647), res: {}, estado: "pendiente", ganador: "", creado: now() };
+    const codigo = nuevoCodigo();
+    const id = idPartida("T");
+    triviales[id] = { id, de, para: null, codigo, curso, seed: crypto.randomInt(2147483647), res: {}, estado: "pendiente", ganador: "", creado: now() };
     saveTriviales();
     send(res, 200, trivialVista(triviales[id], de));
   },
-  "POST /api/trivial/unir": (req, res, b) => {
-    const jugador = String((b || {}).jugador || "").trim().slice(0, 24) || "Anónimo";
+  "POST /api/trivial/unir": (req, res, b, u) => {
+    const jugador = jugadorNombre(u, (b || {}).jugador);
     const codigo = String((b || {}).codigo || "").trim().toUpperCase();
     const t = Object.values(triviales).find(x => x.codigo === codigo);
     if (!t) return send(res, 404, { error: "Código no encontrado, revisa las letras" });
@@ -917,13 +966,14 @@ const api = {
     if (t.para == null) { t.para = jugador; saveTriviales(); }
     send(res, 200, trivialVista(t, jugador));
   },
-  "POST /api/trivial/estado": (req, res, b) => {
+  "POST /api/trivial/estado": (req, res, b, u) => {
     const t = triviales[String((b || {}).id || "")] || Object.values(triviales).find(x => x.codigo === String((b || {}).codigo || "").trim().toUpperCase());
     if (!t) return send(res, 404, { error: "Partida no encontrada" });
-    const jugador = String((b || {}).jugador || "").trim();
+    const jugador = jugadorNombre(u, (b || {}).jugador);
     const rol = normName(jugador) === normName(t.de) ? "de" : (t.para != null && normName(jugador) === normName(t.para)) ? "para" : null;
     if (!rol) return send(res, 403, { error: "No participas en esta partida" });
-    t.res[rol] = { nombre: jugador, wedges: Math.max(0, Math.min(6, parseInt((b || {}).wedges, 10) || 0)), tiradas: Math.max(0, Math.min(200, parseInt((b || {}).tiradas, 10) || 0)), aciertos: Math.max(0, Math.min(200, parseInt((b || {}).aciertos, 10) || 0)), fin: !!(b || {}).fin, ts: now() };
+    if (t.estado === "terminado") return send(res, 200, trivialVista(t, jugador));
+    t.res[rol] = { nombre: jugador, wedges: Math.max(0, Math.min(6, parseInt((b || {}).wedges, 10) || 0)), tiradas: Math.max(0, Math.min(200, parseInt((b || {}).tiradas, 10) || 0)), aciertos: Math.max(0, Math.min(200, parseInt((b || {}).aciertos, 10) || 0)), fin: !!(b || {}).fin && (parseInt((b || {}).tiradas, 10) || 0) > 0, ts: now() };
     if (t.res.de && t.res.de.fin && t.res.para && t.res.para.fin && t.estado !== "terminado") {
       t.estado = "terminado";
       if (t.res.de.tiradas === t.res.para.tiradas) t.ganador = t.res.de.aciertos === t.res.para.aciertos ? "" : (t.res.de.aciertos > t.res.para.aciertos ? t.de : t.para);
@@ -934,7 +984,7 @@ const api = {
   },
   "GET /api/trivial/ver": (req, res, b, u, q) => {
     const codigo = String(q.get("codigo") || "").trim().toUpperCase();
-    const quien = String(q.get("u") || "").trim().slice(0, 24);
+    const quien = u ? jugadorNombre(u) : String(q.get("u") || "").trim().slice(0, 24);
     const t = Object.values(triviales).find(x => x.codigo === codigo);
     if (!t) return send(res, 404, { error: "Partida no encontrada" });
     send(res, 200, trivialVista(t, quien));
@@ -951,7 +1001,7 @@ const api = {
     const act = us.filter(x => activeSub(x)).length;
     const revenue = payments.reduce((s, p) => s + (p.amount || 0), 0);
     const mrr = 0; /* sin planes de pago desde v303 */
-    send(res, 200, { users: us.length, founders: us.filter(x => x.founder).length, activeSubs: act, mrr, revenue, payments: payments.slice(-20).reverse() });
+    send(res, 200, { users: us.length, founders: us.filter(x => x.founder && !esQA(x.email)).length, activeSubs: act, mrr, revenue, persistencia: persistenciaEstado(), ultimoVolcado: GH_ULTIMO, payments: payments.slice(-20).reverse() });
   }
 };
 
@@ -985,6 +1035,7 @@ const ADMIN_LOGIN_HTML = "<!DOCTYPE html><html lang=\"es\"><head><meta charset=\
 function serveStatic(req, res, pathname, search) {
   let p;
   try { p = decodeURIComponent(pathname); } catch (e) { res.writeHead(400); return res.end("400"); }
+  if (/[\u0000-\u001f\u007f]/.test(p)) { res.writeHead(400); return res.end("400"); }
   if (p === "/" || p === "") p = "/index.html";
   p = path.posix.normalize(p);
   if (!p.startsWith("/")) p = "/" + p;
@@ -1044,7 +1095,7 @@ const server = http.createServer((req, res) => {
     if (!rateLimit(req, "api", 300, 60e3)) return send(res, 429, { error: "Demasiadas peticiones" });
     if (!rateLimit(req, pathname, 30, 60e3)) return send(res, 429, { error: "Demasiadas peticiones a este endpoint" });
     let body = {};
-    if (raw && !/webhooks/.test(pathname)) { try { body = JSON.parse(raw); } catch (e) { return bad(res, "JSON no válido"); } }
+    if (raw && !/webhooks/.test(pathname)) { try { body = JSON.parse(raw); if (!body || typeof body !== "object" || Array.isArray(body)) body = {}; } catch (e) { return bad(res, "JSON no válido"); } }
     /* los webhooks (stripe/redsys/kofi) llegan urlencoded y parsean su raw dentro */
     const handler = api[req.method + " " + pathname];
     if (!handler) return send(res, 404, { error: "Endpoint no encontrado: " + req.method + " " + pathname });

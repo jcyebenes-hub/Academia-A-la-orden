@@ -85,7 +85,7 @@ window.pfuCard = pfuCard;   /* la tarjeta del perfil también la usa la vista de
 function paintOnline() {
   const O = window.GALON_ONLINE;
   const chip = $("#onlineChip");
-  if (chip) chip.innerHTML = "🟢 <b>" + O.total + "</b> en línea" + (O.users && O.users.length ? " · " + O.users.slice(0, 4).map(n => esc(n)).join(", ") + (O.users.length > 4 ? "…" : "") : "");
+  if (chip) chip.innerHTML = "🟢 <b>" + (Number(O.total) || 0) + "</b> en línea" + (O.users && O.users.length ? " · " + O.users.slice(0, 4).map(n => esc(n)).join(", ") + (O.users.length > 4 ? "…" : "") : "");
   const list = $("#onlineList");
   if (list) list.innerHTML = (O.users && O.users.length)
     ? O.users.map(n => '<div class="rank-row"><span>🟢</span><span><b>' + esc(n) + "</b></span><span class=\"small muted\">conectado</span></div>").join("") +
@@ -181,9 +181,9 @@ function pfuCard() {
   const ult = (d.historial || [])[(d.historial || []).length - 1];
   return '<div class="card" style="margin-bottom:12px;border-color:var(--gold)"><div class="topic-row">' +
     '<span>🏅 <b>Pruebas físicas PFU</b><br><span class="small muted">' +
-    (d.sexo === "F" ? "Mujer" : "Hombre") + " · " + d.edad + " años · grupo " +
+    (d.sexo === "F" ? "Mujer" : "Hombre") + " · " + (Number(d.edad) || 0) + " años · grupo " +
     (window.PFUcalc ? window.PFUcalc.grupoEdad(d.edad) : "") +
-    (ult ? " · última marca guardada: <b>" + ult.media + "/100</b>" : "") +
+    (ult ? " · última marca guardada: <b>" + (Number(ult.media) || 0) + "/100</b>" : "") +
     '</span></span><a class="btn btn-green btn-sm" href="#/fisicas" style="text-decoration:none;white-space:nowrap">Ver</a></div></div>';
 }
 window.vCuenta = async function () {
@@ -291,7 +291,7 @@ window.vCuenta = async function () {
   api("GET", "/api/invoices").then(d => {
     const box = $("#invBox");
     if (!d.invoices.length) { box.innerHTML = '<p class="small muted">MICABO es gratuito: no hay planes de pago ni facturas.</p>'; return; }
-    box.innerHTML = d.invoices.map(f => '<div class="topic-row"><span>' + new Date(f.date).toLocaleDateString("es-ES") + " · " + esc(f.plan) + " (" + f.cycle + ")</span><b>" + (Math.round(f.amount * 100) / 100).toFixed(2).replace(".", ",") + ' €</b></div>').join("") +
+    box.innerHTML = d.invoices.map(f => '<div class="topic-row"><span>' + new Date(f.date).toLocaleDateString("es-ES") + " · " + esc(f.plan) + " (" + esc(f.cycle) + ")</span><b>" + (Math.round(f.amount * 100) / 100).toFixed(2).replace(".", ",") + ' €</b></div>').join("") +
       '<p class="small muted">Tarjeta terminada en ' + esc(d.invoices[0].last4 || "••••") + "</p>";
   }).catch(() => {});
 };

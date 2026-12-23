@@ -1,7 +1,11 @@
+/* LOTE 4 (2026-12-22, sin publicar): pif007/pif008/pif010/pif011 recitadas a norma vigente
+   (DEF/708/2020 BOE-A-2020-8636 mod. DEF/559/2024 BOE-A-2024-11777; DEF/707/2020
+   BOE-A-2020-8635; Instrucción 14/2021 del JEME, BOD 19-03-2021); pif009 y pif012 marcadas
+   ko en verdicts.js (sin literal vigente). Ids y respuestas sin cambiar. */
 /* bank218 · PERMANENCIA · IGUALDAD + FAS · 12 preguntas (pif001-pif012) · d=F4/M6/D2
    FUENTES (teoria-txt/): Orden DEF/111/2019, de 8 de febrero (Tema 7 Jurídico-Social,
    Observatorio Militar para la Igualdad), arts. 1, 3 y 4; y temario CEFOT 1
-   (Organización de las FAS, desarrollo RD 872/2014 / Orden DEF/166/2015), órganos de
+   (Organización de las FAS en redacción original; pif007-pif012 a DEF/708/2020, DEF/707/2020 e Instrucción 14/2021 o ko en lote 4), órganos de
    asistencia y servicios generales del Cuartel General.
    Sin duplicar pim/pin (Igualdad) ni pim/pfp/pfq (FAS). Auditoría: 4 opciones ·
    correctas A3/B3/C3/D3 · fuga ≤3/12 · 12/12 literales por grep. */
@@ -87,7 +91,7 @@ window.QUESTIONS218 = [
  },
  {
   c: "perm", b: "B1", t: "FAS", d: "F", id: "pif007",
-  q: "Los órganos de historia y cultura militar del Cuartel General serán responsables de…",
+  q: "En el Ejército de Tierra, el Instituto de Historia y Cultura Militar será responsable de…",
   o: [
    "proporcionar seguridad y apoyo al Cuartel General y a las unidades que determine su Jefe de Estado Mayor, facilitando su vida y funcionamiento.",
    "las actividades relacionadas con la comunicación estratégica y la Seguridad Interna de la organización.",
@@ -95,21 +99,21 @@ window.QUESTIONS218 = [
    "las actividades relacionadas con la cartografía, las publicaciones y la investigación operativa de su Ejército."
   ],
   a: 2,
-  x: "Temario oficial (Organización de las FAS): «Los órganos de historia y cultura militar serán responsables de la protección, conservación, catalogación, investigación y divulgación del patrimonio histórico, cultural, documental y bibliográfico de su respectivo ejército». En el ET asume estos cometidos el Instituto de Historia y Cultura Militar.",
-  r: "RD 872/2014 · Orden DEF/166/2015 (órganos de historia y cultura militar)"
+  x: "Orden DEF/708/2020, art. 5.1: «El Instituto de Historia y Cultura Militar es el responsable de la protección, conservación, catalogación, investigación y divulgación del patrimonio histórico, cultural, documental, museográfico y bibliográfico del Ejército». Forma parte del Cuartel General del ET (art. 1.1.d).",
+  r: "Orden DEF/708/2020 · art. 5.1 (Instituto de Historia y Cultura Militar)"
  },
  {
   c: "perm", b: "B1", t: "FAS", d: "F", id: "pif008",
-  q: "Los órganos de servicios generales del Cuartel General serán responsables de…",
+  q: "En la Armada, los órganos de servicios generales serán responsables de…",
   o: [
-   "la protección, conservación, catalogación, investigación y divulgación del patrimonio histórico, cultural, documental y bibliográfico de su ejército.",
-   "el planeamiento, coordinación y control general de los objetivos a alcanzar en cuanto al apoyo logístico.",
-   "la organización y planeamiento global de su ejército a medio y largo plazo y la actualización de los planes.",
-   "proporcionar seguridad y apoyo al Cuartel General y atender a sus instalaciones."
+   "la protección, conservación, catalogación, investigación y divulgación de la historia naval y del patrimonio histórico, museográfico, cultural, documental y bibliográfico de la Armada.",
+   "el seguimiento y coordinación de los programas de obtención desde su fase de ejecución, su sostenimiento y modernización hasta la baja, y la coordinación y control de las infraestructuras de la Armada.",
+   "el planeamiento global de la Armada a medio y largo plazo, la coordinación de los objetivos de preparación de la Fuerza, la gestión de los recursos y la definición inicial y seguimiento de los programas derivados.",
+   "proporcionar el apoyo al funcionamiento del Cuartel General de la Armada y de otros organismos ubicados en Madrid, en áreas como la seguridad, la infraestructura, la asistencia sanitaria o el mantenimiento."
   ],
   a: 3,
-  x: "Temario oficial (Organización de las FAS): «Los órganos de servicios generales serán responsables de proporcionar seguridad y apoyo al Cuartel General y a las unidades que determine su Jefe de Estado Mayor, así como de facilitar su vida y funcionamiento, y atender al mantenimiento de las instalaciones».",
-  r: "RD 872/2014 · Orden DEF/166/2015 (órganos de servicios generales)"
+  x: "Orden DEF/707/2020, art. 5.1: «Los órganos de servicios generales son responsables del apoyo al funcionamiento del Cuartel General de la Armada y de otros organismos ubicados en Madrid, en áreas tales como la seguridad, infraestructura, asistencia sanitaria o mantenimiento». Se encuadran en la Jefatura de Servicios Generales y Asistencia Técnica (art. 1.1.d).",
+  r: "Orden DEF/707/2020 · art. 5.1 (órganos de servicios generales de la Armada)"
  },
  {
   c: "perm", b: "B1", t: "FAS", d: "M", id: "pif009",
@@ -126,16 +130,16 @@ window.QUESTIONS218 = [
  },
  {
   c: "perm", b: "B1", t: "FAS", d: "M", id: "pif010",
-  q: "Los órganos de asistencia técnica del Cuartel General serán responsables de las actividades relacionadas con…",
+  q: "En el Ejército de Tierra, la Subdirección de Servicios de Asistencia Técnica, integrada en la Jefatura del Ciberespacio y de los Servicios de Asistencia Técnica, es responsable de la coordinación, control y ejecución de lo relacionado con…",
   o: [
-   "la comunicación estratégica, la Seguridad Interna de la organización y, en su caso, los Sistemas de Información y Telecomunicaciones.",
-   "la cartografía y la información de su ejército.",
-   "la seguridad y el apoyo al Cuartel General y a las unidades que determine su Jefe de Estado Mayor.",
-   "el patrimonio histórico, cultural, documental y bibliográfico y su divulgación en su respectivo ejército."
+   "la comunicación estratégica y la Seguridad Interna de la organización del Ejército de Tierra.",
+   "la estadística, la investigación militar operativa, la sociología y las publicaciones, incluyendo la cartografía de libre difusión.",
+   "proporcionar al Cuartel General del Ejército de Tierra la seguridad, los servicios y los apoyos que precise para su vida y funcionamiento, así como a las unidades alojadas en su acuartelamiento.",
+   "la protección, conservación, catalogación, investigación y divulgación del patrimonio histórico, cultural, documental, museográfico y bibliográfico del Ejército de Tierra."
   ],
   a: 1,
-  x: "Temario oficial (Organización de las FAS): «Los órganos de asistencia técnica serán responsables de todas aquellas actividades relacionadas con la cartografía, publicaciones, sociología, estadística, investigación operativa e información de su respectivo ejército, pudiéndose realizar estas tres últimas actividades desde el Estado Mayor».",
-  r: "RD 872/2014 · Orden DEF/166/2015 (órganos de asistencia técnica)"
+  x: "Orden DEF/708/2020, art. 4.5 (redacción de la DEF/559/2024): «La Subdirección de Servicios de Asistencia Técnica es el órgano responsable de la coordinación, control y ejecución de lo relacionado con las materias de estadística, investigación militar operativa, sociología y publicaciones, incluyendo la cartografía de libre difusión». La Jefatura del Ciberespacio y de los Servicios de Asistencia Técnica es, según el art. 4.1, el órgano responsable en el ET de los sistemas de información y telecomunicaciones, la guerra electrónica, la gestión del espectro electromagnético, la ciberdefensa y esas mismas materias de asistencia técnica.",
+  r: "Orden DEF/708/2020 · arts. 4.1 y 4.5, redacción DEF/559/2024 (asistencia técnica ET)"
  },
  {
   c: "perm", b: "B1", t: "FAS", d: "M", id: "pif011",
@@ -147,8 +151,8 @@ window.QUESTIONS218 = [
    "será responsable de la cartografía y las publicaciones del Ejército de Tierra."
   ],
   a: 2,
-  x: "Temario oficial (Organización de las FAS): «En el Ejército de Tierra el órgano de servicios generales será el Regimiento de Infantería «Inmemorial del Rey» n.1. Tendrá consideración de Fuerza a todos los efectos». En la Armada es la Jefatura de Servicios Generales y Asistencia Técnica.",
-  r: "RD 872/2014 · Orden DEF/166/2015 (órgano de servicios generales del ET)"
+  x: "Instrucción 14/2021, de 8 de marzo, del JEME (BOD núm. 54, 19-03-2021), Tercero.3: «También forma parte del Cuartel General del ET, como órgano de servicios generales, el Regimiento de Infantería «Inmemorial del Rey» n.º 1 (RINF n.º 1), como unidad dependiente del JEME. Tendrá consideración de Fuerza a todos los efectos».",
+  r: "Instrucción 14/2021 del JEME · Tercero.3 (órgano de servicios generales del ET)"
  },
  {
   c: "perm", b: "B1", t: "FAS", d: "D", id: "pif012",
@@ -172,11 +176,11 @@ window.QUESTIONS218 = [
    pif004 DEF/111/2019 art.3.1 «Cada Comisión tendrá un mínimo de 5 miembros»
    pif005 DEF/111/2019 art.4.1 «dependerá de la División de Igualdad y Apoyo al Personal»
    pif006 DEF/111/2019 art.4.3.n «Informar preceptivamente los recursos de alzada»
-   pif007 CEFOT1 Org. FAS «órganos de historia y cultura militar serán responsables de la protección, conservación, catalogación»
-   pif008 CEFOT1 Org. FAS «órganos de servicios generales serán responsables de proporcionar seguridad y apoyo al Cuartel General»
-   pif009 CEFOT1 Org. FAS «comunicación estratégica y la Seguridad Interna de la organización»
-   pif010 CEFOT1 Org. FAS «cartografía, publicaciones, sociología, estadística, investigación operativa e información»
-   pif011 CEFOT1 Org. FAS «Inmemorial del Rey» / «Tendrá consideración de Fuerza a todos los efectos»
-   pif012 CEFOT1 Org. FAS «dependencia funcional del EMAD y de la Secretaría de Estado de la Defensa»
+   pif007 LOTE4 DEF/708/2020 art. 5.1 (ET) «protección, conservación, catalogación, investigación y divulgación del patrimonio histórico, cultural, documental, museográfico y bibliográfico»
+   pif008 LOTE4 DEF/707/2020 art. 5.1 (Armada) «apoyo al funcionamiento del Cuartel General de la Armada y de otros organismos ubicados en Madrid… seguridad, infraestructura, asistencia sanitaria o mantenimiento»
+   pif009 LOTE4 KO en verdicts.js: la categoría «órganos de apoyo a la acción orgánica» con ese cometido no se reproduce en la normativa vigente general
+   pif010 LOTE4 DEF/708/2020 arts. 4.1/4.5 redacción DEF/559/2024 (ET) «estadística, investigación militar operativa, sociología y publicaciones, incluyendo la cartografía de libre difusión»
+   pif011 LOTE4 Instrucción 14/2021 JEME, Tercero.3 «órgano de servicios generales, el Regimiento de Infantería «Inmemorial del Rey» n.º 1… Tendrá consideración de Fuerza a todos los efectos»
+   pif012 LOTE4 KO en verdicts.js: la dependencia funcional conjunta EMAD/SEDEF no consta verificada en norma vigente (cf. DEF/708/2020 art. 4.1)
    Descartados por ya preguntados: funciones art.2.a/b/c y Secretaría art.4.3.d (pin/pim),
    composición Cuerpos Comunes art.1.3.c (pim005), estructuras/JEM/Cuartel General/Divisiones (pim/pfp/pfq). */

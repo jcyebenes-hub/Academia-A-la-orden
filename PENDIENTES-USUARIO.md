@@ -1,3 +1,21 @@
+## 🚀 v331 — LOTE AGRUPADO 23-dic-2026 (orden de Juan: publicar todo lo preparado)
+
+- Aviso de convocatorias al entrar (tarjeta por curso, caducidad,
+  «Entendido» no repite) con suscripción gratuita por Telegram.
+- Tutor: 70 clases (lotes 5-6, cobertura completa Cabo/Cabo 1º/Permanencia).
+- Test: +384 preguntas contrastadas (bank248-279; total 4.205) y carga
+  de bank216-247 que faltaba en app.html.
+- Contenido: normativa de Permanencia vigente y bancos recitados a
+  normas vigentes (lotes 3-4).
+- Seguridad lote 3: duelo arreglado, integridad y diagnóstico.
+- Correcciones QA: ✕ del test, autoavance, exámenes por curso,
+  presencia sin perfiles de prueba. Convocatorias revisión 23-dic
+  (Permanencia EA PENDIENTE de contraste oficial).
+- Pendiente tras publicar: cerrar persistencia en Render antes de
+  invitar a registrarse (las cuentas aún no sobreviven a despliegues).
+
+---
+
 ## 🖥️ v329 — DESARROLLO WEB: CUENTAS QA FUERA DE LISTAS PÚBLICAS (21-dic-2026)
 
 - Hallazgo de Alumnos de prueba: los perfiles QA nacían fundadores y

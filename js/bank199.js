@@ -1,10 +1,14 @@
+/* LOTE 4 (2026-12-22, sin publicar): pfq006 recitada; pfq001-pfq004 reescritas a norma vigente
+   (DEF/710/2020 BOE-A-2020-8638; DEF/708/2020 BOE-A-2020-8636; DEF/707/2020 BOE-A-2020-8635;
+   DEF/264/2023 BOE-A-2023-7332); pfq005 marcada ko en verdicts.js (sin literal vigente).
+   Ids y respuestas sin cambiar. */
 /* bank199 · PERMANENCIA · FAS + DEFENSA NACIONAL — 12 preguntas (pfq001-pfq012) · d=F4/M6/D2
    FUENTES (teoria-txt/): FAS — temario oficial Cabo CEFOT 1, Tema 1 Organización de las FAS
-   (Orden DEF/166/2015, RD 872/2014, Estado Mayor de cada Ejército y sus divisiones).
+   (organización FAS en redacción original; pfq001-pfq006 a DEF/710/2020, DEF/708/2020, DEF/707/2020 y DEF/264/2023 en lote 4).
    Defensa Nacional — PDC-01(B) Doctrina para el empleo de las FAS, cap. 1 apdos. 53, 56,
    61, 62, 65 y 66 (Seguridad Nacional/Acción Conjunta), en desarrollo de la LO 5/2005.
    Huecos: FAS 29 y Defensa Nacional 31 preguntas. Ángulos no preguntados: finalidad de la
-   Orden DEF/166/2015, Secretaría General y Divisiones de Planes/Logística del Estado Mayor,
+   la organización del EMAD, Secretaría General y Divisiones de Planes/Logística del Estado Mayor,
    Jefatura del Estado Mayor y su no pertenencia a la cadena de mando; en Defensa, gestión
    de crisis en defensa, colaboración con las FCSE, seguridad cooperativa, solución estable,
    participación ciudadana y comunicación estratégica. No se repiten pim001-004, pfp001-006,
@@ -14,55 +18,55 @@
 window.QUESTIONS199 = [
  {
   c: "perm", b: "B1", t: "FAS", d: "F", id: "pfq001",
-  q: "La Orden DEF/166/2015, de 21 de enero, tiene por finalidad…",
+  q: "La Orden DEF/710/2020, de 27 de julio, tiene por finalidad…",
   o: [
-   "desarrollar la organización básica de las Fuerzas Armadas establecida en el Real Decreto 872/2014, de 10 de octubre.",
+   "desarrollar la organización básica del Estado Mayor de la Defensa, en desarrollo del Real Decreto 521/2020, de 19 de mayo.",
    "regular las bases de la organización militar conforme a los principios establecidos en la Constitución Española y en su legislación de desarrollo.",
    "establecer la estructura orgánica básica del Ministerio de Defensa y de sus organismos autónomos dependientes.",
    "desarrollar la Ley Orgánica 5/2005 en materia de misiones internacionales y participación en operaciones de paz."
   ],
   a: 0,
-  x: "Temario oficial (Organización de las FAS): «Orden DEF/166/2015, de 21 de enero, por la que se desarrolla la organización básica de las Fuerzas Armadas. La finalidad de esta orden ministerial es desarrollar la organización básica de las Fuerzas Armadas (FAS) establecida en el Real Decreto 872/2014, de 10 de octubre».",
-  r: "Orden DEF/166/2015 · finalidad (desarrollo del RD 872/2014)"
+  x: "Orden DEF/710/2020, artículo único: «Con arreglo a lo establecido en la disposición final segunda del Real Decreto 521/2020, de 19 de mayo, por el que se establece la organización básica de las Fuerzas Armadas, se aprueba la organización básica del Estado Mayor de la Defensa (EMAD)». Su disposición derogatoria única derogó la Orden DEF/166/2015 y la DEF/1887/2015.",
+  r: "Orden DEF/710/2020 · artículo único (organización básica del EMAD)"
  },
  {
   c: "perm", b: "B1", t: "FAS", d: "M", id: "pfq002",
-  q: "La Secretaría General del Estado Mayor de cada Ejército será responsable de…",
+  q: "La Secretaría General del Estado Mayor del Ejército de Tierra será responsable de…",
   o: [
-   "la organización y el planeamiento global de su Ejército a medio y largo plazo, así como de actualizar los planes derivados.",
+   "la organización y planeamiento global del Ejército de Tierra a medio y largo plazo, así como de actualizar los planes derivados.",
    "todos aquellos asuntos del Estado Mayor que no sean competencia específica de alguna de sus divisiones.",
-   "el planeamiento, la coordinación y el control general de los objetivos de preparación de las unidades de su Ejército.",
-   "el planeamiento, la coordinación y el control general de los objetivos a alcanzar en cuanto al apoyo logístico."
+   "el planeamiento, coordinación y control general de los procesos para la preparación de las unidades del Ejército de Tierra.",
+   "el planeamiento, coordinación y control general de los procesos del apoyo logístico en relación con los recursos materiales y humanos."
   ],
   a: 1,
-  x: "Temario oficial: «La Secretaría General del Estado Mayor será el principal órgano de apoyo al Segundo Jefe del Estado Mayor de cada ejército y será responsable de todos aquellos asuntos del Estado Mayor que no sean competencia específica de alguna de sus divisiones». Planes, Operaciones y Logística tienen sus propias divisiones.",
-  r: "RD 872/2014 · Secretaría General del Estado Mayor"
+  x: "Orden DEF/708/2020, art. 2.4: «La Secretaría General del Estado Mayor es el principal órgano de apoyo al Segundo Jefe del Estado Mayor del Ejército y es la responsable de todos aquellos asuntos del Estado Mayor que no sean competencia específica de alguna de sus divisiones». Planes, Operaciones y Logística tienen sus propias divisiones (art. 2.2).",
+  r: "Orden DEF/708/2020 · art. 2.4 (Secretaría General del EME)"
  },
  {
   c: "perm", b: "B1", t: "FAS", d: "M", id: "pfq003",
-  q: "La División de Planes del Estado Mayor de un Ejército será responsable de…",
+  q: "La División de Planes del Estado Mayor del Ejército de Tierra será responsable de…",
   o: [
-   "el planeamiento, la coordinación y el control general de los objetivos a alcanzar en cuanto al apoyo logístico de las unidades.",
-   "todos aquellos asuntos del Estado Mayor que no sean competencia específica de alguna de sus divisiones en materia de personal.",
-   "la organización y planeamiento global de su Ejército a medio y largo plazo y de actualizar los planes y programas derivados.",
-   "el seguimiento de las actividades de preparación de las unidades para su puesta a disposición de la estructura operativa."
+   "el planeamiento, coordinación y control general de los procesos del apoyo logístico en relación con los recursos materiales y humanos del Ejército de Tierra.",
+   "todos aquellos asuntos del Estado Mayor que no sean competencia específica de alguna de sus divisiones, como principal órgano de apoyo al Segundo Jefe del Estado Mayor.",
+   "la organización y planeamiento global del Ejército de Tierra a medio y largo plazo, de actualizar los planes y de la definición inicial, seguimiento y coordinación de los programas de ellos derivados.",
+   "el planeamiento, coordinación y control general de los procesos para la preparación de las unidades del Ejército de Tierra y el seguimiento de sus actividades para su puesta a disposición de la estructura operativa."
   ],
   a: 2,
-  x: "Temario oficial: «La División de Planes será responsable de la organización y planeamiento global de su ejército a medio y largo plazo, de actualizar los planes y de la definición inicial, seguimiento y coordinación de los programas de ellos derivados».",
-  r: "RD 872/2014 · División de Planes del Estado Mayor"
+  x: "Orden DEF/708/2020, art. 2.5: «La División de Planes es la responsable de la organización y planeamiento global del Ejército de Tierra a medio y largo plazo, de actualizar los planes y de la definición inicial, seguimiento y coordinación de los programas de ellos derivados».",
+  r: "Orden DEF/708/2020 · art. 2.5 (División de Planes del EME)"
  },
  {
   c: "perm", b: "B1", t: "FAS", d: "F", id: "pfq004",
-  q: "La División de Logística del Estado Mayor de un Ejército será responsable de…",
+  q: "La División de Logística del Estado Mayor del Ejército del Aire y del Espacio será responsable de…",
   o: [
-   "la organización y planeamiento global de su Ejército a medio y largo plazo y de la actualización de los planes derivados.",
-   "el seguimiento de las actividades de las unidades para su puesta a disposición de la estructura operativa de las FAS.",
-   "todos aquellos asuntos del Estado Mayor que no sean competencia específica de alguna de sus divisiones en materia logística.",
+   "la organización y planeamiento global del Ejército del Aire y del Espacio a medio y largo plazo.",
+   "el planeamiento, coordinación y control general de los objetivos a alcanzar en cuanto a la preparación de las unidades.",
+   "el apoyo directo al Segundo Jefe del Estado Mayor en la dirección del Estado Mayor, como su principal órgano de apoyo.",
    "el planeamiento, coordinación y control general de los objetivos a alcanzar en cuanto al apoyo logístico."
   ],
   a: 3,
-  x: "Temario oficial: «La División de Logística será responsable del planeamiento, coordinación y control general de los objetivos a alcanzar en cuanto al apoyo logístico». No confundir con la División de Operaciones, centrada en la preparación de las unidades.",
-  r: "RD 872/2014 · División de Logística del Estado Mayor"
+  x: "Orden DEF/264/2023, art. 2.7: «La División de Logística es el órgano responsable del planeamiento, coordinación y control general de los objetivos a alcanzar en cuanto al apoyo logístico». No confundir con la División de Operaciones, centrada en la preparación de las unidades (art. 2.6), ni con la de Planes (art. 2.5).",
+  r: "Orden DEF/264/2023 · art. 2.7 (División de Logística del EMA)"
  },
  {
   c: "perm", b: "B1", t: "FAS", d: "D", id: "pfq005",
@@ -79,7 +83,7 @@ window.QUESTIONS199 = [
  },
  {
   c: "perm", b: "B1", t: "FAS", d: "M", id: "pfq006",
-  q: "En la articulación del Estado Mayor de cada Ejército, la Jefatura estará formada por…",
+  q: "En la articulación del Estado Mayor de cada Ejército y de la Armada, la Jefatura estará formada por…",
   o: [
    "el Jefe de Estado Mayor del Ejército y los órganos de asistencia y servicios generales del Cuartel General.",
    "el Segundo Jefe del Estado Mayor y sus órganos de apoyo personal.",
@@ -87,8 +91,8 @@ window.QUESTIONS199 = [
    "el Gabinete del Jefe de Estado Mayor, la Asesoría Jurídica y la Intervención Delegada del Cuartel General."
   ],
   a: 1,
-  x: "Temario oficial: «La Jefatura estará formada por el Segundo Jefe del Estado Mayor y sus órganos de apoyo personal». El Estado Mayor podrá articularse en la Jefatura, la Secretaría General y las Divisiones de Planes, Operaciones y Logística.",
-  r: "RD 872/2014 · Jefatura del Estado Mayor"
+  x: "Es literal común a los tres: ET, Orden DEF/708/2020 art. 2.3 («La Jefatura está formada por el Segundo Jefe del Estado Mayor del Ejército (SEJEME) y sus órganos de apoyo personal»); Armada, Orden DEF/707/2020 art. 2.3 (Segundo Jefe del Estado Mayor de la Armada y sus órganos de apoyo personal); Ejército del Aire y del Espacio, Orden DEF/264/2023 art. 2.3 (SEJEMA y sus órganos de apoyo personal).",
+  r: "Órdenes DEF/708/2020 y DEF/707/2020 · art. 2.3; Orden DEF/264/2023 · art. 2.3 (Jefatura)"
  },
  {
   c: "perm", b: "B1", t: "Defensa Nacional", d: "F", id: "pfq007",
@@ -171,12 +175,12 @@ window.QUESTIONS199 = [
 ];
 
 /* CONTRASTE (literal localizado por grep en teoria-txt/):
-   pfq001 → FAS · Orden DEF/166/2015 → «La finalidad de esta orden ministerial es desarrollar la organización básica de las Fuerzas Armadas (FAS) establecida en el Real Decreto 872/2014, de 10 de octubre» (temario CEFOT 1, Tema 1 Organización de las FAS)
-   pfq002 → FAS · Secretaría General EM → «será responsable de todos aquellos asuntos del Estado Mayor que no sean competencia específica de alguna de sus divisiones»
-   pfq003 → FAS · División de Planes → «responsable de la organización y planeamiento global de su ejército a medio y largo plazo, de actualizar los planes»
-   pfq004 → FAS · División de Logística → «responsable del planeamiento, coordinación y control general de los objetivos a alcanzar en cuanto al apoyo logístico»
-   pfq005 → FAS · EM del Ejército → «No forma parte de la cadena de mando y por tanto no tiene encomendadas tareas de mando, ni de gestión ni ejecutivas»
-   pfq006 → FAS · Jefatura EM → «La Jefatura estará formada por el Segundo Jefe del Estado Mayor y sus órganos de apoyo personal»
+   pfq001 LOTE4 → DEF/710/2020 artículo único → «se aprueba la organización básica del Estado Mayor de la Defensa (EMAD)», en desarrollo del RD 521/2020
+   pfq002 LOTE4 → DEF/708/2020 art. 2.4 (ET) → «responsable de todos aquellos asuntos del Estado Mayor que no sean competencia específica de alguna de sus divisiones»
+   pfq003 LOTE4 → DEF/708/2020 art. 2.5 (ET) → «organización y planeamiento global del Ejército de Tierra a medio y largo plazo, de actualizar los planes»
+   pfq004 LOTE4 → DEF/264/2023 art. 2.7 (EA) → «planeamiento, coordinación y control general de los objetivos a alcanzar en cuanto al apoyo logístico»
+   pfq005 LOTE4 → KO en verdicts.js: el literal «no forma parte de la cadena de mando…» no consta en norma vigente general (RD 521/2020 art. 18.2 / DEF/708/2020 art. 2.1 no lo reproducen)
+   pfq006 LOTE4 → DEF/708/2020, DEF/707/2020 y DEF/264/2023, art. 2.3 en las tres → Jefatura formada por el Segundo Jefe y sus órganos de apoyo personal
    pfq007 → Defensa Nacional · PDC-01(B) apdo. 53 → «La gestión de crisis en el ámbito de defensa seguirá el proceso definido para el planeamiento de las operaciones en los distintos niveles»
    pfq008 → Defensa Nacional · PDC-01(B) apdo. 56 → «colaborar con las Fuerzas y Cuerpos de Seguridad del Estado (FCSE) en la lucha contra el terrorismo, el tráfico ilícito de drogas, la ordenación de flujos migratorios, la protección de infraestructuras»
    pfq009 → Defensa Nacional · PDC-01(B) apdo. 61 → «seguridad cooperativa en el ámbito bilateral, fundamentalmente centrada en asesoramiento y adiestramiento en apoyo a países no necesariamente socios o aliados preferentes»

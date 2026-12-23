@@ -2,7 +2,7 @@
 (function () {
 "use strict";
 window.WEBURL = "https://academia-a-la-orden.onrender.com"; /* ← cambiar aquí el día que exista el dominio propio */
-window.APPV = "329" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
+window.APPV = "331" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
 const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -17,6 +17,13 @@ const store = {
 
 /* ---- estado ---- */
 let state = Object.assign({ course: "cabo", name: "Recluta", xp: 0, streak: 0, lastDay: null, fails: {}, history: [], seen: {}, blanks: {}, srs: {}, daily: {}, stars: {}, notes: {}, tramita: {}, donation: {}, mazos: [] }, store.get("state", {}));
+/* saneamiento: el estado puede venir de sync o de otro usuario del navegador;
+   nunca confiar en tipos (XSS almacenado vía campos "numéricos") */
+if (!["cabo", "cabo1", "perm"].includes(state.course)) state.course = "cabo";
+state.xp = Math.max(0, Math.min(1000000, Math.floor(Number(state.xp) || 0)));
+state.streak = Math.max(0, Math.min(3650, Math.floor(Number(state.streak) || 0)));
+if (!Array.isArray(state.history)) state.history = [];
+if (!Array.isArray(state.mazos)) state.mazos = [];
 function save() { state.updatedAt = Date.now(); store.set("state", state); paintChips(); }
 function level() { return Math.floor(state.xp / 300) + 1; }
 function paintChips() {
@@ -36,12 +43,12 @@ if (store.get("dark", false)) document.documentElement.classList.add("dark");
 (function () {
   try {
     const q = new URLSearchParams(location.search).get("curso");
-    if (q && COURSES[q] && state.course !== q) { state.course = q; save(); }
+    if (q && ["cabo", "cabo1", "perm"].includes(q) && state.course !== q) { state.course = q; save(); }
   } catch (e) {}
 })();
 
 /* ---- preguntas ---- */
-const BANK_ALL = QUESTIONS.concat(window.QUESTIONS2 || [], window.QUESTIONS3 || [], window.QUESTIONS4 || [], window.QUESTIONS5 || [], window.QUESTIONS6 || [], window.QUESTIONS7 || [], window.QUESTIONS8 || [], window.QUESTIONS9 || [], window.QUESTIONS10 || [], window.QUESTIONS11 || [], window.QUESTIONS12 || [], window.QUESTIONS13 || [], window.QUESTIONS14 || [], window.QUESTIONS15 || [], window.QUESTIONS16 || [], window.QUESTIONS17 || [], window.QUESTIONS18 || [], window.QUESTIONS19 || [], window.QUESTIONS20 || [], window.QUESTIONS21 || [], window.QUESTIONS23 || [], window.QUESTIONS24 || [], window.QUESTIONS25 || [], window.QUESTIONS26 || [], window.QUESTIONS27 || [], window.QUESTIONS28 || [], window.QUESTIONS29 || [], window.QUESTIONS30 || [], window.QUESTIONS31 || [], window.QUESTIONS32 || [], window.QUESTIONS33 || [], window.QUESTIONS34 || [], window.QUESTIONS35 || [], window.QUESTIONS36 || [], window.QUESTIONS38 || [], window.QUESTIONS39 || [], window.QUESTIONS40 || [], window.QUESTIONS41 || [], window.QUESTIONS42 || [], window.QUESTIONS43 || [], window.QUESTIONS44 || [], window.QUESTIONS45 || [], window.QUESTIONS46 || [], window.QUESTIONS47 || [], window.QUESTIONS48 || [], window.QUESTIONS49 || [], window.QUESTIONS50 || [], window.QUESTIONS51 || [], window.QUESTIONS52 || [], window.QUESTIONS53 || [], window.QUESTIONS54 || [], window.QUESTIONS55 || [], window.QUESTIONS56 || [], window.QUESTIONS57 || [], window.QUESTIONS58 || [], window.QUESTIONS59 || [], window.QUESTIONS60 || [], window.QUESTIONS61 || [], window.QUESTIONS62 || [], window.QUESTIONS63 || [], window.QUESTIONS64 || [], window.QUESTIONS65 || [], window.QUESTIONS66 || [], window.QUESTIONS67 || [], window.QUESTIONS68 || [], window.QUESTIONS69 || [], window.QUESTIONS70 || [], window.QUESTIONS71 || [], window.QUESTIONS72 || [], window.QUESTIONS73 || [], window.QUESTIONS74 || [], window.QUESTIONS75 || [], window.QUESTIONS76 || [], window.QUESTIONS77 || [], window.QUESTIONS78 || [], window.QUESTIONS79 || [], window.QUESTIONS80 || [], window.QUESTIONS81 || [], window.QUESTIONS82 || [], window.QUESTIONS83 || [], window.QUESTIONS84 || [], window.QUESTIONS85 || [], window.QUESTIONS86 || [], window.QUESTIONS87 || [], window.QUESTIONS88 || [], window.QUESTIONS89 || [], window.QUESTIONS90 || [], window.QUESTIONS91 || [], window.QUESTIONS92 || [], window.QUESTIONS93 || [], window.QUESTIONS94 || [], window.QUESTIONS95 || [], window.QUESTIONS96 || [], window.QUESTIONS97 || [], window.QUESTIONS98 || [], window.QUESTIONS99 || [], window.QUESTIONS100 || [], window.QUESTIONS101 || [], window.QUESTIONS102 || [], window.QUESTIONS103 || [], window.QUESTIONS104 || [], window.QUESTIONS105 || [], window.QUESTIONS106 || [], window.QUESTIONS107 || [], window.QUESTIONS108 || [], window.QUESTIONS109 || [], window.QUESTIONS110 || [], window.QUESTIONS111 || [], window.QUESTIONS112 || [], window.QUESTIONS113 || [], window.QUESTIONS114 || [], window.QUESTIONS115 || [], window.QUESTIONS116 || [], window.QUESTIONS117 || [], window.QUESTIONS118 || [], window.QUESTIONS119 || [], window.QUESTIONS120 || [], window.QUESTIONS121 || [], window.QUESTIONS122 || [], window.QUESTIONS123 || [], window.QUESTIONS124 || [], window.QUESTIONS125 || [], window.QUESTIONS126 || [], window.QUESTIONS127 || [], window.QUESTIONS128 || [], window.QUESTIONS129 || [], window.QUESTIONS130 || [], window.QUESTIONS131 || [], window.QUESTIONS132 || [], window.QUESTIONS133 || [], window.QUESTIONS134 || [], window.QUESTIONS135 || [], window.QUESTIONS136 || [], window.QUESTIONS137 || [], window.QUESTIONS138 || [], window.QUESTIONS139 || [], window.QUESTIONS140 || [], window.QUESTIONS141 || [], window.QUESTIONS142 || [], window.QUESTIONS143 || [], window.QUESTIONS144 || [], window.QUESTIONS145 || [], window.QUESTIONS146 || [], window.QUESTIONS147 || [], window.QUESTIONS148 || [], window.QUESTIONS149 || [], window.QUESTIONS150 || [], window.QUESTIONS151 || [], window.QUESTIONS152 || [], window.QUESTIONS153 || [], window.QUESTIONS154 || [], window.QUESTIONS155 || [], window.QUESTIONS156 || [], window.QUESTIONS157 || [], window.QUESTIONS158 || [], window.QUESTIONS159 || [], window.QUESTIONS160 || [], window.QUESTIONS161 || [], window.QUESTIONS162 || [], window.QUESTIONS163 || [], window.QUESTIONS164 || [], window.QUESTIONS165 || [], window.QUESTIONS166 || [], window.QUESTIONS167 || [], window.QUESTIONS168 || [], window.QUESTIONS169 || [], window.QUESTIONS170 || [], window.QUESTIONS171 || [], window.QUESTIONS172 || [], window.QUESTIONS173 || [], window.QUESTIONS174 || [], window.QUESTIONS175 || [], window.QUESTIONS176 || [], window.QUESTIONS177 || [], window.QUESTIONS178 || [], window.QUESTIONS179 || [], window.QUESTIONS180 || [], window.QUESTIONS181 || [], window.QUESTIONS182 || [], window.QUESTIONS183 || [], window.QUESTIONS184 || [], window.QUESTIONS185 || [], window.QUESTIONS186 || [], window.QUESTIONS187 || [], window.QUESTIONS188 || [], window.QUESTIONS189 || [], window.QUESTIONS190 || [], window.QUESTIONS191 || [], window.QUESTIONS192 || [], window.QUESTIONS193 || [], window.QUESTIONS194 || [], window.QUESTIONS195 || [], window.QUESTIONS196 || [], window.QUESTIONS197 || [], window.QUESTIONS198 || [], window.QUESTIONS199 || [], window.QUESTIONS200 || [], window.QUESTIONS201 || [], window.QUESTIONS202 || [], window.QUESTIONS203 || [], window.QUESTIONS204 || [], window.QUESTIONS205 || [], window.QUESTIONS206 || [], window.QUESTIONS207 || [], window.QUESTIONS208 || [], window.QUESTIONS209 || [], window.QUESTIONS210 || [], window.QUESTIONS211 || [], window.QUESTIONS212 || [], window.QUESTIONS213 || [], window.QUESTIONS214 || [], window.QUESTIONS215 || [], window.QUESTIONS216 || [], window.QUESTIONS217 || [], window.QUESTIONS218 || [], window.QUESTIONS219 || [], window.QUESTIONS220 || [], window.QUESTIONS221 || [], window.QUESTIONS222 || [], window.QUESTIONS223 || [], window.QUESTIONS224 || [], window.QUESTIONS225 || [], window.QUESTIONS226 || [], window.QUESTIONS227 || [], window.QUESTIONS228 || [], window.QUESTIONS229 || [], window.QUESTIONS230 || [], window.QUESTIONS231 || [], window.QUESTIONS232 || [], window.QUESTIONS233 || [], window.QUESTIONS234 || [], window.QUESTIONS235 || [], window.QUESTIONS236 || [], window.QUESTIONS237 || [], window.QUESTIONS238 || [], window.QUESTIONS239 || [], window.QUESTIONS240 || [], window.QUESTIONS241 || [], window.QUESTIONS242 || [], window.QUESTIONS243 || [], window.QUESTIONS244 || [], window.QUESTIONS245 || [], window.QUESTIONS246 || [], window.QUESTIONS247 || []);
+const BANK_ALL = QUESTIONS.concat(window.QUESTIONS2 || [], window.QUESTIONS3 || [], window.QUESTIONS4 || [], window.QUESTIONS5 || [], window.QUESTIONS6 || [], window.QUESTIONS7 || [], window.QUESTIONS8 || [], window.QUESTIONS9 || [], window.QUESTIONS10 || [], window.QUESTIONS11 || [], window.QUESTIONS12 || [], window.QUESTIONS13 || [], window.QUESTIONS14 || [], window.QUESTIONS15 || [], window.QUESTIONS16 || [], window.QUESTIONS17 || [], window.QUESTIONS18 || [], window.QUESTIONS19 || [], window.QUESTIONS20 || [], window.QUESTIONS21 || [], window.QUESTIONS23 || [], window.QUESTIONS24 || [], window.QUESTIONS25 || [], window.QUESTIONS26 || [], window.QUESTIONS27 || [], window.QUESTIONS28 || [], window.QUESTIONS29 || [], window.QUESTIONS30 || [], window.QUESTIONS31 || [], window.QUESTIONS32 || [], window.QUESTIONS33 || [], window.QUESTIONS34 || [], window.QUESTIONS35 || [], window.QUESTIONS36 || [], window.QUESTIONS38 || [], window.QUESTIONS39 || [], window.QUESTIONS40 || [], window.QUESTIONS41 || [], window.QUESTIONS42 || [], window.QUESTIONS43 || [], window.QUESTIONS44 || [], window.QUESTIONS45 || [], window.QUESTIONS46 || [], window.QUESTIONS47 || [], window.QUESTIONS48 || [], window.QUESTIONS49 || [], window.QUESTIONS50 || [], window.QUESTIONS51 || [], window.QUESTIONS52 || [], window.QUESTIONS53 || [], window.QUESTIONS54 || [], window.QUESTIONS55 || [], window.QUESTIONS56 || [], window.QUESTIONS57 || [], window.QUESTIONS58 || [], window.QUESTIONS59 || [], window.QUESTIONS60 || [], window.QUESTIONS61 || [], window.QUESTIONS62 || [], window.QUESTIONS63 || [], window.QUESTIONS64 || [], window.QUESTIONS65 || [], window.QUESTIONS66 || [], window.QUESTIONS67 || [], window.QUESTIONS68 || [], window.QUESTIONS69 || [], window.QUESTIONS70 || [], window.QUESTIONS71 || [], window.QUESTIONS72 || [], window.QUESTIONS73 || [], window.QUESTIONS74 || [], window.QUESTIONS75 || [], window.QUESTIONS76 || [], window.QUESTIONS77 || [], window.QUESTIONS78 || [], window.QUESTIONS79 || [], window.QUESTIONS80 || [], window.QUESTIONS81 || [], window.QUESTIONS82 || [], window.QUESTIONS83 || [], window.QUESTIONS84 || [], window.QUESTIONS85 || [], window.QUESTIONS86 || [], window.QUESTIONS87 || [], window.QUESTIONS88 || [], window.QUESTIONS89 || [], window.QUESTIONS90 || [], window.QUESTIONS91 || [], window.QUESTIONS92 || [], window.QUESTIONS93 || [], window.QUESTIONS94 || [], window.QUESTIONS95 || [], window.QUESTIONS96 || [], window.QUESTIONS97 || [], window.QUESTIONS98 || [], window.QUESTIONS99 || [], window.QUESTIONS100 || [], window.QUESTIONS101 || [], window.QUESTIONS102 || [], window.QUESTIONS103 || [], window.QUESTIONS104 || [], window.QUESTIONS105 || [], window.QUESTIONS106 || [], window.QUESTIONS107 || [], window.QUESTIONS108 || [], window.QUESTIONS109 || [], window.QUESTIONS110 || [], window.QUESTIONS111 || [], window.QUESTIONS112 || [], window.QUESTIONS113 || [], window.QUESTIONS114 || [], window.QUESTIONS115 || [], window.QUESTIONS116 || [], window.QUESTIONS117 || [], window.QUESTIONS118 || [], window.QUESTIONS119 || [], window.QUESTIONS120 || [], window.QUESTIONS121 || [], window.QUESTIONS122 || [], window.QUESTIONS123 || [], window.QUESTIONS124 || [], window.QUESTIONS125 || [], window.QUESTIONS126 || [], window.QUESTIONS127 || [], window.QUESTIONS128 || [], window.QUESTIONS129 || [], window.QUESTIONS130 || [], window.QUESTIONS131 || [], window.QUESTIONS132 || [], window.QUESTIONS133 || [], window.QUESTIONS134 || [], window.QUESTIONS135 || [], window.QUESTIONS136 || [], window.QUESTIONS137 || [], window.QUESTIONS138 || [], window.QUESTIONS139 || [], window.QUESTIONS140 || [], window.QUESTIONS141 || [], window.QUESTIONS142 || [], window.QUESTIONS143 || [], window.QUESTIONS144 || [], window.QUESTIONS145 || [], window.QUESTIONS146 || [], window.QUESTIONS147 || [], window.QUESTIONS148 || [], window.QUESTIONS149 || [], window.QUESTIONS150 || [], window.QUESTIONS151 || [], window.QUESTIONS152 || [], window.QUESTIONS153 || [], window.QUESTIONS154 || [], window.QUESTIONS155 || [], window.QUESTIONS156 || [], window.QUESTIONS157 || [], window.QUESTIONS158 || [], window.QUESTIONS159 || [], window.QUESTIONS160 || [], window.QUESTIONS161 || [], window.QUESTIONS162 || [], window.QUESTIONS163 || [], window.QUESTIONS164 || [], window.QUESTIONS165 || [], window.QUESTIONS166 || [], window.QUESTIONS167 || [], window.QUESTIONS168 || [], window.QUESTIONS169 || [], window.QUESTIONS170 || [], window.QUESTIONS171 || [], window.QUESTIONS172 || [], window.QUESTIONS173 || [], window.QUESTIONS174 || [], window.QUESTIONS175 || [], window.QUESTIONS176 || [], window.QUESTIONS177 || [], window.QUESTIONS178 || [], window.QUESTIONS179 || [], window.QUESTIONS180 || [], window.QUESTIONS181 || [], window.QUESTIONS182 || [], window.QUESTIONS183 || [], window.QUESTIONS184 || [], window.QUESTIONS185 || [], window.QUESTIONS186 || [], window.QUESTIONS187 || [], window.QUESTIONS188 || [], window.QUESTIONS189 || [], window.QUESTIONS190 || [], window.QUESTIONS191 || [], window.QUESTIONS192 || [], window.QUESTIONS193 || [], window.QUESTIONS194 || [], window.QUESTIONS195 || [], window.QUESTIONS196 || [], window.QUESTIONS197 || [], window.QUESTIONS198 || [], window.QUESTIONS199 || [], window.QUESTIONS200 || [], window.QUESTIONS201 || [], window.QUESTIONS202 || [], window.QUESTIONS203 || [], window.QUESTIONS204 || [], window.QUESTIONS205 || [], window.QUESTIONS206 || [], window.QUESTIONS207 || [], window.QUESTIONS208 || [], window.QUESTIONS209 || [], window.QUESTIONS210 || [], window.QUESTIONS211 || [], window.QUESTIONS212 || [], window.QUESTIONS213 || [], window.QUESTIONS214 || [], window.QUESTIONS215 || [], window.QUESTIONS216 || [], window.QUESTIONS217 || [], window.QUESTIONS218 || [], window.QUESTIONS219 || [], window.QUESTIONS220 || [], window.QUESTIONS221 || [], window.QUESTIONS222 || [], window.QUESTIONS223 || [], window.QUESTIONS224 || [], window.QUESTIONS225 || [], window.QUESTIONS226 || [], window.QUESTIONS227 || [], window.QUESTIONS228 || [], window.QUESTIONS229 || [], window.QUESTIONS230 || [], window.QUESTIONS231 || [], window.QUESTIONS232 || [], window.QUESTIONS233 || [], window.QUESTIONS234 || [], window.QUESTIONS235 || [], window.QUESTIONS236 || [], window.QUESTIONS237 || [], window.QUESTIONS238 || [], window.QUESTIONS239 || [], window.QUESTIONS240 || [], window.QUESTIONS241 || [], window.QUESTIONS242 || [], window.QUESTIONS243 || [], window.QUESTIONS244 || [], window.QUESTIONS245 || [], window.QUESTIONS246 || [], window.QUESTIONS247 || [], window.QUESTIONS248 || [], window.QUESTIONS249 || [], window.QUESTIONS250 || [], window.QUESTIONS251 || [], window.QUESTIONS252 || [], window.QUESTIONS253 || [], window.QUESTIONS254 || [], window.QUESTIONS255 || [], window.QUESTIONS256 || [], window.QUESTIONS257 || [], window.QUESTIONS258 || [], window.QUESTIONS259 || [], window.QUESTIONS260 || [], window.QUESTIONS261 || [], window.QUESTIONS262 || [], window.QUESTIONS263 || [], window.QUESTIONS264 || [], window.QUESTIONS265 || [], window.QUESTIONS266 || [], window.QUESTIONS267 || [], window.QUESTIONS268 || [], window.QUESTIONS269 || [], window.QUESTIONS270 || [], window.QUESTIONS271 || [], window.QUESTIONS272 || [], window.QUESTIONS273 || [], window.QUESTIONS274 || [], window.QUESTIONS275 || [], window.QUESTIONS276 || [], window.QUESTIONS277 || [], window.QUESTIONS278 || [], window.QUESTIONS279 || []);
 const _VERD = window.VERDICTS || {};
 const BANK = (function(){ const _s = new Set(), _o = []; BANK_ALL.forEach(q => { const v = _VERD[q.id]; if ((v && v.v === "ko") || q.status === "borrador" || q.gen === true || _s.has(q.id)) return; _s.add(q.id); _o.push(q); }); return _o; })(); /* dedupe por id (un lote podía estar en dos bancos: pe001-016) · solo preguntas curadas: los borradores del generador esperan validación */
 window.__bancoCurado = BANK.length; /* cifra REAL, la usan las pantallas de acceso y el marketing */
@@ -449,7 +456,7 @@ function vTest() {
     '<button class="btn btn-ghost" id="bFlag">🚩 Marcar</button><button class="btn btn-ghost" id="bStar">' + (state.stars[q.id] ? "★ Guardada" : "☆ Guardar") + '</button>' + (S.study ? '<button class="btn btn-ghost" id="bSpeak" title="Escuchar la pregunta">🔊</button>' : "") +
     (S.idx < total - 1 ? '<button class="btn btn-green" id="bNext">Siguiente →</button>' : '<button class="btn btn-gold" id="bFinish">Finalizar 🏁</button>') + "</div>" +
     "</div></div>";
-  $("#quitTest").onclick = e => { if (!confirm("¿Abandonar el test? No se guardará el resultado.")) { e.preventDefault(); return; } stopTimer(); };
+  $("#quitTest").onclick = e => { if (!confirm("¿Abandonar el test? No se guardará el resultado.")) { e.preventDefault(); return; } stopTimer(); if (S && S.autoT) clearTimeout(S.autoT); S = null; };
   if (S.cfg.perQ && !S.study) {
     S.perQId = setInterval(() => {
       S.qLeft--;
@@ -462,7 +469,7 @@ function vTest() {
   paintNav();
   $$("#opts .opt").forEach(b => b.onclick = () => answer(q, parseInt(b.getAttribute("data-o"), 10)));
   $("#bPrev").onclick = () => { if (S.idx > 0) { S.idx--; vTest(); } };
-  const bn = $("#bNext"); if (bn) bn.onclick = () => { S.idx++; vTest(); };
+  const bn = $("#bNext"); if (bn) bn.onclick = () => { if (S.autoT) { clearTimeout(S.autoT); S.autoT = null; } S.idx++; vTest(); };
   const bf = $("#bFinish"); if (bf) bf.onclick = finishTest;
   $("#bFlag").onclick = () => { S.flagged[q.id] = !S.flagged[q.id]; toast(S.flagged[q.id] ? "Pregunta marcada 🚩" : "Marca quitada"); vTest(); };
   $("#bStar").onclick = () => { if (state.stars[q.id]) delete state.stars[q.id]; else state.stars[q.id] = 1; save(); toast(state.stars[q.id] ? "⭐ Guardada en Mi rincón" : "Estrella quitada"); vTest(); };
@@ -653,7 +660,7 @@ function vStats() {
     '<div class="card" style="margin-bottom:12px"><h3>📦 Rendimiento por bloque</h3>' + blockRows + '<h3 style="margin-top:12px">🎚️ Por dificultad</h3>' + diffRowsHtml +
     '<p class="small muted">Nota estimada orientativa según tus últimos 5 tests. En la versión final: predicción por IA y plan de repaso.</p></div>' +
     '<div class="card"><h3>🕘 Historial</h3>' + (hist.length ? '<ul class="list-clean">' + hist.slice(-8).reverse().map(h =>
-      "<li><b>" + esc(h.mode) + "</b> · " + h.n + " preg. · " + h.acc + "% · nota " + h.score + ' <span class="muted">' + new Date(h.d).toLocaleDateString("es-ES") + "</span></li>").join("") + "</ul>" : '<p class="muted">Aún no hay tests en este curso.</p>') + "</div>";
+      "<li><b>" + esc(h.mode) + "</b> · " + h.n + " preg. · " + (Number(h.acc) || 0) + "% · nota " + (Number(h.score) || 0) + ' <span class="muted">' + new Date(h.d).toLocaleDateString("es-ES") + "</span></li>").join("") + "</ul>" : '<p class="muted">Aún no hay tests en este curso.</p>') + "</div>";
   bindCourses();
 }
 
@@ -1373,9 +1380,9 @@ function vMazos() {
         const n = t.ok + t.ko;
         return '<div class="card" style="margin-top:10px"><h3>🗂️ ' + esc(m.name) + "</h3>" +
           '<p class="small muted">' + m.cards.length + " tarjetas · " + (n ? Math.round(100 * t.ok / n) + "% de acierto en " + n + " repasos" : "sin repasar aún") + "</p>" +
-          '<div class="t-nav" style="justify-content:flex-start"><button class="btn btn-green" data-est="' + m.id + '">Estudiar</button>' +
-          '<button class="btn btn-ghost" data-add="' + m.id + '">➕ Tarjetas</button>' +
-          '<button class="btn btn-ghost" data-del="' + m.id + '">🗑️</button></div></div>';
+          '<div class="t-nav" style="justify-content:flex-start"><button class="btn btn-green" data-est="' + esc(m.id) + '">Estudiar</button>' +
+          '<button class="btn btn-ghost" data-add="' + esc(m.id) + '">➕ Tarjetas</button>' +
+          '<button class="btn btn-ghost" data-del="' + esc(m.id) + '">🗑️</button></div></div>';
       }).join("");
   } else {
     body = '<button class="btn btn-gold btn-block" id="mzNew">➕ Crear mi primer mazo</button>' +
@@ -1461,25 +1468,26 @@ function vMazoEstudio() {
 }
 /* ---- EXÁMENES OFICIALES (tipo ANARO/InnoTest: banco de históricos) ---- */
 function vExams() {
-  /* Los históricos se muestran a TODOS los cursos (son archivos históricos): si el examen
-     es de otro curso, se avisa en la ficha. Título = mes y año en que se celebró. */
-  const exs = (window.OFFICIAL_EXAMS || []).slice();
-  const isPerm = state.course === "perm";
+  /* v330: convocatorias y cuadernillos POR CURSO (datos de Convocatorias,
+     fuente oficial BOD; lo no contrastado va como PENDIENTE). */
+  const exs = (window.OFFICIAL_EXAMS || []).filter(e => e.course === state.course);
+  const INFO = {
+    cabo: ["<li><b>I/26 en curso</b> · Res. 551/13174/26 · BOD nº 178 (11-sep-2026) · solicitudes cerradas el 26-sep-2026</li>",
+      "<li><b>Curso preparatorio</b> · 4-ene → 19-feb-2027 · examen: fecha y sede <b>PENDIENTES</b> de publicación oficial</li>",
+      "<li><b>Formato</b> · 50 preguntas + 5 de reserva · 70 min · +0,2 acierto / −0,05 error</li>"],
+    cabo1: ["<li><b>I/26 finalizado</b> · Res. 551/04582/26 · BOD nº 62 · fase presencial terminada el 9-oct-2026</li>",
+      "<li><b>I/27</b> · previsto en el primer trimestre de 2027 (a la espera de publicación en BOD)</li>",
+      "<li><b>Formato</b> · oposición + fase a distancia</li>"],
+    perm: ["<li><b>Tramo final</b> · efectos 31-dic-2026 · citación y resultados <b>PENDIENTES</b> de contraste público</li>",
+      "<li><b>Bases</b> · Orden DEF/1341/2017 con modificaciones vigentes</li>",
+      "<li><b>Formato</b> · 100 preguntas · 120 min · P = A − E/3 (los blancos no penalizan)</li>"]
+  };
   view().innerHTML = '<div class="view-head"><a class="back" href="#/mas">←</a><h1>Exámenes oficiales 📜</h1></div>' +
-    '<div class="card" style="margin-bottom:12px"><span class="badge badge-gold">Convocatorias</span>' +
-    '<ul class="list-clean">' +
-    (isPerm
-      ? "<li><b>2026 · ¡CONVOCATORIA EN CURSO!</b> · Res. 452/08724/26 · BOD nº 116 (17-jun-2026) · 1.000 plazas (ET 540) · plazo: 20 días</li>" +
-        "<li><b>Bases</b> · Orden DEF/1341/2017 · prueba: 100 preguntas · 120 min · P = A − E/3</li>"
-      : "<li><b>I/25</b> · Res. 551/14239/25 · BOD nº 192 (2-oct-2025) · examen celebrado en feb-2026</li>" +
-        "<li><b>I/25 · cómo cayó</b> · normativa 20 · instrucción 13 · armamento y tiro 6 · topografía 3 · transmisiones 3 · liderazgo 3 · orgánica 2 · corte: 4,335</li>" +
-        "<li><b>I/24</b> · examen celebrado el 12-feb-2025 (CEFOT-1)</li>" +
-        "<li><b>I/25 resuelta</b> · ascienden los aptos (Res. 562/09759/26 · BOD nº 129, 6-jul-2026)</li>" +
-        "<li><b>I/26</b> · convocatoria esperada en el BOD en otoño de 2026</li>") +
-    "</ul>" +
-    '<p class="small muted">' + (isPerm ? "Formato: 100 preguntas · 4 alternativas · 120 min · P = A − E/3 (los blancos no penalizan)." : "Formato: 50 preguntas + 5 de reserva · 70 minutos · +0,2 por acierto / −0,05 por error.") + "</p></div>" +
-    exs.map(e => '<div class="card" style="margin-bottom:10px"><h3>📜 ' + esc(e.label) + '</h3><p class="small muted">' + esc(e.source) + (e.course !== state.course ? '<br><span class="badge">examen de ascenso a ' + (COURSES[e.course] ? COURSES[e.course].name.replace("Ascenso a ", "") : e.course) + '</span>' : "") + '</p><button class="btn btn-green btn-block" data-ex="' + e.id + '">Hacer este examen (' + e.qs.length + ' preg.)</button></div>').join("") +
-    '<div class="card center"><p class="small muted">Estado de la caza: <b>I/24 completo en el banco</b> (20 preguntas auténticas, verificadas contra normativa vigente — descartadas las desactualizadas). <b>I/25</b> (feb-2026): cuadernillo aún no público — en cuanto salga, entra. <b>Cabo 1º I/26</b>: examen del 14-sep-2026, a la espera de cuadernillo. <b>Permanencia</b>: sin cuadernillo verificable por vía pública; seguiremos buscando por canales oficiales. Mientras tanto, el <a href="#/entrenar">simulacro oficial</a> mantiene el formato exacto.</p></div>';
+    '<div class="card" style="margin-bottom:12px"><span class="badge badge-gold">Convocatoria · ' + esc(COURSES[state.course].name) + '</span>' +
+    '<ul class="list-clean">' + (INFO[state.course] || INFO.cabo).join("") + "</ul></div>" +
+    (exs.length
+      ? exs.map(e => '<div class="card" style="margin-bottom:10px"><h3>📜 ' + esc(e.label) + '</h3><p class="small muted">' + esc(e.source) + '</p><button class="btn btn-green btn-block" data-ex="' + e.id + '">Hacer este examen (' + e.qs.length + ' preg.)</button></div>').join("")
+      : '<div class="card center"><p class="small muted">Aún no hay cuadernillo oficial verificable de este curso en el banco. En cuanto salga por canal oficial, entra aquí. Mientras tanto, el <a href="#/entrenar">simulacro oficial</a> mantiene el formato exacto.</p></div>');
   $$("[data-ex]").forEach(b => b.onclick = () => {
     const e = exs.find(x => x.id === b.getAttribute("data-ex"));
     startTest({ course: e.course, fixed: e.qs.map(q => Object.assign({}, q)), mode: "exam", minutes: Math.max(10, e.qs.length * 2), label: e.label, simulacro: true });
@@ -2570,4 +2578,42 @@ render();
       navigator.serviceWorker.getRegistration && navigator.serviceWorker.getRegistration().then(r => r && r.update && r.update()).catch(() => {});
     }
   });
+})();
+/* ---- Aviso de convocatorias al entrar (orden Juan 23-dic-2026) ----
+   Contenido de Convocatorias (convocatorias-ventana-contenido.md,
+   revisión 23-dic-2026): tarjeta inferior por curso, con caducidad,
+   «Entendido» no repite el mismo aviso. Suscripción = Telegram;
+   newsletter por correo en fase 2 (persistencia + doble opt-in). */
+(function avisoConvocatorias() {
+  try {
+    const AVISOS = {
+      cabo: { tit: "📅 Cabo I/26 · en curso", cad: "2027-02-19", tg: "https://t.me/galon_cabo", tgTxt: "🔔 Avisos de Cabo en Telegram",
+        txt: "Curso preparatorio en tu UCO del 4-ene al 19-feb-2027 (Res. 551/13174/26 · BOD nº 178). Fecha, hora y sede del examen: PENDIENTE de publicar. Te avisamos en cuanto salga." },
+      cabo1: { tit: "📅 Cabo 1º · I/26 finalizado", cad: "2027-03-31", tg: "https://t.me/galon_cabo1", tgTxt: "🔔 Avisos de Cabo 1º en Telegram",
+        txt: "La fase presencial terminó el 9-oct-2026 (Res. 551/04582/26 · BOD nº 62). Ascensos: sin resolución pública localizada todavía. I/27: ~1er trimestre 2027, aún sin publicar." },
+      perm: { tit: "📅 Permanencia 2026 · efectos 31-dic", cad: "2027-01-15", tg: "https://t.me/galon_permanencia", tgTxt: "🔔 Avisos de Permanencia en Telegram",
+        txt: "La condición de militar de carrera tiene efectos del 31-dic-2026 (Res. 452/08724/26 · BOD nº 116). Seleccionados anunciados por ATME el 22-dic: PENDIENTE de contraste oficial." }
+    };
+    const a = AVISOS[state.course] || AVISOS.cabo;
+    if (Date.now() > Date.parse(a.cad + "T23:59:59")) return;
+    const clave = a.tit + "|" + a.cad;
+    if (store.get("convoAviso", "") === clave) return;
+    setTimeout(() => {
+      if (document.getElementById("convoAviso")) return;
+      const d = document.createElement("div");
+      d.id = "convoAviso"; d.setAttribute("role", "dialog"); d.setAttribute("aria-label", "Novedades de convocatorias");
+      d.style.cssText = "position:fixed;left:12px;right:12px;bottom:76px;z-index:90;max-width:520px;margin:0 auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-top:5px solid var(--gold);border-radius:18px;box-shadow:0 18px 44px rgba(0,0,0,.3);padding:16px";
+      d.innerHTML = '<b style="font-size:1.05rem">' + esc(a.tit) + '</b>' +
+        '<p class="small" style="margin:8px 0">' + esc(a.txt) + '</p>' +
+        '<p class="small muted" style="margin:0 0 12px">Suscríbete gratis y te avisamos solo con novedades oficiales. Sin spam.</p>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+        '<a class="btn btn-green btn-sm" href="#/convocatoria" id="convoVer">Ver mi convocatoria</a>' +
+        '<a class="btn btn-ghost btn-sm" href="' + a.tg + '" target="_blank" rel="noopener">' + a.tgTxt + '</a>' +
+        '<button class="btn btn-ghost btn-sm" id="convoOk">Entendido</button></div>';
+      document.body.appendChild(d);
+      const cerrar = () => { store.set("convoAviso", clave); d.remove(); };
+      d.querySelector("#convoOk").onclick = cerrar;
+      d.querySelector("#convoVer").onclick = cerrar;
+    }, 1200);
+  } catch (e) {}
 })();

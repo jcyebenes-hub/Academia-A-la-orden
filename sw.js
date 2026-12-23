@@ -11,7 +11,7 @@
      · las páginas (app.html, index.html) y el propio sw.js van SIEMPRE a red
        primero: así se ve la versión nueva en cuanto hay conexión.
 */
-const CACHE = "alaorden-v329";
+const CACHE = "alaorden-v331";
 const CORE = ["./", "index.html", "app.html", "css/style.css", "manifest.json", "icon.png", "js/data.js", "js/app.js", "js/study.js", "js/verdicts.js",
   "js/tema-tags.js", "js/trivial.js", "js/cloud.js", "js/tutor.js", "js/clases-tutor.js", "js/donation.js", "js/convocatorias.js", "js/bod-data.js", "js/temario.js", "js/temario-cabo26.js", "js/teoria-idx.js", "js/pfu-data.js", "js/pfu.js", "js/temario-cabo1.js", "js/temario-perm.js", "js/biblio.js", "js/chat.js", "img/logo-doc.png", "img/qr-arte.png", "img/qr-arte@2x.png", "img/qr-micabo.png", "img/qr-micabo@2x.png", "img/qr-soldado.png", "img/arte-soldado.png", "img/kofi-logo.png", "img/bizum-logo.png"];
 
@@ -51,7 +51,13 @@ self.addEventListener("fetch", e => {
   if (esPagina(req.url)) {
     e.respondWith(
       fetch(req).then(res => {
-        if (res.ok) { const copia = res.clone(); caches.open(CACHE).then(c => c.put(req, copia)); }
+        /* cachear por pathname, sin query: un enlace con token jamás queda
+           en Cache Storage; y respetar no-store/Set-Cookie del servidor */
+        const cc = res.headers.get("cache-control") || "";
+        if (res.ok && !/no-store/.test(cc) && !res.headers.get("set-cookie")) {
+          const copia = res.clone();
+          caches.open(CACHE).then(c => c.put(new URL(ruta, location.origin).href, copia));
+        }
         return res;
       }).catch(() => caches.match(req, { ignoreSearch: true }).then(hit => hit || caches.match("app.html")))
     );
@@ -64,7 +70,8 @@ self.addEventListener("fetch", e => {
   e.respondWith(
     caches.match(req, { ignoreSearch: true }).then(hit => {
       const red = fetch(req).then(res => {
-        if (res.ok) { const copia = res.clone(); caches.open(CACHE).then(c => c.put(req, copia)); }
+        const cc = res.headers.get("cache-control") || "";
+        if (res.ok && !/no-store/.test(cc) && !res.headers.get("set-cookie")) { const copia = res.clone(); caches.open(CACHE).then(c => c.put(req, copia)); }
         return res;
       });
       return hit || red.catch(() => caches.match("app.html"));
