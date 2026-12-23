@@ -1,3 +1,13 @@
+## 📢 v332 — CORRECCIÓN CONVOCATORIAS (23-dic-2026)
+
+- Permanencia: seleccionados EA anunciados por ATME (BOD 22-dic)
+  marcados PENDIENTE de contraste oficial en tarjeta y Alertas BOD
+  (revisión 23-dic-2026).
+- app.js/convocatorias.js/bod-data.js con ?v=332: la caché servía el
+  app.js viejo sin el aviso emergente de convocatorias.
+
+---
+
 ## 🚀 v331 — LOTE AGRUPADO 23-dic-2026 (orden de Juan: publicar todo lo preparado)
 
 - Aviso de convocatorias al entrar (tarjeta por curso, caducidad,
