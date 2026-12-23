@@ -2,7 +2,7 @@
 (function () {
 "use strict";
 window.WEBURL = "https://academia-a-la-orden.onrender.com"; /* ← cambiar aquí el día que exista el dominio propio */
-window.APPV = "333" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
+window.APPV = "334" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
 const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -25,6 +25,16 @@ state.streak = Math.max(0, Math.min(3650, Math.floor(Number(state.streak) || 0))
 if (!Array.isArray(state.history)) state.history = [];
 if (!Array.isArray(state.mazos)) state.mazos = [];
 function save() { state.updatedAt = Date.now(); store.set("state", state); paintChips(); }
+/* v334 privacidad solicitud: fuera DNI/TIP, email y teléfono guardados por
+   versiones anteriores; tramita.datos no debe viajar a servidor. */
+(function () {
+  let cambiado = false;
+  Object.values(state.tramita || {}).forEach(tr => {
+    if (!tr || !tr.datos) return;
+    ["dni", "email", "telefono"].forEach(k => { if (k in tr.datos) { delete tr.datos[k]; cambiado = true; } });
+  });
+  if (cambiado) store.set("state", state);
+})();
 function level() { return Math.floor(state.xp / 300) + 1; }
 function paintChips() {
   const c = COURSES[state.course];
@@ -125,13 +135,7 @@ function courseCards() {
 function bindCourses(alEntrar) {
   $$("[data-cursos]").forEach(b => b.onclick = () => abrirCursos(false));
   $$("[data-course]").forEach(b => b.onclick = () => {
-    /* PORTERO: abrir un curso exige cuenta (login o registro gratis) */
-    if (typeof window.estaDentro === "function" && !window.estaDentro()) {
-      const sh = $("#sheetBg"); if (sh) sh.remove();
-      toast("🔐 Para entrar a un curso, primero crea tu cuenta o inicia sesión — es gratis");
-      if (location.hash === "#/cuenta") render(); else location.hash = "#/cuenta";
-      return;
-    }
+    /* v334 QA: cambiar de curso como invitado no exige cuenta. */
     state.course = b.getAttribute("data-course"); save();
     if (typeof window.estaDentro === "function" && window.estaDentro() && typeof window.setCursoCuenta === "function") window.setCursoCuenta(state.course); /* el cambio viaja a la cuenta */
     const sh = $("#sheetBg"); if (sh) sh.remove();
@@ -211,6 +215,7 @@ function vHome() {
   view().innerHTML =
     '<div class="view-head"><h1>¡A su mando, ' + esc(state.name) + '!</h1></div>' +
     '<div id="newsTick" class="news-tick" role="marquee"></div>' +
+    (function () { const cv = (window.GALON_CONVOS && window.GALON_CONVOS.cursos || []).find(x => x.id === state.course); return cv ? '<a class="card" href="#/convocatoria" style="display:block;margin:0 0 12px;text-decoration:none;color:inherit;border-left:5px solid var(--gold)"><b>📢 Convocatoria · ' + esc(cv.nombre) + '</b><p class="small muted" style="margin:4px 0">' + esc(cv.badge) + ' · ' + esc(cv.resumen) + '</p><b>Ver mi convocatoria →</b></a>' : ""; })() +
     '<div id="onlineChip" class="small" style="margin:-4px 0 10px">🟢 conectando…</div>' +
     courseCards() +
     '<div class="kpi-row">' +
@@ -233,7 +238,6 @@ function vHome() {
   /* Novedades rotativas: convocatorias + noticias de la app (pasan solas, se tocan y entran) */
   const cvN = (window.GALON_CONVOS && window.GALON_CONVOS.cursos || []).find(x => x.id === state.course);
   const TICKS = [];
-  if (cvN) TICKS.push({ i: "📢", h: "#/tramita", t: "<b>Convocatoria</b> · " + esc(cvN.nombre) + " · " + esc(cvN.badge) });
   TICKS.push({ i: "🎡", h: "#/trivial", t: "<b>NUEVO · Trivial de la Tropa</b>: ruleta de 6 quesitos, solo o por código" });
   TICKS.push({ i: "📚", h: "#/biblio", t: "<b>Biblioteca</b>: 17 cuadernos PDF gratis, uno por tema" });
   TICKS.push({ i: "📖", h: "#/temario", t: "<b>Temario por bloques</b>: leer, dossier imprimible y test de cada bloque" });
@@ -1124,10 +1128,11 @@ function vConvocatoria() {
   view().innerHTML = '<div class="view-head"><h1>Convocatoria</h1></div>' + sel + dudas +
     (curso ? panelEstado(curso) : "") +
     card + examen + docs +
-    '<div class="card" style="margin-top:12px;border-style:dashed;opacity:.92"><div style="display:flex;gap:12px;align-items:flex-start">' +
-      '<span style="font-size:1.6rem" aria-hidden="true">🛠️</span>' +
-      '<div><b>Asistente para rellenar la solicitud</b> <span class="badge">en preparación</span>' +
-      '<p class="small muted" style="margin:4px 0 0">Vamos a montarlo para que te haga las preguntas, te rellene la documentación, la puedas imprimir y, sabiendo tu unidad, te diga dónde y cómo presentarla. De momento, cualquier duda concreta pregúntasela al Sargento.</p></div></div></div>' +
+    '<div class="card" style="margin-top:12px;border-left:5px solid var(--gold)"><div style="display:flex;gap:12px;align-items:flex-start">' +
+      '<span style="font-size:1.6rem" aria-hidden="true">🧾</span>' +
+      '<div><b>Asistente para rellenar la solicitud</b> <span class="badge badge-green">fase 1</span>' +
+      '<p class="small muted" style="margin:4px 0 8px">Preguntas paso a paso y checklist personalizada según la última convocatoria. Se queda solo en este dispositivo, no se envía a MICABO. MICABO prepara; la graba tu UCO en SIPERDEF/COT.</p>' +
+      '<a class="btn btn-green btn-sm" href="#/asistente/' + c + '">Preparar mi solicitud →</a></div></div></div>' +
     '<div class="card" style="margin-top:12px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center">' +
     '<div><b>¿Buscas lo que entra?</b><p class="small muted" style="margin:4px 0 0">Los 10 temas del programa están en el temario.</p></div>' +
     '<button class="btn btn-green btn-sm" id="irTemario">📖 Ir al temario</button></div></div>' +
@@ -2291,7 +2296,7 @@ function vAjustes() {
 }
 
 /* ---- router ---- */
-const TABS = { home: "home", entrenar: "entrenar", test: "entrenar", results: "entrenar", tema: "entrenar", bloque: "entrenar", fallos: "entrenar", temario: "temario", leccion: "temario", clases: "temario", convocatoria: "temario", stats: "stats", mas: "mas", ranking: "mas", baremo: "mas", fisicas: "mas", ajustes: "mas", cards: "mas", exams: "mas", plan: "mas", duelo: "mas", logros: "mas", diario: "entrenar", custom: "entrenar", srs: "entrenar", maraton: "entrenar", esquemas: "mas", normas: "mas", biblio: "mas", consulta: "mas", apoya: "mas", cuenta: "mas" };
+const TABS = { home: "home", entrenar: "entrenar", test: "entrenar", results: "entrenar", tema: "entrenar", bloque: "entrenar", fallos: "entrenar", temario: "temario", leccion: "temario", clases: "temario", convocatoria: "temario", asistente: "temario", tramita: "mas", stats: "stats", mas: "mas", ranking: "mas", baremo: "mas", fisicas: "mas", ajustes: "mas", cards: "mas", exams: "mas", plan: "mas", duelo: "mas", logros: "mas", diario: "entrenar", custom: "entrenar", srs: "entrenar", maraton: "entrenar", esquemas: "mas", normas: "mas", biblio: "mas", consulta: "mas", apoya: "mas", cuenta: "mas" };
 /* ===== ☕ aviso de apoyo (suave, con permiso y en el momento justo) =====
    - Solo si hay URL de donación REAL y el usuario no ha apoyado (flag del servidor o su palabra).
    - Nunca antes de 3 sesiones (primero damos, luego pedimos).
@@ -2404,7 +2409,8 @@ function vTramita() {
   }).join("");
   view().innerHTML =
     '<div class="view-head"><a class="back" href="#/mas">←</a><h1>Mi presentación 🧾</h1></div>' +
-    '<p class="small muted">Lo de presentarte a la convocatoria sin agobios: fechas reales, checklist documental, tus datos y un dossier imprimible. MICABO te prepara y te avisa; la instancia oficial se presenta siempre en la sede electrónica de Defensa.</p>' +
+    '<p class="small muted">Lo de presentarte a la convocatoria sin agobios: fechas reales, checklist documental y un dossier imprimible. Se queda solo en este dispositivo, no se envía a MICABO. MICABO prepara; la graba tu UCO en SIPERDEF/COT según las bases.</p>' +
+    '<div class="card" style="margin-bottom:12px;border-left:5px solid var(--gold)"><b>🧾 Asistente para rellenar la solicitud</b><p class="small muted">Paso a paso por curso, sin DNI/TIP ni contraseñas, con checklist y dossier local.</p><a class="btn btn-green btn-sm" href="#/asistente/' + state.course + '">Preparar mi solicitud →</a></div>' +
     '<div class="grid2">' + cards + '</div>';
 }
 
@@ -2413,8 +2419,6 @@ function vTramitaCurso(id) {
   if (!T) { location.hash = "#/tramita"; return; }
   const tr = tramitaDe(id), C = convosDe(id);
   const done = T.items.filter(it => tr.checks[it.id]).length;
-  const INPUT = 'style="width:100%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);border-radius:10px;color:inherit;padding:10px;box-sizing:border-box"';
-  const CAMPOS = [["nombre", "Nombre y apellidos"], ["dni", "DNI / TIP"], ["empleo", "Empleo actual"], ["unidad", "Unidad / destino"], ["email", "Email (el del SEM mejor)"], ["telefono", "Teléfono"]];
   const fechas = C && C.hitos ? C.hitos.map(h2 => {
     const ico = h2.ahora ? "⏳" : (h2.est ? "📅" : "✅");
     return '<li style="list-style:none;display:flex;gap:8px;padding:6px 0;border-top:1px dashed var(--line)"><span>' + ico + '</span><div><b>' + esc(h2.k) + '</b><div style="color:var(--muted);font-weight:700;font-size:.92rem">' + esc(h2.d) + (h2.est ? " ~" : "") + '</div></div></li>';
@@ -2426,12 +2430,13 @@ function vTramitaCurso(id) {
     '<div class="card" style="margin-top:12px"><h3>✅ Mi checklist documental (' + done + '/' + T.items.length + ')</h3>' +
     T.items.map(it => '<label style="display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px dashed var(--line);cursor:pointer"><input type="checkbox" data-ck="' + it.id + '"' + (tr.checks[it.id] ? " checked" : "") + ' style="margin-top:3px;width:18px;height:18px;accent-color:var(--gold)"><span><b>' + esc(it.t) + '</b><br><span class="small muted">' + esc(it.s) + '</span></span></label>').join("") +
     '</div>' +
-    '<div class="card" style="margin-top:12px"><h3>👤 Mis datos (para el dossier)</h3>' +
-    CAMPOS.map(p => '<div style="margin-top:8px"><label class="small muted">' + p[1] + '</label><input ' + INPUT + ' data-dt="' + p[0] + '" value="' + esc(tr.datos[p[0]] || "") + '" placeholder="' + p[1] + '"></div>').join("") +
-    '<p class="small muted" style="margin-top:6px">Se guarda solo' + (window.cloudUser && window.cloudUser() ? " · y viaja contigo con la cuenta ☁️" : " · en este dispositivo") + '.</p></div>' +
+    '<div class="card" style="margin-top:12px;border-left:5px solid var(--gold)"><h3>🧾 Asistente para rellenar la solicitud</h3>' +
+    '<p class="small muted">Se queda solo en este dispositivo, no se envía a MICABO. Sin DNI/TIP, email, teléfono, contraseñas ni certificados.</p>' +
+    '<a class="btn btn-green btn-sm" href="#/asistente/' + id + '">Preparar mi solicitud →</a> ' +
+    '<button class="btn btn-ghost btn-sm" id="btnBorrarSolicitud" type="button">Borrar mis datos de la solicitud</button></div>' +
     '<div class="card" style="margin-top:12px"><button class="btn btn-gold btn-sm" id="btnDossier">📄 Descargar mi dossier de presentación (.html)</button>' +
-    '<p class="small muted" style="margin-top:6px">Un documento con tus fechas, tu checklist y tus datos: para imprimir, guardar como PDF o enseñar en la unidad. Se actualiza cuando tú actualizas esto.</p></div>' +
-    '<p class="small muted" style="margin:14px 4px">⚠️ MICABO te prepara y te avisa, pero <b>no tramita nada oficialmente</b>: la instancia se presenta en la sede electrónica de Defensa con el modelo de las bases. Cuando salga tu convocatoria, te avisamos aquí y por Telegram.</p>';
+    '<p class="small muted" style="margin-top:6px">Un documento con tus fechas y tu checklist, sin datos personales: para imprimir o guardar como PDF.</p></div>' +
+    '<p class="small muted" style="margin:14px 4px">⚠️ MICABO prepara y avisa, pero <b>no tramita ni presenta oficialmente</b>: la graba tu UCO en SIPERDEF/COT y se remite por MENSADEF según las bases; usa el modelo oficial y los canales de la sede electrónica de Defensa que indiquen las bases vigentes.</p>';
 
   $$("#view [data-ck]").forEach(cb => cb.onchange = () => {
     const tr2 = tramitaDe(id);
@@ -2440,20 +2445,23 @@ function vTramitaCurso(id) {
     const n = T.items.filter(it => tr2.checks[it.id]).length;
     toast(n === T.items.length ? "🎉 Checklist completa — dossier listo" : "Checklist " + n + "/" + T.items.length);
   });
-  $$("#view [data-dt]").forEach(inp => inp.oninput = () => { tramitaDe(id).datos[inp.dataset.dt] = inp.value.trim(); save(); });
-  $("#btnDossier").onclick = () => { descargaArchivo("dossier-presentacion-" + id + ".html", dossierHTML(id), "text/html"); toast("📄 Dossier descargado"); };
+  const bb = $("#btnBorrarSolicitud"); if (bb) bb.onclick = () => {
+    if (!confirm("¿Borrar tus datos de la solicitud guardados en este dispositivo?")) return;
+    store.del("solicitud");
+    Object.values(state.tramita || {}).forEach(tr2 => { if (tr2) tr2.datos = {}; });
+    save(); toast("Datos de la solicitud borrados de este dispositivo");
+  };
+  $("#btnDossier").onclick = () => { descargaArchivo("dossier-presentacion.html", dossierHTML(id), "text/html"); toast("📄 Dossier descargado"); };
 }
 
 function dossierHTML(id) {
-  const T = TRAMITA[id], tr = tramitaDe(id), C = convosDe(id), d = tr.datos;
+  const T = TRAMITA[id], tr = tramitaDe(id), C = convosDe(id);
   const hoy = new Date().toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" });
   const fechas = C && C.hitos ? C.hitos.map(h2 => "<li style='margin:5px 0'>" + (h2.ahora ? "⏳" : (h2.est ? "📅" : "✅")) + " <b>" + esc(h2.k) + ":</b> " + esc(h2.d) + (h2.est ? " (prevista ~)" : "") + "</li>").join("") : "";
   const checks = T.items.map(it => "<tr>" +
     "<td style='padding:9px 8px;border-bottom:1px solid #e8e2d2;font-size:19px;width:34px'>" + (tr.checks[it.id] ? "✅" : "☐") + "</td>" +
     "<td style='padding:9px 8px;border-bottom:1px solid #e8e2d2'><b>" + esc(it.t) + "</b><br><span style='color:#6f675a;font-size:.9em'>" + esc(it.s) + "</span></td></tr>").join("");
-  const datos = [["Nombre y apellidos", d.nombre], ["DNI / TIP", d.dni], ["Empleo actual", d.empleo], ["Unidad / destino", d.unidad], ["Email", d.email], ["Teléfono", d.telefono]]
-    .map(p => "<tr><th style='text-align:left;padding:8px;border-bottom:1px solid #e8e2d2;white-space:nowrap;color:#4c5b43'>" + p[0] + "</th><td style='padding:8px;border-bottom:1px solid #e8e2d2'>" + esc(p[1] || "—") + "</td></tr>").join("");
-  return "<!doctype html><html lang='es'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Dossier de presentación · " + esc(T.nombre) + "</title></head>" +
+  return "<!doctype html><html lang='es'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Dossier de presentación</title></head>" +
     "<body style='margin:0;background:#f4f1e8;color:#2b2b26;font-family:Georgia,serif'>" +
     "<div style='max-width:760px;margin:0 auto;padding:26px 18px'>" +
     "<div style='background:#2f3e2e;color:#fff;border-radius:14px;padding:22px 20px'>" +
@@ -2464,10 +2472,328 @@ function dossierHTML(id) {
     (fechas ? "<h2 style='font-size:1.05rem;margin:20px 0 8px;color:#4c5b43'>🗓 Fechas clave</h2><ul style='padding-left:18px;margin:0'>" + fechas + "</ul>" : "") +
     "<h2 style='font-size:1.05rem;margin:20px 0 8px;color:#4c5b43'>✅ Checklist documental</h2>" +
     "<table style='width:100%;border-collapse:collapse;background:#fff;border:1px solid #e8e2d2;border-radius:12px'>" + checks + "</table>" +
-    "<h2 style='font-size:1.05rem;margin:20px 0 8px;color:#4c5b43'>👤 Mis datos</h2>" +
-    "<table style='width:100%;border-collapse:collapse;background:#fff;border:1px solid #e8e2d2;border-radius:12px'>" + datos + "</table>" +
     "<p style='color:#6f675a;font-size:.88em;margin-top:18px'>Documento de trabajo generado por MICABO el " + hoy + ". <b>No es una instancia oficial</b> ni sustituye a la presentación en la sede electrónica de Defensa: usa siempre el modelo de las bases publicadas en el Boletín Oficial de Defensa. Las fechas marcadas con ~ son previstas según el calendario de años anteriores.</p>" +
     "</div></body></html>";
+}
+
+
+/* ===== Asistente para rellenar la solicitud · fase 1 (v334) =====
+   Fuente única de requisitos/plazos/documentación:
+   asistente-solicitud-datos-oficiales.md (Convocatorias) + GALON_CONVOS.
+   Privacidad: respuestas en una clave local separada del estado sincronizado;
+   no pide DNI/TIP, tarjeta militar, contraseñas ni certificados y no envía
+   nada a servidor. MICABO prepara; no presenta ni tramita oficialmente. */
+const ASISTENTE_SOLICITUD = {
+  cabo: {
+    nombre: "Ascenso a Cabo (ET)",
+    fuente: "Res. 551/13174/26 · BOD nº 178 · 11-sep-2026",
+    empleo: "soldado",
+    empleoTexto: "soldado de tropa del Ejército de Tierra",
+    anos: 4,
+    anosTexto: "4 años de servicios efectivos ininterrumpidos en el mismo Ejército (en I/26, a 30-abr-2027; fecha de la próxima: PENDIENTE)",
+    plazo: "I/26: 15 días naturales desde el día siguiente al BOD (12→26-sep-2026, cerrado). Próxima convocatoria: plazo PENDIENTE.",
+    via: "El Órgano de Gestión de Personal de tu UCO graba la solicitud en COT/SIPERDEF y la remite por MENSADEF al Director del CFT nº 1. Código de la próxima convocatoria: PENDIENTE.",
+    requisitos: [
+      "4 años de permanencia en determinado tipo de destinos (OM 19/2009).",
+      "Zona de escalafón I/26 entre 60032900 y 67514100; próxima: PENDIENTE.",
+      "Servicio activo (salvo AC11/AC32/AC51 no destinable), servicios especiales o excedencia voluntaria art. 110.1 d)/e) de la Ley 39/2007.",
+      "No haber agotado 4 convocatorias (art. 16.8 RD 168/2009), no ser alumno de Enseñanza de Formación y tener nacionalidad o acta de juramento.",
+      "Certificado del Jefe de la UCO de no positivo en drogas, con prueba de al menos 2 años anteriores al fin del plazo (Modelo XVII).",
+      "TGCF en SIPERDEF posterior a 1-ene-2025 en I/26; ventana de la próxima: PENDIENTE. Edad: no consta límite en las bases I/26.",
+      "Incompatible con el XXIX Curso de Cambio de Especialidad en I/26; próxima: PENDIENTE."
+    ],
+    documentos: [
+      ["instancia", "Instancia Apéndice I", "Con plazas del Apéndice III (mínimo 1), según bases I/26; modelo de la próxima: PENDIENTE."],
+      ["cot", "Justificante de carga COT", "Lo genera la grabación de tu UCO en SIPERDEF/COT."],
+      ["apendice2", "Apéndice II", "Según bases I/26; modelo de la próxima: PENDIENTE."],
+      ["hoja", "Hoja General de Servicios SIPERDEF compulsada + DIC", "Y méritos no anotados, si los hay."],
+      ["informe", "Informe complementario del Jefe de la UCO", "Según bases I/26."],
+      ["drogas", "Certificado de no positivo en drogas (Modelo XVII)", "Prueba dentro del periodo exigido por las bases."],
+      ["titulaciones", "Titulaciones civiles del historial", "Las que consten y quieras aportar según bases."],
+      ["pdf", "PDF único en color preparado", "En I/26: «DNI_apellido1_apellido2». No subas ese PDF a MICABO; prepáralo para tu UCO."]
+    ]
+  },
+  cabo1: {
+    nombre: "Ascenso a Cabo 1º (ET)",
+    fuente: "Res. 551/04582/26 · BOD nº 62 · 31-mar-2026",
+    empleo: "cabo",
+    empleoTexto: "Cabo",
+    anos: 6,
+    anosTexto: "6 años de servicios efectivos en el empleo de Cabo al fin del plazo",
+    plazo: "I/26: 15 días naturales (cerró el 15-abr-2026). Próxima I/27: plazo PENDIENTE (~1er trimestre 2027, previsión).",
+    via: "Tu UCO graba la solicitud en COT/SIPERDEF y la remite por MENSADEF al Director del CFT nº 1. Código de la próxima convocatoria: PENDIENTE.",
+    requisitos: [
+      "3 años de permanencia en determinado tipo de destinos (OM 19/2009, mod. OM 12/2019).",
+      "Zona de escalafón I/26 entre 30003900 y 32357200; próxima: PENDIENTE.",
+      "Servicio activo, servicios especiales o excedencia voluntaria art. 110.1 d)/e); durante el curso, servicio activo.",
+      "No haber agotado 4 convocatorias, no ser alumno de Enseñanza de Formación y revisar incompatibilidades con cursos de Cambio de Especialidad citados en bases.",
+      "Certificado de no positivo en drogas (Modelo XVII); la modificación BOD nº 71 amplió la ventana a 2 años en I/26 y el literal de la próxima queda PENDIENTE de verificar.",
+      "TGCF en SIPERDEF posterior a 1-ene-2025 en I/26; ventana de la próxima: PENDIENTE. Edad y titulación: no consta límite en las bases I/26."
+    ],
+    documentos: [
+      ["instancia", "Instancia oficial", "Modelo de la próxima convocatoria: PENDIENTE."],
+      ["meritos", "Méritos dentro de plazo", "Los que exijan las bases vigentes."],
+      ["hoja", "Hoja General de Servicios + DIC", "Según bases I/26."],
+      ["informe", "Informe del Jefe de la UCO", "Según bases I/26."],
+      ["drogas", "Certificado de no positivo en drogas (Modelo XVII)", "Ventana exacta de la próxima: PENDIENTE de verificar en bases."],
+      ["pdf", "PDF único en color preparado", "En I/26: «DNI_apellido1_apellido2». No subas ese PDF a MICABO; prepáralo para tu UCO."]
+    ]
+  },
+  perm: {
+    nombre: "Permanencia (Tropa y Marinería)",
+    fuente: "Res. 452/08724/26 · BOD nº 116 · 17-jun-2026",
+    empleo: "tropa",
+    empleoTexto: "personal de tropa y marinería con compromiso de larga duración",
+    anos: 14,
+    anosTexto: "14 años de servicios al fin del plazo, los últimos 5 en el ejército solicitado; régimen transitorio Ley 8/2006: 8 años",
+    plazo: "2026: 20 días naturales desde el día siguiente al BOD (18-jun→7-jul-2026, cerrado); méritos acreditados antes del 15-jul-2026. Próxima 2027: plazo PENDIENTE (~junio 2027, previsión).",
+    via: "El Jefe de tu UCO carga la solicitud en COT/SIPERDEF y remite oficio por MENSADEF con Hoja General de Servicios y méritos. Códigos de la próxima convocatoria: PENDIENTE.",
+    requisitos: [
+      "Compromiso de larga duración en vigor en la fecha de efectos (31-dic del año de la convocatoria en 2026).",
+      "Titulación mínima: Técnico del Sistema Educativo Español o equivalente, o estar en condiciones de obtenerla en plazo.",
+      "Servicio activo o excedencia voluntaria art. 110.1 d)/e), evaluación favorable (art. 11 RD 168/2009) y tiempos mínimos en destinos.",
+      "Máximo 3 convocatorias ordinarias + 2 extraordinarias, con la última extraordinaria en los 5 años anteriores al fin del compromiso.",
+      "«Apto» en pruebas físicas periódicas OM 54/2014 y, en su caso, aptitud psicofísica DEF/15/2026 con certificado médico al inicio. Edad: no consta límite en las bases 2026."
+    ],
+    documentos: [
+      ["solicitud", "Solicitud Apéndice 1", "Modelo de la próxima convocatoria: PENDIENTE."],
+      ["tasa", "Justificante de tasa, si aplica", "Solo si las bases vigentes lo exigen."],
+      ["titulacion", "Titulación exigida", "Técnico del Sistema Educativo Español o equivalente."],
+      ["meritos", "Méritos legalizados o copia electrónica auténtica", "Acreditados dentro del plazo que fijen las bases."],
+      ["reparos", "Nota de reparos SIPERDEF, si hay errores", "Solo cuando existan errores que corregir."],
+      ["hoja", "Hoja General de Servicios y méritos para MENSADEF", "La remite tu UCO según bases 2026."]
+    ]
+  }
+};
+
+function asistenteDatos() {
+  const d = store.get("solicitud", {}) || {};
+  if (!d.respuestas || typeof d.respuestas !== "object") d.respuestas = {};
+  if (!d.documentos || typeof d.documentos !== "object") d.documentos = {};
+  if (!["cabo", "cabo1", "perm"].includes(d.respuestas.curso)) d.respuestas.curso = state.course;
+  d.paso = Math.max(0, Math.min(7, Math.floor(Number(d.paso) || 0)));
+  return d;
+}
+function asistenteGuardar(d) { store.set("solicitud", d); }
+function asistenteCurso(d) { return ASISTENTE_SOLICITUD[d.respuestas.curso] || ASISTENTE_SOLICITUD.cabo; }
+function asistenteOpcion(nombre, valor, texto, actual, ayuda) {
+  return '<label class="asist-opcion"><input autocomplete="off" type="radio" name="' + nombre + '" value="' + valor + '"' +
+    (actual === valor ? " checked" : "") + '><span><b>' + esc(texto) + '</b>' +
+    (ayuda ? '<small>' + esc(ayuda) + '</small>' : '') + '</span></label>';
+}
+function asistenteSelect(nombre, etiqueta, opciones, actual, ayuda) {
+  return '<div class="asist-campo"><label for="asist-' + nombre + '">' + esc(etiqueta) + '</label>' +
+    '<select autocomplete="off" id="asist-' + nombre + '" name="' + nombre + '">' +
+    opciones.map(o => '<option value="' + o[0] + '"' + (actual === o[0] ? " selected" : "") + '>' + esc(o[1]) + '</option>').join("") +
+    '</select>' + (ayuda ? '<p class="small muted">' + esc(ayuda) + '</p>' : '') + '</div>';
+}
+function asistenteDocsOficiales(cursoId) {
+  const BIB = (window.BIBLIO || []).filter(x => x.id === cursoId)[0];
+  if (!BIB) return [];
+  return BIB.grupos.filter(g => /convocatoria/i.test(g.n)).reduce((a, g) => a.concat(g.docs), []);
+}
+function asistenteEvaluar(d) {
+  const r = d.respuestas, A = asistenteCurso(d), ok = [], revisar = [], falta = [];
+  if (r.empleo === A.empleo) ok.push("Empleo indicado coincide con el de la última convocatoria: " + A.empleoTexto + ".");
+  else if (r.empleo) revisar.push("Empleo indicado no coincide con «" + A.empleoTexto + "» de la última convocatoria; confírmalo en las bases vigentes.");
+  else falta.push("Indica tu empleo actual orientativo.");
+  const anos = Number(r.anos);
+  if (!Number.isFinite(anos) || r.anos === "" || r.anos == null) falta.push("Indica tus años de servicios orientativos: " + A.anosTexto + ".");
+  else if (r.curso === "perm" && anos >= 8 && anos < 14) revisar.push("Con " + anos + " años podrías entrar solo por el régimen transitorio de la Ley 8/2006 si te aplica; no es una promesa de admisión.");
+  else if (anos >= A.anos) ok.push("Antigüedad orientativa alcanza el mínimo de la última convocatoria (" + A.anosTexto + ").");
+  else revisar.push("Antigüedad orientativa por debajo del mínimo de la última convocatoria (" + A.anosTexto + ").");
+  if (r.curso === "perm") {
+    if (r.compromiso === "si") ok.push("Compromiso de larga duración indicado en vigor; debe seguirlo en la fecha de efectos.");
+    else if (r.compromiso === "no") revisar.push("Sin compromiso de larga duración en vigor no consta el requisito de Permanencia 2026.");
+    else falta.push("Confirma si tu compromiso de larga duración estará en vigor en la fecha de efectos.");
+    if (r.ultimos5 === "si") ok.push("Últimos 5 años en el ejército solicitado, según tu respuesta.");
+    else if (r.ultimos5 === "no") revisar.push("Revisa el requisito de los últimos 5 años en el ejército solicitado.");
+    else falta.push("Confirma los últimos 5 años en el ejército solicitado.");
+  } else {
+    if (r.destinos === "si") ok.push("Permanencia en determinado tipo de destinos indicada como cumplida.");
+    else if (r.destinos === "no") revisar.push("Revisa la permanencia en determinado tipo de destinos exigida en la última convocatoria.");
+    else falta.push("Comprueba tu permanencia en determinado tipo de destinos.");
+  }
+  const situaciones = r.curso === "perm" ? ["activo", "excedencia"] : ["activo", "especiales", "excedencia"];
+  if (situaciones.includes(r.situacion)) ok.push("Situación administrativa indicada entre las contempladas en la última convocatoria.");
+  else if (r.situacion) revisar.push("Situación administrativa no contemplada expresamente en el resumen oficial cargado; revísala en las bases vigentes.");
+  else falta.push("Indica tu situación administrativa orientativa.");
+  if (r.edad) ok.push("Edad orientativa anotada solo en este navegador; no consta límite de edad en las bases de la última convocatoria.");
+  else falta.push("Edad orientativa sin anotar; no consta límite de edad en las bases de la última convocatoria.");
+  if (r.curso === "perm") {
+    if (r.titulacion === "tecnico") ok.push("Titulación indicada: Técnico o equivalente.");
+    else if (r.titulacion === "enplazo") revisar.push("Titulación en condiciones de obtenerla en plazo: acredita fechas y literal de las bases vigentes.");
+    else if (r.titulacion) revisar.push("Titulación indicada por debajo de Técnico o equivalente, mínimo de Permanencia 2026.");
+    else falta.push("Indica tu titulación; Permanencia 2026 exigía Técnico o equivalente.");
+  } else if (r.titulacion) ok.push("Titulación anotada; no consta límite de titulación en las bases de la última convocatoria.");
+  else falta.push("Indica tu titulación orientativa para preparar el historial.");
+  if (r.fisicas === "apto") ok.push("Físicas/TGCF indicados como apto o con calificación registrada; ventana de la próxima: PENDIENTE.");
+  else if (r.fisicas === "noapto") revisar.push("Físicas/TGCF indicados como no apto o no válido; revisa bases y plazos de recuperación.");
+  else falta.push("Comprueba tu calificación física/TGCF en SIPERDEF; ventana de la próxima: PENDIENTE.");
+  if (r.curso === "perm") {
+    if (r.certificado === "si") ok.push("Aptitud psicofísica/certificado médico indicado como preparado si las bases lo exigen.");
+    else falta.push("Prepara, si aplica, la aptitud psicofísica DEF/15/2026 y certificado médico al inicio.");
+  } else {
+    if (r.certificado === "si") ok.push("Certificado de no positivo en drogas Modelo XVII indicado como preparado.");
+    else falta.push("Pide/prepara el certificado de no positivo en drogas Modelo XVII dentro de la ventana de las bases.");
+  }
+  if (r.agotadas === "si") revisar.push("Has indicado convocatorias agotadas o límite alcanzado; confírmalo antes de preparar la solicitud.");
+  else if (r.agotadas === "nose") falta.push("Comprueba cuántas convocatorias has consumido y si has agotado el límite.");
+  else if (r.agotadas === "no") ok.push("No has indicado límite de convocatorias agotado.");
+  if (r.alumno === "si") revisar.push("Alumno de Enseñanza de Formación: incompatibilidad a revisar en las bases vigentes.");
+  else if (r.alumno === "nose") falta.push("Confirma si eres alumno de Enseñanza de Formación o tienes otra incompatibilidad.");
+  if (!r.unidad || r.unidad === "nose") falta.push("Aclara con qué UCO coordinarás la grabación de la solicitud.");
+  A.documentos.forEach(doc => { if (!d.documentos[doc[0]]) falta.push("Documento por preparar: " + doc[1] + "."); });
+  revisar.push("Próxima convocatoria PENDIENTE: fechas, plazo, escalafón, código COT, plazas, ventana TGCF y modelo vigente hasta que salgan en el BOD.");
+  return { ok, revisar, falta };
+}
+function asistenteResumenHTML(d, paraDossier) {
+  const r = d.respuestas, A = asistenteCurso(d), C = convosDe(r.curso), ev = asistenteEvaluar(d);
+  const lista = (titulo, items, ico) => '<h3>' + ico + ' ' + esc(titulo) + '</h3>' +
+    (items.length ? '<ul class="asist-lista">' + items.map(x => '<li>' + esc(x) + '</li>').join("") + '</ul>' : '<p class="small muted">Nada en este apartado.</p>');
+  const hitos = C && C.hitos ? C.hitos.map(h => '<li><b>' + esc(h.k) + ':</b> ' + esc(h.d) + (h.est ? ' ~' : '') + (h.ref ? '<br><small>' + esc(h.ref) + '</small>' : '') + '</li>').join("") : "";
+  const docs = A.documentos.map(doc => '<li>' + (d.documentos[doc[0]] ? '✅' : '☐') + ' <b>' + esc(doc[1]) + '</b><br><small>' + esc(doc[2]) + '</small></li>').join("");
+  const oficiales = asistenteDocsOficiales(r.curso).map(doc =>
+    '<li><a href="/pdf/temarios/' + encodeURIComponent(doc.f) + '" target="_blank" rel="noopener">' + esc(doc.t) + '</a> <small>(' + esc(doc.p) + ' págs · ' + esc(doc.s || "") + ')</small></li>').join("");
+  return '<div class="asist-resultado" id="asistDossier">' +
+    '<p class="badge badge-green">Fase 1 · preparación local</p>' +
+    '<h2>Checklist personalizada · ' + esc(A.nombre) + '</h2>' +
+    '<p><b>Fuente:</b> ' + esc(A.fuente) + '. Datos de convocatorias revisados: ' + esc((window.GALON_CONVOS || {}).actualizado || "—") + '. Según la última convocatoria; la próxima está PENDIENTE y esto no promete admisión.</p>' +
+    (C ? '<p><b>Estado:</b> ' + esc(C.resumen) + '</p>' : '') +
+    '<p><b>Plazo:</b> ' + esc(A.plazo) + '</p><p><b>Vía oficial:</b> ' + esc(A.via) + '</p>' +
+    (r.unidad ? '<p><b>Unidad/destino orientativo:</b> ' + esc(r.unidad === "uco" ? "mi UCO actual" : r.unidad === "otra" ? "otra unidad/destino" : "por aclarar") + '</p>' : '') +
+    lista("Lo que ya encaja", ev.ok, "✅") + lista("A revisar antes de presentar", ev.revisar, "⚠️") + lista("Te falta o debes comprobar", ev.falta, "☐") +
+    '<h3>📄 Documentación según última convocatoria</h3><ul class="asist-lista">' + docs + '</ul>' +
+    '<h3>📌 Requisitos oficiales resumidos</h3><ul class="asist-lista">' + A.requisitos.map(x => '<li>' + esc(x) + '</li>').join("") + '</ul>' +
+    (hitos ? '<h3>🗓 Estado y fechas cargadas</h3><ul class="asist-lista">' + hitos + '</ul>' : '') +
+    (oficiales ? '<h3>📚 Documentos oficiales enlazados</h3><ul class="asist-lista">' + oficiales + '</ul>' : '<p class="small muted">Documentos oficiales de este curso: PENDIENTE de cargar/enlazar.</p>') +
+    '<p class="asist-aviso"><b>MICABO prepara y avisa, pero no tramita ni presenta oficialmente.</b> La solicitud la graba tu UCO en SIPERDEF/COT según las bases y se remite por MENSADEF; usa siempre el modelo oficial y los canales de la sede electrónica de Defensa que indiquen las bases vigentes.</p>' +
+    (paraDossier ? '<p><small>Dossier generado en tu navegador. No contiene DNI/TIP, tarjeta militar, contraseñas ni certificados. Revisa el BOD vigente antes de entregar nada a tu UCO.</small></p>' : '') +
+    '</div>';
+}
+function asistenteDossierHTML(d) {
+  const A = asistenteCurso(d);
+  return "<!doctype html><html lang='es'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>" +
+    "<title>Dossier de solicitud</title><style>body{font-family:system-ui,Arial,sans-serif;max-width:780px;margin:24px auto;padding:0 16px;color:#1d2a21;line-height:1.5}h2{color:#143d26}h3{border-bottom:2px solid #c9971f;padding-bottom:4px;margin-top:26px}li{margin:8px 0}.badge{display:inline-block;border:1px solid #a9d4b4;background:#d5ecda;border-radius:99px;padding:4px 10px;font-weight:700}.asist-aviso{border:2px solid #c9971f;border-radius:12px;padding:14px;background:#f3efe3}a{color:#1f5c38}@media print{body{margin:0}}</style></head><body>" +
+    "<h1>MICABO · Asistente para rellenar la solicitud</h1>" + asistenteResumenHTML(d, true) + "</body></html>";
+}
+function vAsistenteSolicitud(cursoEntrada) {
+  const d = asistenteDatos(), r = d.respuestas;
+  if (["cabo", "cabo1", "perm"].includes(cursoEntrada) && r.curso !== cursoEntrada) {
+    r.curso = cursoEntrada; d.documentos = {}; d.paso = 0; asistenteGuardar(d);
+  }
+  const A = asistenteCurso(d), paso = d.paso, total = 8;
+  const titulos = ["Curso", "Situación y empleo", "Antigüedad", "Edad y titulación", "Físicas/TGCF y aptitud", "Unidad y convocatorias previas", "Documentos que ya tienes", "Tu checklist"];
+  let cuerpo = "";
+  if (paso === 0) {
+    cuerpo = '<fieldset><legend>¿Para qué ascenso preparas la solicitud?</legend>' +
+      asistenteOpcion("curso", "cabo", "Cabo", r.curso, "Última fuente: BOD nº 178") +
+      asistenteOpcion("curso", "cabo1", "Cabo 1º", r.curso, "Última fuente: BOD nº 62") +
+      asistenteOpcion("curso", "perm", "Permanencia", r.curso, "Última fuente: BOD nº 116") + '</fieldset>';
+  } else if (paso === 1) {
+    cuerpo = asistenteSelect("situacion", "Situación administrativa orientativa", [
+      ["", "Elige una opción"], ["activo", "Servicio activo"], ["especiales", "Servicios especiales"],
+      ["excedencia", "Excedencia voluntaria art. 110.1 d)/e)"], ["otra", "Otra / no lo sé"]
+    ], r.situacion || "", "Sin datos personales: solo la situación general.") +
+    asistenteSelect("empleo", "Empleo actual orientativo", [
+      ["", "Elige una opción"], ["soldado", "Soldado de tropa ET"], ["cabo", "Cabo"], ["tropa", "Tropa y marinería (otro empleo)"], ["otro", "Otro / no lo sé"]
+    ], r.empleo || "", "Requisito última convocatoria: " + A.empleoTexto + ".");
+  } else if (paso === 2) {
+    cuerpo = '<div class="asist-campo"><label for="asist-anos">Años de servicios orientativos</label>' +
+      '<input autocomplete="off" id="asist-anos" name="anos" type="number" min="0" max="45" step="0.5" inputmode="decimal" value="' + esc(r.anos == null ? "" : r.anos) + '">' +
+      '<p class="small muted">' + esc(A.anosTexto) + '.</p></div>' +
+      (r.curso === "perm"
+        ? asistenteSelect("compromiso", "¿Compromiso de larga duración en vigor en la fecha de efectos?", [["", "Elige una opción"], ["si", "Sí"], ["no", "No"], ["nose", "No lo sé"]], r.compromiso || "") +
+          asistenteSelect("ultimos5", "¿Últimos 5 años en el ejército solicitado?", [["", "Elige una opción"], ["si", "Sí"], ["no", "No"], ["nose", "No lo sé"]], r.ultimos5 || "")
+        : asistenteSelect("destinos", "¿Cumples la permanencia en determinado tipo de destinos?", [["", "Elige una opción"], ["si", "Sí"], ["no", "No"], ["nose", "No lo sé"]], r.destinos || "", "Cabo: 4 años. Cabo 1º: 3 años. Según última convocatoria."));
+  } else if (paso === 3) {
+    cuerpo = '<div class="asist-campo"><label for="asist-edad">Edad orientativa (opcional)</label>' +
+      '<input autocomplete="off" id="asist-edad" name="edad" type="number" min="16" max="70" step="1" inputmode="numeric" value="' + esc(r.edad == null ? "" : r.edad) + '">' +
+      '<p class="small muted">No consta límite de edad en las bases de la última convocatoria. No escribas fecha de nacimiento.</p></div>' +
+      asistenteSelect("titulacion", "Titulación orientativa", [
+        ["", "Elige una opción"], ["tecnico", "Técnico del Sistema Educativo Español o equivalente"],
+        ["enplazo", "En condiciones de obtener Técnico/equivalente en plazo"], ["otra", "Otra titulación civil"], ["ninguna", "Sin titulación civil que aportar"], ["nose", "No lo sé"]
+      ], r.titulacion || "", r.curso === "perm" ? "Permanencia 2026 exigía Técnico o equivalente." : "No consta límite de titulación en las bases de la última convocatoria.");
+  } else if (paso === 4) {
+    cuerpo = asistenteSelect("fisicas", "Físicas / TGCF en SIPERDEF", [
+      ["", "Elige una opción"], ["apto", "Apto / calificación registrada"], ["noapto", "No apto o no válido"], ["nose", "No consta / no lo sé"]
+    ], r.fisicas || "", "Ventana válida de la próxima convocatoria: PENDIENTE.") +
+    asistenteSelect("certificado", r.curso === "perm" ? "Aptitud psicofísica / certificado médico, si aplica" : "Certificado de no positivo en drogas Modelo XVII", [
+      ["", "Elige una opción"], ["si", "Preparado / sé cómo pedirlo"], ["no", "Aún no"], ["nose", "No lo sé"]
+    ], r.certificado || "", "No subas certificados a MICABO.");
+  } else if (paso === 5) {
+    cuerpo = asistenteSelect("unidad", "Unidad/destino orientativo", [
+      ["", "Elige una opción"], ["uco", "Mi UCO actual"], ["otra", "Otra unidad/destino"], ["nose", "No lo sé todavía"]
+    ], r.unidad || "", "Sin unidad concreta ni datos personales: solo para coordinar la grabación con tu UCO.") +
+      asistenteSelect("agotadas", "¿Has agotado el límite de convocatorias?", [["", "Elige una opción"], ["no", "No"], ["si", "Sí / creo que sí"], ["nose", "No lo sé"]], r.agotadas || "") +
+      asistenteSelect("alumno", "¿Eres alumno de Enseñanza de Formación o tienes otra incompatibilidad?", [["", "Elige una opción"], ["no", "No"], ["si", "Sí"], ["nose", "No lo sé"]], r.alumno || "");
+  } else if (paso === 6) {
+    cuerpo = '<fieldset><legend>Marca solo lo que ya tienes preparado</legend>' +
+      A.documentos.map(doc => '<label class="asist-opcion"><input autocomplete="off" type="checkbox" name="documento" value="' + doc[0] + '"' +
+        (d.documentos[doc[0]] ? " checked" : "") + '><span><b>' + esc(doc[1]) + '</b><small>' + esc(doc[2]) + '</small></span></label>').join("") +
+      '</fieldset><p class="small muted">No subas documentos a MICABO. Esto solo marca tu checklist local.</p>';
+  } else {
+    cuerpo = asistenteResumenHTML(d, false) +
+      '<div class="asist-acciones"><button class="btn btn-gold" id="asistDescargar" type="button">Descargar dossier (.html)</button>' +
+      '<button class="btn btn-green" id="asistImprimir" type="button">Imprimir / guardar PDF</button>' +
+      '<button class="btn btn-ghost" id="asistCopiar" type="button">Copiar lista</button></div>';
+  }
+  view().innerHTML =
+    '<div class="view-head"><a class="back" href="#/convocatoria" aria-label="Volver a convocatoria">←</a><h1>Asistente de solicitud</h1></div>' +
+    '<div class="card asist-card"><p class="badge badge-green">Fase 1 · ' + esc(A.nombre) + '</p>' +
+    '<p class="small muted">Fuente: ' + esc(A.fuente) + '. Se queda solo en este dispositivo, no se envía a MICABO. Clave local separada, sin sincronización. No pedimos DNI/TIP, tarjeta militar, contraseñas ni certificados.</p>' +
+    '<p class="asist-aviso"><b>MICABO prepara y avisa, pero no tramita ni presenta oficialmente.</b> La graba tu UCO en SIPERDEF/COT según las bases; usa el modelo oficial y los canales de la sede electrónica de Defensa indicados en la convocatoria vigente.</p>' +
+    '<div class="asist-progreso" aria-label="Paso ' + (paso + 1) + ' de ' + total + '"><span style="width:' + Math.round((paso + 1) / total * 100) + '%"></span></div>' +
+    '<p class="small muted">Paso ' + (paso + 1) + ' de ' + total + '</p>' +
+    '<h2 id="asistTitulo" tabindex="-1">' + esc(titulos[paso]) + '</h2>' +
+    '<form id="asistForm" novalidate autocomplete="off">' + cuerpo +
+    '<div class="asist-acciones">' +
+    (paso > 0 ? '<button class="btn btn-ghost" id="asistAtras" type="button">Atrás</button>' : '') +
+    (paso < total - 1 ? '<button class="btn btn-green" id="asistSiguiente" type="submit">Siguiente</button>' : '<button class="btn btn-ghost" id="asistRevisar" type="button">Revisar respuestas</button>') +
+    '<button class="btn btn-ghost" id="asistBorrar" type="button">Borrar mis datos de la solicitud</button>' +
+    '</div></form></div>';
+  const cursoPrevio = r.curso;
+  const recoger = () => {
+    const form = $("#asistForm"); if (!form) return;
+    const fd = new FormData(form);
+    ["curso", "situacion", "empleo", "anos", "destinos", "compromiso", "ultimos5", "edad", "titulacion", "fisicas", "certificado", "unidad", "agotadas", "alumno"].forEach(k => {
+      if (fd.has(k)) r[k] = String(fd.get(k) || "").trim();
+    });
+    if (paso === 6) {
+      d.documentos = {};
+      fd.getAll("documento").forEach(id => { d.documentos[String(id)] = 1; });
+    }
+    if (paso === 0 && fd.has("curso") && fd.get("curso") !== cursoPrevio) d.documentos = {};
+    asistenteGuardar(d);
+  };
+  $$("#asistForm input, #asistForm select").forEach(el => el.addEventListener("change", recoger));
+  const form = $("#asistForm");
+  if (form) form.onsubmit = e => { e.preventDefault(); recoger(); d.paso = Math.min(total - 1, paso + 1); asistenteGuardar(d); vAsistenteSolicitud(); const t = $("#asistTitulo"); if (t) t.focus(); };
+  const atras = $("#asistAtras"); if (atras) atras.onclick = () => { recoger(); d.paso = Math.max(0, paso - 1); asistenteGuardar(d); vAsistenteSolicitud(); };
+  const revisar = $("#asistRevisar"); if (revisar) revisar.onclick = () => { d.paso = 0; asistenteGuardar(d); vAsistenteSolicitud(); };
+  const borrar = $("#asistBorrar"); if (borrar) borrar.onclick = () => {
+    if (!confirm("¿Borrar las respuestas del asistente guardadas en este navegador?")) return;
+    store.del("solicitud"); toast("Datos del asistente borrados de este navegador"); vAsistenteSolicitud(state.course);
+  };
+  const descargar = $("#asistDescargar"); if (descargar) descargar.onclick = () => {
+    if (!confirm("El fichero descargado contiene tus respuestas de la solicitud. Guárdalo en un sitio seguro o bórralo cuando termines. ¿Descargar?")) return;
+    descargaArchivo("dossier-solicitud.html", asistenteDossierHTML(d), "text/html");
+    toast("Dossier descargado: generado en tu navegador");
+  };
+  const copiar = $("#asistCopiar"); if (copiar) copiar.onclick = async () => {
+    if (!confirm("La lista copiada contendrá tus respuestas de la solicitud. ¿Copiarla?")) return;
+    const ev = asistenteEvaluar(d);
+    const texto = "MICABO · Checklist " + A.nombre + "\nFuente: " + A.fuente + "\n\nLo que ya encaja:\n" +
+      ev.ok.map(x => "✅ " + x).join("\n") + "\n\nA revisar:\n" + ev.revisar.map(x => "⚠️ " + x).join("\n") +
+      "\n\nTe falta o debes comprobar:\n" + ev.falta.map(x => "☐ " + x).join("\n") +
+      "\n\nMICABO prepara, no tramita ni presenta. La graba tu UCO en SIPERDEF/COT según las bases. Sin garantía de admisión.";
+    try { await navigator.clipboard.writeText(texto); toast("Lista copiada"); }
+    catch (e) { toast("No se pudo copiar; descarga el dossier"); }
+  };
+  const imprimir = $("#asistImprimir"); if (imprimir) imprimir.onclick = () => {
+    if (!confirm("La impresión/PDF contendrá tus respuestas de la solicitud. Guárdala en un sitio seguro o bórrala cuando termines. ¿Continuar?")) return;
+    window.print();
+  };
 }
 
 function vRincon() {
@@ -2534,6 +2860,7 @@ function render() {
   else if (h === "ranking") vRanking();
   else if (h === "baremo") vBaremo();
   else if (h === "rincon") vRincon();
+  else if (h.indexOf("asistente") === 0) vAsistenteSolicitud(h.split("/")[1]);
   else if (h.indexOf("tramita") === 0) (h.indexOf("/") > 0 ? vTramitaCurso(h.split("/")[1]) : vTramita());
   else if (h === "fisicas") window.vFisicas();
   else if (h === "mas") vMas();
@@ -2612,24 +2939,27 @@ render();
       perm: { tit: "📅 Permanencia 2026 · efectos 31-dic", cad: "2027-01-15", tg: "https://t.me/galon_permanencia", tgTxt: "🔔 Avisos de Permanencia en Telegram",
         txt: "La condición de militar de carrera tiene efectos del 31-dic-2026 (Res. 452/08724/26 · BOD nº 116). Seleccionados anunciados por ATME el 22-dic: PENDIENTE de contraste oficial." }
     };
-    const a = AVISOS[state.course] || AVISOS.cabo;
-    if (Date.now() > Date.parse(a.cad + "T23:59:59")) return;
+    const qaAviso = new URLSearchParams(location.search).get("qa") === "aviso";
+    const cursoActual = (window.AO && window.AO.stateRef && window.AO.stateRef().course) || "cabo";
+    const a = AVISOS[cursoActual] || AVISOS.cabo;
+    if (!qaAviso && Date.now() > Date.parse(a.cad + "T23:59:59")) return;
     const clave = a.tit + "|" + a.cad;
-    if (store.get("convoAviso", "") === clave) return;
+    let visto = ""; try { visto = JSON.parse(localStorage.getItem("galon_convoAviso") || '""'); } catch (e) {}
+    if (!qaAviso && visto === clave) return;
     setTimeout(() => {
       if (document.getElementById("convoAviso")) return;
       const d = document.createElement("div");
       d.id = "convoAviso"; d.setAttribute("role", "dialog"); d.setAttribute("aria-label", "Novedades de convocatorias");
       d.style.cssText = "position:fixed;left:12px;right:12px;bottom:76px;z-index:90;max-width:520px;margin:0 auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-top:5px solid var(--gold);border-radius:18px;box-shadow:0 18px 44px rgba(0,0,0,.3);padding:16px";
-      d.innerHTML = '<b style="font-size:1.05rem">' + esc(a.tit) + '</b>' +
-        '<p class="small" style="margin:8px 0">' + esc(a.txt) + '</p>' +
+      d.innerHTML = '<b style="font-size:1.05rem">' + String(a.tit).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])) + '</b>' +
+        '<p class="small" style="margin:8px 0">' + String(a.txt).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])) + '</p>' +
         '<p class="small muted" style="margin:0 0 12px">Suscríbete gratis y te avisamos solo con novedades oficiales. Sin spam.</p>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
         '<a class="btn btn-green btn-sm" href="#/convocatoria" id="convoVer">Ver mi convocatoria</a>' +
         '<a class="btn btn-ghost btn-sm" href="' + a.tg + '" target="_blank" rel="noopener">' + a.tgTxt + '</a>' +
         '<button class="btn btn-ghost btn-sm" id="convoOk">Entendido</button></div>';
       document.body.appendChild(d);
-      const cerrar = () => { store.set("convoAviso", clave); d.remove(); };
+      const cerrar = () => { if (!qaAviso) { try { localStorage.setItem("galon_convoAviso", JSON.stringify(clave)); } catch (e) {} } d.remove(); };
       d.querySelector("#convoOk").onclick = cerrar;
       d.querySelector("#convoVer").onclick = cerrar;
     }, 1200);

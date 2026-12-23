@@ -43,7 +43,9 @@ window.mergeStates = function (local, remote) {
   out.tramita = Object.assign({}, remote.tramita || {}, local.tramita || {});
   for (const k of new Set([].concat(Object.keys(remote.tramita || {}), Object.keys(local.tramita || {})))) {
     const a = (local.tramita || {})[k] || {}, b = (remote.tramita || {})[k] || {};
-    out.tramita[k] = { checks: Object.assign({}, b.checks || {}, a.checks || {}), datos: Object.assign({}, b.datos || {}, a.datos || {}) };
+    const datosLocales = Object.assign({}, a.datos || {});
+    delete datosLocales.dni; delete datosLocales.email; delete datosLocales.telefono;
+    out.tramita[k] = { checks: Object.assign({}, b.checks || {}, a.checks || {}), datos: datosLocales };
   }
   out.stars = Object.assign({}, remote.stars || {}, local.stars || {});
   out.notes = Object.assign({}, remote.notes || {});
@@ -65,7 +67,10 @@ window.cloudSync = async function (manual) {
     const r = await api("GET", "/api/progress");
     if (r.supporter) window.soyCafetero = true; // ha apoyado: el aviso del café no se le muestra
     const merged = window.mergeStates(local, r.state);
-    await api("POST", "/api/progress", { state: merged });
+    const paraServidor = JSON.parse(JSON.stringify(merged));
+    Object.values(paraServidor.tramita || {}).forEach(tr => { if (tr) delete tr.datos; });
+    delete paraServidor.solicitud; delete paraServidor.asistenteSolicitud;
+    await api("POST", "/api/progress", { state: paraServidor });
     store.set("state", merged);
     C.lastSync = Date.now();
     paintChip();
@@ -75,6 +80,15 @@ window.cloudSync = async function (manual) {
     if (manual) toast("No se pudo sincronizar: " + e.message);
   } finally { syncing = false; }
 };
+function limpiarDatosSolicitudLocal() {
+  store.del("solicitud"); store.del("asistenteSolicitud");
+  try {
+    const st = store.get("state", {});
+    Object.values(st.tramita || {}).forEach(tr => { if (tr) tr.datos = {}; });
+    store.set("state", st);
+    if (window.AO && window.AO.stateRef) Object.values(window.AO.stateRef().tramita || {}).forEach(tr => { if (tr) tr.datos = {}; });
+  } catch (e) {}
+}
 function toast(msg) { const t = $("#toast"); if (t) { t.textContent = msg; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 2600); } }
 
 /* --- presencia real: latido + quién está en línea --- */
@@ -164,7 +178,7 @@ window.abrirPerfil = function () {
   if (el("pfSalir")) el("pfSalir").onclick = () => {
     if (!confirm("¿Cerrar sesión? Tu progreso local se queda guardado.")) return;
     bg.remove();
-    api("POST", "/api/logout").then(() => { C.user = null; paintChip(); toast("Sesión cerrada. ¡A su mando!"); if (location.hash === "#/cuenta") render(); });
+    api("POST", "/api/logout").then(() => { limpiarDatosSolicitudLocal(); C.user = null; paintChip(); toast("Sesión cerrada. ¡A su mando!"); if (location.hash === "#/cuenta") render(); });
   };
 };
 
@@ -276,7 +290,7 @@ window.vCuenta = async function () {
     '<p class="small muted center" style="margin-top:10px">RGPD: puedes pedir la eliminación de tu cuenta escribiendo a privacidad@galon.app</p></div>';
   $("#btnSync").onclick = () => window.cloudSync(true);
   paintOnline();
-  $("#btnOut").onclick = () => api("POST", "/api/logout").then(() => { C.user = null; paintChip(); window.vCuenta(); });
+  $("#btnOut").onclick = () => api("POST", "/api/logout").then(() => { limpiarDatosSolicitudLocal(); C.user = null; paintChip(); window.vCuenta(); });
   $("#btnExport").onclick = () => api("GET", "/api/privacy/export").then(d => {
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([JSON.stringify(d, null, 2)], { type: "application/json" }));
@@ -286,7 +300,7 @@ window.vCuenta = async function () {
   $("#btnDelete").onclick = () => {
     if (!confirm("Esto elimina tu cuenta, tu progreso en la nube y tus datos, sin posibilidad de recuperación. ¿Continuar?")) return;
     if (!confirm("Última confirmación: ¿eliminar definitivamente tu cuenta?")) return;
-    api("POST", "/api/privacy/delete").then(() => { C.user = null; paintChip(); toast("Cuenta eliminada. Un saludo, y hasta pronto."); setTimeout(() => location.href = "/app.html", 1200); }).catch(e => toast("No se pudo eliminar: " + e.message));
+    api("POST", "/api/privacy/delete").then(() => { limpiarDatosSolicitudLocal(); C.user = null; paintChip(); toast("Cuenta eliminada. Un saludo, y hasta pronto."); setTimeout(() => location.href = "/app.html", 1200); }).catch(e => toast("No se pudo eliminar: " + e.message));
   };
   api("GET", "/api/invoices").then(d => {
     const box = $("#invBox");

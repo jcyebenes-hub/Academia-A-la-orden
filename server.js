@@ -773,7 +773,16 @@ const api = {
   },
   "GET /api/invoices": (req, res, b, u) => send(res, 200, { invoices: payments.filter(p => p.uid === u.id).map(p => ({ id: p.id, plan: p.plan, cycle: p.cycle, amount: p.amount, last4: p.last4, date: p.created })) }),
 
-  "GET /api/progress": (req, res, b, u) => send(res, 200, { state: jread(path.join(DATA, "progress", u.id + ".json"), null), supporter: isSupporter(u.email) }),
+  /* v334 privacidad solicitud: tramita.datos y respuestas del asistente
+     nunca se guardan ni se devuelven desde servidor. */
+  "GET /api/progress": (req, res, b, u) => {
+    const st = jread(path.join(DATA, "progress", u.id + ".json"), null);
+    if (st && typeof st === "object") {
+      Object.values(st.tramita || {}).forEach(tr => { if (tr && typeof tr === "object") delete tr.datos; });
+      delete st.solicitud; delete st.asistenteSolicitud;
+    }
+    send(res, 200, { state: st, supporter: isSupporter(u.email) });
+  },
 
   /* Ko-fi: avisa aquí cuando llega un café → el email queda como "apoyado"
      (en .env: KOFI_VERIFICATION_TOKEN; se configura en ko-fi.com → API/Webhooks) */
@@ -799,6 +808,8 @@ const api = {
        y el disco. XP legítimo: ~5 por acierto; 1.000.000 es techo holgado. */
     if (JSON.stringify(st).length > 512 * 1024) return bad(res, "Estado demasiado grande");
     for (const k of ["__proto__", "constructor", "prototype"]) delete st[k];
+    Object.values(st.tramita || {}).forEach(tr => { if (tr && typeof tr === "object") delete tr.datos; });
+    delete st.solicitud; delete st.asistenteSolicitud;
     st.xp = Math.max(0, Math.min(1000000, Math.floor(Number(st.xp) || 0)));
     if (st.streak != null) st.streak = Math.max(0, Math.min(3650, Math.floor(Number(st.streak) || 0)));
     st.updatedAt = now();
@@ -809,7 +820,12 @@ const api = {
   /* RGPD: portabilidad y supresión */
   "GET /api/privacy/export": (req, res, b, u) => {
     audit("rgpd_export", req.socket.remoteAddress, u.id);
-    send(res, 200, { usuario: publicUser(u), suscripciones: u.subscriptions, progreso: jread(path.join(DATA, "progress", u.id + ".json"), null), pagos: payments.filter(p => p.uid === u.id).map(p => ({ id: p.id, plan: p.plan, cycle: p.cycle, amount: p.amount, last4: p.last4, status: p.status, provider: p.provider, created: p.created })) });
+    const progreso = jread(path.join(DATA, "progress", u.id + ".json"), null);
+    if (progreso && typeof progreso === "object") {
+      Object.values(progreso.tramita || {}).forEach(tr => { if (tr && typeof tr === "object") delete tr.datos; });
+      delete progreso.solicitud; delete progreso.asistenteSolicitud;
+    }
+    send(res, 200, { usuario: publicUser(u), suscripciones: u.subscriptions, progreso, pagos: payments.filter(p => p.uid === u.id).map(p => ({ id: p.id, plan: p.plan, cycle: p.cycle, amount: p.amount, last4: p.last4, status: p.status, provider: p.provider, created: p.created })) });
   },
   "POST /api/privacy/delete": (req, res, b, u, q, ip) => {
     const id = u.id, email = String(u.email || "").toLowerCase(), nombre = normName(u.name);

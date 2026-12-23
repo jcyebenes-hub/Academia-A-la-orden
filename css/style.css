@@ -978,3 +978,26 @@ h2.sec{font-size:clamp(1.7rem,4.5vw,2.4rem);letter-spacing:-.015em}
 .vid-play{width:64px;height:64px;border-radius:50%;background:linear-gradient(180deg,#eec25c,#c9971f);color:#231a05;display:flex;align-items:center;justify-content:center;font-size:1.5rem;box-shadow:0 10px 26px rgba(0,0,0,.35)}
 .course-card{border-top:5px solid var(--green)!important}
 @media (prefers-reduced-motion:reduce){.vid-card{transition:none}}
+
+/* ============ v334 · asistente solicitud ============ */
+.asist-card h2{margin:8px 0 12px}
+.asist-progreso{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:12px 0 6px}
+.asist-progreso span{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--gold));border-radius:99px;transition:width .2s ease}
+.asist-aviso{border:2px solid var(--gold);border-radius:14px;padding:12px 14px;background:var(--card2);color:var(--ink)}
+.asist-card fieldset{border:0;padding:0;margin:0;min-width:0}
+.asist-card legend{font-weight:800;margin-bottom:10px}
+.asist-opcion{display:flex;gap:12px;align-items:flex-start;border:2px solid var(--line);border-radius:14px;padding:14px;margin:10px 0;cursor:pointer;background:var(--card);min-height:52px}
+.asist-opcion:has(input:checked){border-color:var(--green);box-shadow:var(--shadow)}
+.asist-opcion input{width:22px;height:22px;flex:0 0 auto;accent-color:var(--green);margin-top:2px}
+.asist-opcion small{display:block;color:var(--muted);margin-top:3px;line-height:1.4}
+.asist-campo{margin:14px 0}
+.asist-campo label{display:block;font-weight:800;margin-bottom:7px}
+.asist-campo input,.asist-campo select{width:100%;box-sizing:border-box;min-height:52px}
+.asist-acciones{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.asist-acciones .btn{flex:1 1 150px}
+.asist-lista{padding-left:20px;line-height:1.55}
+.asist-lista li{margin:8px 0}
+.asist-resultado h2{margin-top:10px}
+@media (max-width:430px){.asist-card{padding:16px}.asist-acciones .btn{flex-basis:100%}}
+@media (prefers-reduced-motion:reduce){.asist-progreso span{transition:none}}
+@media print{.app-top,.tabbar,#chatFab,#chatWin,.view-head,.asist-acciones,#toast{display:none!important}.card{box-shadow:none!important;border:0!important}body{background:#fff!important}}
