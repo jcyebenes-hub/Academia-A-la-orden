@@ -80,12 +80,12 @@ window.GALON_CONVOS = {
       nombre: "Permanencia (Tropa y Marinería)",
       badge: "2026 · EFECTOS 31-DIC",
       badgeClass: "badge badge-green",
-      resumen: "1.000 plazas convocadas (ET 540 · AR 211 · EA 249, Res. 452/08724/26 · BOD nº 116). La condición de militar de carrera se adquiere con efectos del 31-dic-2026. Citación y resultados del examen: PENDIENTE de contraste en fuente pública.",
+      resumen: "1.000 plazas convocadas (ET 540 · AR 211 · EA 249, Res. 452/08724/26 · BOD nº 116). La condición de militar de carrera se adquiere con efectos del 31-dic-2026. Citación y resultados del examen: PENDIENTE de contraste en fuente pública. ATME anunció seleccionados del Ejército del Aire en el BOD del 22-dic: PENDIENTE de contraste oficial, sin resolución ni listas confirmadas.",
       estado: {
         clave: "pendiente",
         titulo: "Proceso 2026 en su tramo final",
         cuando: "efectos de carrera el 31-dic-2026",
-        detalle: "Las solicitudes cerraron el 7-jul-2026 y la adquisición de la condición de militar de carrera tiene efectos del 31 de diciembre de 2026 (base común Undécima). La citación del examen y los listados se publican en la intranet de cada Ejército/Armada y en el BOD; a 21-dic-2026 no hemos podido verificar en fuente pública abierta la fecha del examen ni los seleccionados, así que queda PENDIENTE y no lo damos por hecho en ningún sentido."
+        detalle: "Las solicitudes cerraron el 7-jul-2026 y la adquisición de la condición de militar de carrera tiene efectos del 31 de diciembre de 2026 (base común Undécima). La citación del examen y los listados se publican en la intranet de cada Ejército/Armada y en el BOD; a 23-dic-2026 no hemos podido verificar en fuente pública abierta la fecha del examen ni los seleccionados, así que queda PENDIENTE y no lo damos por hecho en ningún sentido. ATME anunció seleccionados del Ejército del Aire en el BOD del 22-dic: PENDIENTE de contraste oficial, sin resolución ni listas confirmadas."
       },
       cuenta: {
         etiqueta: "Condición de militar de carrera",
@@ -129,7 +129,8 @@ window.GALON_CONVOS = {
       '<b style="font-size:1.05rem">' + esc(c.nombre) + "</b>" +
       '<span class="' + c.badgeClass + '">' + esc(c.badge) + "</span></div>" +
       '<p class="small" style="margin:0;color:var(--muted)">' + esc(c.resumen) + "</p>" +
-      '<ul style="margin:0;padding:0">' + hitos + "</ul></div>";
+      '<ul style="margin:0;padding:0">' + hitos + "</ul>" +
+      '<a class="btn btn-green" style="margin-top:auto" href="app.html?curso=' + c.id + '#/convocatoria">Ver mi convocatoria →</a></div>';
   }
   window.renderConvocatorias = function () {
     ["convos", "convosApp"].forEach(function (id) {

@@ -1,7 +1,15 @@
 /* MICABO · Alertas BOD — generado por tools/bod-check.js · NO editar a mano */
 window.GALON_BOD = {
- "updated": "21-dic-2026",
+ "updated": "23-dic-2026",
  "alerts": [
+  {
+   "ts": 1797897600000,
+   "d": "22-dic-2026",
+   "tag": "Permanencia",
+   "t": "Seleccionados EA anunciados por ATME: PENDIENTE de contraste oficial",
+   "x": "ATME anunció seleccionados del Ejército del Aire en el BOD del 22-dic: PENDIENTE de contraste oficial, sin resolución ni listas confirmadas. Efectos de carrera: 31-dic-2026 (Res. 452/08724/26).",
+   "url": ""
+  },
   {
    "ts": 1791536400000,
    "d": "9-oct-2026",
