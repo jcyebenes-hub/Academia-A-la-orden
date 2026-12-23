@@ -2,7 +2,7 @@
 (function () {
 "use strict";
 window.WEBURL = "https://academia-a-la-orden.onrender.com"; /* ← cambiar aquí el día que exista el dominio propio */
-window.APPV = "334" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
+window.APPV = "335" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
 const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1059,8 +1059,9 @@ function panelEstado(curso) {
 
   }
 
+let convCursoVista = null;
 function vConvocatoria() {
-  const c = state.course;
+  const c = convCursoVista || state.course;
   const C = window.GALON_CONVOS || { cursos: [] };
   const curso = (C.cursos || []).filter(x => x.id === c)[0];
 
@@ -1139,7 +1140,7 @@ function vConvocatoria() {
     '<div class="card" style="margin-top:12px"><h3>🔔 Anti-obsoleto</h3><p class="small muted">Las fechas con <b>~</b> son previstas, según convocatorias anteriores. Las oficiales se publican en el BOD. Última revisión: <b>' + esc(C.actualizado || "—") + '</b>. Si sale convocatoria nueva, actualizamos esta ficha y avisamos en el canal del curso.</p></div>';
 
   const it = $("#irTemario"); if (it) it.onclick = () => location.hash = "#/temario";
-  document.querySelectorAll("[data-convcurso]").forEach(b => b.onclick = () => { state.course = b.dataset.convcurso; save(); vConvocatoria(); });
+  document.querySelectorAll("[data-convcurso]").forEach(b => b.onclick = () => { convCursoVista = b.dataset.convcurso; vConvocatoria(); }); /* v335: ver otra ficha no cambia tu curso ni el aviso */
   const dx = $("#convoDudasX"); if (dx) dx.onclick = () => { store.set("convoDudasOff", C.actualizado); const el = $("#convoDudas"); if (el) el.remove(); };
   document.querySelectorAll("[data-convduda]").forEach(b => b.onclick = () => {
     const txt = "Duda sobre la convocatoria de " + (curso ? curso.nombre : "mi curso") + ": " + b.dataset.convduda + " Responde solo con lo que conste en las fuentes cargadas citando fuente y fecha; si no consta, dilo PENDIENTE.";

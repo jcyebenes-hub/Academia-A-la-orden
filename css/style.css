@@ -1001,3 +1001,27 @@ h2.sec{font-size:clamp(1.7rem,4.5vw,2.4rem);letter-spacing:-.015em}
 @media (max-width:430px){.asist-card{padding:16px}.asist-acciones .btn{flex-basis:100%}}
 @media (prefers-reduced-motion:reduce){.asist-progreso span{transition:none}}
 @media print{.app-top,.tabbar,#chatFab,#chatWin,.view-head,.asist-acciones,#toast{display:none!important}.card{box-shadow:none!important;border:0!important}body{background:#fff!important}}
+
+/* ============ v335 · norma diseño: verde con mesura (Juan 23-dic) ============
+   Fondo neutro/verde muy desaturado; tarjeta crema; respuestas neutras;
+   verde solo cabecera/progreso/selección/acierto; oro acento; error rojo
+   suave; estados con icono+borde, no solo color. */
+:root{--bg:#eef0ea;--card:#fffdf6;--card2:#e7e9e0;--line:#cfd4c6;--muted:#4c5a50}
+html.dark{--bg:#141713;--card:#1e211d;--card2:#262a24;--line:#3a4036;--ink:#f2efe4;--muted:#b6bcae}
+.q-card{background:#fffaf0;color:#1c241e;border:1px solid #ddd6c2;box-shadow:0 10px 30px rgba(20,30,22,.12)}
+html.dark .q-card{background:#22251f;color:#f2efe4;border-color:#3a4036}
+.q-text{color:inherit}
+.opt{background:#ffffff;color:#1c241e;border:2px solid #c9cec0;box-shadow:0 2px 8px rgba(20,30,22,.07);min-height:52px;line-height:1.45}
+html.dark .opt{background:#262a24;color:#f2efe4;border-color:#454c40}
+.opt:hover:not(:disabled){border-color:var(--gold)}
+.opt:focus-visible,.btn:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.opt.sel{border-color:var(--green);background:#eef5ee;box-shadow:inset 0 0 0 1px var(--green)}
+html.dark .opt.sel{background:#1d2f22}
+.opt.ok{border-color:var(--ok);background:#e6f4ea;font-weight:700}
+.opt.ok::after{content:" ✓";color:var(--ok);font-weight:900}
+.opt.ko{border-color:var(--bad);background:#fbeae7}
+.opt.ko::after{content:" ✕";color:var(--bad);font-weight:900}
+html.dark .opt.ok{background:#17301f}html.dark .opt.ko{background:#38201c}
+.explain{background:#f6f1df;color:#2a2f26}
+html.dark .explain{background:#2a2d24;color:#f2efe4}
+.card{background:var(--card)}

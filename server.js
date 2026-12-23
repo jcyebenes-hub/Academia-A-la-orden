@@ -651,11 +651,14 @@ const api = {
         out = { text: t, command: cmd, fuentes: [] };
       }
     }
+    /* v335: si la pregunta nombra un curso, responder de ese, no del seleccionado */
+    const cursoNombrado = /cabo\s*(1|primero)/.test(m) ? "cabo1" : /permanencia|militar de carrera/.test(m) ? "perm" : /\bcabo\b/.test(m) ? "cabo" : null;
+    const cursoChat = cursoNombrado || (["cabo", "cabo1", "perm"].includes(b.curso) ? b.curso : (u && users[u.id] ? users[u.id].curso : null));
     const temarioOK = /(temario|asignatura|que estudiar|que tengo que estudiar|que entra|como entro|como veo el temario)/.test(m) && !/(art\.?\s?\d|articulo \d)/.test(m);
     if (cmd) {} else if (/(whats?app|hablar con (vosotros|una persona|alguien|un humano)|persona real|atencion al cliente|contacto)/.test(m)) out = chatFAQ.contacto();
-    else if (temarioOK) out = chatFAQ.temario(["cabo", "cabo1", "perm"].includes(b.curso) ? b.curso : (u && users[u.id] ? users[u.id].curso : null));
+    else if (temarioOK) out = chatFAQ.temario(cursoChat);
     else if (/(dinero|aportar|apoyar|donar|donacion|kofi|ko-fi|cafe|premium|pagar|pago|cuesta|cuanto cuesta|fundador|suscripcion|gratis)/.test(m)) out = chatFAQ.dinero();
-    else if (/(convocatoria|requisitos?|nota de corte|corte|cuantas preguntas|el examen|simulacro|70 minutos|plazas|cuando es|documentacion|instancia|solicitud|plazo|apuntarme|presentarme|inscribirme)/.test(m)) out = chatFAQ.convocatoria(["cabo", "cabo1", "perm"].includes(b.curso) ? b.curso : (u && users[u.id] ? users[u.id].curso : null));
+    else if (/(convocatoria|requisitos?|nota de corte|corte|cuantas preguntas|el examen|simulacro|70 minutos|plazas|cuando es|documentacion|instancia|solicitud|plazo|apuntarme|presentarme|inscribirme)/.test(m)) out = chatFAQ.convocatoria(cursoChat);
     const fuentes = out && out.fuentes !== undefined ? out.fuentes : chatBusca(msg, 4);
     if (!out && fuentes.length) {
       const txt = fuentes.map(f => "📌 " + f.q + "\n✅ " + (f.a || "") + (f.x ? "\n📖 " + f.x : "")).join("\n\n");
