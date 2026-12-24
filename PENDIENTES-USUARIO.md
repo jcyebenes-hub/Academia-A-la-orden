@@ -1,3 +1,10 @@
+## 🎨 v339 — TARJETA CREMA TAMBIÉN EN TEMA OSCURO
+
+- Como la portada: pregunta crema/blanco perla y respuestas blancas
+  en todos los modos y temas; ✓/✗ solo al corregir.
+
+---
+
 ## 🎨 v338 — TARJETA PREGUNTA SIN VERDE EN TODOS LOS MODOS
 
 - Auditados test, reto diario, test rápido, simulacro, duelo, maratón,

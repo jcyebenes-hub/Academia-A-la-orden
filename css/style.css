@@ -1062,3 +1062,15 @@ html.dark .q-card .opt.sel{background:#3a2f12!important}
 .q-card .opt.ko{border:3px solid var(--bad)!important;background:#fbeae7!important}
 html.dark .q-card .opt.ok{background:#17301f!important}html.dark .q-card .opt.ko{background:#38201c!important}
 .score-hero{background:linear-gradient(180deg,#2b2f28,#1c201b)!important}
+
+/* v339 · Juan 24-dic: la tarjeta anunciada en portada (crema/blanco
+   perla) es la de dentro, TAMBIÉN en tema oscuro, en todos los modos. */
+.q-card,.tmodal,html.dark .q-card,html.dark .tmodal{background:#fffaf0!important;color:#1c241e!important;border:1px solid #ddd6c2!important}
+.q-card .q-text,.tmodal .q-text,html.dark .q-card .q-text{color:#1c241e!important}
+.q-card .opt,.tmodal .opt,html.dark .q-card .opt,html.dark .tmodal .opt{background:#fff!important;color:#1c241e!important;border:2px solid #c9cec0!important}
+.q-card .opt.sel,html.dark .q-card .opt.sel{border:3px solid var(--gold)!important;background:#fbf1d0!important;color:#1c241e!important}
+.q-card .opt.ok,html.dark .q-card .opt.ok{border:3px solid var(--ok)!important;background:#e6f4ea!important;color:#1c241e!important}
+.q-card .opt.ko,html.dark .q-card .opt.ko{border:3px solid var(--bad)!important;background:#fbeae7!important;color:#1c241e!important}
+.corr-panel,html.dark .corr-panel{background:#fffaf0!important;color:#1c241e!important}
+.corr-panel.ok,html.dark .corr-panel.ok{background:#eef7f0!important}
+.corr-panel.ko,html.dark .corr-panel.ko{background:#fdf1ef!important}
