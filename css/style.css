@@ -1047,3 +1047,18 @@ html.dark .opt.sel{background:#3a2f12}
 .corr-ref{display:block;margin-top:8px;font-size:.8rem;color:var(--muted);font-weight:700}
 html.dark .corr-panel{background:var(--card)} html.dark .corr-panel.ok{background:#17301f} html.dark .corr-panel.ko{background:#381c18}
 @media (max-width:480px){.corr-panel{padding:14px}.corr-tit{font-size:1.05rem}}
+
+/* v338 · norma Juan 24-dic: un cambio se aplica en TODA la web.
+   Tarjeta de pregunta crema y respuestas neutras en TODOS los modos:
+   test, reto diario, test rápido, simulacro, duelo, maratón, SRS,
+   flashcards y trivial. Verde solo progreso/selección/acierto. */
+.q-card,.tmodal{background:#fffaf0!important;color:#1c241e!important;border:1px solid #ddd6c2!important;box-shadow:0 10px 30px rgba(20,30,22,.12)!important}
+html.dark .q-card,html.dark .tmodal{background:#22251f!important;color:#f2efe4!important;border-color:#3a4036!important}
+.q-card .opt,.tmodal .opt{background:#fff!important;color:#1c241e!important;border:2px solid #c9cec0!important;box-shadow:0 2px 8px rgba(20,30,22,.07)!important;min-height:52px}
+html.dark .q-card .opt,html.dark .tmodal .opt{background:#262a24!important;color:#f2efe4!important;border-color:#454c40!important}
+.q-card .opt.sel{border:3px solid var(--gold)!important;background:#fbf1d0!important}
+html.dark .q-card .opt.sel{background:#3a2f12!important}
+.q-card .opt.ok{border:3px solid var(--ok)!important;background:#e6f4ea!important}
+.q-card .opt.ko{border:3px solid var(--bad)!important;background:#fbeae7!important}
+html.dark .q-card .opt.ok{background:#17301f!important}html.dark .q-card .opt.ko{background:#38201c!important}
+.score-hero{background:linear-gradient(180deg,#2b2f28,#1c201b)!important}
