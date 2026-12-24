@@ -1,3 +1,12 @@
+## 🎨 v338 — TARJETA PREGUNTA SIN VERDE EN TODOS LOS MODOS
+
+- Auditados test, reto diario, test rápido, simulacro, duelo, maratón,
+  SRS/repaso, flashcards y trivial: tarjeta crema, respuestas neutras,
+  verde solo progreso/selección/acierto, estados icono+texto.
+- Norma Juan: un cambio se revisa y aplica en toda la web.
+
+---
+
 ## 🚪 v337 — PUERTA SUAVE DE REGISTRO (preparada, APAGADA)
 
 - Interruptor único `PUERTA_SUAVE=false` en `js/puerta.js`. Activar
