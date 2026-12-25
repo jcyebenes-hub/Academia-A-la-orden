@@ -1,3 +1,12 @@
+## 📅 v340 — CONVOCATORIAS 25-DIC: ARMADA PENDIENTE DE CONTRASTE
+
+- Revisión 25-dic-2026: ATME anunció militares de carrera de la Armada
+  en el BOD del 24-dic; sin nº de resolución/BOD verificable en fuente
+  pública, queda PENDIENTE de contraste oficial (como EA, BOD 22-dic).
+  Ejército de Tierra: PENDIENTE. Efectos de carrera 31-dic-2026.
+
+---
+
 ## 🎨 v339 — TARJETA CREMA TAMBIÉN EN TEMA OSCURO
 
 - Como la portada: pregunta crema/blanco perla y respuestas blancas

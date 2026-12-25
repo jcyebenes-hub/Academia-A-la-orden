@@ -1,7 +1,15 @@
 /* MICABO · Alertas BOD — generado por tools/bod-check.js · NO editar a mano */
 window.GALON_BOD = {
- "updated": "23-dic-2026",
+ "updated": "25-dic-2026",
  "alerts": [
+  {
+   "ts": 1798070400000,
+   "d": "24-dic-2026",
+   "tag": "Permanencia",
+   "t": "Militares de carrera Armada anunciados por ATME: PENDIENTE de contraste oficial",
+   "x": "ATME anunció que los militares de tropa y marinería de la Armada que adquieren la condición de militar de carrera salieron en el BOD del 24-dic: PENDIENTE de contraste oficial, sin resolución ni listas confirmadas. Efectos de carrera: 31-dic-2026 (Res. 452/08724/26).",
+   "url": ""
+  },
   {
    "ts": 1797897600000,
    "d": "22-dic-2026",
