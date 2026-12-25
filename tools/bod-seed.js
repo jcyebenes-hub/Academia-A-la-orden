@@ -1,4 +1,4 @@
-/* MICABO · Semillas de Alertas BOD — datos verificados a 21-dic-2026.
+/* MICABO · Semillas de Alertas BOD — datos verificados a 25-dic-2026.
    Curados a mano a partir de resoluciones/BO; el motor (bod-check.js) los mezcla
    con lo que encuentra en los extractos de ATME (www.atme.es/category/bod).
    OJO: desde dic-2026 ese extracto es «solo socios» y ya no es público; el
@@ -7,6 +7,12 @@
    MICABO publica ALERTAS de hechos (resolución, fecha, qué afecta) + enlace a fuente
    pública — nunca reproduce el boletín. */
 module.exports = [
+  { dateISO: "2026-12-24", tag: "Permanencia", t: "Militares de carrera Armada anunciados por ATME: PENDIENTE de contraste oficial",
+    x: "ATME anunció que los militares de tropa y marinería de la Armada que adquieren la condición de militar de carrera salieron en el BOD del 24-dic: PENDIENTE de contraste oficial, sin resolución ni listas confirmadas. Efectos de carrera: 31-dic-2026 (Res. 452/08724/26).",
+    url: "" },
+  { dateISO: "2026-12-22", tag: "Permanencia", t: "Seleccionados EA anunciados por ATME: PENDIENTE de contraste oficial",
+    x: "ATME anunció seleccionados del Ejército del Aire en el BOD del 22-dic: PENDIENTE de contraste oficial, sin resolución ni listas confirmadas. Efectos de carrera: 31-dic-2026 (Res. 452/08724/26).",
+    url: "" },
   { dateISO: "2026-10-09", tag: "Cabo 1º", t: "Finalizada la fase presencial del curso I/26 a Cabo 1º (ET)",
     x: "La fase de presente en las Academias fue del 14-sep al 9-oct-2026 (Res. 551/04582/26 · BOD nº 62). Siguiente convocatoria I/27: pendiente de publicar, prevista ~1er trimestre 2027.",
     url: "" },
