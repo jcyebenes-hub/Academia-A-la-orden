@@ -1,3 +1,12 @@
+## 📱 v341 — AUDITORÍA VISUAL MÓVIL
+
+- Cabecera en una fila, botón Entrar compacto, sin recortes laterales,
+  rejillas contenidas, FAB Dudas y toast sin tapar respuestas,
+  padding inferior sobre la nav y tira de números contenida.
+  Claro y oscuro, 390 px.
+
+---
+
 ## 📅 v340 — CONVOCATORIAS 25-DIC: ARMADA PENDIENTE DE CONTRASTE
 
 - Revisión 25-dic-2026: ATME anunció militares de carrera de la Armada

@@ -1074,3 +1074,25 @@ html.dark .q-card .opt.ok{background:#17301f!important}html.dark .q-card .opt.ko
 .corr-panel,html.dark .corr-panel{background:#fffaf0!important;color:#1c241e!important}
 .corr-panel.ok,html.dark .corr-panel.ok{background:#eef7f0!important}
 .corr-panel.ko,html.dark .corr-panel.ko{background:#fdf1ef!important}
+
+/* v341 · auditoría visual móvil: sin recortes ni solapes */
+html,body{overflow-x:hidden;max-width:100%}
+*,*::before,*::after{box-sizing:border-box}
+.wrap{padding-left:16px;padding-right:16px}
+#view{padding-bottom:150px}
+.app-top .wrap{flex-wrap:nowrap;gap:8px;padding-top:8px;padding-bottom:8px}
+.app-top .brand{flex:0 1 auto;min-width:0}
+.app-top .badge,.app-top .streak,.app-top .xp-chip{white-space:nowrap;font-size:.72rem;padding:4px 8px}
+#userChip{white-space:nowrap;font-size:.78rem!important;padding:7px 10px!important;min-height:36px}
+@media(max-width:560px){
+  .app-top .streak{display:none}
+  .app-top .brand b{font-size:.95rem}
+  .grid2{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .grid2>*{min-width:0}
+  h1,h2,h3{overflow-wrap:break-word}
+  .card,.tile{max-width:100%}
+  #chatFab{bottom:150px;right:10px;padding:9px 12px;opacity:.94}
+  .toast{bottom:auto;top:64px;max-width:calc(100vw - 24px);width:max-content;text-align:center;z-index:1300}
+  .qnav{padding-left:4px;padding-right:4px;max-width:100%;flex-wrap:wrap;overflow-x:visible}
+  .tabbar a{padding:6px 4px;min-width:0;flex:1}
+}
