@@ -2,7 +2,7 @@
 (function () {
 "use strict";
 window.WEBURL = "https://academia-a-la-orden.onrender.com"; /* ← cambiar aquí el día que exista el dominio propio */
-window.APPV = "341" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
+window.APPV = "342" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
 const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -2124,7 +2124,7 @@ async function vApoya() {
   let A = { recaudado: 0, cafes: 0, fundadores: [], fundadores_limite: 100 };
   try { A = await (await fetch("/api/apoyos")).json(); } catch (e) {}
   const D0 = window.GALON_DONATE || {};
-  const metaAnual = D0.annualGoal || Math.round((D0.monthlyCost || 1) * 12);
+  const metaAnual = D0.annualGoal || 40;
   const pct = Math.min(100, Math.round(100 * (A.recaudado || 0) / metaAnual));
   const url = donaURL();
   const ya = (state.donation || {}).off;
@@ -2133,13 +2133,13 @@ async function vApoya() {
     '<p class="small muted" style="margin:6px 0 8px">Sin humo: esto cuesta de verdad mantener MICABO un año:</p>' +
     '<ul class="list-clean" style="font-size:.95rem">' +
     '<li>Servidor · Render (plan gratis) <span style="float:right"><b>0 €</b></span></li>' +
-    '<li>Dominio micabo.es · Strato <span style="float:right"><b>~10-15 €/año</b></span></li>' +
+    '<li>Dominio micabo.es · Strato <span style="float:right"><b>~6 €/año</b></span></li>' +
     '<li>Email de verificación · Resend <span style="float:right"><b>0 €</b></span></li>' +
     '<li>IA del chat · Gemini (plan gratis) <span style="float:right"><b>0 €</b></span></li>' +
     '<li>WhatsApp del proyecto · SIM <span style="float:right"><b>~30 €/año</b></span></li>' +
     '</ul>' +
-    '<p class="small" style="margin:6px 0"><b>TOTAL REAL: ~40-45 €/AÑO</b> (≈ 3,5 €/mes). Si la tropa crece y el servidor pasa a de pago (~85 €/año), se actualiza aquí y se anuncia. <b>Cada mes se publica lo que entra y lo que sale</b> (canal de Telegram).</p></div>' +
-    '<div class="card" style="margin-bottom:12px"><b>🎯 Meta de la tropa (este año): ' + metaAnual + ' €</b>' +
+    '<p class="small" style="margin:6px 0"><b>Mantenimiento estimado: ~40 €/año</b> (estimación por confirmar). Recaudado neto hasta hoy: <b>0 €</b> · actualizado 25-12-2026. <b>Cada mes se publica lo que entra y lo que sale</b> (canal de Telegram).</p></div>' +
+    '<div class="card" style="margin-bottom:12px"><b>📊 COSTES TRANSPARENTES · 0 € de ~' + metaAnual + ' €/año</b>' +
     '<p class="small muted" style="margin:6px 0">MICABO es gratis y lo seguirá siendo. Los costes los pone la propia tropa con cafés voluntarios.</p>' +
     '<div class="t-progress" style="margin:8px 0"><i style="width:' + pct + '%"></i></div>' +
     '<p class="small" style="margin:0"><b>' + (A.recaudado || 0) + " €</b> de " + metaAnual + " € · " + pct + '%</p>' +
@@ -2147,7 +2147,7 @@ async function vApoya() {
     '<div class="card" style="margin-bottom:12px"><b>📱 Cómo apoyar (directo, sin comisiones)</b>' +
     '<p class="small muted" style="margin:6px 0">Pulsa, elige cuánto quieres colaborar y te guiamos paso a paso. El número va siempre oculto: se copia solo. Manda el justificante a Telegram y entras en el muro de apoyos ☕</p>' +
     '<div class="t-nav" style="justify-content:center"><button class="btn" id="btnBizum" aria-label="Hacer un Bizum" style="display:inline-flex;align-items:center;justify-content:center;background:#fff;border:2px solid var(--line);border-radius:999px;padding:7px 16px;cursor:pointer"><img src="img/bizum-logo.png" alt="Bizum" style="height:26px;width:auto;display:block"></button>' +
-    (url ? ' <a class="btn btn-ghost" href="' + esc(url) + '" target="_blank" rel="noopener" aria-label="Apoya en Ko-fi" style="display:inline-flex;align-items:center;padding:6px 12px"><img src="img/kofi-logo.png" alt="Ko-fi" style="height:30px;width:auto;display:block"></a>' : "") + '</div><p class="small muted" style="margin:8px 0 0">✉️ Dudas con tu apoyo: <a href="mailto:academiamicabo@hotmail.com">academiamicabo@hotmail.com</a></p></div>' +
+    '</div><p class="small muted" style="margin:8px 0 0">✉️ Dudas con tu apoyo: <a href="mailto:academiamicabo@hotmail.com">academiamicabo@hotmail.com</a></p></div>' +
     '<div class="card" style="margin-bottom:12px"><b>🏥 Acción social de la tropa: Mamás en Acción</b>' +
     '<p class="small muted" style="margin:6px 0">Compromiso público: los costes del proyecto son ~40 €/año. <b>Todo lo que recaude por encima se dona a Mamás en Acción</b>, la ONG que acompaña a niños solos en el hospital (programa Curasana · presente en el Hospital de Sant Joan d\'Alacant). Su métrica publicada: <b>15 € = 1 día acompañando a un niño que no tiene nadie</b>. Cada trimestre la tropa puede proponer y votar una causa alternativa en el canal. El justificante de cada donación se publica.</p>' +
     ((A.donado||0) > 0 ? '<p class="small" style="margin:6px 0"><b>🏥 Impacto de la tropa: ' + (A.donado||0) + ' € donados ≈ ' + Math.floor((A.donado||0)/15) + (Math.floor((A.donado||0)/15)===1 ? ' día' : ' días') + ' de acompañamiento a niños solos</b> · justificantes publicados en el canal.</p>' : '<p class="small muted" style="margin:6px 0"><b>Aún sin donación a la causa: la primera será histórica.</b></p>') +
@@ -2251,9 +2251,9 @@ function vMas() {
   const D0 = window.GALON_DONATE;
   if (D0) {
     const info = $("#donateInfo");
-    if (info) info.textContent = "Coste real este mes: " + (D0.monthlyCost || 6) + " € · cubierto: " + Math.round(D0.raised || 0) + " €";
+    if (info) info.textContent = "Recaudado neto: " + (D0.raisedNet || 0) + " € de ~" + (D0.annualGoal || 40) + " €/año · actualizado 25-12-2026 · solo Bizum";
     const da = $("#donateApp");
-    const url = D0.kofi || D0.paypal;
+    const url = ""; /* solo Bizum */
     if (url) { da.setAttribute("href", url); da.setAttribute("target", "_blank"); da.setAttribute("rel", "noopener"); da.textContent = "☕ Invitar a un café"; }
     else { da.textContent = "☕ Cafetera en instalación · únete al canal mientras tanto"; if (D0.telegram) { da.setAttribute("href", D0.telegram); da.setAttribute("target", "_blank"); da.setAttribute("rel", "noopener"); } }
   }
@@ -2314,7 +2314,7 @@ const TABS = { home: "home", entrenar: "entrenar", test: "entrenar", results: "e
    - Solo si hay URL de donación REAL y el usuario no ha apoyado (flag del servidor o su palabra).
    - Nunca antes de 3 sesiones (primero damos, luego pedimos).
    - Máx. 1 vez cada 7 días; "ya colaboro" lo calla 90; nunca interrumpe un test. */
-function donaURL() { const D = window.GALON_DONATE || {}; return D.kofi || D.paypal || ""; }
+function donaURL() { return "#/apoya"; } /* solo Bizum anunciado (Contable 25-12) */
 function donaPuede() {
   if (!donaURL()) return false;
   if (window.soyCafetero) return false;
@@ -2339,7 +2339,7 @@ function donaTarjeta() {
     '<button class="btn btn-ghost btn-sm" id="donaYa">🫡 Ya colaboro</button>' +
     '<button class="btn btn-ghost btn-sm" id="donaNo">Ahora no</button></div>';
   host.appendChild(c);
-  $("#donaSi").onclick = () => { state.donation.last = Date.now(); save(); window.open(donaURL(), "_blank", "noopener"); c.remove(); toast("☕ ¡Gracias de corazón!"); };
+  $("#donaSi").onclick = () => { state.donation.last = Date.now(); save(); location.hash = donaURL(); c.remove(); toast("☕ ¡Gracias de corazón!"); };
   $("#donaYa").onclick = () => { state.donation.off = Date.now(); save(); c.remove(); toast("🫡 De corazón. Aquí seguirá todo gratis."); };
   $("#donaNo").onclick = () => { state.donation.later = Date.now(); save(); c.remove(); };
 }
