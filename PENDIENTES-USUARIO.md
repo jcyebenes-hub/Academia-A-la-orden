@@ -1,3 +1,10 @@
+## 🎓 v343 — 12 CLASES DE REPASO INTENSIVO (82 en total)
+
+- Integradas las 12 de repaso del Tutor (4 por curso: Cabo, Cabo 1º
+  y Permanencia); 70 de tema + 12 de repaso = 82 clases.
+- Ficha propia de repaso en la app y etiqueta «Repaso intensivo»
+  en el índice de clases; portada actualizada a 82 clases.
+
 ## 📊 v342 — MEDIDOR HONESTO DE DONACIONES (solo Bizum)
 
 - Portada y Apoya: «0 € de ~40 €/año», actualizado 25-12-2026,

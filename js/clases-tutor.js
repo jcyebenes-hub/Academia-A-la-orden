@@ -70,7 +70,7 @@ window.CLASES_TUTOR = {
   gancho: "Aquí el examen no pregunta filosofía: pregunta números. Tres tipos de falta y tres escaleras de sanción con días exactos. Se aprende con una tabla, no leyendo la ley entera.",
   esquema: [
     "Art. 5 · Faltas disciplinarias: acciones y omisiones dolosas o imprudentes previstas en la ley. Pueden ser leves, graves y muy graves.",
-    "Art. 11 · Leves: reprensión · privación de salida 1-8 días (solo alumnos, art. 13) · sanción económica 1-7 días · arresto 1-14 días.",
+    "Art. 11 · Leves: reprensión · privación de salida 1-8 días · sanción económica 1-7 días · arresto 1-14 días.",
     "Art. 11 · Graves: sanción económica 8-15 días · arresto 15-30 días · pérdida de destino · baja en el centro docente.",
     "Art. 11 · Muy graves: arresto 31-60 días · suspensión de empleo · separación del servicio · resolución de compromiso.",
     "Art. 12 · Reprensión: por escrito, para anotación en hoja de servicios. La advertencia verbal NO es sanción.",
@@ -142,7 +142,7 @@ window.CLASES_TUTOR = {
   esquema: [
     "El modelo tiene 4 perspectivas (según grado de responsabilidad), 8 etapas y 3 dimensiones.",
     "3 dimensiones: aptitud (habilidades técnicas, humanas y conceptuales), actitud (competencias personales, técnicas y directivas) y ética (responsabilidad, límites, sostenibilidad y valores).",
-    "Perspectivas en orden: autoliderazgo → microliderazgo (nivel directo, tu escuadra) → macroliderazgo (liderar a líderes) → metaliderazgo (nivel estratégico).",
+    "Perspectivas en orden: autoliderazgo → microliderazgo (nivel directo, tu escuadra) → macroliderazgo (liderar a líderes)…",
     "El microliderazgo es el tuyo: se forma en los cursos de capacitación para cabos y cabos primeros en la escala de tropa.",
     "5 retos: revertir el individualismo, pensamiento global, inspirar y ceder poder, jugar en equipo, anticiparse.",
     "Horizonte 2035: liderar en la incertidumbre, basado en el equipo, en cualquier nivel de la jerarquía."
@@ -1899,4 +1899,310 @@ window.CLASES_TUTOR = {
    PENDIENTE: texto íntegro PDC-01 (B) (uso oficial, no público);
    detalle de estructura militar OTAN y órganos UE más allá de lo
    citado; cifras de misiones actualizadas tras la prórroga 2026. */
+/* Tutor lote 7-A · Repaso intensivo Cabo para YouTube · fragmento para CLASES_TUTOR
+   Solo datos ya verificados en las 33 clases Cabo publicadas (lotes 1-3) y en
+   galon/js/teoria-cabo.js. Reparto citado: examen I/25 registrado en MICABO
+   (normativa 20, táctica 13, armamento/tiro 6, topografía 3, liderazgo 3,
+   organización ET 2, sobre 50). Sin publicar; claves de repaso, no de tema. */
+
+"cabo:repaso:1": {
+  titulo: "Repaso intensivo 1 · Normativa que más cae: Ordenanzas, disciplina, CPM y derechos",
+  minutos: 14,
+  peso: "Normativa: 20 de 50 en el reparto I/25 registrado en MICABO; el bloque que decide el examen",
+  gancho: "Cuarenta por ciento del examen es normativa. No la repases ley a ley: repasa las cifras y las fronteras entre normas, que es donde el examen pone las trampas.",
+  esquema: [
+    "Reales Ordenanzas (RD 96/2009): art. 1 código de conducta; art. 3 primer deber, defender a España incluso con la entrega de la vida; art. 44 disciplina que se practica, se exige y se fortalece; art. 49, si incumplir perjudica la misión, primero se cumple y luego se objeta.",
+    "LO 9/2011: 16 reglas de comportamiento (art. 6); la duodécima dice que la orden que entraña delito no se obedece y se comunica al mando superior. Art. 7: prohibido fundar o afiliarse a partidos y sindicatos; sin huelga.",
+    "LO 9/2011, derechos profesionales arts. 18-29: carrera 18, reserva 21, disponibilidad 22 (limitaciones motivadas), residencia 23, uniforme 24, incompatibilidades Ley 53/1984 en el 26, asistencia jurídica 29.",
+    "LO 8/2014, faltas leves/graves/muy graves: arresto 1-14 / 15-30 / 31-60 días; sanción económica 1-7 leve y 8-15 grave; reprensión por escrito, la advertencia verbal no es sanción.",
+    "LO 14/2015, Código Penal Militar: solo delitos militares. Las infracciones disciplinarias, aunque sean muy graves, van por la LO 8/2014; el Código Penal común es supletorio.",
+    "Iniciativa frente a queja (RD 176/2014): iniciativa = propuesta general para tu categoría, ante el designado por el jefe de unidad; queja = tu caso, por conducto regular jerárquico."
+  ],
+  literal: "«Las faltas disciplinarias pueden ser leves, graves y muy graves. La comisión de faltas disciplinarias dará lugar a la imposición de las sanciones establecidas en esta ley.»",
+  fuente: "LO 8/2014, arts. 5 y 11 (teoría oficial cabo:1.4, tema 1); repaso de las clases cabo:1.1:1, 1.1:3, 1.4:1, 1.4:2, 1.6:1, 1.6:2 y 1.6:5 ya publicadas",
+  mnemotecnia: "Nueva, de repaso: «8 arresta, 14 juzga, 9 protege, 96 guía». LO 8/2014 disciplina, LO 14/2015 delito, LO 9/2011 derechos, RD 96/2009 Ordenanzas. Y la escalera que no puede fallar: arresto 14-30-60, económica 7-15. Si la opción mezcla leyes, la frontera manda: falta no es delito.",
+  trampa: "Tres clásicas: «arresto de fin de semana» no existe en la LO 8/2014; la privación de salida es solo para alumnos de centros docentes; y la queja no va al cabo mayor designado (ese es el cauce de la iniciativa), va por conducto regular.",
+  preguntas: [
+    ["Arresto por falta muy grave, ¿horquilla?", "De 31 a 60 días (LO 8/2014, art. 11)."],
+    ["Una falta disciplinaria muy grave, ¿la sanciona el Código Penal Militar?", "No: el CPM (LO 14/2015) es solo para delitos militares; la falta va por la LO 8/2014."],
+    ["Orden que entraña un delito: ¿qué haces?", "No hay obligación de obedecerla y se comunica al mando superior inmediato por el conducto más rápido y eficaz (LO 9/2011, art. 6, regla duodécima)."]
+  ],
+  repaso: "Mañana: di en voz alta «8-14-9-96» y la escalera 14-30-60 sin mirar. A los 3 días: repite las tres preguntas. A los 7 días: haz un test solo de normativa en la web."
+},
+"cabo:repaso:2": {
+  titulo: "Repaso intensivo 2 · Táctica y escuadra: tu unidad en el examen",
+  minutos: 12,
+  peso: "Táctica: 13 de 50 en el reparto I/25 registrado en MICABO; el bloque técnico mayor",
+  gancho: "Trece preguntas de táctica y casi todas giran sobre lo mismo: la escuadra, el terreno y cómo te mueves con ella. Esto es el resumen de combate.",
+  esquema: [
+    "Escuadra: unidad elemental de la Infantería, elemento del pelotón de fusiles; un cabo y tres soldados. Mando por la voz, señales, gestos y la actitud del jefe.",
+    "Misiones de la escuadra: asaltar, conquistar o defender un objetivo de pequeña entidad; puestos de observación y escucha; reconocer pequeños puntos; escoltas; conducción de prisioneros; patrullas.",
+    "Jefe de escuadra: responsable de moral, disciplina e instrucción de su unidad y del estado del material; enlace constante con el jefe de pelotón; férrea disciplina de fuego en combate.",
+    "Formaciones: hilera, uno detrás de otro y el cabo levanta un brazo (itinerarios estrechos, infiltración, escasa visibilidad); fila o guerrilla, uno al costado de otro (máxima potencia de fuego al frente, avance por saltos).",
+    "Terreno: se usa para ocultarse, proteger, avanzar, observar y hacer fuego, y es siempre modificable en nuestro beneficio. Organización rápida con el útil de mango corto; completa si hay tiempo y medios.",
+    "Todo trabajo en el terreno va disimulado y enmascarado antes, durante y después; conviene profundizar más que levantar parapetos. Observación: disimulada, completa, constante y limitada a una zona no muy extensa."
+  ],
+  literal: "«La escuadra es la unidad elemental de la Infantería. Uno de los elementos del pelotón de Fusiles. […] Está compuesta por un cabo y tres soldados.»",
+  fuente: "Temario oficial, instrucción táctica escuadra/equipo (teoría cabo:2.1, tema 2); repaso de las clases cabo:2.1:1 y 2.1:2 ya publicadas",
+  mnemotecnia: "Nueva, de repaso: «1+3 manda, Hilo pasa, Frente pega». Un cabo y tres soldados; Hilera-hilo para pasar por lo estrecho; Fila-frente para pegar con todo el fuego. Y el terreno con cinco manos O-P-A-O-F: Ocultar, Proteger, Avanzar, Observar, Fuego.",
+  trampa: "«Un cabo y cuatro soldados» es el distractor eterno: son tres. Y la señal de hilera es levantar un brazo, no los dos. En terreno, la trampa es el parapeto alto con tierra movida: se profundiza y se enmascara, no se levanta un cartel.",
+  preguntas: [
+    ["¿Composición de la escuadra?", "Un cabo y tres soldados; es la unidad elemental de la Infantería."],
+    ["Itinerario estrecho y escasa visibilidad: ¿formación y señal?", "Hilera; el cabo levanta un brazo."],
+    ["¿Cómo debe ser la observación?", "Disimulada, completa, constante y limitada a una zona no muy extensa."]
+  ],
+  repaso: "Mañana: dibuja hilera y fila de memoria con su empleo. A los 3 días: recita O-P-A-O-F y las misiones de la escuadra. A los 7 días: test de táctica en la web."
+},
+"cabo:repaso:3": {
+  titulo: "Repaso intensivo 3 · Armamento, tiro y topografía: las fichas y el mapa",
+  minutos: 14,
+  peso: "Armamento y tiro 6 de 50 y topografía 3 de 50 en el reparto I/25 registrado en MICABO",
+  gancho: "Nueve preguntas de números cerrados: tres fichas de armas, la teoría del tiro y el mapa 1:50.000. Si las cifras están en su sitio, son nueve puntos casi regalados.",
+  esquema: [
+    "Seguridad primero: si no conoces el estado de carga, el arma está cargada. Comprobación D-A-R-C: descargada, alimentación retirada, recámara libre, cañón libre; nunca apuntar a personas en manipulación.",
+    "HK G-36: 5,56x45, cargador de 30, cadencia aprox. 750 d.p.m., velocidad inicial aprox. 920 m/s, 3,4 kg sin cargador, visor 1,5x en el ET, se desmonta sin herramientas.",
+    "HK USP: 9x19 Parabellum, cargador de 15, velocidad inicial 360 m/s, alcance eficaz 50 m, simple/doble acción con recorrido 6/12 mm; casi ambidiestra, la retenida no se intercambia.",
+    "MG-42 (MG 1A 3): 7,62x51, arma colectiva que se hace media sobre trípode; cadencia teórica 1.300 dpm sin regulador (se cambia el cierre), alcance máximo 4.000 m, alza hasta 1.200 m, 11,5 kg el arma y 14 kg el trípode.",
+    "Teoría del tiro: balística interior, exterior y de efectos. Línea de tiro = prolongación del eje del tubo; línea de mira = la de los elementos de puntería al punto visado; línea de situación une origen y objetivo.",
+    "Topografía: mapa de operaciones 1:50.000, 1 cm = 500 m, equidistancia 20 m con directoras de 100 en 100. Rumbo se mide en el terreno con brújula (norte magnético); orientación en el plano (norte de la cuadrícula). Navegar: destino visible, rumbo directo; invisible, puntos intermedios numerados."
+  ],
+  literal: "«Siempre que no se conozca el estado de carga del arma, ésta debe ser tratada como si estuviera cargada y lista para el disparo.»",
+  fuente: "Normas generales en el uso y manejo de las armas, temario oficial (teoría cabo:2.3, tema 1); repaso de las clases cabo:2.2:1-3 y 2.3:1-5 ya publicadas",
+  mnemotecnia: "Nueva, de repaso: la tabla «30-15-cinta» para la alimentación (G-36 30, USP 15, MG cinta) y «920-360-820» para las velocidades en el mismo orden. Cadencias solo dos: 750 el fusil, 1.300 la ametralladora. Y el mapa en escalera: 50.000 → 500 → 20.",
+  trampa: "Mezclar fichas: 920 m/s y 30 cartuchos son del G-36, no de la USP (360 y 15). La MG no tiene regulador de cadencia. En el mapa, 1 cm son 500 m, no 50; y la línea de mira no es la prolongación del tubo, esa es la de tiro.",
+  preguntas: [
+    ["G-36: cargador, cadencia y velocidad inicial.", "30 cartuchos, aprox. 750 d.p.m. y aprox. 920 m/s."],
+    ["¿Cómo se determina la cadencia de la MG-42?", "Cambiando el cierre (dos cierres de distinto peso); no tiene regulador. Cadencia teórica 1.300 dpm."],
+    ["En un 1:50.000, ¿cuánto es 1 cm y cuál es la equidistancia?", "500 m del terreno; equidistancia de 20 m, con curvas directoras de 100 en 100 m."]
+  ],
+  repaso: "Mañana: escribe las tres fichas de memoria en una hoja. A los 3 días: solo las cifras que fallaste. A los 7 días: test de armamento y topografía en la web."
+},
+"cabo:repaso:4": {
+  titulo: "Repaso intensivo 4 · Liderazgo, organización y guardias: mandar como cabo",
+  minutos: 12,
+  peso: "Liderazgo 3 de 50 y organización ET 2 de 50 en el reparto I/25 registrado en MICABO, más guardias dentro de normativa",
+  gancho: "Pocas preguntas, pero muy cerradas: dos modelos de liderazgo con números, la estructura del Ejército en tres piezas y las guardias que tú mismo vas a montar.",
+  esquema: [
+    "Acción del Mando (Ordenanzas): hacerse querer y respetar (art. 53); la responsabilidad no es renunciable ni puede ser compartida (art. 55); capacidad para decidir, condición esencial del mando (art. 60); firmeza sin cabezonería (art. 61).",
+    "Liderazgo K-2: 4 perspectivas, 8 etapas, 3 dimensiones (aptitud, actitud y ética). El microliderazgo es el nivel directo: tu escuadra, formado en los cursos de capacitación para cabos y cabos primeros.",
+    "Mando orientado a la misión (MoM): filosofía descentralizada sobre confianza y entendimiento mutuo; el jefe da la intención y el subordinado elige método y medios, con iniciativa disciplinada. Remos, velas, rafting.",
+    "Organización del ET bajo el JEME: Cuartel General (con el EME: Planes, Operaciones, Logística), Fuerza (Alta Disponibilidad, Fuerza Terrestre, Mando de Canarias) y Apoyo a la Fuerza (Personal, Adiestramiento y Doctrina, Apoyo Logístico, Inspección General, Asuntos Económicos).",
+    "Guardias por naturaleza: de seguridad, de orden, de los servicios y aeronáuticas; ordinarias o extraordinarias. Finalidad: seguridad, continuidad de la acción de mando o permanencia de servicios.",
+    "Guardia de orden: Capitán de Cuartel por Base, Oficial por regimiento, Suboficial por batallón y Tropa de Cuartel de 24 a 96 horas (cabo de Cuartel, cuarteleros e imaginarias). Guardia de seguridad: dedicación exclusiva, como norma general no más de 24 horas, escalera jefe-auxiliar-cabo-tropa."
+  ],
+  literal: "«La responsabilidad en el ejercicio del mando militar no es renunciable ni puede ser compartida.»",
+  fuente: "RD 96/2009 · Reales Ordenanzas, art. 55 (teoría oficial cabo:1.1, tema 4); repaso de las clases cabo:1.1:4, 1.2:2, 1.3:5, 1.5:1, 1.7:1 y 1.7:2 ya publicadas",
+  mnemotecnia: "Nueva, de repaso: «4-8-3 manda, C-F-A sostiene, S-O-S-A guarda». K-2 son 4 perspectivas, 8 etapas, 3 dimensiones; el ET es Cabeza-Fuerza-Apoyo; las guardias son Seguridad, Orden, Servicios, Aeronáuticas. Tres siglas y el bloque entero queda atado.",
+  trampa: "«Disciplina» no es cuarta dimensión del K-2: son aptitud, actitud y ética. El Mando de Apoyo Logístico no es Fuerza, es Apoyo a la Fuerza. Y la guardia de seguridad no dura siempre 24 horas: es el tope como norma general, la duración la fija el plan de seguridad.",
+  preguntas: [
+    ["K-2: ¿qué significan 4, 8 y 3?", "4 perspectivas, 8 etapas y 3 dimensiones: aptitud, actitud y ética."],
+    ["¿En qué tres piezas se encuadra el ET bajo el JEME?", "Cuartel General, Fuerza y Apoyo a la Fuerza."],
+    ["Tropa de Cuartel: ¿duración y quién la compone?", "Entre 24 y 96 horas; cabo primero/cabo de Cuartel y soldados cuarteleros o imaginarias."]
+  ],
+  repaso: "Mañana: recita 4-8-3, C-F-A y S-O-S-A sin mirar. A los 3 días: las tres preguntas. A los 7 días: cierra el ciclo con un simulacro completo en la web."
+},
+/* ============================================================
+   MICABO · CLASES DEL TUTOR · LOTE 7-B · REPASO INTENSIVO CABO 1º
+   (24-dic-2026) · Fragmento para insertar en CLASES_TUTOR.
+   Solo datos ya verificados en las 16 clases cabo1 publicadas
+   (lotes 4-6); literales citados de esas clases. Sin publicar.
+   ============================================================ */
+"cabo1:repaso:1": {
+  titulo: "Repaso intensivo 1 · Normativa militar: Ordenanzas, derechos, disciplina y CPM",
+  minutos: 12,
+  peso: "Repaso del bloque de formación militar del temario de Cabo 1º (temas 1-4)",
+  gancho: "Cuatro normas, cuatro preguntas que se repiten en examen: qué eres (Ordenanzas), qué puedes y debes (LO 9/2011), qué pasa si faltas (LO 8/2014) y cuándo hay delito (LO 14/2015). Si las colocas en ese orden, el bloque entero se ordena solo.",
+  esquema: [
+    "Ordenanzas (RD 96/2009): art. 1 objeto = código de conducta; art. 3 primer deber = defender a España incluso con la entrega de la vida.",
+    "Art. 17: cuatro virtudes fundamentales — disciplina, valor, prontitud en la obediencia y exactitud en el servicio. Art. 44: practicar, exigir y fortalecer la disciplina.",
+    "Art. 55: la responsabilidad del mando no es renunciable ni compartida; nunca ordenar actos contrarios a las leyes o delito.",
+    "LO 9/2011: art. 6, 16 reglas de comportamiento; la 1ª, defender a España; la 12ª, si la orden entraña delito no hay obligación de obedecerla y se comunica al mando superior inmediato.",
+    "LO 9/2011: art. 7 neutralidad política y sindical (sin partidos, sindicatos, huelga ni negociación colectiva); art. 21 deber de reserva; art. 22 disponibilidad permanente.",
+    "LO 8/2014: faltas leves, graves y muy graves. Arresto: leve 1-14 días, grave 15-30, muy grave 31-60. Económica: leve 1-7, grave 8-15. La advertencia verbal no es sanción; la reprensión es por escrito (art. 12).",
+    "LO 14/2015 (CPM): solo delitos militares; las infracciones disciplinarias van por su legislación específica (LO 8/2014). Código Penal común supletorio; si prevé pena más grave, se aplica él por la jurisdicción militar."
+  ],
+  literal: "«La responsabilidad en el ejercicio del mando militar no es renunciable ni puede ser compartida.»",
+  fuente: "RD 96/2009, art. 55; LO 9/2011, arts. 6, 7, 21 y 22; LO 8/2014, arts. 5, 11 y 12; LO 14/2015, arts. 1 y 2 (clases cabo1:1:1 a 1:4 publicadas)",
+  mnemotecnia: "La cadena 96-9-8-14: Ordenanzas te forman, la 9 te da derechos y deberes, la 8 te sanciona y la 14 te juzga — «a los 8 te arrestan, a los 14 te juzgan». Escalera del arresto 14-30-60 y económica 7-15. Y el par 1-12 de la LO 9/2011: la regla 1 es el principio (la vida por España) y la 12 es el límite (orden delictiva no se obedece).",
+  trampa: "Tres clásicas: el «arresto de fin de semana» no existe en la LO 8/2014; la privación de salida es solo para alumnos de centros docentes; y una falta muy grave sigue siendo disciplinaria (LO 8/2014), no delito del CPM. Ante orden delictiva no se obedece y luego se objeta: la regla 12ª dice que no hay obligación de obedecerla.",
+  preguntas: [
+    ["Ordena las cuatro normas por su función: Ordenanzas, LO 9/2011, LO 8/2014 y LO 14/2015.", "Conducta (RD 96/2009), derechos y deberes (LO 9/2011), disciplina (LO 8/2014) y delito militar (LO 14/2015)."],
+    ["Arresto y sanción económica: horquillas leve/grave/muy grave.", "Arresto 1-14 / 15-30 / 31-60 días; económica 1-7 leve y 8-15 grave (art. 11 LO 8/2014)."],
+    ["Te ordenan algo que entraña delito. ¿Qué dice la regla duodécima del art. 6 LO 9/2011?", "No hay obligación de obedecerla y se comunica al mando superior inmediato por el conducto más rápido y eficaz."]
+  ],
+  repaso: "Mañana: cadena 96-9-8-14 y escalera 14-30-60 sin mirar. A los 3 días: test de normativa mezclando las cuatro normas. A los 7: repaso 2."
+},
+"cabo1:repaso:2": {
+  titulo: "Repaso intensivo 2 · Organización, seguridad y liderazgo del cabo primero",
+  minutos: 12,
+  peso: "Repaso del bloque de formación militar del temario de Cabo 1º (temas 5-7)",
+  gancho: "Dónde encajas (organización), qué guardas (seguridad y régimen interior) y cómo mandas (liderazgo). Es el repaso de tu día a día como cabo primero: unidad, guardia y pelotón.",
+  esquema: [
+    "Organización ET: bajo el JEME, Cuartel General, Fuerza y Apoyo a la Fuerza (Instrucción 14/2021 del JEME, desarrolla la Orden DEF/708/2020).",
+    "Fuerza: prepararse para operaciones (Cuartel General Terrestre de Alta Disponibilidad, Fuerza Terrestre y Mando de Canarias). Apoyo a la Fuerza: personal, materiales y finanzas.",
+    "Situaciones administrativas (art. 107 Ley 39/2007): siete — servicio activo, servicios especiales, excedencia, suspensión de funciones, suspensión de empleo, reserva y servicio en la Administración civil; las dos últimas, solo militares de carrera.",
+    "Excedencia (art. 110): 5 modalidades — sector público, voluntaria por interés particular, agrupación familiar, cuidado de familiares y violencia de género.",
+    "Guardias (OM 50/2011, art. 78): garantizar la seguridad, mantener la continuidad de la acción de mando o dar permanencia a ciertos servicios. Clases (art. 79): de seguridad, de orden, de los servicios y aeronáuticas; ordinarias o extraordinarias.",
+    "Guardia de orden (art. 91): Capitán, Oficial y Suboficial(es) de Cuartel y Tropa de Cuartel; esta dura de 24 a 96 horas por turno independiente para cada empleo (art. 95).",
+    "Liderazgo K-2: 4 perspectivas, 8 etapas y 3 dimensiones (aptitud, actitud y ética); tu nivel es el microliderazgo. MoM: mando descentralizado sobre confianza y entendimiento mutuo; libertad de ejecución, no de misión."
+  ],
+  literal: "«Las guardias tienen por finalidad garantizar la seguridad, mantener la continuidad de la acción de mando, o dar permanencia a ciertos servicios.»",
+  fuente: "OM 50/2011, art. 78; Instrucción 14/2021 del JEME; Ley 39/2007, arts. 107 y 110; modelo K-2 y MoM (clases cabo1:1:5 a 1:7 publicadas)",
+  mnemotecnia: "C-F-A: Cabeza que manda, Fuerza que combate, Apoyo que sostiene. Guardias S-O-S-A (Seguridad, Orden, Servicios, Aeronáuticas) y cadena C-O-S-T de la guardia de orden. K-2 en 4-8-3 y A-A-E (Aptitud, Actitud, Ética); MoM en dos palabras: Confianza + Entendimiento.",
+  trampa: "Confundir guardia de seguridad (servicio de armas, protección) con guardia de orden (continuidad del mando); meter la reserva como situación de tropa (es solo de carrera); añadir «disciplina» como cuarta dimensión del K-2 (son tres); y creer que MoM es dejar hacer: hay propósito del jefe y límites.",
+  preguntas: [
+    ["¿En qué tres bloques se encuadran las unidades del ET bajo el JEME?", "Cuartel General, Fuerza y Apoyo a la Fuerza."],
+    ["Finalidades de las guardias (art. 78) y composición de la guardia de orden (art. 91).", "Seguridad, continuidad de la acción de mando y permanencia de servicios; Capitán, Oficial y Suboficial(es) de Cuartel y Tropa de Cuartel."],
+    ["Perspectivas, etapas y dimensiones del K-2, y pilares del MoM.", "4, 8 y 3 (aptitud, actitud, ética); confianza y entendimiento mutuo."]
+  ],
+  repaso: "Mañana: C-F-A, S-O-S-A y 4-8-3 sin mirar. A los 3 días: test de organización y guardias. A los 7: repaso 3."
+},
+"cabo1:repaso:3": {
+  titulo: "Repaso intensivo 3 · Constitución, Estado, geografía e historia",
+  minutos: 12,
+  peso: "Repaso de los bloques de cultura general y geografía e historia del temario de Cabo 1º (temas 8-13); alcance exacto de Cultura general PENDIENTE",
+  gancho: "El bloque «civil» en una pasada: qué es España según la Constitución, cómo se organiza, cómo es su territorio y qué fechas no puedes fallar. Casi todo cae en cifras y nombres: 17-2-50, 37-34-34 y las anclas de historia.",
+  esquema: [
+    "Art. 1 CE: Estado social y democrático de Derecho; valores superiores libertad, justicia, igualdad y pluralismo político (L-J-I-P); soberanía nacional en el pueblo español; forma política, Monarquía parlamentaria.",
+    "Art. 2: unidad indisoluble de la Nación española + autonomía de nacionalidades y regiones + solidaridad. Art. 5: capital, la villa de Madrid. Art. 14: igualdad ante la ley.",
+    "Poderes: Cortes Generales (Congreso + Senado, art. 66) legislan, aprueban Presupuestos y controlan al Gobierno; el Gobierno (art. 97) dirige la defensa del Estado; el Rey (art. 56) es Jefe del Estado y tiene el mando supremo de las FAS (art. 62.h).",
+    "Organización territorial (art. 137): municipios (Ayuntamiento, art. 140), provincias (Diputación, art. 141) y Comunidades Autónomas (Estatuto, norma institucional básica, art. 147). Principios de la Administración (art. 103): eficacia, jerarquía, descentralización, desconcentración y coordinación.",
+    "Geografía política: 17 comunidades, 2 ciudades autónomas (Ceuta y Melilla) y 50 provincias. Capitales con truco: Santiago de Compostela, Mérida, Logroño, Oviedo, Santander, Palma, Pamplona; Canarias, capitalidad compartida Las Palmas–Santa Cruz.",
+    "Geografía física: Meseta dividida por el Sistema Central; techos Teide 3.715 m (España), Mulhacén 3.479 (Península), Aneto 3.404. Ríos atlánticos Miño, Duero, Tajo, Guadiana, Guadalquivir; el Ebro (938 km), el más largo, va al Mediterráneo.",
+    "Historia en anclas: 711 cae el reino hispanovisigodo; 1492 triple (Granada, expulsión de los judíos, Colón); 1516 Austrias; 1700 Borbones; 1808 Guerra de la Independencia; 19-03-1812 Constitución de Cádiz, «la Pepa»; 06-12-1978 referéndum de la Constitución vigente."
+  ],
+  literal: "«La soberanía nacional reside en el pueblo español, del que emanan los poderes del Estado.»",
+  fuente: "Constitución Española, arts. 1, 2, 5, 56, 66, 97, 103, 137, 140, 141 y 147 (BOE); IGN Atlas Nacional; INE; Congreso de los Diputados (clases cabo1:2:8 a 3:13 publicadas)",
+  mnemotecnia: "Tres cadenas de cifras: 17-2-50 (comunidades, ciudades, provincias), 37-34-34 (Teide, Mulhacén, Aneto) y M-P-C de menor a mayor (Municipio, Provincia, Comunidad). Valores L-J-I-P como cuatro patas de mesa. Ríos atlánticos: «Mi Duero Tiene Guantes Guapos». Historia: 711-1492-1516-1700-1808-1812-1978.",
+  trampa: "Contar 52 provincias (Ceuta y Melilla son ciudades autónomas, códigos INE 51/52); decir que el Mulhacén es el techo de España (es el peninsular); fechar Cádiz en 1810 (Cortes) en vez de 1812 (Constitución); y confundir mando supremo del Rey con dirección de la defensa, que es del Gobierno (art. 97).",
+  preguntas: [
+    ["Valores superiores del art. 1.1 y dónde reside la soberanía (art. 1.2).", "Libertad, justicia, igualdad y pluralismo político; en el pueblo español."],
+    ["17-2-50 y capitales de Galicia, Extremadura y Canarias.", "17 comunidades, 2 ciudades autónomas, 50 provincias; Santiago de Compostela, Mérida y capitalidad compartida Las Palmas de Gran Canaria–Santa Cruz de Tenerife."],
+    ["¿Qué tres hechos coinciden en 1492 y cuándo es «la Pepa»?", "Fin del reino nazarí de Granada, expulsión de los judíos y llegada de Colón a América; 19 de marzo de 1812."]
+  ],
+  repaso: "Mañana: L-J-I-P, 17-2-50 y anclas de historia sin mirar. A los 3 días: test de geografía e historia. A los 7: repaso 4."
+},
+"cabo1:repaso:4": {
+  titulo: "Repaso intensivo 4 · Inglés de examen: gramática, vocabulario y comprensión",
+  minutos: 12,
+  peso: "Repaso del bloque de inglés del temario de Cabo 1º (temas 14-16); nivel oficial del examen PENDIENTE, material elemental tipo A1-A2",
+  gancho: "El inglés de examen se gana con cuatro tiempos bien colocados, el vocabulario de la unidad y una estrategia de lectura. Este repaso junta las tres clases en el orden en que te van a preguntar.",
+  esquema: [
+    "Present simple (rutina): verbo base y -s/-es con he/she/it; negativa y pregunta con do/does + base. Present continuous (ahora): am/is/are + -ing; verbos de estado (know, want, like) sin -ing.",
+    "Past simple (ayer, cerrado): -ed o irregular (go→went, see→saw, have→had); did + verbo base, nunca doble pasado. Futuro: will (decisión del momento) frente a be going to (plan ya decidido).",
+    "Comparativos: corto -er than, largo more + adjetivo than; good→better, bad→worse. Modales can/must + verbo base sin to y sin -s.",
+    "Preposiciones: at + hora/punto, on + día/fecha/superficie, in + mes/año/parte del día/ciudad. Profesiones con a/an: «I am a corporal».",
+    "Vocabulario clave: -teen (13-19) frente a -ty (decenas) — fifteen 15, fifty 50 —; half past / quarter to; familia, lugares y rutinas con always/usually/often/sometimes/never.",
+    "Militar elemental: soldier, corporal (cabo), sergeant (sargento), officer, unit, platoon (sección), squad (escuadra), barracks (acuartelamiento), guard duty, training, order, mission.",
+    "Comprensión: skimming (mapa), preguntas primero y scanning al dato; wh- por tipo de dato (who persona, where lugar, when tiempo, why motivo, how many cantidad); vigila not/never/always/only."
+  ],
+  literal: "«Remember that we add s or es for he, she and it.»",
+  fuente: "British Council LearnEnglish, «Present simple» y nivel elemental; Cambridge Grammar (clases cabo1:4:14 a 4:16 publicadas)",
+  mnemotecnia: "La foto del verbo: rutina = simple con su -s de soldado, ahora = -ing, ayer = -ed/irregular con did quedándose el pasado, mañana = will si decides al momento y going to si ya estaba en la orden del día. Lectura en tres pasadas: mapa, objetivo, disparo. Fifteen es quinceañero (-teen), fifty es decena redonda (-ty).",
+  trampa: "Falsos amigos que son el distractor: actually = en realidad, eventually = finalmente, sensible = sensato, library = biblioteca, assist = ayudar, constipated = estreñido. Calcos del español: «I am agree», «I have 25 years», «people is» y «Did you went?» son incorrectos. La opción que copia palabras del texto cambiando un dato o el not suele ser la trampa.",
+  preguntas: [
+    ["Completa: «She ___ (work) every day, but yesterday she ___ (rest).»", "works (rutina, present simple con -s) / rested (ayer, past simple)."],
+    ["Traduce: «Soy cabo, puedo nadar y debo llevar el uniforme».", "«I am a corporal, I can swim and I must wear the uniform»."],
+    ["Texto: «Eventually, the squad arrived at the barracks.» ¿Qué significa eventually y barracks?", "Finalmente (no eventualmente); acuartelamiento."]
+  ],
+  repaso: "Mañana: foto del verbo y falsos amigos sin mirar. A los 3 días: un texto corto cronometrado con mapa-objetivo-disparo. A los 7: simulacro mezclando los cuatro repasos."
+},
+"perm:repaso:1": {
+  titulo: "Repaso intensivo 1 · Organización del Estado y Defensa: el mapa completo en una pasada",
+  minutos: 14,
+  peso: "Repaso de los temas 1-6 del bloque 1 de Permanencia",
+  gancho: "Seis temas, un solo mapa: la Constitución reparte el poder, la LO 5/2005 reparte la defensa, la Ley 40/2015 ordena la Administración y el RD 521/2020 organiza las FAS. Si colocas cada norma en su casilla, el bloque entero se responde solo.",
+  esquema: [
+    "Constitución, títulos 3-4-5-6-8: Cortes (66), Gobierno (97), relaciones Cortes-Gobierno (108-116), Poder Judicial (117) y territorio (137). Congreso 300-400 Diputados; Senado, representación territorial, 4 por provincia.",
+    "LO 5/2005, cadena 3-4-5-6-7: Rey mando supremo, Cortes autorizan, Gobierno determina la política de defensa, Presidente dirige, Ministro ejecuta. El Congreso autoriza antes las misiones en el exterior (art. 4.2); el Gobierno las acuerda (art. 5).",
+    "Ley 40/2015 (RJSP): principios E-J-D-D-C (Eficacia, Jerarquía, Descentralización, Desconcentración, Coordinación) y competencia irrenunciable (art. 8): delegar presta el ejercicio, la titularidad no se mueve; la avocación recupera un asunto concreto.",
+    "Ministerio de Defensa, RD 205/2024 art. 1, cuatro patas F-E-S-P: Fuerzas Armadas, Secretaría de Estado, Subsecretaría y Secretaría General de Política de Defensa. CNI adscrito con dependencia directa del titular; UME depende del titular, no del JEMAD orgánicamente.",
+    "FAS, RD 521/2020: «orgánica prepara, operativa emplea». Estructura operativa en tres niveles E-O-T: estratégico JEMAD, operacional Mando de Operaciones, táctico comandantes de organizaciones operativas.",
+    "EMAD, Orden DEF/710/2020, cinco dedos C-O-I-C-E: Cuartel General, Mando de Operaciones, CIFAS, Mando Conjunto del Ciberespacio y CESEDEN. Órdenes 2020 en escalera: 707 Armada, 708 Tierra, 709 Aire, 710 EMAD.",
+    "Normas muertas que no se citan como vigentes: RD 998/2017 (Ministerio), RD 872/2014 y DEF/166/2015 (organización básica), DEF/1887/2015 (desarrollo)."
+  ],
+  literal: "«La estructura operativa de las Fuerzas Armadas se organiza en una cadena de autoridades militares situadas en tres niveles: a) Nivel estratégico: el Jefe de Estado Mayor de la Defensa. b) Nivel operacional: el Comandante del Mando de Operaciones y los comandantes de aquellas organizaciones operativas que determine el Jefe de Estado Mayor de la Defensa para la ejecución de los planes de contingencia. c) Nivel táctico: los comandantes de las organizaciones operativas que se generen.»",
+  fuente: "RD 521/2020, art. 6 (BOE-A-2020-5190); síntesis de las clases perm:1:1 a 1:6 ya publicadas",
+  mnemotecnia: "El mapa en cuatro números: 3-4-5-6-8 (títulos CE), 3-4-5-6-7 (cadena de defensa), F-E-S-P (Ministerio) y E-O-T (niveles operativos). Y la frase que lo ata todo: «orgánica prepara, operativa emplea».",
+  trampa: "Tres inversiones clásicas: Gobierno autoriza/Congreso acuerda (es al revés); descentralización por desconcentración; y empleo de la Fuerza atribuido a los JEME de cada Ejército (preparan, no emplean en operaciones conjuntas).",
+  preguntas: [
+    ["¿Quién autoriza previamente una misión fuera del territorio nacional y quién la acuerda?", "Autoriza el Congreso (LO 5/2005 art. 4.2); acuerda el Gobierno (art. 5)."],
+    ["Las cuatro patas del Ministerio según el RD 205/2024", "Fuerzas Armadas, Secretaría de Estado de Defensa, Subsecretaría de Defensa y Secretaría General de Política de Defensa (F-E-S-P)."],
+    ["¿Qué normas del temario están derogadas en este bloque?", "RD 998/2017, RD 872/2014, Orden DEF/166/2015 y Orden DEF/1887/2015; vigentes RD 205/2024, RD 521/2020 y DEF/710/2020."]
+  ],
+  repaso: "Mañana: las cuatro cadenas de números sin mirar. A los 3 días: normas vigentes frente a derogadas. A los 7 días: test del bloque 1."
+},
+"perm:repaso:2": {
+  titulo: "Repaso intensivo 2 · Personal militar: situaciones, conducta, derechos, disciplina y quejas",
+  minutos: 14,
+  peso: "Repaso de los temas 1-5 del bloque 2 de Permanencia",
+  gancho: "Tu estatuto en cinco normas: Ley 39/2007 dice dónde estás, las Ordenanzas cómo te comportas, la LO 9/2011 qué derechos tienes, la LO 8/2014 qué pasa si fallas y el RD 176/2014 por dónde protestas.",
+  esquema: [
+    "Ley 39/2007 art. 107, 7 situaciones A-E-E-F-E-R-C: Servicio activo, Servicios especiales, Excedencia, Suspensión de funciones, Suspensión de empleo, Reserva y Servicio en la Administración civil. Reserva y Administración civil, solo militar de carrera.",
+    "Suspensiones: funciones = cautelar (art. 111, máximo 6 meses); empleo = firme (art. 112, condena firme o sanción muy grave, con cese en destino).",
+    "Reales Ordenanzas RD 96/2009: código de conducta, cinco bloques G-M-D-M-O (General, Militar, Disciplina, Mando, Operaciones) y H-D-V (Honor, Disciplina, Valor). La responsabilidad del mando no es renunciable ni compartible (art. 55).",
+    "LO 9/2011: derechos fundamentales con las peculiaridades del estatuto militar. Escalera 18-21-26-29: Carrera, Reserva, Incompatibilidades, Asistencia. Observatorio de la vida militar adscrito a las Cortes Generales (art. 53); Defensa pone sede y apoyo.",
+    "LO 8/2014: faltas leves, graves y muy graves. Escalera del arresto 14-30-60 días y económica 7-15. Privación de salida, solo alumnos de centros docentes militares (art. 13). No existe «arresto de fin de semana» en esta ley.",
+    "RD 176/2014: iniciativa = idea para tu categoría, va al designado; queja = tu caso, sube por el conducto regular jerárquico, de buen modo, verbal o escrita (art. 11)."
+  ],
+  literal: "«Los militares profesionales se hallarán en alguna de las siguientes situaciones administrativas: a) Servicio activo. b) Servicios especiales. c) Excedencia. d) Suspensión de funciones. e) Suspensión de empleo. f) Reserva. g) Servicio en la Administración civil.»",
+  fuente: "Ley 39/2007, art. 107 (teoría oficial cabo:1.5); síntesis de las clases perm:2:1 a 2:5 ya publicadas",
+  mnemotecnia: "Cinco normas, cinco dedos: 39 dónde, 96 cómo, 9/2011 derechos, 8/2014 castigo, 176 protesta. Y dentro: A-E-E-F-E-R-C, G-M-D-M-O, 14-30-60.",
+  trampa: "Iniciativa y queja cruzadas: la queja no va al designado, va por conducto regular. Y el Observatorio no depende de Defensa: está adscrito a las Cortes Generales.",
+  preguntas: [
+    ["¿Qué dos situaciones son solo para militar de carrera?", "Reserva y Servicio en la Administración civil (Ley 39/2007 art. 107)."],
+    ["Arresto máximo por falta leve, grave y muy grave", "14, 30 y 60 días respectivamente (LO 8/2014)."],
+    ["Tu problema personal en la unidad: ¿iniciativa o queja, y por dónde?", "Queja, por el conducto regular jerárquico, de buen modo, verbal o escrita (RD 176/2014 art. 11)."]
+  ],
+  repaso: "Mañana: las 7 situaciones y la escalera 14-30-60. A los 3 días: iniciativa frente a queja. A los 7 días: test del bloque 2."
+},
+"perm:repaso:3": {
+  titulo: "Repaso intensivo 3 · Igualdad, Observatorio militar y procedimiento administrativo",
+  minutos: 13,
+  peso: "Repaso de los temas 6-8 del bloque 2 de Permanencia",
+  gancho: "Tres temas que se confunden entre sí: la LO 3/2007 define la discriminación, la DEF/111/2019 y la UPA protegen dentro de las FAS, y la Ley 39/2015 marca los plazos de todo lo que pidas por escrito.",
+  esquema: [
+    "LO 3/2007 art. 3: igualdad de trato = ausencia de discriminación directa o indirecta por razón de sexo, incluidas maternidad, obligaciones familiares y estado civil.",
+    "Directa: trato menos favorable en situación comparable, sin cláusula de justificación; el trato desfavorable por embarazo o maternidad es siempre directa (art. 8). Indirecta: regla aparentemente neutra con desventaja particular, justificable si hay finalidad legítima y medios necesarios y adecuados (art. 6.2).",
+    "Observatorio Militar para la Igualdad: Orden DEF/111/2019 (sustituyó a la OM 51/2011). Observa y propone.",
+    "UPA, Orden DEF/482/2016: unidad externa a la cadena orgánica de mando; previene y protege ante acoso sexual, por razón de sexo y profesional derivado de los anteriores. Tres escudos P-P-S: Prevención, Protección, Seguimiento. Protocolo: Resolución 400/38199/2015.",
+    "Ley 39/2015 art. 30.2: plazos por días = hábiles, sin sábados, domingos ni festivos, y el cómputo arranca el día siguiente.",
+    "Recursos: alzada sube al superior y se resuelve en 3 meses; reposición se queda en el mismo órgano, 1 mes, y es potestativa (puedes ir directo al contencioso, art. 123.1). Plazo de resolver por defecto: 3 meses; 6 es el techo general (art. 21)."
+  ],
+  literal: "«La Unidad de Protección frente al Acoso es una unidad externa a la cadena orgánica de mando que tiene por finalidad prevenir y proteger ante cualquier conducta susceptible de ser acoso sexual o por razón de sexo en las Fuerzas Armadas y profesional cuando derive de los anteriores.»",
+  fuente: "Orden DEF/482/2016, art. 2 (BOE-A-2016-3332); síntesis de las clases perm:2:6 a 2:8 ya publicadas",
+  mnemotecnia: "«Directa te apunta, indirecta te rodea»: si la regla parece neutra, es indirecta. «El Observatorio observa; la UPA protege». Y plazos: «sábado y domingo no cuentan, el reloj arranca mañana; alzada sube y tarda tres, reposición se queda y tarda uno».",
+  trampa: "La UPA no depende de la cadena de mando de tu unidad: es externa, por confidencialidad. Y citar la OM 51/2011 como vigente: murió en 2019.",
+  preguntas: [
+    ["Regla neutra que perjudica en la práctica a un sexo: ¿directa o indirecta?", "Indirecta (LO 3/2007 art. 6.2), justificable solo con finalidad legítima y medios necesarios y adecuados."],
+    ["¿De quién depende la UPA?", "De nadie de tu cadena: es externa a la cadena orgánica de mando (DEF/482/2016)."],
+    ["Plazo de 10 días notificado un viernes: ¿cuándo empieza y qué días cuentan?", "Empieza el día siguiente y cuentan solo días hábiles: fuera sábados, domingos y festivos (Ley 39/2015 art. 30)."]
+  ],
+  repaso: "Mañana: directa frente a indirecta con un ejemplo propio. A los 3 días: alzada frente a reposición. A los 7 días: test de los temas 6-8."
+},
+"perm:repaso:4": {
+  titulo: "Repaso intensivo 4 · Seguridad Nacional y organizaciones internacionales: cifras que no se cruzan",
+  minutos: 14,
+  peso: "Repaso de los temas 1-7 del bloque 3 de Permanencia",
+  gancho: "Cada organización tiene su número-firma: ONU 45-55-93-15, OTAN 49-82-32, OSCE 57 y 3 cestas, UE 86-27-6. Y por encima, la Seguridad Nacional de la Ley 36/2015 y la doctrina PDC-01 (B).",
+  esquema: [
+    "Ley 36/2015 art. 3: Seguridad Nacional = acción del Estado para Proteger a los ciudadanos, Garantizar defensa y valores y Contribuir con socios y aliados (P-G-C). Estrategia: iniciativa del Presidente, aprueba el Consejo de Ministros, revisión cada 5 años. Consejo de Seguridad Nacional art. 17; Sistema art. 18.",
+    "PDC-01 (B) «Doctrina para el empleo de las FAS»: publicación doctrinal de más alto nivel, sancionada por el JEMAD. Dominios Tierra-Mar-Aire-Espacio-Ciber-Cognitivo. La (A) es la antigua.",
+    "ONU: Carta 1945, 193 miembros, Consejo de Seguridad de 15 con 5 permanentes; España ingresó el 14-dic-1955 y ha sido miembro no permanente en cinco bienios. Propósitos P-A-C-C.",
+    "OTAN: Tratado 1949, art. 5 defensa colectiva, 32 aliados, España desde 1982. El art. 5 no impone respuesta automática idéntica: cada Parte adopta las medidas que juzgue necesarias.",
+    "OSCE: 57 Estados participantes (no «miembros»), mayor organización regional de seguridad, Acta de Helsinki 1975, tres dimensiones: político-militar, económica-medioambiental y humana. España presidió en 2007. No es alianza militar.",
+    "UE: 27 países, España desde 1986, presidencia del Consejo rotando cada 6 meses. Comisión propone; Parlamento y Consejo de la UE deciden; Consejo Europeo marca el rumbo. Sin ejército permanente: fuerzas aportadas por los países (PCSD).",
+    "Misiones de España (foto oficial dic-2025, prórroga hasta 31-dic-2026): 15 países, cerca de 4.000 militares; ONU-Líbano cerca de 700; OTAN flanco este (Letonia, Eslovaquia, Rumanía); UE-Atalanta desde 2008."
+  ],
+  literal: "«Las Partes acuerdan que un ataque armado contra una o más de ellas, que tenga lugar en Europa o en América del Norte, será considerado como un ataque dirigido contra todas ellas.»",
+  fuente: "Tratado del Atlántico Norte, art. 5 (nato.int); síntesis de las clases perm:3:1 a 3:7 ya publicadas",
+  mnemotecnia: "Cuatro firmas en fila: ONU 45-55-93-15, OTAN 49-82-32, OSCE 57-3, UE 86-27-6. España entra en orden: ONU 55, OTAN 82, UE 86 — primero el mundo, luego la alianza, luego Europa.",
+  trampa: "Consejo Europeo (jefes de Estado y de Gobierno) no es Consejo de la UE (ministros). España no es permanente en el Consejo de Seguridad. Y las cifras de misiones van fechadas: foto de diciembre de 2025.",
+  preguntas: [
+    ["¿En qué años entró España en ONU, OTAN y UE?", "1955, 1982 y 1986."],
+    ["¿Quién aprueba la Estrategia de Seguridad Nacional y cada cuánto se revisa?", "El Consejo de Ministros, a iniciativa del Presidente; revisión cada 5 años (Ley 36/2015)."],
+    ["OSCE: ¿miembros o participantes, cuántos y es alianza militar?", "57 Estados participantes; no es alianza militar, no hay defensa colectiva."]
+  ],
+  repaso: "Mañana: las cuatro firmas de números. A los 3 días: Consejo Europeo frente a Consejo de la UE. A los 7 días: test del bloque 3."
+},
 };
