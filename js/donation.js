@@ -7,8 +7,8 @@
    (Sigue en este fichero porque el botón lo necesita en el cliente.) */
 window.GALON_DONATE = {
   enabled: true,
-  kofi: "https://ko-fi.com/academiamicabo",   /* cuenta del proyecto (botón ☕ junto al Copiar Bizum) */
-  paypal: "https://www.paypal.com/donate/?business=jcyebenes@gmail.com&currency_code=EUR", /* cuenta del dueño (Gmail), verificada 21-dic-2026: página de donación válida, una vez o mensual */
+  kofi: "" /* fuera hasta acceso verificado (Contable 25-12) */,   /* cuenta del proyecto (botón ☕ junto al Copiar Bizum) */
+  paypal: "" /* fuera hasta acceso verificado (Contable 25-12) */, /* cuenta del dueño (Gmail), verificada 21-dic-2026: página de donación válida, una vez o mensual */
   liberapay: "",
   bizumRaw: "674381616",                      /* SOLO para el botón copiar — prohibido pintarlo en UI */
   bizumNum: "",                               /* oculto a petición del titular (v115) — no rellenar sin avisar */
@@ -18,6 +18,5 @@ window.GALON_DONATE = {
   /*  Dominio micabo.es · Strato: ~10-15 €/año  ·  Email Resend (3.000/mes): 0 € */
   /*  IA chat Gemini plan gratis: 0 €  ·  SIM del WhatsApp del proyecto: ~30 €/año */
   annualGoal: 40,                             /* meta anual real ≈ dominio + SIM */
-  monthlyCost: 3.4,
-  raised: 0                                   /* lo recaudado este año (actualízalo a mano) */
+  raisedNet: 0, goalLabel: "mantenimiento ~40 €/año", updatedAt: "2026-12-25"                                   /* lo recaudado este año (actualízalo a mano) */
 };

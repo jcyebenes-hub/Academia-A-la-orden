@@ -1,3 +1,10 @@
+## 📊 v342 — MEDIDOR HONESTO DE DONACIONES (solo Bizum)
+
+- Portada y Apoya: «0 € de ~40 €/año», actualizado 25-12-2026,
+  según especificación de Contable. Fuera «6 €/mes».
+- Solo Bizum anunciado; Ko-fi/PayPal retirados hasta acceso
+  verificado. Sin muro de pago ni ventajas.
+
 ## 📱 v341 — AUDITORÍA VISUAL MÓVIL
 
 - Cabecera en una fila, botón Entrar compacto, sin recortes laterales,
