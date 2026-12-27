@@ -310,7 +310,7 @@
   }
   function informa(fin) {
     if (!G || G.modo !== "sala" || !G.sala) return;
-    fetch("/api/trivial/estado", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ codigo: G.sala.codigo, jugador: (st() && st().name) || "Anónimo", wedges: Object.keys(G.wedges).length, tiradas: G.tirada, aciertos: G.aciertos, fin: !!fin || G.fin }) }).catch(() => {});
+    fetch("/api/trivial/estado", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ codigo: G.sala.codigo, jugador: (st() && st().name) || "Anónimo", token: G.sala.token || null, wedges: Object.keys(G.wedges).length, tiradas: G.tirada, aciertos: G.aciertos, fin: !!fin || G.fin }) }).catch(() => {});
   }
   function sondear() {
     if (!G || G.modo !== "sala" || !G.sala) return;
@@ -456,6 +456,13 @@
     };
   }
   function entrarSala(v, rol) {
+    /* lote 4: token de partida guardado por código en este dispositivo */
+    let tokSala = v.token || null;
+    try {
+      const m = JSON.parse(localStorage.getItem("galon_trivial_toks") || "{}");
+      if (tokSala) { m[v.codigo] = tokSala; localStorage.setItem("galon_trivial_toks", JSON.stringify(m)); }
+      else tokSala = m[v.codigo] || null;
+    } catch (e) {}
     const msg = "🎡 ¡Trivial de la Tropa! Mi código: " + v.codigo + " — mismo tablero, mismos dados, gana el que acabe en menos tiradas. Entra: " + (typeof PUBLIC_URL !== "undefined" ? PUBLIC_URL : location.origin);
     const bg = document.createElement("div");
     bg.className = "sheet-bg";
@@ -465,7 +472,7 @@
       '<div class="t-nav" style="justify-content:center"><a class="btn btn-green" href="https://wa.me/?text=' + encodeURIComponent(msg) + '" target="_blank" rel="noopener">📲 Enviar por WhatsApp</a>' +
       '<button class="btn btn-gold" id="tYa">Ya está dentro ▶</button></div></div>';
     document.body.appendChild(bg);
-    $("#tYa").onclick = () => { bg.remove(); nuevaPartida("sala", { codigo: v.codigo, rol, seed: v.seed, curso: v.curso }); };
+    $("#tYa").onclick = () => { bg.remove(); nuevaPartida("sala", { codigo: v.codigo, rol, seed: v.seed, curso: v.curso, token: tokSala }); };
   }
 
   window.vTrivial = vTrivial;

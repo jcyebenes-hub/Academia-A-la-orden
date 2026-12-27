@@ -110,10 +110,18 @@ function html(q, chosenIdx) {
   return '<div style="margin-top:10px;border:1px dashed var(--gold);border-radius:10px;padding:10px">' +
     '<div style="font-weight:800">🧠 El tutor analiza tu fallo <span class="small muted" style="font-weight:400">· motor local, sin nube</span></div>' +
     '<ul style="margin:8px 0 10px;padding-left:18px" class="small">' + analyze(q, chosenIdx).map(l => "<li style='margin:3px 0'>" + l + "</li>").join("") + "</ul>" +
-    (gem ? '<button class="btn btn-ghost btn-sm" onclick="GalonTutor.goRefuerzo()">🔁 Pregunta de refuerzo</button> ' : "") +
-    (nTema > 1 ? '<button class="btn btn-gold btn-sm" onclick="GalonTutor.goTema()">💪 Machacar «' + esc(q.t) + "» (" + Math.min(10, nTema) + ')</button>' : "") +
+    (gem ? '<button class="btn btn-ghost btn-sm" data-tutor-accion="refuerzo">🔁 Pregunta de refuerzo</button> ' : "") +
+    (nTema > 1 ? '<button class="btn btn-gold btn-sm" data-tutor-accion="tema">💪 Machacar «' + esc(q.t) + "» (" + Math.min(10, nTema) + ')</button>' : "") +
     "</div>";
 }
+
+/* lote 4 CSP: sin onclick inline; delegación de clics del panel */
+document.addEventListener("click", e => {
+  const b = e.target && e.target.closest ? e.target.closest("[data-tutor-accion]") : null;
+  if (!b) return;
+  if (b.getAttribute("data-tutor-accion") === "refuerzo") window.GalonTutor.goRefuerzo();
+  else if (b.getAttribute("data-tutor-accion") === "tema") window.GalonTutor.goTema();
+});
 
 /* ---- acciones de los botones (via app: window.galonStart) ---- */
 function start(cfg) { if (window.galonStart) window.galonStart(cfg); }
