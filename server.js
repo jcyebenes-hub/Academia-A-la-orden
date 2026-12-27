@@ -169,11 +169,17 @@ function safeEq(a, b) { const A = Buffer.from(String(a)), B = Buffer.from(String
 let SUPPORTERS = new Set(Object.keys(jread(path.join(DATA, "supporters.json"), {})));
 function isSupporter(email) { return !!(email && SUPPORTERS.has(String(email).trim().toLowerCase())); }
 function makeToken() { return crypto.randomBytes(24).toString("hex"); }
-function nuevaSesion(uidv) {
+/* lote 5 sesiones: en disco solo el HASH del token (robar tokens.json ya no
+   da sesiones); rotación del token cada 24 h de uso, caducidad absoluta
+   30 días e inactividad 14 días. authAt NO se refresca al rotar: la
+   reautenticación de exportar/borrar sigue exigiendo login reciente. */
+const SESION_ABS_MS = 30 * 864e5, SESION_IDLE_MS = 14 * 864e5, SESION_ROTAR_MS = 24 * 3600e3;
+const hashSesion = tok => crypto.createHash("sha256").update("micabo-sesion-v1." + tok).digest("hex");
+function nuevaSesion(uidv, req) {
+  /* anti-fijación: si el navegador traía una sesión, muere al autenticarse */
+  if (req) { const prev = sesionFromReq(req); if (prev) delete tokens[prev.clave]; }
   const tok = makeToken();
-  /* authAt: instante de la autenticación (registro/login/Google); lo exige
-     reciente la reautenticación para exportar/borrar la cuenta (lote 4) */
-  tokens[tok] = { uid: uidv, created: now(), authAt: now() };
+  tokens[hashSesion(tok)] = { uid: uidv, created: now(), authAt: now(), issuedAt: now(), lastSeen: now() };
   const mias = Object.keys(tokens).filter(k => tokens[k].uid === uidv).sort((a, b) => tokens[a].created - tokens[b].created);
   while (mias.length > 10) delete tokens[mias.shift()];
   saveTokens();
@@ -181,10 +187,32 @@ function nuevaSesion(uidv) {
 }
 function sesionFromReq(req) {
   const m = /(?:^|;\s*)galon_token=([a-f0-9]+)/.exec(req.headers.cookie || "");
-  const t = m && tokens[m[1]];
-  if (!t || now() - t.created > 30 * 864e5) { if (t) { delete tokens[m[1]]; saveTokens(); } return null; }
+  if (!m) return null;
+  let clave = hashSesion(m[1]), t = tokens[clave];
+  if (!t && tokens[m[1]]) { clave = m[1]; t = tokens[clave]; } /* legado pre-lote5: clave en claro, se rota al primer uso */
+  if (!t) return null;
+  const tNow = now();
+  if (t.graceUntil && tNow > t.graceUntil) { delete tokens[clave]; saveTokens(); return null; }
+  if (tNow - t.created > SESION_ABS_MS || tNow - (t.lastSeen || t.created) > SESION_IDLE_MS) {
+    delete tokens[clave]; saveTokens(); return null;
+  }
   const u = users[t.uid];
-  return u ? { user: u, sesion: t, tok: m[1] } : null;
+  if (!u) return null;
+  if (tNow - (t.lastSeen || 0) > 3600e3) { t.lastSeen = tNow; saveTokens(); }
+  return { user: u, sesion: t, tok: m[1], clave, rotar: !t.graceUntil && (clave === m[1] || tNow - (t.issuedAt || t.created) > SESION_ROTAR_MS) };
+}
+function rotarSesionSiToca(req, res) {
+  const s = sesionFromReq(req);
+  if (!s || !s.rotar) return;
+  const tok = makeToken();
+  tokens[hashSesion(tok)] = Object.assign({}, s.sesion, { issuedAt: now(), lastSeen: now() });
+  delete tokens[hashSesion(tok)].graceUntil;
+  /* gracia de 60 s para peticiones paralelas ya en vuelo con la cookie
+     anterior (móvil: sync+latido+me a la vez); después muere */
+  if (s.clave !== hashSesion(s.tok)) delete tokens[s.clave]; /* legado en claro: fuera ya */
+  tokens[hashSesion(s.tok)] = Object.assign({}, s.sesion, { graceUntil: now() + 60e3 });
+  saveTokens();
+  setCookie(req, res, tok);
 }
 function userFromReq(req) {
   const s = sesionFromReq(req);
@@ -200,7 +228,7 @@ function exigeReauth(req, res) {
 /* cuentas QA de Alumnos de prueba: fuera de fundadores, ranking y listas públicas */
 function esQA(email) { return /^academiamicabo\+prueba-[a-z0-9-]+@hotmail\.com$/i.test(String(email || "")); }
 function publicUser(u) {
-  return { id: u.id, name: u.name, email: u.email, curso: ["cabo", "cabo1", "perm"].includes(u.curso) ? u.curso : "cabo", cursoElegido: !!u.cursoElegido, plan: "free", planLabel: "RECLUTA · gratis", planEnds: null, founder: !!u.founder && !esQA(u.email), supporter: isSupporter(u.email), emailVerified: !!u.emailVerified, createdAt: u.createdAt };
+  return { id: u.id, name: u.name, email: u.email, curso: ["cabo", "cabo1", "perm"].includes(u.curso) ? u.curso : "cabo", cursoElegido: !!u.cursoElegido, plan: "free", planLabel: "RECLUTA · gratis", planEnds: null, founder: !!u.founder && !esQA(u.email), ocultoPublico: !!u.ocultoPublico, supporter: isSupporter(u.email), emailVerified: !!u.emailVerified, createdAt: u.createdAt };
 }
 function activeSub(u) {
   if (!u.subscriptions || !u.subscriptions.length) return null;
@@ -252,6 +280,37 @@ function persistenciaEstado() {
 }
 const GH_PATH = "data/bundle.json";
 function ghHeaders() { return { Authorization: "Bearer " + GH.tok, Accept: "application/vnd.github+json", "User-Agent": "galon-server" }; }
+/* lote 5: cifrado del bundle en reposo (opcional, clave de Juan en Render).
+   Sin BUNDLE_KEY se sube en claro como hasta ahora y se avisa en log.
+   Con BUNDLE_KEY (32 bytes en base64 o hex): sobre AES-256-GCM; la
+   restauración acepta claro legado y cifrado. Si el bundle remoto está
+   cifrado y la clave falta o no descifra, NO se sube nada encima (no se
+   destruye la única copia) y el panel/log lo señala. Perder la clave =
+   perder el backup: copia fuera de Render obligatoria. */
+let GH_BUNDLE_BLOQUEADO = false;
+function bundleClave() {
+  const raw = String(process.env.BUNDLE_KEY || "").trim();
+  if (!raw) return null;
+  const buf = /^[0-9a-fA-F]{64}$/.test(raw) ? Buffer.from(raw, "hex") : Buffer.from(raw, "base64");
+  return buf.length === 32 ? buf : "invalida";
+}
+function bundleCifrar(texto) {
+  const clave = bundleClave();
+  if (!clave) return texto;
+  if (clave === "invalida") throw new Error("BUNDLE_KEY no son 32 bytes (base64 o hex)");
+  const iv = crypto.randomBytes(12);
+  const c = crypto.createCipheriv("aes-256-gcm", clave, iv);
+  const datos = Buffer.concat([c.update(texto, "utf8"), c.final()]);
+  return JSON.stringify({ micaboBundle: 1, alg: "aes-256-gcm", iv: iv.toString("base64"), tag: c.getAuthTag().toString("base64"), datos: datos.toString("base64") });
+}
+function bundleDescifrar(obj) {
+  if (!obj || obj.micaboBundle !== 1) return obj; /* claro legado */
+  const clave = bundleClave();
+  if (!clave || clave === "invalida") throw new Error("bundle cifrado sin BUNDLE_KEY válida");
+  const d = crypto.createDecipheriv("aes-256-gcm", clave, Buffer.from(obj.iv, "base64"));
+  d.setAuthTag(Buffer.from(obj.tag, "base64"));
+  return JSON.parse(Buffer.concat([d.update(Buffer.from(obj.datos, "base64")), d.final()]).toString("utf8"));
+}
 function ghBundle() {
   const progress = {};
   try { for (const f of fs.readdirSync(path.join(DATA, "progress"))) if (f.endsWith(".json")) progress[f.replace(/\.json$/, "")] = jread(path.join(DATA, "progress", f), null); } catch (e) {}
@@ -266,8 +325,14 @@ async function ghGetBundle() {
     const r = await fetch("https://api.github.com/repos/" + GH.repo + "/contents/" + GH_PATH + "?ref=" + GH.br, { headers: ghHeaders(), signal: AbortSignal.timeout(15000) });
     if (!r.ok) return null;
     const j = await r.json();
-    return JSON.parse(Buffer.from(j.content, "base64").toString("utf8"));
-  } catch (e) { return null; }
+    return bundleDescifrar(JSON.parse(Buffer.from(j.content, "base64").toString("utf8")));
+  } catch (e) {
+    if (/bundle cifrado|BUNDLE_KEY|Unsupported state|unable to authenticate/i.test(e.message)) {
+      GH_BUNDLE_BLOQUEADO = true;
+      log("⚠️ bundle remoto cifrado y no descifrable con la clave actual: NO se subirá nada encima. Revisa BUNDLE_KEY en Render.");
+    }
+    return null;
+  }
 }
 function ghRestore(b) {
   if (!b || typeof b !== "object") return 0;
@@ -292,8 +357,10 @@ function ghRestore(b) {
 }
 let GH_PUSHING = false, GH_HASH = "";
 async function ghPush() {
-  if (!GH_OK || GH_PUSHING) return;
-  const bundle = ghBundle();
+  if (!GH_OK || GH_PUSHING || GH_BUNDLE_BLOQUEADO) return;
+  let bundle;
+  try { bundle = bundleCifrar(ghBundle()); }
+  catch (e) { log("⚠️ no se sube el bundle:", e.message); return; }
   const hash = crypto.createHash("sha256").update(bundle).digest("hex");
   if (hash === GH_HASH) return; /* sin cambios: no gastar llamadas ni commits */
   GH_PUSHING = true;
@@ -312,6 +379,7 @@ async function ghPush() {
 (async () => {
   if (GH.tok && GH.repo && ghRepoEsPublico()) return log("⚠️ persistencia DESACTIVADA: GITHUB_REPO apunta al repo público; el volcado de datos exige un repo privado");
   if (!GH_OK) return log("persistencia: ficheros locales (en Render: GITHUB_TOKEN + GITHUB_REPO privado)");
+  if (!bundleClave()) log("⚠️ bundle de persistencia EN CLARO en el repo privado (define BUNDLE_KEY en Render para cifrarlo; ver LOTE5)");
   ghRestore(await ghGetBundle());
   setTimeout(ghPush, 5000);
   setInterval(ghPush, 2 * 60e3); /* cada 2 min: en Render free el disco es efímero */
@@ -412,21 +480,20 @@ function setAdminCookie(req, res) {
    Corpus: TODAS las preguntas del banco con su justificación (búsqueda local).
    Si hay GEMINI_API_KEY, las respuestas las redacta la IA SOLO con ese material (RAG).
    Sin clave, el chat sigue funcionando en modo local (FAQ + búsqueda en el banco). */
+/* lote 5: corpus desde corpus-chat.json generado en build por
+   tools/generar-corpus.js con parser de literales. El servidor ya NO
+   ejecuta bank*.js (new Function retirado): un banco malicioso en un PR
+   es solo texto que el check rechaza, nunca código en Render. Si el JSON
+   falta o está corrupto, el chat degrada a FAQ sin tumbar el arranque. */
 const CHAT_CORPUS = (function () {
   try {
-    const dir = path.join(ROOT, "js");
-    const W = {}; const g = new Function("window", "return window;");
-    for (const f of fs.readdirSync(dir).filter(f => /^(data|bank\d+)\.js$/.test(f)).sort()) {
-      try { new Function("window", fs.readFileSync(path.join(dir, f), "utf8") + "\n;if (typeof QUESTIONS !== 'undefined') window.QUESTIONS = QUESTIONS;")(W); } catch (e) {}
-    }
-    const out = [];
-    for (const k of Object.keys(W)) {
-      if (!/^QUESTIONS/.test(k) || !Array.isArray(W[k])) continue;
-      for (const q of W[k]) if (q && q.id && q.q) out.push({ id: q.id, t: q.t || "", q: String(q.q), a: Array.isArray(q.o) && typeof q.a === "number" ? q.o[q.a] : "", x: String(q.x || "") });
-    }
-    log("chat_corpus", out.length, "preguntas");
+    const d = JSON.parse(fs.readFileSync(path.join(ROOT, "corpus-chat.json"), "utf8"));
+    const arr = Array.isArray(d) ? d : d.preguntas;
+    const out = (Array.isArray(arr) ? arr : []).filter(q => q && q.id && q.q)
+      .map(q => ({ id: q.id, t: q.t || "", q: String(q.q), a: String(q.a || ""), x: String(q.x || "") }));
+    log("chat_corpus", out.length, "preguntas (JSON, sin ejecutar bancos)");
     return out;
-  } catch (e) { log("chat_corpus_err", e.message); return []; }
+  } catch (e) { log("chat_corpus_err", e.message, "· ejecuta node tools/generar-corpus.js"); return []; }
 })();
 const norm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9ñ ]/g, " ");
 /* lote 4: corpus pre-normalizado una sola vez al arrancar (antes se
@@ -518,7 +585,7 @@ const api = {
     const verificado = !ENV.RESEND_API_KEY;
     users[id] = { id, name, email, curso, cursoElegido: false, salt, passHash: hashPass(pass, salt), founder: SEG.fundadorElegible({ esQA: esQA(email), founders, limite: FOUNDER_LIMIT, verificacionPendiente: !!ENV.RESEND_API_KEY, emailVerified: verificado }), createdAt: now(), subscriptions: [], emailVerified: verificado, emailVerifiedReal: false, verifyToken: vtok, verifyUntil: now() + 48 * 3600e3 };
     saveUsers();
-    const tok = nuevaSesion(id);
+    const tok = nuevaSesion(id, req);
     setCookie(req, res, tok);
     sendMail(email, "Confirma tu cuenta de MICABO", "¡A su mando, " + name + "! Confirma tu email: " + (ENV.PUBLIC_URL || "") + "/api/verify?t=" + vtok).catch(() => {});
     audit("register", ip, id);
@@ -548,7 +615,7 @@ const api = {
     /* scrypt también si el email no existe: que el tiempo no revele cuentas */
     const hash = hashPass(pass, id ? users[id].salt : "00000000000000000000000000000000");
     if (!id || !safeEq(users[id].passHash, hash)) { registerFail(email); audit("login_fail", ip, null, crypto.createHash("sha256").update(email).digest("hex").slice(0, 12)); return send(res, 401, { error: "Email o contraseña incorrectos" }); }
-    const tok = nuevaSesion(id);
+    const tok = nuevaSesion(id, req);
     setCookie(req, res, tok); audit("login", ip, id);
     send(res, 200, { ok: true, user: publicUser(users[id]) });
   },
@@ -622,7 +689,7 @@ const api = {
         if (plan.sub && !users[id].googleSub) { users[id].googleSub = plan.sub; users[id].google = true; saveUsers(); }
         audit("login_google", ip, id);
       }
-      const tok = nuevaSesion(id);
+      const tok = nuevaSesion(id, req);
       setCookie(req, res, tok);
       send(res, 200, { ok: true, user: publicUser(users[id]), reclamada: reclamada || undefined });
     } catch (e) { log("google_err", e.message); return bad(res, "No se pudo validar el acceso con Google"); }
@@ -708,6 +775,11 @@ const api = {
     }
     send(res, 200, { ok: true, text: out.text, fuentes: fuentes.slice(0, 3), modo: out.modo || "local", command: out.command || undefined, acciones: out.acciones || undefined, para: uname || undefined });
   },
+  "POST /api/privacidad-publica": (req, res, b, u) => {
+    if (!u) return send(res, 401, { error: "Sin sesión" });
+    users[u.id].ocultoPublico = !!(b && b.oculto); saveUsers();
+    send(res, 200, { ok: true, user: publicUser(users[u.id]) });
+  },
   "POST /api/curso": (req, res, b, u) => {
     if (!u) return send(res, 401, { error: "Sin sesión" });
     const curso = String(b.curso || "");
@@ -716,8 +788,8 @@ const api = {
     send(res, 200, { ok: true, user: publicUser(users[u.id]) });
   },
   "POST /api/logout": (req, res) => {
-    const m = /(?:^|;\s*)galon_token=([a-f0-9]+)/.exec(req.headers.cookie || "");
-    if (m) { delete tokens[m[1]]; saveTokens(); }
+    const s = sesionFromReq(req);
+    if (s) { delete tokens[s.clave]; saveTokens(); }
     res.setHeader("Set-Cookie", "galon_token=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0" + (isHttps(req) ? "; Secure" : ""));
     send(res, 200, { ok: true });
   },
@@ -849,7 +921,7 @@ const api = {
       if (esQA(users[k].email)) return;
       const st = jread(path.join(DATA, "progress", k + ".json"), null);
       const xp = Math.max(0, Math.min(1000000, Math.floor(Number(st && st.xp) || 0)));
-      if (xp > 0) rows.push({ name: users[k].name, xp });
+      if (xp > 0 && !users[k].ocultoPublico) rows.push({ name: users[k].name, xp });
     });
     rows.sort((a, b) => b.xp - a.xp);
     send(res, 200, { total: rows.length, users: rows.slice(0, 50) });
@@ -859,7 +931,7 @@ const api = {
     const anon = String((b || {}).anon || "").replace(/[^a-f0-9]/gi, "").slice(0, 32);
     const key = u ? "u:" + u.id : "a:" + anon;
     if (key.length < 4) return send(res, 400, { error: "falta identificador" });
-    PRESENCE.set(key, { name: u ? u.name : null, ts: now() });
+    PRESENCE.set(key, { name: u && !u.ocultoPublico ? u.name : null, ts: now() });
     send(res, 200, presenceSnapshot());
   },
   "GET /api/online": (req, res) => send(res, 200, presenceSnapshot()),
@@ -868,7 +940,7 @@ const api = {
     const SUP = jread(path.join(DATA, "supporters.json"), {});
     let recaudado = 0, cafes = 0;
     for (const k of Object.keys(SUP)) { cafes++; recaudado += Number(SUP[k].n) || 0; }
-    const fundadores = Object.values(users).filter(x => x.founder && !esQA(x.email)).map(x => x.name);
+    const fundadores = Object.values(users).filter(x => x.founder && !esQA(x.email) && !x.ocultoPublico).map(x => x.name);
     send(res, 200, { recaudado, cafes, fundadores, fundadores_limite: FOUNDER_LIMIT });
   },
   "POST /api/duelo/crear": (req, res, b, u) => {
@@ -1031,7 +1103,7 @@ function esPublico(p) {
   const ext = path.posix.extname(p).toLowerCase();
   return PUBLIC_DIRS.some(([re, exts]) => re.test(p) && exts.has(ext));
 }
-const ADMIN_LOGIN_HTML = "<!DOCTYPE html><html lang=\"es\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>MICABO · Panel interno</title><style>body{font-family:system-ui;background:#0f2c1b;color:#e9e6d8;display:grid;place-items:center;min-height:100vh;margin:0}form{background:#143d26;border:1px solid #2e7d4f;border-radius:14px;padding:22px;width:min(92vw,360px)}h1{font-size:18px;margin:0 0 12px}input{width:100%;box-sizing:border-box;padding:11px;border-radius:9px;border:1px solid #2e7d4f;background:#0f2c1b;color:#e9e6d8;margin-bottom:12px}button{width:100%;padding:11px;border:0;border-radius:9px;background:#c9971f;color:#143d26;font-weight:800;cursor:pointer}p{color:#f0b4ae;min-height:1.2em;font-size:14px}</style></head><body><form id=f><h1>🛡️ Panel interno MICABO</h1><input id=t type=password autocomplete=current-password placeholder=\"Token de administración\" required><button>Entrar</button><p id=e></p></form><script>document.getElementById('f').addEventListener('submit',async ev=>{ev.preventDefault();const r=await fetch('/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:document.getElementById('t').value})});if(r.ok)location.replace('/revisar.html');else document.getElementById('e').textContent='Token no válido o demasiados intentos.';});</script></body></html>";
+const ADMIN_LOGIN_HTML = "<!DOCTYPE html><html lang=\"es\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>MICABO · Panel interno</title><style>body{font-family:system-ui;background:#0f2c1b;color:#e9e6d8;display:grid;place-items:center;min-height:100vh;margin:0}form{background:#143d26;border:1px solid #2e7d4f;border-radius:14px;padding:22px;width:min(92vw,360px)}h1{font-size:18px;margin:0 0 12px}input{width:100%;box-sizing:border-box;padding:11px;border-radius:9px;border:1px solid #2e7d4f;background:#0f2c1b;color:#e9e6d8;margin-bottom:12px}button{width:100%;padding:11px;border:0;border-radius:9px;background:#c9971f;color:#143d26;font-weight:800;cursor:pointer}p{color:#f0b4ae;min-height:1.2em;font-size:14px}</style></head><body><form id=f><h1>🛡️ Panel interno MICABO</h1><input id=t type=password autocomplete=current-password placeholder=\"Token de administración\" required><button>Entrar</button><p id=e></p></form><script src=\"/js/admin-login.js\"></script></body></html>";
 function serveStatic(req, res, pathname, search) {
   let p;
   try { p = decodeURIComponent(pathname); } catch (e) { res.writeHead(400); return res.end("400"); }
@@ -1077,11 +1149,12 @@ function serveStatic(req, res, pathname, search) {
 }
 
 /* ---------- servidor ---------- */
-const CSP = "default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; img-src 'self' data: blob: https://www.gstatic.com https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://accounts.google.com; frame-src https://accounts.google.com https://www.youtube-nocookie.com; frame-ancestors 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'";
-/* lote 4 CSP paso A: la CSP vigente sigue igual (hay scripts inline en la
-   landing); se añade una Report-Only sin 'unsafe-inline' en script-src para
-   medir qué rompería endurecerla. Report-Only nunca bloquea. */
-const CSP_REPORT_ONLY = CSP.replace("script-src 'self' 'unsafe-inline'", "script-src 'self'");
+const CSP = "default-src 'self'; script-src 'self' https://accounts.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; img-src 'self' data: blob: https://www.gstatic.com https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://accounts.google.com; frame-src https://accounts.google.com https://www.youtube-nocookie.com; frame-ancestors 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'";
+/* lote 5 CSP paso B: scripts inline de landing/reset/revisar/login admin
+   movidos a ficheros js/; script-src ya sin 'unsafe-inline'. style-src lo
+   conserva (atributos style= y <style> en landing/app): paso C futuro.
+   Report-Only ahora mide style-src sin 'unsafe-inline'. */
+const CSP_REPORT_ONLY = CSP.replace("style-src 'self' 'unsafe-inline'", "style-src 'self'");
 const SEC = { "X-Content-Type-Options": "nosniff", "X-Frame-Options": "SAMEORIGIN", "Referrer-Policy": "strict-origin-when-cross-origin", "Permissions-Policy": "geolocation=(), microphone=(), camera=()", "Content-Security-Policy": CSP, "Content-Security-Policy-Report-Only": CSP_REPORT_ONLY };
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, "http://" + (req.headers.host || "localhost"));
@@ -1108,6 +1181,7 @@ const server = http.createServer((req, res) => {
     const PUBLIC = ["GET /api/health", "GET /api/config", "POST /api/register", "POST /api/login", "POST /api/logout", "POST /api/reset-request", "POST /api/reset-confirm", "GET /api/verify", "GET /api/ranking", "POST /api/beat", "POST /api/google", "POST /api/chat", "GET /api/online", "GET /api/apoyos", "POST /api/checkout", "GET /api/checkout/sid", "POST /api/checkout/confirm", "GET /api/admin/stats", "POST /api/admin/login", "POST /api/duelo/crear", "GET /api/duelo/mis", "POST /api/duelo/resultado", "GET /api/duelo/recientes", "POST /api/duelo/unir", "POST /api/duelo/azar", "POST /api/trivial/crear", "POST /api/trivial/unir", "POST /api/trivial/estado", "GET /api/trivial/ver"].concat(WEBHOOKS);
     const u = userFromReq(req);
     if (!PUBLIC.includes(req.method + " " + pathname) && !u) return send(res, 401, { error: "Sesión no iniciada" });
+    if (u && !/login|register|google|logout/.test(pathname)) rotarSesionSiToca(req, res);
     try { await handler(req, res, body, u, url.searchParams, ip, raw); }
     catch (e) { console.error(e); send(res, 500, { error: "Error interno" }); }
   });

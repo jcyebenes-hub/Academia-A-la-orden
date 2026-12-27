@@ -98,6 +98,7 @@ function validarUsuarioBundle(id, raw) {
   /* verificación real (enlace o Google) frente a «nacida verificada» sin
      Resend: solo se conserva si viene declarada como booleano */
   if (typeof raw.emailVerifiedReal === "boolean") u.emailVerifiedReal = raw.emailVerifiedReal;
+  if (typeof raw.ocultoPublico === "boolean") u.ocultoPublico = raw.ocultoPublico; /* lote 5 opt-out */
   if (typeof raw.googleSub === "string" && /^[A-Za-z0-9_-]{1,255}$/.test(raw.googleSub)) u.googleSub = raw.googleSub;
   return u;
 }

@@ -79,6 +79,27 @@ for (const f of fs.readdirSync(path.join(ROOT, "js")).filter(f => /^bank\d+\.js$
   });
 }
 
+/* ---------- 3b · corpus del chat (lote 5: sin ejecutar bancos) ---------- */
+try {
+  const { construirCorpus, hashCorpus } = require("./corpus-seguro");
+  const { corpus, errores } = construirCorpus(ROOT);
+  errores.forEach(e => problemas.push(`CORPUS · banco no extraíble sin ejecutar código: ${e}`));
+  const cj = path.join(ROOT, "corpus-chat.json");
+  if (!fs.existsSync(cj)) problemas.push("CORPUS · falta corpus-chat.json: ejecuta node tools/generar-corpus.js");
+  else {
+    const d = JSON.parse(fs.readFileSync(cj, "utf8"));
+    if (d.total !== corpus.length || d.hash !== hashCorpus(corpus))
+      problemas.push(`CORPUS · corpus-chat.json caducado (${d.total} vs ${corpus.length} preguntas): ejecuta node tools/generar-corpus.js`);
+  }
+} catch (e) { problemas.push("CORPUS · " + e.message); }
+if (/new Function|eval\s*\(/.test(fs.readFileSync(path.join(ROOT, "server.js"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "")))
+  problemas.push("SEGURIDAD · server.js ejecuta código dinámico (new Function/eval): prohibido desde el lote 5");
+for (const f of ["index.html", "app.html", "reset.html", "revisar.html"]) {
+  const t = fs.readFileSync(path.join(ROOT, f), "utf8");
+  if (/<script(?![^>]*\bsrc=)(?![^>]*application\/ld\+json)[^>]*>/.test(t))
+    problemas.push(`CSP · script inline ejecutable en ${f}: muévelo a js/ (script-src sin unsafe-inline, lote 5)`);
+}
+
 /* ---------- 4 · secretos ---------- */
 const patrones = [
   /rnd_[A-Za-z0-9]{20,}/, /ghp_[A-Za-z0-9]{30,}/,
