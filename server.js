@@ -738,7 +738,7 @@ const api = {
       if (cmd) {
         let t = uname ? "🕴️ ¡A sus órdenes, " + uname + "! " : "🕴️ A sus órdenes. ";
         if (cmd.type === "nav") t += "Marchando hacia la sección pedida — si no te lleva, recarga la página (tienes caché antigua).";
-        else if (cmd.type === "simulacro") t += "Cargo el SIMULACRO oficial: 50 preguntas, 70 minutos, penalización activa. Cronómetro en marcha, sin piedad.";
+        else if (cmd.type === "simulacro") t += "Cargo el SIMULACRO oficial de tu curso, con su formato y penalización. Cronómetro en marcha, sin piedad.";
         else if (cmd.type === "examen25") t += "Modo examen: 25 preguntas en 30 minutos. Que no te tiemble el pulso.";
         else if (cmd.topic) t += "Lanzo test de " + cmd.topic + ". A por ello, que estos puntos se pagan caros en el corte.";
         else t += "Lanzo un test rápido de 10 preguntas al bote.";
@@ -746,7 +746,12 @@ const api = {
       }
     }
     /* v335: si la pregunta nombra un curso, responder de ese, no del seleccionado */
-    const cursoNombrado = /cabo\s*(1|primero)/.test(m) ? "cabo1" : /permanencia|militar de carrera/.test(m) ? "perm" : /\bcabo\b/.test(m) ? "cabo" : null;
+    const menciones = [];
+    for (const x of m.matchAll(/cabo\s*(1|primero)\b/g)) menciones.push([x.index, "cabo1"]);
+    for (const x of m.matchAll(/\bcabo\b(?!\s*(1|primero)\b)/g)) menciones.push([x.index, "cabo"]);
+    for (const x of m.matchAll(/permanencia|militar de carrera/g)) menciones.push([x.index, "perm"]);
+    menciones.sort((a, b) => a[0] - b[0]);
+    const cursoNombrado = menciones.length ? menciones[menciones.length - 1][1] : null;
     const cursoChat = cursoNombrado || (["cabo", "cabo1", "perm"].includes(b.curso) ? b.curso : (u && users[u.id] ? users[u.id].curso : null));
     const temarioOK = /(temario|asignatura|que estudiar|que tengo que estudiar|que entra|como entro|como veo el temario)/.test(m) && !/(art\.?\s?\d|articulo \d)/.test(m);
     if (cmd) {} else if (/(whats?app|hablar con (vosotros|una persona|alguien|un humano)|persona real|atencion al cliente|contacto)/.test(m)) out = chatFAQ.contacto();

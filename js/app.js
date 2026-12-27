@@ -2,7 +2,7 @@
 (function () {
 "use strict";
 window.WEBURL = "https://academia-a-la-orden.onrender.com"; /* ← cambiar aquí el día que exista el dominio propio */
-window.APPV = "349" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
+window.APPV = "350" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
 const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1164,7 +1164,7 @@ function vConvocatoria() {
       '<p class="small muted" style="margin:4px 0 8px">Preguntas paso a paso y checklist personalizada según la última convocatoria. Se queda solo en este dispositivo, no se envía a MICABO. MICABO prepara; la graba tu UCO en SIPERDEF/COT.</p>' +
       '<a class="btn btn-green btn-sm" href="#/asistente/' + c + '">Preparar mi solicitud →</a></div></div></div>' +
     '<div class="card" style="margin-top:12px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center">' +
-    '<div><b>¿Buscas lo que entra?</b><p class="small muted" style="margin:4px 0 0">Los 10 temas del programa están en el temario.</p></div>' +
+    '<div><b>¿Buscas lo que entra?</b><p class="small muted" style="margin:4px 0 0">Los ' + ({ cabo: 33, cabo1: 16, perm: 21 }[c] || "") + ' temas del programa están en el temario.</p></div>' +
     '<button class="btn btn-green btn-sm" id="irTemario">📖 Ir al temario</button></div></div>' +
     '<div class="card" style="margin-top:12px"><h3>🔔 Anti-obsoleto</h3><p class="small muted">Las fechas con <b>~</b> son previstas, según convocatorias anteriores. Las oficiales se publican en el BOD. Última revisión: <b>' + esc(C.actualizado || "—") + '</b>. Si sale convocatoria nueva, actualizamos esta ficha y avisamos en el canal del curso.</p></div>';
 
@@ -1613,7 +1613,7 @@ window.shareResult = function () {
 
 /* ---- LOGROS ---- */
 const ACH = [
- { id: "first", icon: "🎖️", name: "Primer service", desc: "Completa tu primer test" },
+ { id: "first", icon: "🎖️", name: "Primer servicio", desc: "Completa tu primer test" },
  { id: "t10", icon: "🔁", name: "Recluta constante", desc: "Completa 10 tests" },
  { id: "clean", icon: "🧼", name: "Pase sin fallos", desc: "Un test de 10+ preguntas sin ningún error" },
  { id: "streak3", icon: "🔥", name: "Tres días seguidos", desc: "Racha de 3 días entrenando" },

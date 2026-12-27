@@ -1,3 +1,7 @@
+## 🛠️ v350 — CORRECCIONES QA 27-DIC
+
+- Cabo 1º: simulacro al formato oficial del Módulo de Formación Común (50+5 en 60 min, Res. 551/04582/26), antes 70. Convocatoria: «Los N temas» según curso (33/16/21), antes 10 fijo. Sargento: curso por última mención explícita («Cabo» suelto no se confunde con «Cabo 1º»). Logro «Primer servicio» completo.
+
 ## 🙈 v349 — CUENTAS DE PRUEBA FUERA DE LO PÚBLICO (Juan 27-dic)
 
 - «PruebaPersistencia» se veía entre fundadores (/api/apoyos) y 2ª en el
