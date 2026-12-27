@@ -1,3 +1,12 @@
+## 📱 v344 — CABECERA MÓVIL SIN CORTE (captura Juan 27-dic)
+
+- Botón «Entrar / Registrarse» completo y tocable en móvil claro/oscuro,
+  con y sin sesión: curso/racha ocultos en pantallas estrechas, XP
+  compactado (oculto ≤380 px), chip de cuenta con ellipsis si el nombre
+  es largo. Antes se salía por la derecha junto a CABO ET + XP.
+- «Continuar con Google» contenido en la tarjeta y con aire sobre
+  nav/FAB Dudas.
+
 ## 🎓 v343 — 12 CLASES DE REPASO INTENSIVO (82 en total)
 
 - Integradas las 12 de repaso del Tutor (4 por curso: Cabo, Cabo 1º

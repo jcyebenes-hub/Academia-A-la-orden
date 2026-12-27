@@ -1096,3 +1096,36 @@ html,body{overflow-x:hidden;max-width:100%}
   .qnav{padding-left:4px;padding-right:4px;max-width:100%;flex-wrap:wrap;overflow-x:visible}
   .tabbar a{padding:6px 4px;min-width:0;flex:1}
 }
+
+/* v344 · cabecera móvil sin desbordamiento (captura Juan 27-dic, oscuro):
+   el botón Entrar/Registrarse quedaba cortado junto a curso+XP.
+   Prioridad: botón completo y tocable; curso/racha se ocultan en
+   estrechas y XP se compacta. Claro/oscuro, con y sin sesión. */
+.app-top .wrap{flex-wrap:nowrap;min-width:0;gap:6px}
+.app-top .wrap>*{min-width:0}
+.app-top .brand{flex:0 1 auto;margin-right:auto;overflow:hidden}
+.app-top .brand b{white-space:nowrap}
+.app-top #cloudChip{flex:0 0 auto;margin:0;white-space:nowrap;text-decoration:none}
+.app-top #cloudChip.auth-cta{margin-top:0;padding:8px 12px;font-size:.78rem;line-height:1.15;min-height:38px;display:inline-flex;align-items:center}
+.app-top #cloudChip.xp-chip{flex:0 1 auto;max-width:130px;overflow:hidden;text-overflow:ellipsis}
+.app-top #xpChip{flex:0 1 auto;overflow:hidden;text-overflow:ellipsis}
+.app-top #courseBadge,.app-top .streak{flex:0 1 auto;overflow:hidden;text-overflow:ellipsis}
+/* Google: centrado, sin pasar del ancho de la tarjeta ni quedar bajo nav/FAB */
+.gsi-btn{max-width:100%;overflow:hidden}
+.gsi-btn>div{max-width:100%!important}
+.auth-hero{padding-bottom:170px}
+@media(max-width:640px){
+  .app-top .wrap{padding-left:12px;padding-right:12px;gap:6px}
+  .app-top #courseBadge,.app-top .streak{display:none}
+  .app-top .brand{gap:6px}
+  .app-top .brand b{font-size:.92rem}
+  .app-top #xpChip{max-width:92px;font-size:.7rem;padding:4px 8px}
+  .app-top #cloudChip.auth-cta{font-size:.76rem;padding:8px 11px}
+  .app-top #cloudChip.xp-chip{max-width:110px;font-size:.72rem;padding:5px 9px}
+  .auth-card{padding:22px 16px 18px}
+}
+@media(max-width:380px){
+  .app-top #xpChip{display:none}
+  .app-top .brand b{font-size:.88rem}
+  .app-top #cloudChip.auth-cta{font-size:.74rem;padding:8px 10px}
+}
