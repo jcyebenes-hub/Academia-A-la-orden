@@ -1,3 +1,15 @@
+## 🙈 v349 — CUENTAS DE PRUEBA FUERA DE LO PÚBLICO (Juan 27-dic)
+
+- «PruebaPersistencia» se veía entre fundadores (/api/apoyos) y 2ª en el
+  ranking: la exclusión QA solo miraba el correo
+  academiamicabo+prueba-*@hotmail.com. Ahora `esQA(email, nombre)`
+  detecta cuentas de prueba por correo o por nombre (prueba /
+  persistencia / test / qa) y quedan fuera de fundadores, ranking,
+  presencia «en línea» y conteo de fundadores. La cuenta no se borra.
+- Incluye bank280-283: 48 preguntas nuevas (12 Cabo armamento/topografía,
+  12 Cabo 1º geografía/historia, 24 Permanencia defensa/FAS/MINISDEF);
+  inventario 4.253. Portada sigue «+4.200 preguntas» (veraz).
+
 ## 🔐 v348 — SEGURIDAD LOTE 5 (Juan 27-dic)
 
 - Corpus del chat en JSON sin ejecutar código de bancos; sesiones con

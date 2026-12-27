@@ -225,10 +225,20 @@ function exigeReauth(req, res) {
   send(res, 403, { error: "Por seguridad, vuelve a iniciar sesión para continuar", code: "reauth_required" });
   return false;
 }
-/* cuentas QA de Alumnos de prueba: fuera de fundadores, ranking y listas públicas */
-function esQA(email) { return /^academiamicabo\+prueba-[a-z0-9-]+@hotmail\.com$/i.test(String(email || "")); }
+/* cuentas de prueba/QA (Alumnos de prueba, PruebaPersistencia…): fuera de
+   fundadores, ranking, presencia y toda lista pública (regla de Juan:
+   nada de pruebas a la vista). Se detectan por correo O por nombre. */
+function esQA(email, name) {
+  const e = String(email || "").toLowerCase();
+  if (/^academiamicabo\+prueba-[a-z0-9-]+@hotmail\.com$/.test(e)) return true;
+  const local = e.split("@")[0].replace(/[^a-z0-9]/g, "");
+  if (/(prueba|persistencia)/.test(local) || /^(test|qa)\d*$/.test(local)) return true;
+  const n = String(name || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const nSin = n.replace(/[^a-z0-9]/g, "");
+  return /(prueba|persistencia)/.test(nSin) || /(^|[^a-z])(test|qa)([^a-z]|$)/.test(n);
+}
 function publicUser(u) {
-  return { id: u.id, name: u.name, email: u.email, curso: ["cabo", "cabo1", "perm"].includes(u.curso) ? u.curso : "cabo", cursoElegido: !!u.cursoElegido, plan: "free", planLabel: "RECLUTA · gratis", planEnds: null, founder: !!u.founder && !esQA(u.email), ocultoPublico: !!u.ocultoPublico, supporter: isSupporter(u.email), emailVerified: !!u.emailVerified, createdAt: u.createdAt };
+  return { id: u.id, name: u.name, email: u.email, curso: ["cabo", "cabo1", "perm"].includes(u.curso) ? u.curso : "cabo", cursoElegido: !!u.cursoElegido, plan: "free", planLabel: "RECLUTA · gratis", planEnds: null, founder: !!u.founder && !esQA(u.email, u.name), ocultoPublico: !!u.ocultoPublico, supporter: isSupporter(u.email), emailVerified: !!u.emailVerified, createdAt: u.createdAt };
 }
 function activeSub(u) {
   if (!u.subscriptions || !u.subscriptions.length) return null;
@@ -431,7 +441,7 @@ function presenceSnapshot() {
   const t = now(), users = []; let anon = 0;
   for (const v of PRESENCE.values()) {
     if (t - v.ts > 120000) continue;
-    if (v.name && !/^Prueba (Cabo|Permanencia)/.test(v.name)) users.push(v.name); else if (!v.name) anon++; /* QA invisible en público */
+    if (v.name && !esQA("", v.name)) users.push(v.name); else if (!v.name) anon++; /* QA invisible en público (ni cuenta como anónimo con nombre) */
   }
   return { total: users.length + anon, users: users.slice(0, 20), anon };
 }
@@ -571,7 +581,7 @@ const api = {
     if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return bad(res, "Nombre o email no válidos");
     if (pass.length < 8 || pass.length > 128) return bad(res, "La contraseña necesita entre 8 y 128 caracteres");
     if (Object.keys(users).some(k => users[k].email === email)) return send(res, 409, { error: "Ese email ya tiene cuenta" });
-    const founders = Object.keys(users).filter(k => users[k].founder && !esQA(users[k].email)).length;
+    const founders = Object.keys(users).filter(k => users[k].founder && !esQA(users[k].email, users[k].name)).length;
     const salt = crypto.randomBytes(16).toString("hex");
     const id = uid();
     const vtok = makeToken();
@@ -583,7 +593,7 @@ const api = {
        (emailVerifiedReal:false lo marca: si luego entra con Google, esa
        entrada reclama la cuenta y rota la contraseña). */
     const verificado = !ENV.RESEND_API_KEY;
-    users[id] = { id, name, email, curso, cursoElegido: false, salt, passHash: hashPass(pass, salt), founder: SEG.fundadorElegible({ esQA: esQA(email), founders, limite: FOUNDER_LIMIT, verificacionPendiente: !!ENV.RESEND_API_KEY, emailVerified: verificado }), createdAt: now(), subscriptions: [], emailVerified: verificado, emailVerifiedReal: false, verifyToken: vtok, verifyUntil: now() + 48 * 3600e3 };
+    users[id] = { id, name, email, curso, cursoElegido: false, salt, passHash: hashPass(pass, salt), founder: SEG.fundadorElegible({ esQA: esQA(email, name), founders, limite: FOUNDER_LIMIT, verificacionPendiente: !!ENV.RESEND_API_KEY, emailVerified: verificado }), createdAt: now(), subscriptions: [], emailVerified: verificado, emailVerifiedReal: false, verifyToken: vtok, verifyUntil: now() + 48 * 3600e3 };
     saveUsers();
     const tok = nuevaSesion(id, req);
     setCookie(req, res, tok);
@@ -600,8 +610,8 @@ const api = {
     users[id].emailVerified = true; users[id].emailVerifiedReal = true;
     delete users[id].verifyToken; delete users[id].verifyUntil;
     if (!users[id].founder) { /* fundador al verificar, si quedan plazas */
-      const founders = Object.keys(users).filter(k => users[k].founder && !esQA(users[k].email)).length;
-      users[id].founder = SEG.fundadorElegible({ esQA: esQA(users[id].email), founders, limite: FOUNDER_LIMIT, verificacionPendiente: false, emailVerified: true });
+      const founders = Object.keys(users).filter(k => users[k].founder && !esQA(users[k].email, users[k].name)).length;
+      users[id].founder = SEG.fundadorElegible({ esQA: esQA(users[id].email, users[id].name), founders, limite: FOUNDER_LIMIT, verificacionPendiente: false, emailVerified: true });
     }
     saveUsers();
     res.writeHead(302, { Location: "/app.html#/cuenta" }); res.end();
@@ -650,11 +660,11 @@ const api = {
       let reclamada = false;
       if (!id) {
         /* cuenta nueva Google: curso provisional Cabo SIN elegir (cursoElegido:false); el onboarding pregunta al entrar */
-        const founders = Object.keys(users).filter(k => users[k].founder && !esQA(users[k].email)).length;
+        const founders = Object.keys(users).filter(k => users[k].founder && !esQA(users[k].email, users[k].name)).length;
         const salt = crypto.randomBytes(16).toString("hex");
         id = uid();
         const nombre = String(claims.name || "").trim().slice(0, 24) || email.split("@")[0].slice(0, 24);
-        users[id] = { id, name: nombre, email, curso: "cabo", cursoElegido: false, salt, passHash: hashPass(makeToken(), salt), google: true, founder: SEG.fundadorElegible({ esQA: esQA(email), founders, limite: FOUNDER_LIMIT, verificacionPendiente: false, emailVerified: true }), createdAt: now(), subscriptions: [], emailVerified: true, emailVerifiedReal: true };
+        users[id] = { id, name: nombre, email, curso: "cabo", cursoElegido: false, salt, passHash: hashPass(makeToken(), salt), google: true, founder: SEG.fundadorElegible({ esQA: esQA(email, nombre), founders, limite: FOUNDER_LIMIT, verificacionPendiente: false, emailVerified: true }), createdAt: now(), subscriptions: [], emailVerified: true, emailVerifiedReal: true };
         if (plan.sub) users[id].googleSub = plan.sub;
         saveUsers();
         audit("register_google", ip, id);
@@ -675,11 +685,11 @@ const api = {
         saveTokens();
         if (eraFundadorSinVerificar) { /* la plaza se reevalúa ya verificado */
           u.founder = false;
-          const founders = Object.keys(users).filter(k => users[k].founder && !esQA(users[k].email)).length;
-          u.founder = SEG.fundadorElegible({ esQA: esQA(email), founders, limite: FOUNDER_LIMIT, verificacionPendiente: false, emailVerified: true });
+          const founders = Object.keys(users).filter(k => users[k].founder && !esQA(users[k].email, users[k].name)).length;
+          u.founder = SEG.fundadorElegible({ esQA: esQA(email, u.name), founders, limite: FOUNDER_LIMIT, verificacionPendiente: false, emailVerified: true });
         } else if (!u.founder) {
-          const founders = Object.keys(users).filter(k => users[k].founder && !esQA(users[k].email)).length;
-          u.founder = SEG.fundadorElegible({ esQA: esQA(email), founders, limite: FOUNDER_LIMIT, verificacionPendiente: false, emailVerified: true });
+          const founders = Object.keys(users).filter(k => users[k].founder && !esQA(users[k].email, users[k].name)).length;
+          u.founder = SEG.fundadorElegible({ esQA: esQA(email, u.name), founders, limite: FOUNDER_LIMIT, verificacionPendiente: false, emailVerified: true });
         }
         saveUsers();
         reclamada = true;
@@ -918,7 +928,7 @@ const api = {
   "GET /api/ranking": (req, res) => {
     const rows = [];
     Object.keys(users).forEach(k => {
-      if (esQA(users[k].email)) return;
+      if (esQA(users[k].email, users[k].name)) return;
       const st = jread(path.join(DATA, "progress", k + ".json"), null);
       const xp = Math.max(0, Math.min(1000000, Math.floor(Number(st && st.xp) || 0)));
       if (xp > 0 && !users[k].ocultoPublico) rows.push({ name: users[k].name, xp });
@@ -931,7 +941,7 @@ const api = {
     const anon = String((b || {}).anon || "").replace(/[^a-f0-9]/gi, "").slice(0, 32);
     const key = u ? "u:" + u.id : "a:" + anon;
     if (key.length < 4) return send(res, 400, { error: "falta identificador" });
-    PRESENCE.set(key, { name: u && !u.ocultoPublico ? u.name : null, ts: now() });
+    PRESENCE.set(key, { name: u && !u.ocultoPublico && !esQA(u.email, u.name) ? u.name : null, ts: now() });
     send(res, 200, presenceSnapshot());
   },
   "GET /api/online": (req, res) => send(res, 200, presenceSnapshot()),
@@ -940,7 +950,7 @@ const api = {
     const SUP = jread(path.join(DATA, "supporters.json"), {});
     let recaudado = 0, cafes = 0;
     for (const k of Object.keys(SUP)) { cafes++; recaudado += Number(SUP[k].n) || 0; }
-    const fundadores = Object.values(users).filter(x => x.founder && !esQA(x.email) && !x.ocultoPublico).map(x => x.name);
+    const fundadores = Object.values(users).filter(x => x.founder && !esQA(x.email, x.name) && !x.ocultoPublico).map(x => x.name);
     send(res, 200, { recaudado, cafes, fundadores, fundadores_limite: FOUNDER_LIMIT });
   },
   "POST /api/duelo/crear": (req, res, b, u) => {
@@ -1081,7 +1091,7 @@ const api = {
     const act = us.filter(x => activeSub(x)).length;
     const revenue = payments.reduce((s, p) => s + (p.amount || 0), 0);
     const mrr = 0; /* sin planes de pago desde v303 */
-    send(res, 200, { users: us.length, founders: us.filter(x => x.founder && !esQA(x.email)).length, activeSubs: act, mrr, revenue, persistencia: persistenciaEstado(), ultimoVolcado: GH_ULTIMO, payments: payments.slice(-20).reverse() });
+    send(res, 200, { users: us.length, founders: us.filter(x => x.founder && !esQA(x.email, x.name)).length, activeSubs: act, mrr, revenue, persistencia: persistenciaEstado(), ultimoVolcado: GH_ULTIMO, payments: payments.slice(-20).reverse() });
   }
 };
 
