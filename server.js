@@ -1,8 +1,8 @@
 /* MICABO — Servidor de PRODUCCIÓN (Node >= 18, sin dependencias obligatorias)
    ═══════════════════════════════════════════════════════════════════════════
-   · Pagos: Stripe Checkout REAL (con STRIPE_SECRET_KEY) o Redsys REAL (TPV
-     español, firma HMAC-SHA256 + 3DES del estándar v1.0). Sin claves → modo
-     pruebas etiquetado, nunca cobra.
+   · Sin planes de pago: gratis para siempre, donaciones voluntarias
+     (Ko-fi/Bizum). El checkout y los webhooks de pasarela se retiraron
+     en el lote 4 de seguridad; /api/checkout* responde 410.
    · Seguridad: cabeceras, rate-limit por IP, bloqueo por fuerza bruta,
      comprobación de origen en POST, cookies Secure bajo HTTPS, scrypt.
    · Cuentas: verificación de email y restablecimiento (Resend con API key;
@@ -17,6 +17,7 @@ const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
 const zlib = require("zlib");
+const SEG = require("./server-seguridad"); /* lote 4: lógica pura de seguridad */
 
 /* ---------- configuración (.env opcional) ---------- */
 const ROOT = __dirname;
@@ -32,19 +33,6 @@ const ROOT = __dirname;
 const ENV = {
   PORT: parseInt(process.env.PORT || "8000", 10),
   ADMIN_TOKEN: process.env.ADMIN_TOKEN || "",          // si se define, protege revisar.html y /api/admin
-  STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY || "",   // sk_live_... / sk_test_...
-  STRIPE_WEBHOOK_SECRET: process.env.STRIPE_WEBHOOK_SECRET || "", // whsec_...
-  STRIPE_PRICE: {                                        // price_xxx del panel Stripe
-    "pro:monthly": process.env.PRICE_PRO_MONTHLY || "",
-    "pro:single": process.env.PRICE_PRO_SINGLE || "",
-    "carrera:monthly": process.env.PRICE_CARRERA_MONTHLY || "",
-    "carrera:single": process.env.PRICE_CARRERA_SINGLE || ""
-  },
-  STRIPE_COUPON: process.env.STRIPE_COUPON_CABO10 || "",   // id de cupón 10% en Stripe
-  REDSYS_MERCHANT_CODE: process.env.REDSYS_MERCHANT_CODE || "", // FUC 999999999 en pruebas
-  REDSYS_TERMINAL: process.env.REDSYS_TERMINAL || "1",
-  REDSYS_SECRET_KEY: process.env.REDSYS_SECRET_KEY || "",   // KC del TPV (base64)
-  REDSYS_ENV: process.env.REDSYS_ENV || "test",             // test | prod
   RESEND_API_KEY: process.env.RESEND_API_KEY || "",
   MAIL_FROM: process.env.MAIL_FROM || "MICABO <hola@alaorden.es>",
   PUBLIC_URL: (process.env.PUBLIC_URL || "").replace(/\/$/, ""),
@@ -79,10 +67,12 @@ function saveDuelos() {
   } catch (e) {}
 }
 function normName(s) { return String(s || "").trim().toLowerCase(); }
-function dueloVista(d, quien) {
+function dueloVista(d, quien, token) {
   const rol = normName(quien) === normName(d.de) ? "de" : "para";
   const rival = rol === "de" ? "para" : "de";
-  return { id: d.id, de: d.de, para: d.para, codigo: d.codigo, azar: !!d.azar, curso: d.curso, estado: d.estado, ganador: d.ganador, creado: d.creado, ids: d.ids, rol, mi: d.res[rol] != null ? d.res[rol] : null, rival: d.res[rival] != null ? d.res[rival] : null };
+  const v = { id: d.id, de: d.de, para: d.para, codigo: d.codigo, azar: !!d.azar, curso: d.curso, estado: d.estado, ganador: d.ganador, creado: d.creado, ids: d.ids, rol, mi: d.res[rol] != null ? d.res[rol] : null, rival: d.res[rival] != null ? d.res[rival] : null };
+  if (token) v.token = token; /* lote 4: solo al crear/unir, una única vez */
+  return v;
 }
 function nuevoCodigo() {
   const ABC = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // sin I,L,O,0,1 (no confundibles)
@@ -101,6 +91,24 @@ function jugadorNombre(u, raw) {
   return String(raw || "").trim().slice(0, 24) || "Anónimo";
 }
 function cursoValido(raw) { return ["cabo", "cabo1", "perm"].includes(raw) ? raw : "cabo"; }
+/* lote 4: token de partida para invitados. Se emite al crear/unir (una sola
+   vez; reentrar con el mismo nombre NO lo reemite, o quien sepa código y
+   nombre podría robar el sitio), en disco solo va su hash, y escribir el
+   resultado/estado exige token o la sesión (uid) que creó/ocupó el sitio.
+   Partidas anteriores al lote 4 no tienen hash: siguen por nombre hasta
+   que caducan (TTL 7 días). */
+function emiteTokenPartida(partida, rol) {
+  const t = SEG.nuevoTokenPartida();
+  partida.tokHash = partida.tokHash || {};
+  partida.tokHash[rol] = t.hash;
+  return t.token;
+}
+function partidaAutorizada(partida, rol, u, token) {
+  const hash = partida.tokHash && partida.tokHash[rol];
+  if (!hash) return true; /* partida heredada sin token */
+  if (u && partida[rol + "Uid"] && partida[rol + "Uid"] === u.id) return true;
+  return SEG.tokenPartidaValido(token, hash);
+}
 function idPartida(prefijo) { return prefijo + Date.now().toString(36) + crypto.randomBytes(4).toString("hex"); }
 function barajarCrypto(arr) {
   const a = arr.slice();
@@ -117,10 +125,12 @@ function saveTriviales() {
     fs.writeFileSync(path.join(DATA, "triviales.json"), JSON.stringify(triviales));
   } catch (e) {}
 }
-function trivialVista(t, quien) {
+function trivialVista(t, quien, token) {
   const rol = normName(quien) === normName(t.de) ? "de" : "para";
-  return { id: t.id, de: t.de, para: t.para, codigo: t.codigo, curso: t.curso, seed: t.seed, estado: t.estado, ganador: t.ganador, creado: t.creado, rol,
+  const v = { id: t.id, de: t.de, para: t.para, codigo: t.codigo, curso: t.curso, seed: t.seed, estado: t.estado, ganador: t.ganador, creado: t.creado, rol,
     de_res: t.res.de || null, para_res: t.res.para || null };
+  if (token) v.token = token;
+  return v;
 }
 function bankIdsCurso(curso) {
   if (BANK_IDS_CACHE[curso]) return BANK_IDS_CACHE[curso];
@@ -140,17 +150,15 @@ function bankIdsCurso(curso) {
   BANK_IDS_CACHE[curso] = [...new Set(out)];
   return BANK_IDS_CACHE[curso];
 }
-const checkouts = jread(path.join(DATA, "checkouts.json"), {});
 const saveUsers = () => jsave(path.join(DATA, "users.json"), users);
 const saveTokens = () => jsave(path.join(DATA, "tokens.json"), tokens);
 const savePayments = () => jsave(path.join(DATA, "payments.json"), payments);
-const saveCheckouts = () => jsave(path.join(DATA, "checkouts.json"), checkouts);
 
 /* Sin planes de pago (orden del dueño, 21-dic-2026): MICABO es gratis para
-   siempre y se sostiene con donaciones voluntarias. Los antiguos planes
-   PRO/CARRERA y cupones se retiraron; /api/checkout responde que no hay
-   nada que pagar. Quedan activateSub/activeSub solo por compatibilidad
-   con datos históricos y webhooks inertes sin sesiones nuevas. */
+   siempre y se sostiene con donaciones voluntarias. Lote 4: retirado el
+   checkout muerto (página, webhooks de pasarela y funciones sin llamador);
+   /api/checkout* queda respondiendo 410 para clientes antiguos y activeSub
+   solo lee suscripciones históricas si las hubiera. */
 const FOUNDER_LIMIT = 100;
 
 /* ---------- contraseñas, sesiones, seguridad ---------- */
@@ -163,17 +171,31 @@ function isSupporter(email) { return !!(email && SUPPORTERS.has(String(email).tr
 function makeToken() { return crypto.randomBytes(24).toString("hex"); }
 function nuevaSesion(uidv) {
   const tok = makeToken();
-  tokens[tok] = { uid: uidv, created: now() };
+  /* authAt: instante de la autenticación (registro/login/Google); lo exige
+     reciente la reautenticación para exportar/borrar la cuenta (lote 4) */
+  tokens[tok] = { uid: uidv, created: now(), authAt: now() };
   const mias = Object.keys(tokens).filter(k => tokens[k].uid === uidv).sort((a, b) => tokens[a].created - tokens[b].created);
   while (mias.length > 10) delete tokens[mias.shift()];
   saveTokens();
   return tok;
 }
-function userFromReq(req) {
+function sesionFromReq(req) {
   const m = /(?:^|;\s*)galon_token=([a-f0-9]+)/.exec(req.headers.cookie || "");
   const t = m && tokens[m[1]];
-  if (!t || now() - t.created > 30 * 864e5) return t ? (delete tokens[m[1]], saveTokens(), null) : null;
-  return users[t.uid] || null;
+  if (!t || now() - t.created > 30 * 864e5) { if (t) { delete tokens[m[1]]; saveTokens(); } return null; }
+  const u = users[t.uid];
+  return u ? { user: u, sesion: t, tok: m[1] } : null;
+}
+function userFromReq(req) {
+  const s = sesionFromReq(req);
+  return s ? s.user : null;
+}
+/* exportar/borrar cuenta exige autenticación de hace <10 min (lote 4) */
+function exigeReauth(req, res) {
+  const s = sesionFromReq(req);
+  if (s && SEG.sesionReciente(s.sesion, now())) return true;
+  send(res, 403, { error: "Por seguridad, vuelve a iniciar sesión para continuar", code: "reauth_required" });
+  return false;
 }
 /* cuentas QA de Alumnos de prueba: fuera de fundadores, ranking y listas públicas */
 function esQA(email) { return /^academiamicabo\+prueba-[a-z0-9-]+@hotmail\.com$/i.test(String(email || "")); }
@@ -237,7 +259,7 @@ function ghBundle() {
      restauración todo el mundo vuelve a iniciar sesión (sesiones vacías) */
   const usersSeguros = {};
   for (const k of Object.keys(users)) { const c = Object.assign({}, users[k]); delete c.verifyToken; delete c.verifyUntil; delete c.resetToken; delete c.resetUntil; usersSeguros[k] = c; }
-  return JSON.stringify({ savedAt: now(), users: usersSeguros, payments, checkouts, supporters: jread(path.join(DATA, "supporters.json"), {}), progress });
+  return JSON.stringify({ savedAt: now(), users: usersSeguros, payments, supporters: jread(path.join(DATA, "supporters.json"), {}), progress });
 }
 async function ghGetBundle() {
   try {
@@ -251,15 +273,18 @@ function ghRestore(b) {
   if (!b || typeof b !== "object") return 0;
   let n = 0;
   try {
-    if (b.users && Object.keys(b.users).length && !Object.keys(users).length) { Object.assign(users, b.users); saveUsers(); n += Object.keys(b.users).length; }
-    /* b.tokens se ignora a propósito (volcados antiguos): las sesiones no se restauran */
-    if (Array.isArray(b.payments) && b.payments.length && !payments.length) { payments.push(...b.payments); savePayments(); }
-    if (b.checkouts && Object.keys(b.checkouts).length && !Object.keys(checkouts).length) { Object.assign(checkouts, b.checkouts); saveCheckouts(); }
-    if (b.supporters && Object.keys(b.supporters).length) { jsave(path.join(DATA, "supporters.json"), b.supporters); SUPPORTERS = new Set(Object.keys(b.supporters)); }
-    if (b.progress) for (const k of Object.keys(b.progress)) {
-      if (!/^[A-Za-z0-9_-]+$/.test(k)) continue; /* clave segura: nada de rutas en el volcado */
-      const f = path.join(DATA, "progress", k + ".json");
-      if (b.progress[k] && !fs.existsSync(f)) { jsave(f, b.progress[k]); n++; }
+    /* lote 4: esquema validado con lista blanca antes de tocar disco;
+       la entrada inválida se salta y se cuenta, nunca tumba el arranque */
+    const v = SEG.validarBundle(b);
+    if (v.descartados.total) log("♻️ volcado: entradas descartadas por esquema:", JSON.stringify(v.descartados));
+    if (Object.keys(v.users).length && !Object.keys(users).length) { Object.assign(users, v.users); saveUsers(); n += Object.keys(v.users).length; }
+    /* b.tokens y b.checkouts se ignoran a propósito (volcados antiguos):
+       las sesiones no se restauran y el checkout ya no existe */
+    if (v.payments.length && !payments.length) { payments.push(...v.payments); savePayments(); }
+    if (Object.keys(v.supporters).length) { jsave(path.join(DATA, "supporters.json"), v.supporters); SUPPORTERS = new Set(Object.keys(v.supporters)); }
+    for (const k of Object.keys(v.progress)) {
+      const f = path.join(DATA, "progress", k + ".json"); /* k ya validado: nada de rutas */
+      if (!fs.existsSync(f)) { jsave(f, v.progress[k]); n++; }
     }
     if (n) log("♻️ datos restaurados del volcado:", n, "piezas");
   } catch (e) { log("restauración de datos:", e.message); }
@@ -383,68 +408,6 @@ function setAdminCookie(req, res) {
   res.setHeader("Set-Cookie", parts.join("; "));
 }
 
-/* ---------- PAGOS: Stripe real ---------- */
-async function stripeCreateCheckout(u, planKey, couponId, amountKnown) {
-  const price = ENV.STRIPE_PRICE[planKey];
-  if (!price) throw new Error("Falta PRICE_" + planKey.toUpperCase().replace(/:/g, "_") + " en .env");
-  const isSub = planKey.endsWith(":monthly");
-  const params = {
-    mode: isSub ? "subscription" : "payment",
-    "line_items[0][price]": price,
-    "line_items[0][quantity]": 1,
-    success_url: (ENV.PUBLIC_URL || "") + "/app.html#/cuenta?bienvenida=pro",
-    cancel_url: (ENV.PUBLIC_URL || "") + "/index.html#precios",
-    client_reference_id: u.id,
-    "metadata[uid]": u.id,
-    "metadata[planKey]": planKey
-  };
-  if (couponId) params["discounts[0][coupon]"] = couponId;
-  if (amountKnown === 0 && isSub) { /* FUNDADOR: 1er mes gratis se configura en Stripe como coupon trial */ }
-  const body = new URLSearchParams(params).toString();
-  const r = await fetch("https://api.stripe.com/v1/checkout/sessions", {
-    method: "POST",
-    headers: { Authorization: "Bearer " + ENV.STRIPE_SECRET_KEY, "Content-Type": "application/x-www-form-urlencoded" },
-    body
-  });
-  const d = await r.json();
-  if (!r.ok) throw new Error("Stripe: " + (d.error && d.error.message || r.status));
-  return d;
-}
-function stripeVerifyWebhook(raw, sigHeader) {
-  if (!ENV.STRIPE_WEBHOOK_SECRET) return false;
-  const parts = {};
-  sigHeader.split(",").forEach(p => { const [k, v] = p.split("="); parts[k] = v; });
-  if (!parts.t || !parts.v1) return false;
-  const mac = crypto.createHmac("sha256", ENV.STRIPE_WEBHOOK_SECRET).update(parts.t + "." + raw).digest("hex");
-  return safeEq(mac, parts.v1);
-}
-
-/* ---------- PAGOS: Redsys real (estándar v1.0) ---------- */
-function redsysUrl() {
-  return ENV.REDSYS_ENV === "prod" ? "https://sis.redsys.es/sis/realizePayment" : "https://sis-t.redsys.es:25443/sis/realizePayment";
-}
-function redsysDeriveKey(order) {
-  const key = Buffer.from(ENV.REDSYS_SECRET_KEY, "base64");
-  const pad = Buffer.alloc((8 - (order.length % 8)) % 8 + order.length);
-  pad.write(order, 0, "binary");
-  const c = crypto.createCipheriv("des-ede3-ecb", key, null);
-  c.setAutoPadding(false);
-  return c.update(pad).concat(c.final());
-}
-function redsysSign(paramsB64, order) {
-  const k = redsysDeriveKey(order);
-  return crypto.createHmac("sha256", k).update(paramsB64).digest("base64");
-}
-function b64url(s) { return String(s).replace(/-/g, "+").replace(/_/g, "/"); }
-function redsysCheckNotify(bodyParams) {
-  try {
-    const data = JSON.parse(Buffer.from(b64url(bodyParams.Ds_MerchantParameters || ""), "base64").toString("utf8"));
-    const sig = b64url(bodyParams.Ds_Signature || "");
-    const calc = redsysSign(bodyParams.Ds_MerchantParameters, String(data.Ds_Order || data.DS_MERCHANT_ORDER || ""));
-    return { ok: safeEq(calc, sig), data };
-  } catch (e) { return { ok: false, data: {} }; }
-}
-
 /* ---------- Sargento MICABO (chat de ayuda con IA) ----------
    Corpus: TODAS las preguntas del banco con su justificación (búsqueda local).
    Si hay GEMINI_API_KEY, las respuestas las redacta la IA SOLO con ese material (RAG).
@@ -466,6 +429,9 @@ const CHAT_CORPUS = (function () {
   } catch (e) { log("chat_corpus_err", e.message); return []; }
 })();
 const norm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9ñ ]/g, " ");
+/* lote 4: corpus pre-normalizado una sola vez al arrancar (antes se
+   re-normalizaba cada pregunta en cada petición del chat) */
+for (const q of CHAT_CORPUS) { q.hq = norm(q.q); q.hx = norm(q.x + " " + q.t + " " + q.a); }
 const STOPW = new Set("como cual cuales cuando donde cuanto cuantos que quien para pero desde sobre entre segun mas menos tambien entonces porque con por del las los una unos unas este esta eso eso sontiene tiene pueden puede deben decirme explicar explicame dime saber sabes hola buenos dias tardes noche gracias graciaspor todo todos todas".split(" "));
 function chatBusca(msg, n) {
   /* 1) por id: «explícame la rt070», «pregunta rt 82»… */
@@ -473,13 +439,13 @@ function chatBusca(msg, n) {
   if (mid) {
     const id = "rt" + String(parseInt(mid[1], 10)).padStart(3, "0");
     const hit = CHAT_CORPUS.find(q => q.id === id);
-    if (hit) return [hit];
+    if (hit) return [{ id: hit.id, t: hit.t, q: hit.q, a: hit.a, x: hit.x }];
   }
   /* 2) por palabras completas (evita «gano» ⊂ «órgano») */
   const toks = [...new Set(norm(msg).split(/\s+/).filter(t => t.length > 3 && !STOPW.has(t)))];
   if (!toks.length) return [];
   const scored = CHAT_CORPUS.map(q => {
-    const hq = norm(q.q), hx = norm(q.x + " " + q.t + " " + q.a);
+    const hq = q.hq || norm(q.q), hx = q.hx || norm(q.x + " " + q.t + " " + q.a);
     let sc = 0, hits = 0;
     for (const t of toks) {
       const re = new RegExp("\\b" + t + "\\b");
@@ -487,9 +453,14 @@ function chatBusca(msg, n) {
     }
     return { q, sc, hits };
   }).filter(r => (r.hits >= 2 && r.sc >= 4) || (r.hits === 1 && r.sc >= 3)).sort((a, b) => b.sc - a.sc || b.hits - a.hits).slice(0, n || 3);
-  return scored.map(r => r.q);
+  return scored.map(r => ({ id: r.q.id, t: r.q.t, q: r.q.q, a: r.q.a, x: r.q.x }));
 }
 const chatLimit = new Map(); /* ip → {día, nº} · 25/día */
+/* lote 4: tope GLOBAL diario de llamadas a Gemini (todas las IP), por
+   variable de entorno; al agotarse el chat degrada a modo local sin error.
+   CHAT_IA_MAX_DIA=0 desactiva la IA. Defecto prudente: 200/día. */
+const CHAT_IA_MAX_DIA = SEG.topeIaDesdeEnv(process.env.CHAT_IA_MAX_DIA, 200);
+const chatIaGlobal = { dia: -1, n: 0 };
 const chatFAQ = {
   contacto: () => {
     const wa = (process.env.WHATSAPP_NUMBER || "").replace(/[^0-9]/g, "");
@@ -539,7 +510,13 @@ const api = {
     const vtok = makeToken();
     /* sin API de email (modo pruebas) la cuenta nace verificada; con Resend, verificación real por enlace */
     const curso = ["cabo", "cabo1", "perm"].includes(b.curso) ? b.curso : "cabo"; /* el curso elegido en el registro VIAJA con la cuenta */
-    users[id] = { id, name, email, curso, cursoElegido: false, salt, passHash: hashPass(pass, salt), founder: !esQA(email) && founders < FOUNDER_LIMIT, createdAt: now(), subscriptions: [], emailVerified: !ENV.RESEND_API_KEY, verifyToken: vtok, verifyUntil: now() + 48 * 3600e3 };
+    /* lote 4: con Resend hay verificación real pendiente y el fundador se
+       concede al verificar (enlace o Google), no al registrarse con un
+       email ajeno. Sin Resend la cuenta nace verificada como hasta ahora
+       (emailVerifiedReal:false lo marca: si luego entra con Google, esa
+       entrada reclama la cuenta y rota la contraseña). */
+    const verificado = !ENV.RESEND_API_KEY;
+    users[id] = { id, name, email, curso, cursoElegido: false, salt, passHash: hashPass(pass, salt), founder: SEG.fundadorElegible({ esQA: esQA(email), founders, limite: FOUNDER_LIMIT, verificacionPendiente: !!ENV.RESEND_API_KEY, emailVerified: verificado }), createdAt: now(), subscriptions: [], emailVerified: verificado, emailVerifiedReal: false, verifyToken: vtok, verifyUntil: now() + 48 * 3600e3 };
     saveUsers();
     const tok = nuevaSesion(id);
     setCookie(req, res, tok);
@@ -553,7 +530,13 @@ const api = {
     if (!id) return send(res, 404, { error: "Enlace no válido o ya usado" });
     /* caducidad 48 h; tokens emitidos antes de la v297 no llevan verifyUntil y se aceptan una vez */
     if (users[id].verifyUntil && users[id].verifyUntil < now()) return send(res, 410, { error: "Enlace caducado: registra la cuenta de nuevo o pide ayuda al equipo" });
-    users[id].emailVerified = true; delete users[id].verifyToken; delete users[id].verifyUntil; saveUsers();
+    users[id].emailVerified = true; users[id].emailVerifiedReal = true;
+    delete users[id].verifyToken; delete users[id].verifyUntil;
+    if (!users[id].founder) { /* fundador al verificar, si quedan plazas */
+      const founders = Object.keys(users).filter(k => users[k].founder && !esQA(users[k].email)).length;
+      users[id].founder = SEG.fundadorElegible({ esQA: esQA(users[id].email), founders, limite: FOUNDER_LIMIT, verificacionPendiente: false, emailVerified: true });
+    }
+    saveUsers();
     res.writeHead(302, { Location: "/app.html#/cuenta" }); res.end();
   },
   "POST /api/login": (req, res, b, u, q, ip) => {
@@ -595,19 +578,53 @@ const api = {
       const email = String(claims.email || "").toLowerCase();
       if (!claims.email_verified || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return bad(res, "Google no devolvió un email verificado");
       let id = Object.keys(users).find(k => users[k].email === email);
+      const plan = SEG.planGoogle(id ? users[id] : null, claims);
+      if (plan.accion === "rechazar") return bad(res, "Esta cuenta ya está vinculada a otra cuenta de Google");
+      let reclamada = false;
       if (!id) {
         /* cuenta nueva Google: curso provisional Cabo SIN elegir (cursoElegido:false); el onboarding pregunta al entrar */
         const founders = Object.keys(users).filter(k => users[k].founder && !esQA(users[k].email)).length;
         const salt = crypto.randomBytes(16).toString("hex");
         id = uid();
-        const nombre = String(claims.name || "").trim().slice(0, 24) || email.split("@")[0];
-        users[id] = { id, name: nombre, email, curso: "cabo", cursoElegido: false, salt, passHash: hashPass(makeToken(), salt), google: true, founder: !esQA(email) && founders < FOUNDER_LIMIT, createdAt: now(), subscriptions: [], emailVerified: true };
+        const nombre = String(claims.name || "").trim().slice(0, 24) || email.split("@")[0].slice(0, 24);
+        users[id] = { id, name: nombre, email, curso: "cabo", cursoElegido: false, salt, passHash: hashPass(makeToken(), salt), google: true, founder: SEG.fundadorElegible({ esQA: esQA(email), founders, limite: FOUNDER_LIMIT, verificacionPendiente: false, emailVerified: true }), createdAt: now(), subscriptions: [], emailVerified: true, emailVerifiedReal: true };
+        if (plan.sub) users[id].googleSub = plan.sub;
         saveUsers();
         audit("register_google", ip, id);
-      } else { audit("login_google", ip, id); }
+      } else if (plan.accion === "reclamar") {
+        /* lote 4 anti pre-hijack: la cuenta existía con ese email sin
+           verificar de verdad (pudo registrarla otra persona). Quien entra
+           con Google ha probado ser el dueño del email: la cuenta pasa a
+           ser suya, las sesiones previas mueren y la contraseña anterior
+           deja de valer (se rota a una aleatoria desconocida). */
+        const u = users[id];
+        const eraFundadorSinVerificar = !!u.founder;
+        u.emailVerified = true; u.emailVerifiedReal = true; u.google = true;
+        if (plan.sub) u.googleSub = plan.sub;
+        u.salt = crypto.randomBytes(16).toString("hex");
+        u.passHash = hashPass(makeToken(), u.salt);
+        delete u.verifyToken; delete u.verifyUntil; delete u.resetToken; delete u.resetUntil;
+        for (const k of Object.keys(tokens)) if (tokens[k].uid === id) delete tokens[k];
+        saveTokens();
+        if (eraFundadorSinVerificar) { /* la plaza se reevalúa ya verificado */
+          u.founder = false;
+          const founders = Object.keys(users).filter(k => users[k].founder && !esQA(users[k].email)).length;
+          u.founder = SEG.fundadorElegible({ esQA: esQA(email), founders, limite: FOUNDER_LIMIT, verificacionPendiente: false, emailVerified: true });
+        } else if (!u.founder) {
+          const founders = Object.keys(users).filter(k => users[k].founder && !esQA(users[k].email)).length;
+          u.founder = SEG.fundadorElegible({ esQA: esQA(email), founders, limite: FOUNDER_LIMIT, verificacionPendiente: false, emailVerified: true });
+        }
+        saveUsers();
+        reclamada = true;
+        audit("google_claim", ip, id);
+      } else {
+        /* cuenta verificada: login normal; se guarda el sub si faltaba */
+        if (plan.sub && !users[id].googleSub) { users[id].googleSub = plan.sub; users[id].google = true; saveUsers(); }
+        audit("login_google", ip, id);
+      }
       const tok = nuevaSesion(id);
       setCookie(req, res, tok);
-      send(res, 200, { ok: true, user: publicUser(users[id]) });
+      send(res, 200, { ok: true, user: publicUser(users[id]), reclamada: reclamada || undefined });
     } catch (e) { log("google_err", e.message); return bad(res, "No se pudo validar el acceso con Google"); }
   },
   "POST /api/chat": async (req, res, b, u, q, ip) => {
@@ -672,7 +689,9 @@ const api = {
     }
     /* Con GEMINI_API_KEY: la IA redacta SOLO con el material recuperado (RAG). Si falla, vale la respuesta local. */
     const GKEY = process.env.GEMINI_API_KEY || "";
-    if (GKEY && !cmd && fuentes.length) {
+    if (GKEY && !cmd && fuentes.length && !SEG.reservaIa(chatIaGlobal, dia, CHAT_IA_MAX_DIA)) {
+      log("chat_ia_tope_global", CHAT_IA_MAX_DIA, "· degrada a modo local");
+    } else if (GKEY && !cmd && fuentes.length) {
       try {
         const ctx = fuentes.map(f => "- [" + f.id + "] " + f.t + ". Pregunta: " + f.q + " Respuesta correcta: " + f.a + ". Justificación: " + f.x).join("\n") || "(sin coincidencias del banco)";
         const sys = "Eres el Sargento MICABO, instructor de una academia gratis para el ascenso a Cabo del Ejército de Tierra español. Responde SOLO con el MATERIAL aportado; nunca inventes normas, artículos ni datos. Español de España, trato de tú, claro y cercano, máximo 130 palabras. Si la respuesta no está en el material, dilo con honestidad y sugiere escribir «hablar con vosotros» para contactar al equipo. Cuando el material cite norma y artículo, menciónalos." + (uname ? " El alumno se llama " + uname + "; trátalo por su nombre con naturalidad." : "");
@@ -734,46 +753,6 @@ const api = {
   "POST /api/checkout": (req, res) => send(res, 410, { error: "MICABO es gratuito: no hay planes de pago ni nada que pagar. Si quieres apoyar, las donaciones son voluntarias." }),
   "GET /api/checkout/sid": (req, res) => send(res, 410, { error: "MICABO es gratuito: no hay planes de pago ni nada que pagar." }),
   "POST /api/checkout/confirm": (req, res) => send(res, 410, { error: "MICABO es gratuito: no hay planes de pago ni nada que pagar." }),
-  /* Stripe webhook (pagos reales) */
-  "POST /api/webhooks/stripe": (req, res, b, u, q, ip, raw) => {
-    if (!stripeVerifyWebhook(raw, req.headers["stripe-signature"] || "")) return send(res, 400, { error: "Firma no válida" });
-    const ev = b;
-    if (ev.type === "checkout.session.completed") {
-      const s = ev.data.object;
-      const id = s.metadata && s.metadata.uid;
-      const planKey = (s.metadata && s.metadata.planKey) || "";
-      const uidv = id || s.client_reference_id;
-      if (users[uidv]) {
-        const [plan, cycle] = planKey.split(":");
-        activateSub(users[uidv], plan, cycle || "monthly", (s.amount_total || 0) / 100, "stripe");
-        recordPayment(uidv, users[uidv].email, plan, cycle || "monthly", (s.amount_total || 0) / 100, s.customer || "stripe", "stripe");
-        audit("stripe_paid", ip, uidv, planKey);
-      }
-    } else if (ev.type === "invoice.paid") {
-      log("stripe renovación", ev.data.object.id);
-    } else if (ev.type === "customer.subscription.deleted") {
-      log("stripe baja", ev.data.object.id);
-    }
-    send(res, 200, { received: true });
-  },
-  /* Redsys notificación (pagos reales) */
-  "POST /api/webhooks/redsys": (req, res, b, u, q, ip) => {
-    const chk = redsysCheckNotify(b);
-    if (!chk.ok) { audit("redsys_bad_signature", ip, null, null); return send(res, 400, { error: "Firma no válida" }); }
-    const d = chk.data;
-    const code = parseInt(d.Ds_Response, 10);
-    if (isNaN(code) || code < 0 || code > 99) { audit("redsys_ko", ip, null, d.Ds_Response); return send(res, 200, { received: true }); }
-    const [uidv, planKey] = String(d.Ds_MerchantData || "").split("|");
-    if (users[uidv] && checkouts[d.Ds_Order]) {
-      const s = checkouts[d.Ds_Order];
-      const [plan, cycle] = (planKey || s.plan + ":" + s.cycle).split(":");
-      activateSub(users[uidv], plan, cycle, s.amount, "redsys");
-      recordPayment(uidv, users[uidv].email, plan, cycle, s.amount, d.Ds_Order, "redsys");
-      s.status = "paid"; saveCheckouts();
-      audit("redsys_paid", ip, uidv, s.amount + "€");
-    }
-    send(res, 200, { received: true });
-  },
   "GET /api/invoices": (req, res, b, u) => send(res, 200, { invoices: payments.filter(p => p.uid === u.id).map(p => ({ id: p.id, plan: p.plan, cycle: p.cycle, amount: p.amount, last4: p.last4, date: p.created })) }),
 
   /* v334 privacidad solicitud: tramita.datos y respuestas del asistente
@@ -822,6 +801,7 @@ const api = {
 
   /* RGPD: portabilidad y supresión */
   "GET /api/privacy/export": (req, res, b, u) => {
+    if (!exigeReauth(req, res)) return;
     audit("rgpd_export", req.socket.remoteAddress, u.id);
     const progreso = jread(path.join(DATA, "progress", u.id + ".json"), null);
     if (progreso && typeof progreso === "object") {
@@ -831,13 +811,12 @@ const api = {
     send(res, 200, { usuario: publicUser(u), suscripciones: u.subscriptions, progreso, pagos: payments.filter(p => p.uid === u.id).map(p => ({ id: p.id, plan: p.plan, cycle: p.cycle, amount: p.amount, last4: p.last4, status: p.status, provider: p.provider, created: p.created })) });
   },
   "POST /api/privacy/delete": (req, res, b, u, q, ip) => {
+    if (!exigeReauth(req, res)) return;
     const id = u.id, email = String(u.email || "").toLowerCase(), nombre = normName(u.name);
     delete users[id]; saveUsers();
     for (const k of Object.keys(tokens)) if (tokens[k].uid === id) delete tokens[k];
     saveTokens();
     payments = payments.filter(p => p.uid !== id); savePayments();
-    for (const k of Object.keys(checkouts)) if (checkouts[k].uid === id) delete checkouts[k];
-    saveCheckouts();
     try {
       const SUP = jread(path.join(DATA, "supporters.json"), {});
       if (SUP[email]) { delete SUP[email]; jsave(path.join(DATA, "supporters.json"), SUP); SUPPORTERS = new Set(Object.keys(SUP)); }
@@ -903,8 +882,10 @@ const api = {
     const ids = barajarCrypto(pool).slice(0, 10);
     const id = idPartida("D");
     duelos[id] = { id, de, para: null, codigo: nuevoCodigo(), curso, ids, res: {}, estado: "pendiente", terminado: 0, ganador: "", creado: now() };
+    if (u) duelos[id].deUid = u.id;
+    const token = emiteTokenPartida(duelos[id], "de");
     saveDuelos();
-    send(res, 200, dueloVista(duelos[id], de));
+    send(res, 200, dueloVista(duelos[id], de, token));
   },
   "POST /api/duelo/unir": (req, res, b, u) => {
     const jugador = jugadorNombre(u, (b || {}).jugador);
@@ -913,15 +894,16 @@ const api = {
     if (!d) return send(res, 404, { error: "Código no encontrado, revisa las letras" });
     if (normName(d.de) === normName(jugador)) return send(res, 400, { error: "Ese duelo es tuyo: está en tu lista de abajo" });
     if (d.para != null && normName(d.para) !== normName(jugador)) return send(res, 409, { error: "Ese código ya lo usó " + d.para });
-    if (d.para == null) { d.para = jugador; saveDuelos(); }
-    send(res, 200, dueloVista(d, jugador));
+    let token;
+    if (d.para == null) { d.para = jugador; if (u) d.paraUid = u.id; token = emiteTokenPartida(d, "para"); saveDuelos(); }
+    send(res, 200, dueloVista(d, jugador, token));
   },
   "POST /api/duelo/azar": (req, res, b, u) => {
     const jugador = jugadorNombre(u, (b || {}).jugador);
     const curso = cursoValido((b || {}).curso);
     /* empareja con la primera partida al azar abierta de otro jugador en el mismo curso */
     const abierta = Object.values(duelos).find(d => d.azar && d.estado === "pendiente" && d.para == null && d.curso === curso && normName(d.de) !== normName(jugador));
-    if (abierta) { abierta.para = jugador; saveDuelos(); return send(res, 200, { matched: true, duelo: dueloVista(abierta, jugador) }); }
+    if (abierta) { abierta.para = jugador; if (u) abierta.paraUid = u.id; const token = emiteTokenPartida(abierta, "para"); saveDuelos(); return send(res, 200, { matched: true, duelo: dueloVista(abierta, jugador, token) }); }
     const pool = bankIdsCurso(curso);
     if (pool.length < 10) return send(res, 500, { error: "Banco insuficiente para ese curso" });
     const propios = Object.values(duelos).filter(d => d.estado === "pendiente" && normName(d.de) === normName(jugador)).length;
@@ -929,8 +911,10 @@ const api = {
     const ids = barajarCrypto(pool).slice(0, 10);
     const id = idPartida("D");
     duelos[id] = { id, de: jugador, para: null, codigo: nuevoCodigo(), curso, ids, res: {}, estado: "pendiente", terminado: 0, ganador: "", creado: now(), azar: true };
+    if (u) duelos[id].deUid = u.id;
+    const token = emiteTokenPartida(duelos[id], "de");
     saveDuelos();
-    send(res, 200, { matched: false, duelo: dueloVista(duelos[id], jugador) });
+    send(res, 200, { matched: false, duelo: dueloVista(duelos[id], jugador, token) });
   },
   "GET /api/duelo/mis": (req, res, b, u, q) => {
     const quien = u ? jugadorNombre(u) : String(q.get("u") || "").trim().slice(0, 24);
@@ -947,6 +931,7 @@ const api = {
     const jugador = jugadorNombre(u, (b || {}).jugador);
     const rol = normName(jugador) === normName(d.de) ? "de" : normName(jugador) === normName(d.para) ? "para" : null;
     if (!rol) return send(res, 403, { error: "No participas en este duelo" });
+    if (!partidaAutorizada(d, rol, u, (b || {}).token)) return send(res, 403, { error: "Este duelo se juega desde el dispositivo que lo creó o se unió a él" });
     if (d.res[rol] != null) return send(res, 200, dueloVista(d, jugador));
     d.res[rol] = Math.max(0, Math.min(10, parseInt((b || {}).aciertos, 10) || 0));
     if (d.res.de != null && d.res.para != null) {
@@ -972,8 +957,10 @@ const api = {
     const codigo = nuevoCodigo();
     const id = idPartida("T");
     triviales[id] = { id, de, para: null, codigo, curso, seed: crypto.randomInt(2147483647), res: {}, estado: "pendiente", ganador: "", creado: now() };
+    if (u) triviales[id].deUid = u.id;
+    const token = emiteTokenPartida(triviales[id], "de");
     saveTriviales();
-    send(res, 200, trivialVista(triviales[id], de));
+    send(res, 200, trivialVista(triviales[id], de, token));
   },
   "POST /api/trivial/unir": (req, res, b, u) => {
     const jugador = jugadorNombre(u, (b || {}).jugador);
@@ -982,8 +969,9 @@ const api = {
     if (!t) return send(res, 404, { error: "Código no encontrado, revisa las letras" });
     if (normName(t.de) === normName(jugador)) return send(res, 400, { error: "Esa partida es tuya: crea otra o comparte el código" });
     if (t.para != null && normName(t.para) !== normName(jugador)) return send(res, 409, { error: "Ese código ya lo usó " + t.para });
-    if (t.para == null) { t.para = jugador; saveTriviales(); }
-    send(res, 200, trivialVista(t, jugador));
+    let token;
+    if (t.para == null) { t.para = jugador; if (u) t.paraUid = u.id; token = emiteTokenPartida(t, "para"); saveTriviales(); }
+    send(res, 200, trivialVista(t, jugador, token));
   },
   "POST /api/trivial/estado": (req, res, b, u) => {
     const t = triviales[String((b || {}).id || "")] || Object.values(triviales).find(x => x.codigo === String((b || {}).codigo || "").trim().toUpperCase());
@@ -991,6 +979,7 @@ const api = {
     const jugador = jugadorNombre(u, (b || {}).jugador);
     const rol = normName(jugador) === normName(t.de) ? "de" : (t.para != null && normName(jugador) === normName(t.para)) ? "para" : null;
     if (!rol) return send(res, 403, { error: "No participas en esta partida" });
+    if (!partidaAutorizada(t, rol, u, (b || {}).token)) return send(res, 403, { error: "Esta partida se juega desde el dispositivo que la creó o se unió a ella" });
     if (t.estado === "terminado") return send(res, 200, trivialVista(t, jugador));
     t.res[rol] = { nombre: jugador, wedges: Math.max(0, Math.min(6, parseInt((b || {}).wedges, 10) || 0)), tiradas: Math.max(0, Math.min(200, parseInt((b || {}).tiradas, 10) || 0)), aciertos: Math.max(0, Math.min(200, parseInt((b || {}).aciertos, 10) || 0)), fin: !!(b || {}).fin && (parseInt((b || {}).tiradas, 10) || 0) > 0, ts: now() };
     if (t.res.de && t.res.de.fin && t.res.para && t.res.para.fin && t.estado !== "terminado") {
@@ -1024,20 +1013,12 @@ const api = {
   }
 };
 
-function activateSub(u, plan, cycle, amount, last4) {
-  u.subscriptions.push({ plan, cycle: cycle === "single" ? "single" : "monthly", starts: now(), ends: now() + (cycle === "single" ? 400 : 30) * 864e5, amount, last4 });
-  saveUsers();
-}
-function recordPayment(uidv, email, plan, cycle, amount, last4, provider) {
-  payments.push({ id: uid(), uid: uidv, email, plan, cycle, amount, coupon: null, last4, status: "paid", provider, created: now() });
-  savePayments();
-}
 
 /* ---------- estáticos: gzip, ETag, caché, protección ---------- */
 const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".ico": "image/x-icon", ".md": "text/plain; charset=utf-8", ".webmanifest": "application/manifest+json", ".sql": "text/plain; charset=utf-8", ".pdf": "application/pdf", ".txt": "text/plain; charset=utf-8" };
 /* Lista blanca de estáticos públicos (v297): todo lo demás responde 404,
    incluidos data/, .env*, tools/, sql/, marketing/ y cualquier .md interno. */
-const PUBLIC_ROOT = new Set(["/index.html", "/app.html", "/checkout.html", "/reset.html", "/revisar.html", "/temario-cabo-completo.html", "/manifest.json", "/sw.js", "/icon.png", "/icon.svg", "/favicon.ico", "/robots.txt", "/sitemap.txt", "/sitemap.xml", "/version.json"]);
+const PUBLIC_ROOT = new Set(["/index.html", "/app.html", "/reset.html", "/revisar.html", "/temario-cabo-completo.html", "/manifest.json", "/sw.js", "/icon.png", "/icon.svg", "/favicon.ico", "/robots.txt", "/sitemap.txt", "/sitemap.xml", "/version.json"]);
 const PUBLIC_DIRS = [
   [/^\/css\//, new Set([".css"])],
   [/^\/js\//, new Set([".js"])],
@@ -1097,7 +1078,11 @@ function serveStatic(req, res, pathname, search) {
 
 /* ---------- servidor ---------- */
 const CSP = "default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; img-src 'self' data: blob: https://www.gstatic.com https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://accounts.google.com; frame-src https://accounts.google.com https://www.youtube-nocookie.com; frame-ancestors 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'";
-const SEC = { "X-Content-Type-Options": "nosniff", "X-Frame-Options": "SAMEORIGIN", "Referrer-Policy": "strict-origin-when-cross-origin", "Permissions-Policy": "geolocation=(), microphone=(), camera=()", "Content-Security-Policy": CSP };
+/* lote 4 CSP paso A: la CSP vigente sigue igual (hay scripts inline en la
+   landing); se añade una Report-Only sin 'unsafe-inline' en script-src para
+   medir qué rompería endurecerla. Report-Only nunca bloquea. */
+const CSP_REPORT_ONLY = CSP.replace("script-src 'self' 'unsafe-inline'", "script-src 'self'");
+const SEC = { "X-Content-Type-Options": "nosniff", "X-Frame-Options": "SAMEORIGIN", "Referrer-Policy": "strict-origin-when-cross-origin", "Permissions-Policy": "geolocation=(), microphone=(), camera=()", "Content-Security-Policy": CSP, "Content-Security-Policy-Report-Only": CSP_REPORT_ONLY };
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, "http://" + (req.headers.host || "localhost"));
   const pathname = url.pathname;
@@ -1115,12 +1100,12 @@ const server = http.createServer((req, res) => {
     if (!rateLimit(req, pathname, 30, 60e3)) return send(res, 429, { error: "Demasiadas peticiones a este endpoint" });
     let body = {};
     if (raw && !/webhooks/.test(pathname)) { try { body = JSON.parse(raw); if (!body || typeof body !== "object" || Array.isArray(body)) body = {}; } catch (e) { return bad(res, "JSON no válido"); } }
-    /* los webhooks (stripe/redsys/kofi) llegan urlencoded y parsean su raw dentro */
+    /* el webhook de Ko-fi llega urlencoded y parsea su raw dentro */
     const handler = api[req.method + " " + pathname];
     if (!handler) return send(res, 404, { error: "Endpoint no encontrado: " + req.method + " " + pathname });
     if (req.method === "POST" && !/webhooks|verify/.test(pathname) && !sameOrigin(req)) return send(res, 403, { error: "Origen no permitido" });
-    const WEBHOOKS = ["POST /api/webhooks/stripe", "POST /api/webhooks/redsys", "POST /api/webhooks/kofi"];
-    const PUBLIC = ["GET /api/health", "GET /api/config", "POST /api/register", "POST /api/login", "POST /api/logout", "POST /api/reset-request", "POST /api/reset-confirm", "GET /api/verify", "GET /api/ranking", "POST /api/beat", "POST /api/google", "POST /api/chat", "GET /api/online", "GET /api/apoyos", "GET /api/checkout/sid", "GET /api/admin/stats", "POST /api/admin/login", "POST /api/duelo/crear", "GET /api/duelo/mis", "POST /api/duelo/resultado", "GET /api/duelo/recientes", "POST /api/duelo/unir", "POST /api/duelo/azar", "POST /api/trivial/crear", "POST /api/trivial/unir", "POST /api/trivial/estado", "GET /api/trivial/ver"].concat(WEBHOOKS);
+    const WEBHOOKS = ["POST /api/webhooks/kofi"];
+    const PUBLIC = ["GET /api/health", "GET /api/config", "POST /api/register", "POST /api/login", "POST /api/logout", "POST /api/reset-request", "POST /api/reset-confirm", "GET /api/verify", "GET /api/ranking", "POST /api/beat", "POST /api/google", "POST /api/chat", "GET /api/online", "GET /api/apoyos", "POST /api/checkout", "GET /api/checkout/sid", "POST /api/checkout/confirm", "GET /api/admin/stats", "POST /api/admin/login", "POST /api/duelo/crear", "GET /api/duelo/mis", "POST /api/duelo/resultado", "GET /api/duelo/recientes", "POST /api/duelo/unir", "POST /api/duelo/azar", "POST /api/trivial/crear", "POST /api/trivial/unir", "POST /api/trivial/estado", "GET /api/trivial/ver"].concat(WEBHOOKS);
     const u = userFromReq(req);
     if (!PUBLIC.includes(req.method + " " + pathname) && !u) return send(res, 401, { error: "Sesión no iniciada" });
     try { await handler(req, res, body, u, url.searchParams, ip, raw); }
@@ -1128,6 +1113,5 @@ const server = http.createServer((req, res) => {
   });
 });
 server.listen(ENV.PORT, "0.0.0.0", () => {
-  const pm = ENV.STRIPE_SECRET_KEY ? "STRIPE REAL" : ENV.REDSYS_SECRET_KEY ? "REDSYS REAL" : "MODO PRUEBAS (sin claves de pago)";
-  log("MICABO producción en :" + ENV.PORT, "· pagos:", pm, "· email:", ENV.RESEND_API_KEY ? "RESEND REAL" : "log", "· admin:", ENV.ADMIN_TOKEN ? "token definido" : "SIN token (defínelo en .env)");
+  log("MICABO producción en :" + ENV.PORT, "· gratis (donaciones voluntarias) · email:", ENV.RESEND_API_KEY ? "RESEND REAL" : "log", "· admin:", ENV.ADMIN_TOKEN ? "token definido" : "SIN token (defínelo en .env)");
 });

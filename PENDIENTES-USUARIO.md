@@ -1,3 +1,14 @@
+## 🔐 v347 — SEGURIDAD LOTE 4 (Juan 27-dic: «mejorar nuestra ciberseguridad»)
+
+- Restauración de datos con validación de esquema; exportar/borrar cuenta
+  pide confirmar identidad si la sesión no es reciente; retirado el
+  checkout muerto (sigue 410, Ko-fi intacto); tope diario global de IA
+  del chat con degradación a local; Google anti pre-hijack con fundador
+  solo verificado; token de partida duelo/trivial ligado al dispositivo;
+  CSP paso A (sin onclick inline + Report-Only).
+- Smoke 57/57 y check verde en local. Variable opcional CHAT_IA_MAX_DIA
+  (defecto 200).
+
 ## 🫡 v346 — DUDAS CON AVATAR DEL SARGENTO + BOCADILLO (Juan 27-dic)
 
 - Botón flotante de Dudas con avatar propio del Sargento MICABO (SVG en

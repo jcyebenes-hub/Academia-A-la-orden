@@ -2,7 +2,7 @@
 (function () {
 "use strict";
 window.WEBURL = "https://academia-a-la-orden.onrender.com"; /* ← cambiar aquí el día que exista el dominio propio */
-window.APPV = "346" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
+window.APPV = "347" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
 const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -618,7 +618,7 @@ function vResults() {
     '<div class="small" style="margin-top:8px;opacity:.85">✅ ' + r.RA + " · ❌ " + r.RE + " · ⚪ " + r.BL + " · Precisión " + r.acc + "% · +" + r.xp + " XP</div>" +
     '<div class="small" style="opacity:.7">' + esc(r.formula) + "</div></div>" +
     (r.RE > 0 ? '<div class="card" style="margin:12px 0"><b>🔁 Bucle de memoria activado</b><p class="small muted">Las ' + r.RE + ' falladas han entrado en tu repaso: volverán a salir en tus próximos tests y en el repaso espaciado 🧬 hasta que las domines (acierta una para liberarla).' + (r.refuerzos ? ' Este test ya traía ' + r.refuerzos + ' refuerzos de fallos anteriores.' : '') + '</p></div>' : '') +
-    '<div class="t-nav" style="margin:0 0 14px"><a class="btn btn-green" href="#/entrenar">Otro test</a><button class="btn btn-gold" onclick="shareResult()">Compartir 📣</button><a class="btn btn-ghost" href="#/stats">Estadísticas</a></div>' +
+    '<div class="t-nav" style="margin:0 0 14px"><a class="btn btn-green" href="#/entrenar">Otro test</a><button class="btn btn-gold" id="shareResultBtn">Compartir 📣</button><a class="btn btn-ghost" href="#/stats">Estadísticas</a></div>' +
     "<h3>Revisión de respuestas</h3>" +
     r.list.map((q, i) => {
       const a = r.ans[q.id];
@@ -627,6 +627,7 @@ function vResults() {
       return '<div class="rev ' + cls + '"><span class="badge">#' + (i + 1) + " · " + esc(q.t) + '</span> <span class="pill-diff d' + q.d + '">' + diffLabel(q.d) + "</span>" +
         "<p><b>" + esc(q.q) + "</b></p>" + panelCorreccion(q, a, false) + "</div>";
     }).join("");
+  const sb = $("#shareResultBtn"); if (sb) sb.onclick = () => window.shareResult(); /* lote 4 CSP: sin onclick inline */
 }
 
 /* ---- STATS ---- */
@@ -1666,6 +1667,9 @@ function vLogros() {
 /* ---- DUELO 1vs1: duelos REALES asíncronos (mismo examen, servidor compara) + entrenamiento contra la máquina ---- */
 let D = null;
 function nName(s) { return String(s || "").trim().toLowerCase(); }
+/* lote 4: token de partida de invitado (se guarda en este dispositivo) */
+function guardaTokDuelo(id, tok) { if (!id || !tok) return; try { const m = JSON.parse(localStorage.getItem("galon_duelo_toks") || "{}"); m[id] = tok; localStorage.setItem("galon_duelo_toks", JSON.stringify(m)); } catch (e) {} }
+function tokDuelo(id) { try { return JSON.parse(localStorage.getItem("galon_duelo_toks") || "{}")[id] || null; } catch (e) { return null; } }
 async function refrescaDuelos() {
   const cont = $("#misDuelos"); if (!cont) return;
   try {
@@ -1692,6 +1696,7 @@ async function crearCodigo() {
     const r = await fetch("/api/duelo/crear", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ de: state.name || "Anónimo", curso: state.course }) });
     const d = await r.json();
     if (!r.ok || !d.id) { toast(d.error || "No se pudo crear el duelo"); return; }
+    guardaTokDuelo(d.id, d.token);
     ultimoCreado = d.id;
     pintarCodigo(d);
     refrescaDuelos();
@@ -1714,6 +1719,7 @@ async function buscarAzar() {
     const r = await fetch("/api/duelo/azar", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ jugador: state.name || "Anónimo", curso: state.course }) });
     const d = await r.json();
     if (!r.ok) { toast(d.error || "No se pudo buscar rival"); return; }
+    guardaTokDuelo(d.duelo && d.duelo.id, d.duelo && d.duelo.token);
     if (d.matched) { toast("🎲 Rival encontrado: " + d.duelo.de); jugarDueloReal(d.duelo.id); return; }
     ultimoCreado = d.duelo.id; D = D || {}; D.azarId = d.duelo.id;
     const cont = $("#zonaAzar"); if (cont) cont.innerHTML = '<div class="card" style="margin-bottom:12px"><b>🎲 En cola…</b><p class="small muted" style="margin:6px 0">Te emparejamos en cuanto alguien busque partida (se actualiza solo; puedes cerrar la app).</p></div>';
@@ -1729,6 +1735,7 @@ async function unirPorCodigo() {
     const r = await fetch("/api/duelo/unir", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ codigo, jugador: state.name || "Anónimo" }) });
     const d = await r.json();
     if (!r.ok) { toast(d.error || "Código no válido"); return; }
+    guardaTokDuelo(d.id, d.token);
     toast("⚔️ Dentro: reta de " + d.de + " · 10 preg");
     jugarDueloReal(d.id);
   } catch (e) { toast("Servidor no disponible"); }
@@ -1767,8 +1774,9 @@ async function jugarDueloReal(id) {
 async function finishOnline() {
   D.phase = "wait";
   try {
-    const r = await fetch("/api/duelo/resultado", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: D.online.id, jugador: state.name, aciertos: D.me }) });
+    const r = await fetch("/api/duelo/resultado", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: D.online.id, jugador: state.name, aciertos: D.me, token: tokDuelo(D.online.id) }) });
     const x = await r.json();
+    if (!r.ok) { toast(x.error || "No se pudo registrar el resultado"); D = null; vDuelo(); return; }
     D.online = x;
     const win = x.estado === "terminado" && x.ganador && nName(x.ganador) === nName(state.name);
     const tie = x.estado === "terminado" && !x.ganador;
@@ -1852,8 +1860,9 @@ function vDuelo() {
     const win = D.me > D.foe, tie = D.me === D.foe;
     if (win) { setTimeout(confetti, 300); fanfare(); }
     view().innerHTML = '<div class="score-hero"><span class="badge" style="background:rgba(255,255,255,.15);color:#ffe9a8">Duelo · ' + D.rival.emoji + " " + esc(D.rival.name) + '</span><div class="num">' + D.me + " – " + D.foe + "</div><div><b>" + (win ? "¡Victoria! ⚔️ +40 XP" : tie ? "Empate 🤝 +15 XP" : "Derrota… revancha 💪") + "</b></div></div>" +
-      '<div class="t-nav" style="justify-content:center"><button class="btn btn-gold" id="dAgain">Otro duelo</button><button class="btn btn-ghost" onclick="shareDuel()">Compartir 📣</button></div>';
+      '<div class="t-nav" style="justify-content:center"><button class="btn btn-gold" id="dAgain">Otro duelo</button><button class="btn btn-ghost" id="dShare">Compartir 📣</button></div>';
     $("#dAgain").onclick = () => { D = null; vDuelo(); };
+    const ds = $("#dShare"); if (ds) ds.onclick = () => window.shareDuel(); /* lote 4 CSP: sin onclick inline */
   }
 }
 window.shareDuel = function () {

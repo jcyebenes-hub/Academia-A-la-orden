@@ -11,7 +11,7 @@ function api(method, path, body) {
   if (body !== undefined) { opt.headers["Content-Type"] = "application/json"; opt.body = JSON.stringify(body); }
   return fetch(path, opt).then(async r => {
     const d = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(d.error || ("HTTP " + r.status));
+    if (!r.ok) { const e = new Error(d.error || ("HTTP " + r.status)); e.code = d.code || null; e.status = r.status; throw e; }
     return d;
   });
 }
@@ -265,6 +265,65 @@ window.abrirPerfil = function () {
   };
 };
 
+/* --- reautenticación (lote 4): exportar/borrar exige login de hace <10 min.
+   Ante 403 reauth_required se pide confirmar identidad SIN cerrar sesión
+   (contraseña o Google) y se reintenta la acción una vez. --- */
+function pedirReauth(alConfirmar, alCancelar) {
+  const old = $("#reauthBg"); if (old) old.remove();
+  const bg = document.createElement("div");
+  bg.id = "reauthBg"; bg.className = "sheet-bg";
+  bg.innerHTML = '<div class="sheet" role="dialog" aria-modal="true" aria-label="Confirma que eres tú" style="padding:18px">' +
+    '<h3 style="margin:0 0 8px">🔒 Confirma que eres tú</h3>' +
+    '<p class="small muted" style="margin:0 0 12px">Por seguridad, esta acción necesita que vuelvas a iniciar sesión. No se cierra tu sesión ni pierdes tu progreso.</p>' +
+    '<label class="f">Contraseña de ' + esc(C.user ? C.user.email : "") + '</label>' +
+    '<div class="inrow" style="margin:6px 0 10px"><span class="in-ico">🔐</span><input type="password" id="reauthPass" autocomplete="current-password" placeholder="Tu contraseña"></div>' +
+    '<button class="btn btn-gold btn-block" id="reauthBtn">Confirmar y continuar</button>' +
+    '<div id="reauthGsiBox" style="display:none"><div class="auth-div"><span>o</span></div><div id="reauthGsiBtn" class="gsi-btn"></div></div>' +
+    '<button class="btn btn-ghost btn-block" id="reauthCancel" style="margin-top:8px">Cancelar</button>' +
+    '<p class="small center" id="reauthErr" style="color:#b3261e;display:none;margin-top:10px"></p></div>';
+  document.body.appendChild(bg);
+  const err = m => { const e = $("#reauthErr"); e.textContent = m; e.style.display = "block"; };
+  const trasLogin = user => {
+    if (!user) return err("No se pudo confirmar");
+    if (C.user && user.id !== C.user.id) return err("Esa es otra cuenta: confirma con la tuya");
+    bg.remove(); C.user = user; paintChip(); alConfirmar();
+  };
+  $("#reauthCancel").onclick = () => { bg.remove(); alCancelar(new Error("confirmación cancelada")); };
+  $("#reauthBtn").onclick = () => {
+    if (!C.user) return err("Sin sesión");
+    api("POST", "/api/login", { email: C.user.email, password: $("#reauthPass").value })
+      .then(d => trasLogin(d.user)).catch(e => err(e.message));
+  };
+  (async () => { /* cuentas de Google: confirmar con Google, sin contraseña */
+    try {
+      if (!C.cfg) C.cfg = await api("GET", "/api/config").catch(() => null);
+      const gcid = C.cfg && C.cfg.gcid, box = $("#reauthGsiBox");
+      if (!gcid || !box) return;
+      box.style.display = "block";
+      if (!window.google || !window.google.accounts) {
+        if (!document.getElementById("gsiScript")) {
+          const sc = document.createElement("script"); sc.id = "gsiScript"; sc.src = "https://accounts.google.com/gsi/client"; sc.async = true; sc.defer = true;
+          document.head.appendChild(sc);
+        }
+        await new Promise(r => { const t0 = Date.now(); const t = setInterval(() => { if ((window.google && window.google.accounts) || Date.now() - t0 > 4000) { clearInterval(t); r(); } }, 150); });
+      }
+      if (window.google && window.google.accounts && document.body.contains(box)) {
+        google.accounts.id.initialize({ client_id: gcid, callback: async resp => {
+          try { const d = await api("POST", "/api/google", { credential: resp.credential }); trasLogin(d.user); }
+          catch (e) { err(e.message); }
+        }});
+        google.accounts.id.renderButton($("#reauthGsiBtn"), { theme: "outline", size: "large", shape: "pill", text: "continue_with", logo_alignment: "left", width: 300, locale: "es" });
+      }
+    } catch (e) {}
+  })();
+}
+function conReauth(accion) {
+  return accion().catch(e => {
+    if (!e || e.code !== "reauth_required") throw e;
+    return new Promise((resolve, reject) => pedirReauth(() => { conReauth(accion).then(resolve, reject); }, reject));
+  });
+}
+
 /* --- vista #/cuenta --- */
 /* Tarjeta de pruebas físicas dentro del perfil: resumen y acceso directo */
 function pfuCard() {
@@ -347,7 +406,7 @@ window.vCuenta = async function () {
         if (window.google && window.google.accounts && !box.dataset.montado) {
           box.dataset.montado = "1";
           google.accounts.id.initialize({ client_id: gcid, callback: async resp => {
-            try { const d = await api("POST", "/api/google", { credential: resp.credential }); entra(d.user, false); }
+            try { const d = await api("POST", "/api/google", { credential: resp.credential }); entra(d.user, false); if (d.reclamada) toast("🔒 Cuenta reclamada con tu Google: la contraseña anterior ya no vale"); }
             catch (e) { err(e.message); }
           }});
           google.accounts.id.renderButton($("#gsiBtn"), { theme: "outline", size: "large", shape: "pill", text: "continue_with", logo_alignment: "left", width: 300, locale: "es" });
@@ -375,7 +434,7 @@ window.vCuenta = async function () {
   $("#btnSync").onclick = () => window.cloudSync(true);
   paintOnline();
   $("#btnOut").onclick = () => { if (confirm("¿Cerrar sesión? Tu progreso queda guardado en tu cuenta y se borra de este dispositivo.")) cerrarSesion(); };
-  $("#btnExport").onclick = () => api("GET", "/api/privacy/export").then(d => {
+  $("#btnExport").onclick = () => conReauth(() => api("GET", "/api/privacy/export")).then(d => {
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([JSON.stringify(d, null, 2)], { type: "application/json" }));
     a.download = "galon-mis-datos.json"; a.click();
@@ -384,7 +443,7 @@ window.vCuenta = async function () {
   $("#btnDelete").onclick = () => {
     if (!confirm("Esto elimina tu cuenta, tu progreso en la nube y tus datos, sin posibilidad de recuperación. ¿Continuar?")) return;
     if (!confirm("Última confirmación: ¿eliminar definitivamente tu cuenta?")) return;
-    api("POST", "/api/privacy/delete").then(() => { limpiarSesionLocal(); C.user = null; paintChip(); toast("Cuenta eliminada. Un saludo, y hasta pronto."); setTimeout(() => location.href = "/app.html", 1200); }).catch(e => toast("No se pudo eliminar: " + e.message));
+    conReauth(() => api("POST", "/api/privacy/delete")).then(() => { limpiarSesionLocal(); C.user = null; paintChip(); toast("Cuenta eliminada. Un saludo, y hasta pronto."); setTimeout(() => location.href = "/app.html", 1200); }).catch(e => toast("No se pudo eliminar: " + e.message));
   };
   api("GET", "/api/invoices").then(d => {
     const box = $("#invBox");
