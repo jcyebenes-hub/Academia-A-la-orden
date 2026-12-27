@@ -1,3 +1,18 @@
+## 📱 v344 — CABECERA MÓVIL SIN CORTE (captura Juan 27-dic)
+
+- Botón «Entrar / Registrarse» completo y tocable en móvil claro/oscuro,
+  con y sin sesión: curso/racha ocultos en pantallas estrechas, XP
+  compactado (oculto ≤380 px), chip de cuenta con ellipsis si el nombre
+  es largo. Antes se salía por la derecha junto a CABO ET + XP.
+- Onboarding de curso tras registro nuevo (correo y Google):
+  «¿Qué curso quieres estudiar?» Cabo/Cabo 1º/Permanente, se guarda
+  en la cuenta con marca explícita (`cursoElegido`), aplica al instante
+  y al reentrar se recuerda sin volver a preguntar. Cuentas existentes
+  sin elección: se pregunta una vez. Google ya no nace en Cabo sin
+  preguntar (provisional sin elegir).
+- «Continuar con Google» contenido en la tarjeta y con aire sobre
+  nav/FAB Dudas.
+
 ## 🎓 v343 — 12 CLASES DE REPASO INTENSIVO (82 en total)
 
 - Integradas las 12 de repaso del Tutor (4 por curso: Cabo, Cabo 1º
