@@ -140,14 +140,45 @@ window.estaDentro = function () { return !!C.user; }; /* portero: ¿hay sesión 
 function nombreCurso(id) { return { cabo: "Ascenso a Cabo", cabo1: "Cabo 1º", perm: "Tropa Permanente" }[id] || id; }
 function aplicaCursoCuenta(user) {
   /* el curso de la CUENTA manda al entrar: así viaja entre dispositivos */
-  if (user && user.curso && window.AO && window.AO.stateRef) {
+  if (user && user.cursoElegido && user.curso && window.AO && window.AO.stateRef) { /* sin elección explícita no se impone el provisional (Google nacía Cabo) */
     const sr = window.AO.stateRef();
     if (sr.course !== user.curso) { sr.course = user.curso; if (window.AO.save) window.AO.save(); }
   }
 }
 window.setCursoCuenta = function (curso) { /* al cambiar de curso con sesión, el servidor lo apunta en la cuenta */
-  api("POST", "/api/curso", { curso: curso }).then(d => { if (d.user) { C.user = d.user; paintChip(); } }).catch(() => {});
+  api("POST", "/api/curso", { curso: curso }).then(d => { if (d.user) { C.user = d.user; paintChip(); } }).catch(() => {}); if (C.user) { C.user.curso = curso; C.user.cursoElegido = true; }
 };
+
+/* --- onboarding de curso (v344): tras registro correo/Google y una vez
+   a cuentas existentes sin elección explícita (cursoElegido) --- */
+function onboardingCurso(user) {
+  if (!user || user.cursoElegido) return false;
+  const old = $("#sheetBg"); if (old) old.remove();
+  const ops = [["cabo","🪖","Ascenso a Cabo","Ejército de Tierra · oposición"],["cabo1","⭐","Cabo 1º","oposición + fase a distancia"],["perm","🛡️","Permanente","FAS · 100 preguntas"]];
+  const bg = document.createElement("div");
+  bg.id = "sheetBg"; bg.className = "sheet-bg";
+  bg.innerHTML = '<div class="sheet" role="dialog" aria-modal="true" aria-label="Elige tu curso">' +
+    '<h3 style="padding:18px 18px 4px;margin:0">¿Qué curso quieres estudiar?</h3>' +
+    '<p class="small muted" style="padding:0 18px 10px;margin:0">Queda guardado en tu cuenta y lo recordaremos al entrar. Podrás cambiarlo en tu perfil.</p>' +
+    '<div style="display:flex;flex-direction:column;gap:10px;padding:4px 16px 8px">' +
+    ops.map(o => '<button type="button" class="opt" data-onb-curso="' + o[0] + '" style="text-align:left;min-height:60px' + (user.curso === o[0] ? ";border:3px solid var(--gold);background:#fbf1d0;color:#1c241e" : "") + '"><b style="margin-right:8px">' + o[1] + '</b><span style="flex:1"><b>' + o[2] + '</b><br><span class="small muted">' + o[3] + '</span></span><span style="color:var(--gold);font-weight:800">›</span></button>').join("") +
+    '</div><button type="button" id="onbLuego" class="btn btn-ghost btn-sm" style="margin:4px 16px 14px;width:calc(100% - 32px)">Ahora no</button></div>';
+  document.body.appendChild(bg);
+  bg.querySelectorAll("[data-onb-curso]").forEach(b => b.onclick = () => {
+    const curso = b.getAttribute("data-onb-curso");
+    if (window.AO && window.AO.stateRef) { window.AO.stateRef().course = curso; if (window.AO.save) window.AO.save(); } /* aplica al instante */
+    if (C.user) { C.user.curso = curso; C.user.cursoElegido = true; }
+    store.del("cursoPreguntado_" + user.id);
+    window.setCursoCuenta(curso); /* guarda en cuenta con marca explícita */
+    bg.remove();
+    toast("🎓 Curso: " + nombreCurso(curso) + " · ¡a estudiar!");
+    if (location.hash !== "#/entrenar") location.hash = "#/entrenar"; else if (window.render) window.render();
+  });
+  const luego = $("#onbLuego");
+  if (luego) luego.onclick = () => { store.set("cursoPreguntado_" + user.id, 1); bg.remove(); }; /* existentes: no nag en este dispositivo */
+  return true;
+}
+window.onboardingCurso = onboardingCurso;
 window.abrirPerfil = function () {
   const old = $("#sheetBg"); if (old) old.remove();
   const u = C.user;
@@ -238,10 +269,10 @@ window.vCuenta = async function () {
     document.querySelectorAll(".up-curso input").forEach(r => r.addEventListener("change", () => document.querySelectorAll(".up-curso").forEach(l => l.classList.toggle("sel", l.querySelector("input").checked))));
     const entra = (user, esRegistro) => {
       C.user = user; paintChip(); aplicaCursoCuenta(user);
-      if (esRegistro) { toast("🎓 Curso: " + nombreCurso(user.curso) + " · ¡a estudiar!"); if (location.hash !== "#/entrenar") location.hash = "#/entrenar"; }
-      else if (typeof window.abrirCursos === "function") setTimeout(() => window.abrirCursos(true), 450);
       try { window.cloudSync(true); } catch (e) {}
-      if (!esRegistro) { try { window.vCuenta(); } catch (e) {} }
+      if (!user.cursoElegido) { onboardingCurso(user); return; } /* registro nuevo correo/Google o existente sin elección */
+      if (esRegistro) { if (location.hash !== "#/entrenar") location.hash = "#/entrenar"; }
+      else { try { window.vCuenta(); } catch (e) {} } /* al reentrar recuerda: no se vuelve a preguntar */
     };
     $("#formIn").onsubmit = ev => { ev.preventDefault(); api("POST", "/api/login", { email: $("#inEmail").value, password: $("#inPass").value }).then(d => entra(d.user, false)).catch(e => err(e.message)); };
     $("#formUp").onsubmit = ev => { ev.preventDefault(); const curso = (document.querySelector("input[name=upCurso]:checked") || {}).value || "cabo"; api("POST", "/api/register", { name: $("#upName").value, email: $("#upEmail").value, password: $("#upPass").value, curso: curso }).then(d => entra(d.user, true)).catch(e => err(e.message)); };
@@ -263,7 +294,7 @@ window.vCuenta = async function () {
         if (window.google && window.google.accounts && !box.dataset.montado) {
           box.dataset.montado = "1";
           google.accounts.id.initialize({ client_id: gcid, callback: async resp => {
-            try { const d = await api("POST", "/api/google", { credential: resp.credential }); entra(d.user, false); toast("🎓 Curso: " + nombreCurso(d.user.curso)); }
+            try { const d = await api("POST", "/api/google", { credential: resp.credential }); entra(d.user, false); }
             catch (e) { err(e.message); }
           }});
           google.accounts.id.renderButton($("#gsiBtn"), { theme: "outline", size: "large", shape: "pill", text: "continue_with", logo_alignment: "left", width: 300, locale: "es" });
@@ -312,6 +343,6 @@ window.vCuenta = async function () {
 
 /* --- arranque --- */
 window.GalonCloudInit = function () {
-  api("GET", "/api/me").then(d => { C.user = d.user; paintChip(); aplicaCursoCuenta(d.user); window.cloudSync(false); beat(); }).catch(() => { paintChip(); beat(); });
+  api("GET", "/api/me").then(d => { C.user = d.user; paintChip(); aplicaCursoCuenta(d.user); window.cloudSync(false); beat(); if (d.user && !d.user.cursoElegido && !store.get("cursoPreguntado_" + d.user.id, 0)) setTimeout(() => onboardingCurso(d.user), 700); }).catch(() => { paintChip(); beat(); });
 };
 })();

@@ -178,7 +178,7 @@ function userFromReq(req) {
 /* cuentas QA de Alumnos de prueba: fuera de fundadores, ranking y listas públicas */
 function esQA(email) { return /^academiamicabo\+prueba-[a-z0-9-]+@hotmail\.com$/i.test(String(email || "")); }
 function publicUser(u) {
-  return { id: u.id, name: u.name, email: u.email, curso: ["cabo", "cabo1", "perm"].includes(u.curso) ? u.curso : "cabo", plan: "free", planLabel: "RECLUTA · gratis", planEnds: null, founder: !!u.founder && !esQA(u.email), supporter: isSupporter(u.email), emailVerified: !!u.emailVerified, createdAt: u.createdAt };
+  return { id: u.id, name: u.name, email: u.email, curso: ["cabo", "cabo1", "perm"].includes(u.curso) ? u.curso : "cabo", cursoElegido: !!u.cursoElegido, plan: "free", planLabel: "RECLUTA · gratis", planEnds: null, founder: !!u.founder && !esQA(u.email), supporter: isSupporter(u.email), emailVerified: !!u.emailVerified, createdAt: u.createdAt };
 }
 function activeSub(u) {
   if (!u.subscriptions || !u.subscriptions.length) return null;
@@ -539,7 +539,7 @@ const api = {
     const vtok = makeToken();
     /* sin API de email (modo pruebas) la cuenta nace verificada; con Resend, verificación real por enlace */
     const curso = ["cabo", "cabo1", "perm"].includes(b.curso) ? b.curso : "cabo"; /* el curso elegido en el registro VIAJA con la cuenta */
-    users[id] = { id, name, email, curso, salt, passHash: hashPass(pass, salt), founder: !esQA(email) && founders < FOUNDER_LIMIT, createdAt: now(), subscriptions: [], emailVerified: !ENV.RESEND_API_KEY, verifyToken: vtok, verifyUntil: now() + 48 * 3600e3 };
+    users[id] = { id, name, email, curso, cursoElegido: false, salt, passHash: hashPass(pass, salt), founder: !esQA(email) && founders < FOUNDER_LIMIT, createdAt: now(), subscriptions: [], emailVerified: !ENV.RESEND_API_KEY, verifyToken: vtok, verifyUntil: now() + 48 * 3600e3 };
     saveUsers();
     const tok = nuevaSesion(id);
     setCookie(req, res, tok);
@@ -596,12 +596,12 @@ const api = {
       if (!claims.email_verified || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return bad(res, "Google no devolvió un email verificado");
       let id = Object.keys(users).find(k => users[k].email === email);
       if (!id) {
-        /* cuenta nueva: nace con curso Cabo y contraseña imposible (el acceso es vía Google) */
+        /* cuenta nueva Google: curso provisional Cabo SIN elegir (cursoElegido:false); el onboarding pregunta al entrar */
         const founders = Object.keys(users).filter(k => users[k].founder && !esQA(users[k].email)).length;
         const salt = crypto.randomBytes(16).toString("hex");
         id = uid();
         const nombre = String(claims.name || "").trim().slice(0, 24) || email.split("@")[0];
-        users[id] = { id, name: nombre, email, curso: "cabo", salt, passHash: hashPass(makeToken(), salt), google: true, founder: !esQA(email) && founders < FOUNDER_LIMIT, createdAt: now(), subscriptions: [], emailVerified: true };
+        users[id] = { id, name: nombre, email, curso: "cabo", cursoElegido: false, salt, passHash: hashPass(makeToken(), salt), google: true, founder: !esQA(email) && founders < FOUNDER_LIMIT, createdAt: now(), subscriptions: [], emailVerified: true };
         saveUsers();
         audit("register_google", ip, id);
       } else { audit("login_google", ip, id); }
@@ -693,7 +693,7 @@ const api = {
     if (!u) return send(res, 401, { error: "Sin sesión" });
     const curso = String(b.curso || "");
     if (!["cabo", "cabo1", "perm"].includes(curso)) return bad(res, "Curso no válido");
-    users[u.id].curso = curso; saveUsers(); /* u YA es el user (como en /api/me): su clave es .id */
+    users[u.id].curso = curso; users[u.id].cursoElegido = true; saveUsers(); /* elección explícita: no volver a preguntar */ /* u YA es el user (como en /api/me): su clave es .id */
     send(res, 200, { ok: true, user: publicUser(users[u.id]) });
   },
   "POST /api/logout": (req, res) => {
