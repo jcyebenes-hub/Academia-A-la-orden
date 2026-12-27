@@ -1,3 +1,11 @@
+## 🔐 v348 — SEGURIDAD LOTE 5 (Juan 27-dic)
+
+- Corpus del chat en JSON sin ejecutar código de bancos; sesiones con
+  hash SHA-256 y rotación; bundle cifrado opcional con BUNDLE_KEY (sin
+  activar: decisión de Juan, clave guardada fuera de Render); opt-out
+  de nombre público en Mi cuenta; CSP paso B: script-src sin
+  unsafe-inline. Smoke 32/32 y check verde.
+
 ## 🔐 v347 — SEGURIDAD LOTE 4 (Juan 27-dic: «mejorar nuestra ciberseguridad»)
 
 - Restauración de datos con validación de esquema; exportar/borrar cuenta
