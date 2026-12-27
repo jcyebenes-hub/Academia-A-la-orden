@@ -23,8 +23,8 @@ const COURSES = {
   },
   cabo1: {
     id: "cabo1", name: "Ascenso a Cabo 1º", army: "Ejército de Tierra", badge: "CABO 1º ET",
-    tagline: "Oposición + fase a distancia",
-    exam: { questions: 50, reserve: 5, minutes: 70, good: 0.2, bad: 0.05, max: 10, options: 4, formula: "Mismo sistema que Cabo (orientativo en demo)" },
+    tagline: "50 preguntas + 5 reserva · 60 minutos",
+    exam: { questions: 50, reserve: 5, minutes: 60, good: 0.2, bad: 0.05, max: 10, options: 4, formula: "NO = (0,2 × aciertos) − (0,05 × errores)" },
     cutoff: "Según especialidad", color: "#7a5b00",
     syllabus: [
       { code: "B1", title: "Fase de oposición", weight: "Examen de clasificación", topics: ["El examen", "Mando y liderazgo", "Régimen disciplinario", "Documentación", "Logística", "Seguridad", "Tiro", "Topografía", "Organización", "Geografía", "Historia", "Primeros auxilios", "NBQ"] },
