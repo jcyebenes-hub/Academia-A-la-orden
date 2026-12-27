@@ -60,6 +60,7 @@ window.mergeStates = function (local, remote) {
 let syncing = false;
 window.cloudSync = async function (manual) {
   if (!C.user || syncing) return;
+  if (store.get("stateOwner", null) !== C.user.id) prepararEstadoParaCuenta(C.user, false); /* nunca fusionar estado de otra cuenta/invitado al reentrar */
   if (!manual && Date.now() - C.lastSync < 30000) return;
   syncing = true;
   try {
@@ -71,7 +72,7 @@ window.cloudSync = async function (manual) {
     Object.values(paraServidor.tramita || {}).forEach(tr => { if (tr) delete tr.datos; });
     delete paraServidor.solicitud; delete paraServidor.asistenteSolicitud;
     await api("POST", "/api/progress", { state: paraServidor });
-    store.set("state", merged);
+    aplicarEstadoLocal(merged); /* en memoria y en disco: al reentrar se ve lo de SU cuenta sin recargar */
     C.lastSync = Date.now();
     paintChip();
     if (window.render && manual) window.render();
@@ -88,6 +89,57 @@ function limpiarDatosSolicitudLocal() {
     store.set("state", st);
     if (window.AO && window.AO.stateRef) Object.values(window.AO.stateRef().tramita || {}).forEach(tr => { if (tr) tr.datos = {}; });
   } catch (e) {}
+}
+/* --- dueño del estado local (v345, captura Juan 27-dic: «Tu memoria» tras salir) ---
+   galon_state tiene dueño: id de cuenta o "guest". Al cerrar sesión se borra
+   todo lo personal del dispositivo; el progreso de invitado solo se fusiona
+   UNA vez, al registrarse, y no reaparece tras logout. */
+function estadoVacio(curso) {
+  return { course: ["cabo", "cabo1", "perm"].includes(curso) ? curso : "cabo", name: "Recluta", xp: 0, streak: 0, lastDay: null, fails: {}, history: [], seen: {}, blanks: {}, srs: {}, daily: {}, stars: {}, notes: {}, tramita: {}, donation: {}, mazos: [], opts: { v78: 1 } };
+}
+function aplicarEstadoLocal(nuevo) {
+  const limpio = Object.assign(estadoVacio(nuevo && nuevo.course), nuevo || {});
+  if (window.AO && window.AO.stateRef) {
+    const sr = window.AO.stateRef();
+    Object.keys(sr).forEach(k => { delete sr[k]; });
+    Object.assign(sr, limpio);
+    if (window.AO.save) { window.AO.save(); return; }
+  }
+  store.set("state", limpio);
+}
+function limpiarSesionLocal() {
+  limpiarDatosSolicitudLocal();
+  aplicarEstadoLocal(estadoVacio("cabo")); /* XP, memoria/fallos, curso, notas, PFU, tramita… fuera */
+  store.set("stateOwner", "guest");
+  store.del("puertaUsadas");
+  try { localStorage.removeItem("trivialBest"); } catch (e) {}
+  try { /* marcas por cuenta (cursoPreguntado_<id>) fuera: llevan id de cuenta */
+    Object.keys(localStorage).filter(k => k.indexOf("galon_cursoPreguntado_") === 0).forEach(k => localStorage.removeItem(k));
+  } catch (e) {}
+  window.soyCafetero = false;
+  /* se conservan solo preferencias del dispositivo: tema oscuro, avisos vistos */
+}
+function prepararEstadoParaCuenta(user, esRegistro, adoptarLegado) {
+  if (!user) return;
+  const owner = store.get("stateOwner", null);
+  if (owner === user.id) return;
+  const cuentaNueva = user.createdAt && (Date.now() - new Date(user.createdAt).getTime() < 10 * 60 * 1000);
+  if ((owner === "guest" || owner === null) && (esRegistro || cuentaNueva || adoptarLegado)) {
+    store.set("stateOwner", user.id); /* invitado → registro: se fusiona esta única vez en cloudSync */
+    return;
+  }
+  /* otra cuenta, o invitado entrando en cuenta existente: nada de lo anterior entra */
+  aplicarEstadoLocal(estadoVacio(user.cursoElegido ? user.curso : "cabo"));
+  store.set("stateOwner", user.id);
+}
+async function cerrarSesion() {
+  try { await window.cloudSync(true); } catch (e) {} /* primero guardar en su cuenta, luego borrar del móvil */
+  try { await api("POST", "/api/logout"); } catch (e) {}
+  limpiarSesionLocal();
+  C.user = null; C.lastSync = 0;
+  paintChip();
+  toast("Sesión cerrada. Tu progreso queda en tu cuenta.");
+  if (location.hash !== "#/home") location.hash = "#/home"; else if (window.render) window.render();
 }
 function toast(msg) { const t = $("#toast"); if (t) { t.textContent = msg; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 2600); } }
 
@@ -207,9 +259,9 @@ window.abrirPerfil = function () {
   if (el("pfAjustes")) el("pfAjustes").onclick = () => ir("#/ajustes");
   if (el("pfCurso")) el("pfCurso").onclick = () => { bg.remove(); if (typeof window.abrirCursos === "function") window.abrirCursos(false); };
   if (el("pfSalir")) el("pfSalir").onclick = () => {
-    if (!confirm("¿Cerrar sesión? Tu progreso local se queda guardado.")) return;
+    if (!confirm("¿Cerrar sesión? Tu progreso queda guardado en tu cuenta y se borra de este dispositivo.")) return;
     bg.remove();
-    api("POST", "/api/logout").then(() => { limpiarDatosSolicitudLocal(); C.user = null; paintChip(); toast("Sesión cerrada. ¡A su mando!"); if (location.hash === "#/cuenta") render(); });
+    cerrarSesion();
   };
 };
 
@@ -268,6 +320,7 @@ window.vCuenta = async function () {
     /* tarjetas de curso: la marcada se ilumina */
     document.querySelectorAll(".up-curso input").forEach(r => r.addEventListener("change", () => document.querySelectorAll(".up-curso").forEach(l => l.classList.toggle("sel", l.querySelector("input").checked))));
     const entra = (user, esRegistro) => {
+      prepararEstadoParaCuenta(user, esRegistro); /* antes de sincronizar: sin rastro de otra cuenta */
       C.user = user; paintChip(); aplicaCursoCuenta(user);
       try { window.cloudSync(true); } catch (e) {}
       if (!user.cursoElegido) { onboardingCurso(user); return; } /* registro nuevo correo/Google o existente sin elección */
@@ -321,7 +374,7 @@ window.vCuenta = async function () {
     '<p class="small muted center" style="margin-top:10px">RGPD: puedes pedir la eliminación de tu cuenta escribiendo a privacidad@galon.app</p></div>';
   $("#btnSync").onclick = () => window.cloudSync(true);
   paintOnline();
-  $("#btnOut").onclick = () => api("POST", "/api/logout").then(() => { limpiarDatosSolicitudLocal(); C.user = null; paintChip(); window.vCuenta(); });
+  $("#btnOut").onclick = () => { if (confirm("¿Cerrar sesión? Tu progreso queda guardado en tu cuenta y se borra de este dispositivo.")) cerrarSesion(); };
   $("#btnExport").onclick = () => api("GET", "/api/privacy/export").then(d => {
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([JSON.stringify(d, null, 2)], { type: "application/json" }));
@@ -331,7 +384,7 @@ window.vCuenta = async function () {
   $("#btnDelete").onclick = () => {
     if (!confirm("Esto elimina tu cuenta, tu progreso en la nube y tus datos, sin posibilidad de recuperación. ¿Continuar?")) return;
     if (!confirm("Última confirmación: ¿eliminar definitivamente tu cuenta?")) return;
-    api("POST", "/api/privacy/delete").then(() => { limpiarDatosSolicitudLocal(); C.user = null; paintChip(); toast("Cuenta eliminada. Un saludo, y hasta pronto."); setTimeout(() => location.href = "/app.html", 1200); }).catch(e => toast("No se pudo eliminar: " + e.message));
+    api("POST", "/api/privacy/delete").then(() => { limpiarSesionLocal(); C.user = null; paintChip(); toast("Cuenta eliminada. Un saludo, y hasta pronto."); setTimeout(() => location.href = "/app.html", 1200); }).catch(e => toast("No se pudo eliminar: " + e.message));
   };
   api("GET", "/api/invoices").then(d => {
     const box = $("#invBox");
@@ -343,6 +396,10 @@ window.vCuenta = async function () {
 
 /* --- arranque --- */
 window.GalonCloudInit = function () {
-  api("GET", "/api/me").then(d => { C.user = d.user; paintChip(); aplicaCursoCuenta(d.user); window.cloudSync(false); beat(); if (d.user && !d.user.cursoElegido && !store.get("cursoPreguntado_" + d.user.id, 0)) setTimeout(() => onboardingCurso(d.user), 700); }).catch(() => { paintChip(); beat(); });
+  api("GET", "/api/me").then(d => {
+    if (d.user) prepararEstadoParaCuenta(d.user, false, true); /* sesión viva: estado legado se adopta; de otra cuenta, se limpia */
+    else if (store.get("stateOwner", null) && store.get("stateOwner", null) !== "guest") limpiarSesionLocal(); /* sesión caducada: invitado sin rastro */
+    C.user = d.user; paintChip(); aplicaCursoCuenta(d.user); window.cloudSync(false); beat(); if (d.user && !d.user.cursoElegido && !store.get("cursoPreguntado_" + d.user.id, 0)) setTimeout(() => onboardingCurso(d.user), 700);
+  }).catch(() => { paintChip(); beat(); });
 };
 })();

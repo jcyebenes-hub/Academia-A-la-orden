@@ -1,3 +1,28 @@
+## 🫡 v346 — DUDAS CON AVATAR DEL SARGENTO + BOCADILLO (Juan 27-dic)
+
+- Botón flotante de Dudas con avatar propio del Sargento MICABO (SVG en
+  línea, gorra verde lisa y auriculares; sin emblemas oficiales ni
+  galones), también en la cabecera del chat. Texto honesto: «respondo
+  desde fuentes oficiales», sin venderlo como IA generativa.
+- Bocadillo ocasional «¿Te puedo ayudar en algo?»: máximo una vez cada
+  3 días, cerrable (✕ = 7 días de silencio, recordado en el navegador),
+  nunca durante un test/examen en curso ni con el chat abierto. El
+  botón sigue oculto en test/resultados para no tapar respuestas y va
+  sobre la navegación inferior. Claro/oscuro, con y sin sesión, foco
+  visible y táctil ≥54 px.
+- Incluye la v345 (logout limpio) preparada la madrugada del 27-dic.
+
+## 🔐 v345 — CERRAR SESIÓN LIMPIA EL DISPOSITIVO (Juan 27-dic)
+
+- Al cerrar sesión se sincroniza primero con la cuenta y después se borra
+  todo lo personal de este móvil: progreso/XP, «Tu memoria» y repaso de
+  fallos, curso, notas, físicas, solicitud y marcas por cuenta. Invitado u
+  otra cuenta en el mismo dispositivo no ve nada de la anterior.
+- El estado local tiene dueño (`stateOwner`): el progreso de invitado solo
+  se fusiona una vez, al registrarse (correo/Google), y no reaparece tras
+  salir. Al reentrar se restaura solo lo de esa cuenta desde el servidor,
+  aplicado en memoria sin recargar. Sesión caducada también limpia.
+
 ## 📱 v344 — CABECERA MÓVIL SIN CORTE (captura Juan 27-dic)
 
 - Botón «Entrar / Registrarse» completo y tocable en móvil claro/oscuro,
