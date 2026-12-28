@@ -1,3 +1,18 @@
+## 🧾 v363 — SOLICITUD Y DOCUMENTACIÓN COMPLETA (Juan 28-dic)
+
+- «Preparar mi solicitud» deja de ser fase 1: instancia borrador rellena con
+  las respuestas ya dadas (sin repreguntar), descargable e imprimible con
+  hueco de firma y DNI en blanco, dossier con semáforo de documentos,
+  ruta paso a paso de entrega a la UCO (COT/SIPERDEF/MENSADEF según bases),
+  sede electrónica de Defensa solo si las bases la habilitan (firma personal
+  con certificado/Cl@ve, justificante de registro) y recordatorio .ics.
+- Privacidad intacta: nombre/preferencias/fecha opcionales solo en el
+  dispositivo, fuera de sincronización, con borrado; sin DNI/TIP, tarjeta
+  militar, contraseñas, certificados ni documentos subidos. MICABO prepara,
+  no firma ni presenta. Próxima convocatoria PENDIENTE en todo lo que cambia.
+- Mi presentación: checklist alineada con las bases oficiales (fuera la foto
+  no contrastada; Hoja de Servicios, Modelo XVII y PDF único por curso).
+
 ## 📊 v362 — BAREMO/CAMPANA DÍA DE EXAMEN, APAGADO (Juan 28-dic)
 
 - Función completa preparada pero **apagada** (`BAREMO_ACTIVO=false` en
