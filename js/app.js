@@ -2,7 +2,7 @@
 (function () {
 "use strict";
 window.WEBURL = "https://micabo.es"; /* dirección oficial (28-dic-2026); alimenta pie de temario imprimible y documento PFU */
-window.APPV = "363" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
+window.APPV = "364" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
 const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -3116,11 +3116,62 @@ function asistenteEvaluar(d) {
   if (r.alumno === "si") revisar.push("Alumno de Enseñanza de Formación: incompatibilidad a revisar en las bases vigentes.");
   else if (r.alumno === "nose") falta.push("Confirma si eres alumno de Enseñanza de Formación o tienes otra incompatibilidad.");
   if (!r.unidad || r.unidad === "nose") falta.push("Aclara con qué UCO coordinarás la grabación de la solicitud.");
-  A.documentos.forEach(doc => { if (!d.documentos[doc[0]]) falta.push("Documento por preparar: " + doc[1] + "."); });
+  A.documentos.forEach(doc => { if (asistenteEstadoDoc(d, doc[0]) === "falta") falta.push("Documento por preparar: " + doc[1] + "."); });
   revisar.push("Próxima convocatoria PENDIENTE: fechas, plazo, escalafón, código COT, plazas, ventana TGCF y modelo vigente hasta que salgan en el BOD.");
   return { ok, revisar, falta };
 }
 
+
+const ASISTENTE_AYUDA_DOC = {
+  instancia: "Dónde conseguirlo: el modelo sale con las bases en el BOD; tu borrador MICABO te sirve para no dejar huecos. Si no localizas el modelo, pide ayuda en el Órgano de Gestión de Personal de tu UCO o en la OFAP de tu acuartelamiento. Ejemplo: rellena primero el borrador y pasa los datos tal cual al Apéndice oficial.",
+  solicitud: "Dónde conseguirlo: el Apéndice 1 sale con las bases en el BOD; tu borrador MICABO te sirve para no dejar huecos. Si no localizas el modelo, pide ayuda en tu UCO o en la OFAP. Ejemplo: pasa los datos del borrador al Apéndice 1 sin cambiar el orden de méritos.",
+  cot: "Dónde conseguirlo: lo genera tu UCO al grabar tu solicitud en SIPERDEF/COT. Pídelo expresamente al entregar la documentación y guárdalo: es tu prueba de presentación. Ejemplo: «¿Me das el justificante de carga COT de mi solicitud?»",
+  apendice2: "Dónde conseguirlo: viene con las bases en el BOD, junto a la instancia. Si te falta, tu UCO o la OFAP te orientan sobre el modelo vigente. No uses un modelo de otra convocatoria sin contrastarlo.",
+  hoja: "Dónde conseguirla: pídela en el Órgano de Gestión de Personal de tu UCO (Hoja General de Servicios de SIPERDEF, compulsada, con DIC). Revisa que tus destinos, cursos y méritos constan; si falta algo, dilo antes de entregar. Ejemplo: pide la hoja con tiempo y compárala con tus certificados.",
+  informe: "Dónde conseguirlo: lo emite el Jefe de tu UCO según las bases. Tú solo tienes que pedirlo con margen y comprobar que se adjunta a tu expediente. Ejemplo: avisa a tu mando/órgano de personal en cuanto salga la convocatoria.",
+  drogas: "Dónde conseguirlo: certificado del Jefe de la UCO (Modelo XVII) sobre la prueba de no positivo dentro del periodo de las bases. Pregunta en tu UCO cuándo consta tu última prueba y si entra en ventana. No subas el certificado a MICABO.",
+  titulaciones: "Dónde conseguirlas: tus títulos civiles del historial; si te falta una copia, pídela al centro donde estudiaste o a la administración educativa que lo expidió. Ejemplo: adjunta solo titulaciones que consten y que las bases permitan valorar.",
+  titulacion: "Dónde conseguirla: título de Técnico o equivalente; si perdiste la copia, pídela al centro donde estudiaste o a la administración educativa que lo expidió, y prepara copia legalizada o electrónica auténtica según bases. Ejemplo: no esperes al plazo, una copia auténtica puede tardar.",
+  meritos: "Dónde conseguirlos: certificados de cursos/méritos que consten en tu historial o puedas acreditar en plazo, legalizados o en copia electrónica auténtica si las bases lo exigen. Revisa tu Hoja de Servicios y reclama en tu UCO lo que no conste.",
+  tasa: "Dónde conseguirlo: solo si las bases vigentes exigen tasa; el justificante se obtiene por la vía que indiquen las bases. Si no consta tasa, marca «No me aplica». PENDIENTE de las bases de la próxima convocatoria.",
+  reparos: "Dónde conseguirla: solo si tu Hoja de Servicios SIPERDEF tiene errores; se tramita con tu UCO. Si no hay errores, marca «No me aplica». Ejemplo: un destino mal anotado se corrige con nota de reparos, no a mano.",
+  pdf: "Cómo prepararlo: escanea todo en color, legible y en el orden de la checklist, en un único PDF con el nombre que digan las bases (en la última de Cabo/Cabo 1º, «DNI_apellido1_apellido2»). Ese PDF es para tu UCO: no lo subas a MICABO ni lo compartas por canales no oficiales."
+};
+const ASISTENTE_AYUDA_PASO = [
+  ["Ejemplo: si eres soldado y quieres ascender a Cabo, elige Cabo; tu curso de estudio ya viene preseleccionado y no tienes que repreguntarlo.", "¿No sabes qué te toca? Pregunta en tu UCO o en la OFAP de tu acuartelamiento y contrasta la convocatoria en el BOD. Lo de la próxima convocatoria va PENDIENTE hasta que salga."],
+  ["Ejemplo: servicio activo + soldado de tropa ET para Cabo; servicio activo + Cabo para Cabo 1º.", "¿No sabes tu situación exacta? Mírala con el Órgano de Gestión de Personal de tu UCO o en tu Hoja de Servicios. No escribas aquí DNI, TIP ni datos sensibles."],
+  ["Ejemplo: 5,5 años si entraste hace cinco años y medio; cuenta servicios efectivos, no solo desde que juraste bandera si hubo interrupciones.", "¿No sabes tus años o tu permanencia en destinos? Pide tu Hoja General de Servicios SIPERDEF en tu UCO: ahí constan servicios y destinos. Para Permanencia, confirma también tu compromiso de larga duración."],
+  ["Ejemplo: titulación «Técnico» si tienes un grado medio o equivalente; edad orientativa sin fecha de nacimiento.", "¿Te falta el título o una copia? Pídela al centro donde estudiaste o a la administración educativa que lo expidió. No consta límite de edad en las bases de la última convocatoria."],
+  ["Ejemplo: «Apto» si tu TGCF consta en SIPERDEF dentro de la ventana de las bases.", "¿No consta tu calificación o tu certificado? Pregunta en tu UCO: el TGCF se consulta en SIPERDEF y el certificado Modelo XVII lo emite el Jefe de la UCO. No subas certificados a MICABO."],
+  ["Ejemplo: «Mi UCO actual» si tu unidad grabará tu solicitud; «No lo sé» si estás pendiente de destino.", "¿No sabes cuántas convocatorias llevas o si tienes incompatibilidad? Revísalo con tu Órgano de Gestión de Personal y tu historial antes de entregar nada."],
+  ["Ejemplo: marca «Lo tengo» solo si el documento está en tu carpeta; «Me falta» si aún lo estás pidiendo; «No me aplica» solo si las bases no te lo exigen.", "Cada documento lleva dónde conseguirlo por vía oficial (UCO, OFAP, BOD, centro de estudios). Que no se quede ninguno sin presentar: si dudas, déjalo en «Me falta» y pregúntalo en tu UCO."],
+  ["Ejemplo: si te falta un documento, el semáforo no dirá «listo» y no podrás descargar la instancia hasta completarlo o confirmar la excepción a conciencia.", "Revisión final: comprueba datos, documentos y plazo; descarga tu recordatorio y guarda el justificante COT o el acuse de registro. Sin justificante, no des la presentación por hecha."]
+];
+function asistenteEstadoDoc(d, id) {
+  const v = d.documentos[id];
+  return v === 1 || v === "tengo" ? "tengo" : v === "na" ? "na" : "falta";
+}
+function asistenteCompletitud(d) {
+  const A = asistenteCurso(d), ev = asistenteEvaluar(d);
+  const estados = A.documentos.map(doc => ({ doc, estado: asistenteEstadoDoc(d, doc[0]) }));
+  const tengo = estados.filter(x => x.estado === "tengo").length;
+  const na = estados.filter(x => x.estado === "na").length;
+  const faltan = estados.filter(x => x.estado === "falta");
+  const listo = !faltan.length && !ev.falta.length;
+  return { estados, tengo, na, faltan, ev, listo,
+    porcentaje: A.documentos.length ? Math.round((tengo + na) / A.documentos.length * 100) : 100,
+    puedeDescargar: listo || !!d.excepcion };
+}
+function asistenteGuiaClaveHTML() {
+  return '<h3>🔐 Cl@ve y certificado, solo en la sede oficial</h3>' +
+    '<p>Cl@ve no se instala en MICABO y aquí nunca te pediremos credenciales. Si las bases habilitan la sede electrónica de Defensa, te identificas y firmas tú en <b>sede.defensa.gob.es/acceda/procedimientos</b> con tu certificado electrónico, DNIe o Cl@ve, y guardas el justificante de registro.</p>' +
+    '<ol class="asist-lista">' +
+    '<li><b>Para firmar con Cl@ve necesitas registro de nivel avanzado</b>: presencial en una oficina de registro, por videoidentificación revisada por un empleado público, o con certificado electrónico/DNIe. El registro básico (carta de invitación o videoidentificación automática) no vale para Cl@ve Firma.</li>' +
+    '<li>Activa tu Cl@ve Permanente y, si quieres, la app Cl@ve en tu móvil. Hazlo con margen: no el último día de plazo.</li>' +
+    '<li>Empieza el alta en la web oficial <b>clave.gob.es</b> (apartado Registro) o pide orientación en una oficina de registro; en tu acuartelamiento, la OFAP puede orientarte sobre dónde acudir.</li>' +
+    '<li>Si no tienes Cl@ve ni certificado, la vía de tu UCO (grabación COT/SIPERDEF según bases) sigue siendo tu presentación: entrega la documentación en plazo y pide el justificante de carga COT.</li>' +
+    '<li>Desconfía de cualquier página que te pida tu Cl@ve fuera de una sede oficial .gob.es. MICABO jamás te la pedirá.</li></ol>';
+}
 function asistenteEtiqueta(v) {
   return ({ activo: "Servicio activo", especiales: "Servicios especiales", excedencia: "Excedencia voluntaria art. 110.1 d)/e)",
     otra: "Otra / por confirmar", soldado: "Soldado de tropa ET", cabo: "Cabo", tropa: "Tropa y marinería", otro: "Otro / por confirmar",
@@ -3159,7 +3210,7 @@ function asistentePasosEntrega(d) {
 function asistenteInstanciaHTML(d) {
   const r = d.respuestas, A = asistenteCurso(d), hoy = new Date().toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" });
   const filas = asistenteFilas(d).map(f => "<tr><td style='padding:8px;border-bottom:1px solid #ddd;font-weight:700;width:42%'>" + esc(f[0]) + "</td><td style='padding:8px;border-bottom:1px solid #ddd'>" + esc(f[1]) + "</td></tr>").join("");
-  const docs = A.documentos.map(doc => "<li>" + (d.documentos[doc[0]] ? "☑" : "☐") + " <b>" + esc(doc[1]) + "</b> — " + esc(doc[2]) + "</li>").join("");
+  const docs = A.documentos.map(doc => "<li>" + ({ tengo: "☑ Lo tengo", na: "☑ No me aplica", falta: "☐ ME FALTA" })[asistenteEstadoDoc(d, doc[0])] + " · <b>" + esc(doc[1]) + "</b> — " + esc(doc[2]) + "<br><small>" + esc(ASISTENTE_AYUDA_DOC[doc[0]] || "") + "</small></li>").join("");
   return "<!doctype html><html lang='es'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>" +
     "<title>Instancia borrador</title><style>body{font-family:system-ui,Arial,sans-serif;max-width:780px;margin:24px auto;padding:0 16px;color:#1d2a21;line-height:1.55}h1{color:#143d26;font-size:1.35rem}h2{border-bottom:2px solid #c9971f;padding-bottom:4px;margin-top:26px;font-size:1.05rem}li{margin:7px 0}.aviso{border:2px solid #c9971f;border-radius:12px;padding:14px;background:#f3efe3}.firma{margin-top:44px;display:flex;gap:32px;flex-wrap:wrap}.firma div{flex:1 1 220px;border-top:1px solid #555;padding-top:6px}@media print{body{margin:0}}</style></head><body>" +
     "<p style='letter-spacing:.12em;color:#8a6d1a;font-weight:700'>MICABO · BORRADOR PARA REVISAR Y FIRMAR</p>" +
@@ -3185,6 +3236,7 @@ function asistenteICS(d) {
     "DTSTART:" + dia + "T090000", "DTEND:" + dia + "T093000",
     "SUMMARY:" + escICS("MICABO · Entregar mi solicitud de " + A.nombre + " a mi UCO"),
     "DESCRIPTION:" + escICS("Revisa tu instancia borrador y tu checklist en micabo.es (#/asistente/" + r.curso + "). Entrega el modelo oficial a tu UCO y guarda el justificante de carga COT. " + A.plazo),
+    "BEGIN:VALARM", "TRIGGER:-P7D", "ACTION:DISPLAY", "DESCRIPTION:En una semana entregas tu solicitud: revisa que no te falta ningún documento", "END:VALARM",
     "BEGIN:VALARM", "TRIGGER:-P1D", "ACTION:DISPLAY", "DESCRIPTION:Entrega tu solicitud mañana y pide justificante", "END:VALARM",
     "END:VEVENT", "END:VCALENDAR"].join("\r\n");
 }
@@ -3193,22 +3245,29 @@ function asistenteResumenHTML(d, paraDossier) {
   const lista = (titulo, items, ico) => '<h3>' + ico + ' ' + esc(titulo) + '</h3>' +
     (items.length ? '<ul class="asist-lista">' + items.map(x => '<li>' + esc(x) + '</li>').join("") + '</ul>' : '<p class="small muted">Nada en este apartado.</p>');
   const hitos = C && C.hitos ? C.hitos.map(h => '<li><b>' + esc(h.k) + ':</b> ' + esc(h.d) + (h.est ? ' ~' : '') + (h.ref ? '<br><small>' + esc(h.ref) + '</small>' : '') + '</li>').join("") : "";
-  const docs = A.documentos.map(doc => '<li>' + (d.documentos[doc[0]] ? '✅' : '☐') + ' <b>' + esc(doc[1]) + '</b><br><small>' + esc(doc[2]) + '</small></li>').join("");
+  const docs = A.documentos.map(doc => { const e = asistenteEstadoDoc(d, doc[0]);
+    return '<li>' + ({ tengo: '✅ Lo tengo', na: '➖ No me aplica', falta: '🔴 Me falta' })[e] + ' · <b>' + esc(doc[1]) + '</b><br><small>' + esc(doc[2]) + '</small><br><small>' + esc(ASISTENTE_AYUDA_DOC[doc[0]] || "") + '</small></li>'; }).join("");
   const oficiales = asistenteDocsOficiales(r.curso).map(doc =>
     '<li><a href="/pdf/temarios/' + encodeURIComponent(doc.f) + '" target="_blank" rel="noopener">' + esc(doc.t) + '</a> <small>(' + esc(doc.p) + ' págs · ' + esc(doc.s || "") + ')</small></li>').join("");
-  const docsHechos = A.documentos.filter(doc => d.documentos[doc[0]]).length;
-  const listo = docsHechos === A.documentos.length && !ev.falta.length;
+  const comp = asistenteCompletitud(d);
+  const listo = comp.listo;
   return '<div class="asist-resultado" id="asistDossier">' +
     '<p class="badge badge-green">Preparación local · instancia + dossier</p>' +
     '<h2>Checklist personalizada · ' + esc(A.nombre) + '</h2>' +
     '<p><b>Fuente:</b> ' + esc(A.fuente) + '. Datos de convocatorias revisados: ' + esc((window.GALON_CONVOS || {}).actualizado || "—") + '. Según la última convocatoria; la próxima está PENDIENTE y esto no promete admisión.</p>' +
     (C ? '<p><b>Estado:</b> ' + esc(C.resumen) + '</p>' : '') +
     '<p><b>Plazo:</b> ' + esc(A.plazo) + '</p><p><b>Vía oficial:</b> ' + esc(A.via) + '</p>' +
-    '<p class="asist-aviso"><b>' + (listo ? "✅ Listo para revisar con tu UCO" : "☐ Todavía no está listo para entregar") + ':</b> documentos marcados ' + docsHechos + '/' + A.documentos.length + (ev.falta.length ? " y " + ev.falta.length + " comprobaciones pendientes (abajo)." : ".") + (r.recordatorio ? " Tu recordatorio: " + esc(r.recordatorio) + "." : " Pon abajo una fecha de recordatorio con margen antes del cierre.") + '</p>' +
+    '<div class="asist-semaforo ' + (listo ? "ok" : "falta") + '" id="asistRevision"><b>' + (listo ? "🟢 LISTO PARA PRESENTAR" : "🔴 AÚN NO ESTÁ LISTO PARA PRESENTAR") + '</b>' +
+    '<span>Documentos: ' + comp.tengo + ' tengo · ' + comp.na + ' no me aplica · ' + comp.faltan.length + ' me falta (' + comp.porcentaje + '% cerrado)' +
+    (ev.falta.length ? " · " + ev.falta.length + " comprobaciones pendientes" : "") + '.</span>' +
+    (listo ? '<span>Revisa los datos una última vez y entrégalo a tu UCO en plazo, pidiendo justificante.</span>'
+      : '<span>Que no se quede ningún documento sin presentar: completa lo que falta o confirma abajo la excepción a conciencia. Hasta entonces, la descarga de la instancia queda bloqueada.</span>') +
+    (d.excepcion && !listo ? '<span><b>Excepción confirmada por ti:</b> sabes qué falta y asumes entregarlo así o completarlo antes del cierre.</span>' : '') +
+    '<span>' + (r.recordatorio ? "Tu recordatorio de entrega: " + esc(r.recordatorio) + " (alarmas 7 días y 1 día antes)." : "Pon una fecha de recordatorio con margen antes del cierre y descarga el .ics.") + '</span></div>' +
     '<h3>✍️ Tu instancia borrador, ya rellena</h3><table class="asist-tabla">' +
     asistenteFilas(d).map(f => '<tr><td><b>' + esc(f[0]) + '</b></td><td>' + esc(f[1]) + '</td></tr>').join("") + '</table>' +
     '<h3>🚀 Cómo presentarla, paso a paso</h3><ol class="asist-lista">' +
-    asistentePasosEntrega(d).map(p => '<li>' + esc(p) + '</li>').join("") + '</ol>' +
+    asistentePasosEntrega(d).map(p => '<li>' + esc(p) + '</li>').join("") + '</ol>' + asistenteGuiaClaveHTML() +
     (r.unidad ? '<p><b>Unidad/destino orientativo:</b> ' + esc(r.unidad === "uco" ? "mi UCO actual" : r.unidad === "otra" ? "otra unidad/destino" : "por aclarar") + '</p>' : '') +
     lista("Lo que ya encaja", ev.ok, "✅") + lista("A revisar antes de presentar", ev.revisar, "⚠️") + lista("Te falta o debes comprobar", ev.falta, "☐") +
     '<h3>📄 Documentación según última convocatoria</h3><ul class="asist-lista">' + docs + '</ul>' +
@@ -3276,10 +3335,15 @@ function vAsistenteSolicitud(cursoEntrada) {
       asistenteSelect("agotadas", "¿Has agotado el límite de convocatorias?", [["", "Elige una opción"], ["no", "No"], ["si", "Sí / creo que sí"], ["nose", "No lo sé"]], r.agotadas || "") +
       asistenteSelect("alumno", "¿Eres alumno de Enseñanza de Formación o tienes otra incompatibilidad?", [["", "Elige una opción"], ["no", "No"], ["si", "Sí"], ["nose", "No lo sé"]], r.alumno || "");
   } else if (paso === 6) {
-    cuerpo = '<fieldset><legend>Marca solo lo que ya tienes preparado</legend>' +
-      A.documentos.map(doc => '<label class="asist-opcion"><input autocomplete="off" type="checkbox" name="documento" value="' + doc[0] + '"' +
-        (d.documentos[doc[0]] ? " checked" : "") + '><span><b>' + esc(doc[1]) + '</b><small>' + esc(doc[2]) + '</small></span></label>').join("") +
-      '</fieldset><p class="small muted">No subas documentos a MICABO. Esto solo marca tu checklist local.</p>';
+    cuerpo = '<fieldset><legend>Estado de cada documento: que no se quede ninguno sin presentar</legend>' +
+      A.documentos.map(doc => { const e = asistenteEstadoDoc(d, doc[0]);
+        return '<div class="asist-doc"><b>' + esc(doc[1]) + '</b><small>' + esc(doc[2]) + '</small>' +
+        '<small class="asist-ayuda-doc">' + esc(ASISTENTE_AYUDA_DOC[doc[0]] || "") + '</small>' +
+        '<div class="asist-estados" role="radiogroup" aria-label="Estado de ' + esc(doc[1]) + '">' +
+        [["tengo", "✅ Lo tengo"], ["falta", "🔴 Me falta"], ["na", "➖ No me aplica"]].map(o =>
+          '<label><input autocomplete="off" type="radio" name="doc-' + doc[0] + '" value="' + o[0] + '"' + (e === o[0] ? " checked" : "") + '> ' + o[1] + '</label>').join("") +
+        '</div></div>'; }).join("") +
+      '</fieldset><p class="small muted">No subas documentos a MICABO. Esto solo marca tu checklist local. Si dudas si algo te aplica, déjalo en «Me falta» y pregúntalo en tu UCO o en la OFAP.</p>';
   } else {
     cuerpo = '<div class="asist-campo"><label for="asist-nombreInstancia">Nombre y apellidos para tu instancia borrador (opcional)</label>' +
       '<input autocomplete="off" id="asist-nombreInstancia" name="nombreInstancia" type="text" maxlength="80" value="' + esc(r.nombreInstancia || "") + '" placeholder="Déjalo en blanco si prefieres escribirlo a mano">' +
@@ -3290,6 +3354,7 @@ function vAsistenteSolicitud(cursoEntrada) {
       '<input autocomplete="off" id="asist-recordatorio" name="recordatorio" type="date" value="' + esc(r.recordatorio || "") + '">' +
       '<p class="small muted">Elige un día con margen antes del cierre de plazo y descarga el recordatorio para tu calendario. La fecha se queda en este dispositivo.</p></div>' +
       asistenteResumenHTML(d, false) +
+      '<label class="asist-opcion"><input autocomplete="off" type="checkbox" name="excepcion" value="si"' + (d.excepcion ? " checked" : "") + '><span><b>Confirmo la excepción</b><small>Sé exactamente qué documento o comprobación me falta y asumo completarlo antes del cierre o entregarlo así. Sin esta confirmación, y sin estar todo completo, la instancia no se descarga: que no se quede ningún documento sin presentar por despiste.</small></span></label>' +
       '<div class="asist-acciones"><button class="btn btn-gold" id="asistInstancia" type="button">Descargar instancia borrador rellena (.html)</button>' +
       '<button class="btn btn-green" id="asistInstanciaImprimir" type="button">Imprimir instancia para firmar</button>' +
       '<button class="btn btn-gold" id="asistDescargar" type="button">Descargar dossier (.html)</button>' +
@@ -3306,6 +3371,7 @@ function vAsistenteSolicitud(cursoEntrada) {
     '<p class="small muted">Paso ' + (paso + 1) + ' de ' + total + '</p>' +
     '<h2 id="asistTitulo" tabindex="-1">' + esc(titulos[paso]) + '</h2>' +
     '<form id="asistForm" novalidate autocomplete="off">' + cuerpo +
+    '<div class="asist-ayuda"><b>💡 Ayuda en este apartado</b><p>' + esc(ASISTENTE_AYUDA_PASO[paso][0]) + '</p><p>' + esc(ASISTENTE_AYUDA_PASO[paso][1]) + '</p></div>' +
     '<div class="asist-acciones">' +
     (paso > 0 ? '<button class="btn btn-ghost" id="asistAtras" type="button">Atrás</button>' : '') +
     (paso < total - 1 ? '<button class="btn btn-green" id="asistSiguiente" type="submit">Siguiente</button>' : '<button class="btn btn-ghost" id="asistRevisar" type="button">Revisar respuestas</button>') +
@@ -3320,8 +3386,12 @@ function vAsistenteSolicitud(cursoEntrada) {
     });
     if (paso === 6) {
       d.documentos = {};
-      fd.getAll("documento").forEach(id => { d.documentos[String(id)] = 1; });
+      asistenteCurso(d).documentos.forEach(doc => {
+        const v = fd.get("doc-" + doc[0]);
+        d.documentos[doc[0]] = v === "tengo" ? 1 : v === "na" ? "na" : "falta";
+      });
     }
+    if (paso === 7) d.excepcion = fd.get("excepcion") === "si";
     if (paso === 0 && fd.has("curso") && fd.get("curso") !== cursoPrevio) d.documentos = {};
     asistenteGuardar(d);
   };
@@ -3334,7 +3404,16 @@ function vAsistenteSolicitud(cursoEntrada) {
     if (!confirm("¿Borrar las respuestas del asistente guardadas en este navegador?")) return;
     store.del("solicitud"); toast("Datos del asistente borrados de este navegador"); vAsistenteSolicitud(state.course);
   };
+  const revisionFinal = () => {
+    recoger();
+    const comp = asistenteCompletitud(d);
+    if (comp.puedeDescargar) return true;
+    toast("🔴 Aún no está listo: te faltan " + comp.faltan.length + " documentos y " + comp.ev.falta.length + " comprobaciones. Complétalo o confirma la excepción.");
+    const rev = $("#asistRevision"); if (rev) rev.scrollIntoView({ behavior: "smooth", block: "center" });
+    return false;
+  };
   const descargar = $("#asistDescargar"); if (descargar) descargar.onclick = () => {
+    if (!revisionFinal()) return;
     if (!confirm("El fichero descargado contiene tus respuestas de la solicitud. Guárdalo en un sitio seguro o bórralo cuando termines. ¿Descargar?")) return;
     descargaArchivo("dossier-solicitud.html", asistenteDossierHTML(d), "text/html");
     toast("Dossier descargado: generado en tu navegador");
@@ -3351,13 +3430,13 @@ function vAsistenteSolicitud(cursoEntrada) {
     catch (e) { toast("No se pudo copiar; descarga el dossier"); }
   };
   const instancia = $("#asistInstancia"); if (instancia) instancia.onclick = () => {
-    recoger();
+    if (!revisionFinal()) return;
     if (!confirm("El fichero descargado contiene tu instancia borrador con tus respuestas. Guárdalo en un sitio seguro o bórralo cuando termines. ¿Descargar?")) return;
     descargaArchivo("instancia-borrador.html", asistenteInstanciaHTML(d), "text/html");
     toast("Instancia borrador descargada: revísala, fírmala y pásala al modelo oficial");
   };
   const instanciaImprimir = $("#asistInstanciaImprimir"); if (instanciaImprimir) instanciaImprimir.onclick = () => {
-    recoger();
+    if (!revisionFinal()) return;
     if (!confirm("La impresión/PDF contendrá tu instancia borrador con tus respuestas. Guárdala en un sitio seguro o bórrala cuando termines. ¿Continuar?")) return;
     const url = URL.createObjectURL(new Blob([asistenteInstanciaHTML(d)], { type: "text/html" }));
     const w = window.open(url, "_blank");
@@ -3372,6 +3451,7 @@ function vAsistenteSolicitud(cursoEntrada) {
     toast("Recordatorio descargado: ábrelo para añadirlo a tu calendario");
   };
   const imprimir = $("#asistImprimir"); if (imprimir) imprimir.onclick = () => {
+    if (!revisionFinal()) return;
     if (!confirm("La impresión/PDF contendrá tus respuestas de la solicitud. Guárdala en un sitio seguro o bórrala cuando termines. ¿Continuar?")) return;
     window.print();
   };
