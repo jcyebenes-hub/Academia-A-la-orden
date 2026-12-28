@@ -1,3 +1,13 @@
+## 📢 v354 — CONVOCATORIAS INTUITIVAS (Juan 28-dic)
+
+- Por defecto tu curso guardado («mi curso»), selector visible ordenado por
+  estado abierto/en curso > próximo/pendiente > cerrado, semáforo
+  color+icono+texto en selector, panel y portada. Tarjeta esencial en
+  3 segundos: estado, fecha clave y siguiente paso (de GALON_CONVOS,
+  PENDIENTE lo no contrastado). Fechas clave como línea de tiempo
+  HECHO/AHORA/PRÓXIMO. Dudas del Sargento integradas tras las fechas,
+  sin tapar lo esencial. Claro/oscuro, con/sin sesión, táctil y foco.
+
 ## 🔎 v353 — PÁGINAS SEO POR CURSO (Juan 28-dic)
 
 - Nuevas cabo.html, cabo1.html y permanencia.html con canónica micabo.es,

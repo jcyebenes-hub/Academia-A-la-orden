@@ -1156,3 +1156,32 @@ html,body{overflow-x:hidden;max-width:100%}
 }
 @media (prefers-reduced-motion:reduce){#chatBubble{transition:none}}
 @media print{#chatBubble{display:none!important}}
+
+/* v354 · convocatorias intuitivas (Juan 28-dic): semáforo color+icono+texto,
+   esencial en 3 segundos, línea de tiempo, selector ordenado por estado.
+   Claro/oscuro con variables; táctil >=52px; foco visible. */
+.conv-sel-lbl{font-size:.85rem;color:var(--muted);margin:0 0 8px;font-weight:600}
+.conv-sel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 14px}
+.conv-sel-btn{min-height:58px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:8px 6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-family:var(--font)}
+.conv-sel-btn b{font-size:.92rem;line-height:1.15;text-align:center}
+.conv-sel-btn.on{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold) inset}
+.conv-sel-btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.conv-sem{font-size:.66rem;font-weight:800;letter-spacing:.02em;border-radius:99px;padding:3px 8px;white-space:nowrap}
+.conv-sem-abierto{background:#e6f4ea;color:#14532d}
+.conv-sem-pendiente{background:#fdf0d5;color:#7a570f}
+.conv-sem-cerrado{background:#ececec;color:#555}
+html.dark .conv-sem-abierto{background:#123a24;color:#9fe0b4}
+html.dark .conv-sem-pendiente{background:#4a3a10;color:#f2d47e}
+html.dark .conv-sem-cerrado{background:#2a2f2c;color:#c9c9c9}
+.conv-esencial{display:grid;gap:8px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);border-radius:14px;padding:12px;margin:12px 0}
+.conv-esencial div{display:flex;flex-direction:column;gap:2px}
+.conv-esencial span{font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
+.conv-esencial b{font-size:1.02rem;line-height:1.3}
+.conv-timeline{margin:6px 0 0;padding:0;position:relative}
+.conv-tl-item{list-style:none;display:flex;gap:10px;padding:10px 0 10px 2px;border-top:1px dashed var(--line);position:relative}
+.conv-tl-dot{flex:0 0 30px;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--card2);border:2px solid var(--line);font-size:.85rem}
+.conv-tl-ahora .conv-tl-dot{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,151,31,.25)}
+.conv-tl-fase{display:block;font-size:.68rem;font-weight:800;letter-spacing:.08em;color:var(--muted)}
+.conv-tl-ahora .conv-tl-fase{color:var(--gold-d)}
+html.dark .conv-tl-ahora .conv-tl-fase{color:var(--gold)}
+@media(max-width:560px){.conv-sel{grid-template-columns:1fr}.conv-sel-btn{flex-direction:row;justify-content:space-between;padding:10px 14px;min-height:52px}}
