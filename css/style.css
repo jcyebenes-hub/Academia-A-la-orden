@@ -1232,3 +1232,10 @@ html.dark .apoya-card{background:var(--card);color:var(--ink)}
 .asist-resumen li,.asist-resumen p,.asist-tabla td{overflow-wrap:anywhere}
 .asist-acciones button[aria-disabled="true"]{opacity:.55;filter:grayscale(.4)}
 html.dark .asist-campo input[type="date"]{color-scheme:dark}
+
+/* v373 seguimiento por alumno */
+.seg-barra{height:12px;border-radius:99px;background:var(--line);overflow:hidden}
+.seg-barra span{display:block;height:100%;background:linear-gradient(90deg,var(--green,#1d6b45),var(--gold,#c9971f));border-radius:99px;transition:width .3s}
+.seg-resumen{margin-bottom:12px}
+.seg-btns{display:flex;flex-wrap:wrap;gap:8px}
+.seg-estado{font-size:.85em;white-space:nowrap}

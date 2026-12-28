@@ -2,7 +2,7 @@
 (function () {
 "use strict";
 window.WEBURL = "https://micabo.es"; /* dirección oficial (28-dic-2026); alimenta pie de temario imprimible y documento PFU */
-window.APPV = "372" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
+window.APPV = "373" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
 const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -16,7 +16,7 @@ const store = {
 };
 
 /* ---- estado ---- */
-let state = Object.assign({ course: "cabo", name: "Recluta", xp: 0, streak: 0, lastDay: null, fails: {}, history: [], seen: {}, blanks: {}, srs: {}, daily: {}, stars: {}, notes: {}, tramita: {}, donation: {}, mazos: [] }, store.get("state", {}));
+let state = Object.assign({ course: "cabo", name: "Recluta", xp: 0, streak: 0, lastDay: null, fails: {}, history: [], seen: {}, blanks: {}, srs: {}, daily: {}, stars: {}, notes: {}, tramita: {}, donation: {}, mazos: [], seguimiento: {} }, store.get("state", {}));
 /* saneamiento: el estado puede venir de sync o de otro usuario del navegador;
    nunca confiar en tipos (XSS almacenado vía campos "numéricos") */
 if (!["cabo", "cabo1", "perm"].includes(state.course)) state.course = "cabo";
@@ -24,6 +24,45 @@ state.xp = Math.max(0, Math.min(1000000, Math.floor(Number(state.xp) || 0)));
 state.streak = Math.max(0, Math.min(3650, Math.floor(Number(state.streak) || 0)));
 if (!Array.isArray(state.history)) state.history = [];
 if (!Array.isArray(state.mazos)) state.mazos = [];
+if (!state.seguimiento || typeof state.seguimiento !== "object" || Array.isArray(state.seguimiento)) state.seguimiento = {};
+/* v373 seguimiento por alumno: estado por tema/clase, solo suyo, sincroniza con su cuenta */
+function segDe(clave) { const s = state.seguimiento[clave]; return (s && typeof s === "object") ? s : {}; }
+function segMarca(clave, campo, valor) {
+  const s = Object.assign({}, segDe(clave));
+  if (valor === null) delete s[campo]; else s[campo] = valor;
+  s.fecha = new Date().toISOString().slice(0, 10);
+  state.seguimiento[clave] = s; save(); return s;
+}
+function segIcono(clave) { const e = segDe(clave).estado; return e === "hecho" ? "✅" : e === "curso" ? "◐" : "○"; }
+function segMini(clave) { const s = segDe(clave); return (s.pdf ? " 📄✓" : "") + (s.video ? " ▶✓" : "") + (s.clase ? " 🎓✓" : ""); }
+function specDe(courseId) { return courseId === "cabo" ? window.TEMARIO_CABO26 : courseId === "cabo1" ? window.TEMARIO_CABO1 : window.TEMARIO_PERM26; }
+function segResumen(courseId) {
+  const spec = specDe(courseId); if (!spec) return { total: 0, hechos: 0, enCurso: 0, pct: 0, siguiente: null };
+  let total = 0, hechos = 0, enCurso = 0, siguiente = null;
+  spec.bloques.forEach(b => b.temas.forEach(t => {
+    total++; const clave = courseId + ":" + (b.key || b.n) + ":" + t.n, e = segDe(clave).estado;
+    if (e === "hecho") hechos++; else { if (e === "curso") enCurso++; if (!siguiente) siguiente = { clave, titulo: t.titulo, n: t.n, bloque: b.titulo }; }
+  }));
+  return { total, hechos, enCurso, pct: total ? Math.round(hechos / total * 100) : 0, siguiente };
+}
+function segCardHtml(clave, titulo) {
+  const s = segDe(clave);
+  const btn = (campo, valor, etiqueta) => '<button type="button" class="btn btn-sm ' + ((campo === "estado" ? s.estado === valor : !!s[campo]) ? "btn-green" : "btn-ghost") + '" data-seg="' + campo + ':' + valor + '">' + etiqueta + '</button>';
+  return '<div class="card seg-card" style="margin-top:14px"><h3 style="margin-top:0">📌 Mi seguimiento</h3>' +
+    '<p class="small muted" style="margin:0 0 10px">Marca lo que llevas dado de «' + esc(titulo) + '». Queda guardado en tu dispositivo y, con cuenta, sincronizado para ti.</p>' +
+    '<div class="seg-btns">' + btn("estado", "curso", "◐ En curso") + btn("estado", "hecho", "✅ Tema hecho") +
+    btn("pdf", "1", "📄 PDF descargado") + btn("video", "1", "▶ Vídeo visto") + btn("clase", "1", "🎓 Clase leída") + '</div>' +
+    (s.fecha ? '<p class="small muted" style="margin:10px 0 0">Última marca: ' + esc(s.fecha) + '</p>' : '') + '</div>';
+}
+function segActiva(clave, titulo, rerender) {
+  document.querySelectorAll("[data-seg]").forEach(b => b.onclick = () => {
+    const [campo, valor] = b.getAttribute("data-seg").split(":");
+    const actual = segDe(clave);
+    if (campo === "estado") segMarca(clave, "estado", actual.estado === valor ? null : valor);
+    else segMarca(clave, campo, actual[campo] ? null : 1);
+    toast("📌 Seguimiento guardado"); rerender();
+  });
+}
 function save() { state.updatedAt = Date.now(); store.set("state", state); paintChips(); }
 /* v334 privacidad solicitud: fuera DNI/TIP, email y teléfono guardados por
    versiones anteriores; tramita.datos no debe viajar a servidor. */
@@ -891,6 +930,7 @@ function vTemarioOficial(courseId, spec) {
         '<span class="lec-t"><b>' + esc(t.titulo) + "</b>" + autor +
         (badges ? '<span class="lec-badges">' + badges + "</span>" : "") + "</span>" +
         (hayTags(courseId) ? '<span class="lec-preg">' + nPreg + " preg.</span>" : "") + listo +
+        '<span class="seg-estado" title="Mi seguimiento">' + segIcono(courseId + ":" + (b.key || b.n) + ":" + t.n) + segMini(courseId + ":" + (b.key || b.n) + ":" + t.n) + '</span>' +
         '<span class="lec-go" aria-hidden="true">›</span></button>';
     }).join("");
     return '<div class="card lec-block"><div class="lec-cap"><span class="lec-rom">' +
@@ -912,12 +952,18 @@ function vTemarioOficial(courseId, spec) {
   }
 
   const nClases = Object.keys(window.CLASES_TUTOR || {}).filter(k => k.split(":")[0] === courseId).length;
+  const seg = segResumen(courseId);
   view().innerHTML = '<div class="view-head"><h1>Temario</h1>' +
     '<p class="small muted" style="margin:2px 0 0">' + esc(nombre) + " · " + spec.bloques.length +
     " bloques · " + nTemas + " temas</p></div>" +
     '<a class="lec-acc" href="#/clases" style="margin-bottom:12px"><span class="lec-ico">🎓</span><b>Clases del tutor</b><small>' +
     (nClases ? nClases + (nClases === 1 ? " clase" : " clases") + " de este curso · buscar y filtrar" : "Buscar clases de los tres cursos") +
-    '</small></a>' + cuerpo;
+    '</small></a>' +
+    '<div class="card seg-resumen"><div class="seg-barra" role="progressbar" aria-valuenow="' + seg.pct + '" aria-valuemin="0" aria-valuemax="100"><span style="width:' + seg.pct + '%"></span></div>' +
+    '<p style="margin:8px 0 0"><b>' + seg.hechos + " de " + seg.total + " temas hechos (" + seg.pct + "%)</b>" +
+    (seg.enCurso ? " · " + seg.enCurso + " en curso" : "") + '</p>' +
+    (seg.siguiente ? '<p class="small muted" style="margin:4px 0 0">Siguiente paso: <a href="#/leccion/' + seg.siguiente.clave + '">Tema ' + seg.siguiente.n + " · " + esc(seg.siguiente.titulo) + '</a></p>' : '<p class="small muted" style="margin:4px 0 0">Temario completo. A repasar y a por el examen. 🎖️</p>') +
+    '<p class="small muted" style="margin:4px 0 0"><a href="#/seguimiento">Ver mi seguimiento completo</a></p></div>' + cuerpo;
 
   $$("[data-lec]").forEach(b => b.onclick = () => {
     location.hash = "#/leccion/" + b.getAttribute("data-lec");
@@ -944,7 +990,7 @@ function videoCardHtml(url, titulo) {
       '<span class="video-facade-s">Se carga solo al tocarlo · YouTube</span></button>' +
     '<p class="small muted" style="margin:8px 0 0"><a href="https://youtu.be/' + id + '" target="_blank" rel="noopener">Abrir en YouTube ↗</a></p></div>';
 }
-function activaVideoFacade() {
+function activaVideoFacade(claveSeg) {
   const b = $("#lecVideoPlay");
   if (!b) return;
   b.onclick = () => {
@@ -960,6 +1006,7 @@ function activaVideoFacade() {
     f.referrerPolicy = "strict-origin-when-cross-origin";
     wrap.appendChild(f);
     b.replaceWith(wrap);
+    if (claveSeg) { segMarca(claveSeg, "video", 1); toast("▶ Vídeo marcado en tu seguimiento"); }
   };
   const chip = $("#lecVideoChip");
   if (chip) chip.onclick = () => {
@@ -1017,6 +1064,7 @@ function vClases() {
           '<span class="lec-t"><b>' + esc(c.titulo) + '</b>' +
           '<small>' + (p[1] === "repaso" ? "Repaso intensivo " + esc(p[2]) : "Bloque " + esc(p[1]) + " · Tema " + esc(p[2])) + ' · ' + esc(c.minutos) + ' min</small></span>' +
           (ytId(c.video) ? '<span class="lec-vid">▶ Vídeo</span>' : '') +
+          '<span class="seg-estado">' + segIcono(k) + segMini(k) + '</span>' +
           '<span class="lec-go" aria-hidden="true">›</span></button>';
       }).join("");
       return '<div class="card lec-block"><div class="lec-cap"><span class="lec-cap-t">' +
@@ -1079,8 +1127,9 @@ function vLeccion(clave) {
       '<div class="lec-top"><a class="back" href="#/clases" aria-label="Volver a clases">←</a>' +
         '<span class="small muted">' + nombres[courseId] + ' · Repaso intensivo ' + nt + '</span></div>' +
       '<h1 class="lec-h1">' + esc(c.titulo) + '</h1>' +
-      claseTutorHtml(c) +
+      claseTutorHtml(c) + segCardHtml(clave, c.titulo) +
       '<p class="small muted center" style="margin:22px 0 6px"><a href="#/clases">← Volver a clases</a></p>';
+    segActiva(clave, c.titulo, () => vLeccion(clave));
     return;
   }
   let bloque = null, tema = null;
@@ -1152,6 +1201,7 @@ function vLeccion(clave) {
     (textoTeoria ? '' : teoria) +
     (contenidos ? '<div class="card" id="lecContenidos" style="margin-top:14px"><h3 style="margin-top:0">Qué vas a ver</h3><ul class="tem-lista">' + contenidos + '</ul></div>' : '') +
     (textoTeoria ? '<div id="lecTeoria">' + teoria + '</div>' : '') +
+    segCardHtml(courseId + ":" + (bloque.key || bloque.n) + ":" + tema.n, tema.titulo) +
     (nPreg ? '<div class="lec-practica"><span class="small muted">Cuando lo tengas leído:</span>' +
       '<button class="btn btn-green btn-sm" id="lecTest">🎯 Practicar este tema · ' + nPreg + ' preguntas</button></div>' : '') +
     '<p class="small muted center" style="margin:22px 0 6px"><a href="#/temario">← Volver al temario</a></p>';
@@ -1164,9 +1214,11 @@ function vLeccion(clave) {
     const html = window.temarioDoc(window.specADoc(uno), "Tema " + tema.n + " · " + tema.titulo,
       "Bloque " + (ROMANOS[bloque.n] || bloque.n) + " · " + bloque.titulo + " · " + spec.fuente + " ·", qr, logo);
     descargaArchivo("a-la-orden-" + courseId + "-tema-" + (bloque.key || bloque.n) + "-" + tema.n + ".html", html, "text/html");
-    toast("📄 Tema descargado: ábrelo y, si quieres, imprímelo en PDF");
+    segMarca(courseId + ":" + (bloque.key || bloque.n) + ":" + tema.n, "pdf", 1);
+    toast("📄 Tema descargado y marcado en tu seguimiento");
   };
-  activaVideoFacade();
+  activaVideoFacade(courseId + ":" + (bloque.key || bloque.n) + ":" + tema.n);
+  segActiva(courseId + ":" + (bloque.key || bloque.n) + ":" + tema.n, tema.titulo, () => vLeccion(courseId + ":" + (bloque.key || bloque.n) + ":" + tema.n));
   const leer = $("#lecLeer");
   if (leer) leer.onclick = () => {
     const el = $("#lecTeoria") || $(("#lecContenidos"));
@@ -2656,6 +2708,7 @@ function vMas() {
   /* v286 · agrupado: 17 accesos → 5 apartados con su título */
   const G = [
     { t: "Tu progreso", sub: "Cómo vas y qué te falta", ico: "📈", modos: [
+      ["#/seguimiento", "📌", "Mi seguimiento", "Temas, clases, vídeos y PDF dados"],
       ["#/ranking", "🏆", "Ranking", "Tu posición en la liga"],
       ["#/logros", "🏅", "Logros", "Tu vitrina de medallas"],
       ["#/rincon", "📌", "Mi rincón", "Cuaderno, preguntas ⭐ y descargas"],
@@ -2761,7 +2814,7 @@ function vAjustes() {
 }
 
 /* ---- router ---- */
-const TABS = { home: "home", entrenar: "entrenar", test: "entrenar", results: "entrenar", tema: "entrenar", bloque: "entrenar", fallos: "entrenar", temario: "temario", leccion: "temario", clases: "temario", convocatoria: "ninguna", asistente: "ninguna", tramita: "mas", stats: "stats", mas: "mas", ranking: "mas", baremo: "mas", fisicas: "mas", ajustes: "mas", cards: "mas", exams: "mas", plan: "mas", duelo: "mas", logros: "mas", diario: "entrenar", custom: "entrenar", srs: "entrenar", maraton: "entrenar", esquemas: "mas", normas: "mas", biblio: "mas", consulta: "mas", apoya: "mas", cuenta: "mas" };
+const TABS = { home: "home", entrenar: "entrenar", test: "entrenar", results: "entrenar", tema: "entrenar", bloque: "entrenar", fallos: "entrenar", temario: "temario", leccion: "temario", clases: "temario", seguimiento: "mas", convocatoria: "ninguna", asistente: "ninguna", tramita: "mas", stats: "stats", mas: "mas", ranking: "mas", baremo: "mas", fisicas: "mas", ajustes: "mas", cards: "mas", exams: "mas", plan: "mas", duelo: "mas", logros: "mas", diario: "entrenar", custom: "entrenar", srs: "entrenar", maraton: "entrenar", esquemas: "mas", normas: "mas", biblio: "mas", consulta: "mas", apoya: "mas", cuenta: "mas" };
 /* ===== ☕ aviso de apoyo (suave, con permiso y en el momento justo) =====
    - Solo si hay URL de donación REAL y el usuario no ha apoyado (flag del servidor o su palabra).
    - Nunca antes de 3 sesiones (primero damos, luego pedimos).
@@ -3593,6 +3646,25 @@ function puertaBloquea(h) {
   const conCuenta = !!(window.cloudUser && window.cloudUser());
   return window.puertaDecision(h, conCuenta, store.get("puertaUsadas", 0)) === "puerta";
 }
+function vSeguimiento() {
+  const nombres = { cabo: "Cabo", cabo1: "Cabo 1º", perm: "Permanencia" };
+  const tarjetas = ["cabo", "cabo1", "perm"].map(curso => {
+    const seg = segResumen(curso), spec = specDe(curso);
+    if (!spec) return "";
+    const filas = [];
+    spec.bloques.forEach(b => b.temas.forEach(t => {
+      const clave = curso + ":" + (b.key || b.n) + ":" + t.n, s = segDe(clave);
+      if (s.estado || s.pdf || s.video || s.clase) filas.push('<a class="lec-row" href="#/leccion/' + clave + '"><span class="lec-n">' + t.n + '</span><span class="lec-t"><b>' + esc(t.titulo) + '</b><small>' + esc(b.titulo) + (s.fecha ? " · " + esc(s.fecha) : "") + '</small></span><span class="seg-estado">' + segIcono(clave) + segMini(clave) + '</span><span class="lec-go">›</span></a>');
+    }));
+    return '<div class="card seg-resumen"><h3 style="margin-top:0">' + nombres[curso] + '</h3>' +
+      '<div class="seg-barra" role="progressbar" aria-valuenow="' + seg.pct + '" aria-valuemin="0" aria-valuemax="100"><span style="width:' + seg.pct + '%"></span></div>' +
+      '<p style="margin:8px 0 0"><b>' + seg.hechos + " de " + seg.total + " temas hechos (" + seg.pct + "%)</b>" + (seg.enCurso ? " · " + seg.enCurso + " en curso" : "") + '</p>' +
+      (seg.siguiente ? '<p class="small muted" style="margin:4px 0 8px">Siguiente paso: <a href="#/leccion/' + seg.siguiente.clave + '">Tema ' + seg.siguiente.n + " · " + esc(seg.siguiente.titulo) + '</a></p>' : "") +
+      (filas.length ? filas.join("") : '<p class="small muted">Aún sin marcas. Entra en un tema y pulsa «Tema hecho» cuando lo des.</p>') + '</div>';
+  }).join("");
+  view().innerHTML = '<div class="view-head"><a class="back" href="#/mas">←</a><h1>Mi seguimiento 📌</h1>' +
+    '<p class="small muted" style="margin:2px 0 0">Qué temas, clases, vídeos y PDF llevas dados, curso a curso. Es tu seguimiento: queda en tu dispositivo y, con cuenta, sincronizado para ti.</p></div>' + tarjetas;
+}
 function render() {
   const h = (location.hash || "#/home").replace("#/", "");
   stopTimer();
@@ -3610,6 +3682,7 @@ function render() {
   else if (h === "results") { vResults(); donaTarjeta(); }
   else if (h === "stats") vStats();
   else if (h === "temario") vTemario();
+  else if (h === "seguimiento") vSeguimiento();
   else if (h === "clases") vClases();
   else if (h.indexOf("leccion/") === 0) vLeccion(h.split("leccion/")[1]);
   else if (h === "convocatoria" || h.indexOf("convocatoria/") === 0) { const cc = h.split("/")[1]; if (["cabo","cabo1","perm"].includes(cc)) convCursoVista = cc; vConvocatoria(); } /* v370: ver la ficha de otro curso sin cambiar «mi curso» */
