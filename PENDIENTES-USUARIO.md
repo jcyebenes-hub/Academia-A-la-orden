@@ -1,3 +1,17 @@
+## 🎮 v356 — JUEGOS: MEMORIA Y XP JUSTO (Lote A, 28-dic)
+
+- Duelo, maratón, trivial y flashcards ya registran fallos en «Tu memoria»
+  y en el repaso espaciado: jugar enseña al sistema qué repasar.
+- XP por una sola puerta (`awardXP`/`registraRespuesta`): fuera el doble
+  conteo del modo estudio (reto diario 10/10 daba 170 y anunciaba +70;
+  ahora suma y anuncia lo mismo). Acierto +5, recuperar un fallo +8,
+  repetido +1; topes diarios anti-farmeo (tarjetas 30, maratón 60, duelo
+  máquina una vez al día por rival 10-40, trivial 40) y XP a mitad tras
+  300 XP/día.
+- La racha la mantiene cualquier modo al completar sesión, con protector
+  de racha (1 por cada 7 días, máx. 2, se gasta solo si fallas un día).
+- Check verde. Lote de Juegos y recompensas (auditoría en el workspace).
+
 ## 🟢 v355 — CONVOCATORIAS: SEMÁFORO Y FASES COHERENTES (QA 28-dic)
 
 - Badge hero unificado con selector/esencial (🟢 EN CURSO, ⚪ CERRADO).

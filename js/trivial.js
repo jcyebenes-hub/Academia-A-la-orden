@@ -254,7 +254,8 @@
   }
   function responder(elegida, q, cat) {
     const ok = elegida === q.a;
-    if (ok) { G.aciertos++; try { sfxGood(); } catch (e) {} } else { try { sfxBad(); } catch (e) {} }
+    const A = AOg(); if (A.registraRespuesta) A.registraRespuesta(q, ok);
+    if (ok) { G.aciertos++; try { A.sfxGood && A.sfxGood(); } catch (e) {} } else { try { A.sfxBad && A.sfxBad(); } catch (e) {} }
     const N = NODES[G.destElegida];
     let extra = "";
     if (ok) {
@@ -285,6 +286,7 @@
       titulo: "🎖️ PREGUNTA FINAL", cat, q, orden: [0, 1, 2, 3],
       alResponder: (elegida) => {
         const ok = elegida === q.a;
+        const A = AOg(); if (A.registraRespuesta) A.registraRespuesta(q, ok);
         pintaResultado(q, ok, elegida, "", ok ? "Ver victoria 🏆" : "Ver resultado", () => { cierraModal(); G.abierto = false; finPartida(ok, false); });
       }
     });
@@ -293,10 +295,10 @@
   /* ---- fin y servidor ---- */
   function finPartida(gano, cap) {
     G.fin = true; G.gano = !!gano; G.dado = null;
-    const msg = gano ? "🏆 ¡VICTORIA! Tablero completo en " + G.tirada + " tiradas" : (cap ? "⏱️ Fin: 60 tiradas · " + Object.keys(G.wedges).length + "/6 quesitos" : "😞 La final te ha caído… ¡otra ronda!");
+    let msg = gano ? "🏆 ¡VICTORIA! Tablero completo en " + G.tirada + " tiradas" : (cap ? "⏱️ Fin: 60 tiradas · " + Object.keys(G.wedges).length + "/6 quesitos" : "😞 La final te ha caído… ¡otra ronda!");
     const lg = $("#tvLog"); if (lg) lg.innerHTML = "<b>" + msg + "</b>";
     const btn = $("#tvDado"); if (btn) btn.disabled = true;
-    if (st()) { st().xp += gano ? 50 : 5; const A = AOg(); if (A.save) A.save(); }
+    const A = AOg(); let xpTv = 0; if (A.awardXP) xpTv = gano ? A.awardXP(40, "trivial", 40) : A.awardXP(5, "trivialDerrota", 5); if (A.marcaDia) A.marcaDia(); if (A.save) A.save(); if (xpTv) msg += " · +" + xpTv + " XP";
     if (G.modo === "sala") { G.enviadoFin = true; informa(true); }
     else {
       try {
