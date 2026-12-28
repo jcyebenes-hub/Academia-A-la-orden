@@ -152,6 +152,15 @@ for (const f of ["index.html", "app.html"]) {
   const t = fs.readFileSync(path.join(ROOT, f), "utf8");
   if (!/style\.css\?v=\d+/.test(t)) avisos.push(`CACHÉ · ${f} sin ?v= en style.css`);
 }
+/* v359: css/style.css llegó a publicarse sobrescrito con una página de error
+   503 (1.307 bytes) y la app quedó sin estilos. Guarda de cordura: */
+{
+  const css = fs.readFileSync(path.join(ROOT, "css", "style.css"), "utf8");
+  if (css.length < 20000 || /<html|Backend\.max_conn|Error 503/i.test(css) ||
+      !/\.tabbar\{[^}]*position:fixed/.test(css) || !/html\.dark/.test(css)) {
+    problemas.push(`CSS · css/style.css no parece el diseño completo (${css.length} bytes): no publicar`);
+  }
+}
 
 /* ---------- 6 · ficheros que no deberían estar ---------- */
 const walk = (dir) => {

@@ -1,3 +1,12 @@
+## 🚨 v359 — CSS RESTAURADO: LA APP VOLVÍA SIN ESTILOS (28-dic)
+
+- Causa: en v358 `css/style.css` quedó sobrescrito con una página de error
+  503 del servidor (1.307 bytes) + solo la capa de navegación: sin diseño,
+  nav sin fijar e iconos invisibles en claro y oscuro.
+- Restaurado el CSS completo de v357 (84 KB) con la capa v358 de nav
+  legible encima. Guarda nueva en `tools/check.js`: el check falla si
+  style.css no parece el diseño completo.
+
 ## 🫡 v358 — «¡A SUS ÓRDENES!» + NAV INFERIOR LEGIBLE (Juan 28-dic)
 
 - Saludo corregido a «¡A sus órdenes, Recluta!» en toda la web (inicio,
