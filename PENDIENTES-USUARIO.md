@@ -1,3 +1,14 @@
+## 📊 v362 — BAREMO/CAMPANA DÍA DE EXAMEN, APAGADO (Juan 28-dic)
+
+- Función completa preparada pero **apagada** (`BAREMO_ACTIVO=false` en
+  `js/baremo-campana.js`) hasta ventana de examen: corrección provisional con
+  aviso permanente, recálculo con plantilla oficial, agregado anónimo por
+  curso/especialidad con campana y n visible, corte estimado no oficial.
+- Campos baremo por curso solo contrastados; Cabo 1º/Permanencia marcados
+  PENDIENTE de contraste de Convocatorias. Reutiliza asistente solo en local;
+  a cuenta solo con consentimiento expreso, sin DNI ni datos sensibles.
+- Tarjeta informativa en Calculadora de baremo, sin popup ni datos de prueba.
+
 ## 📜 v361 — CABO 1º: ETIQUETA 35+15+5 EN EXÁMENES TIPO OFICIAL (28-dic)
 
 - Confirmado por Temario: mandan las bases — Cabo 1º es **35 de Formación
