@@ -1,3 +1,11 @@
+## 📡 v351 — TELEGRAM CON micabo.es
+
+- Plantillas bod-check: dirección oficial https://micabo.es por defecto
+  (PUBLIC_URL en Render puede sobreescribirla). Fijados se actualizan
+  en la próxima pasada de agenda de Render.
+
+---
+
 ## 🛠️ v350 — CORRECCIONES QA 27-DIC
 
 - Cabo 1º: simulacro al formato oficial del Módulo de Formación Común (50+5 en 60 min, Res. 551/04582/26), antes 70. Convocatoria: «Los N temas» según curso (33/16/21), antes 10 fijo. Sargento: curso por última mención explícita («Cabo» suelto no se confunde con «Cabo 1º»). Logro «Primer servicio» completo.
