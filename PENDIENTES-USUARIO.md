@@ -1,3 +1,15 @@
+## 🎖️ v367 — SARGENTO: BATERÍA QA CORREGIDA (28-dic)
+
+- Intenciones propias sin repetir el bloque de convocatoria: documentos
+  por curso, temas del examen, Armada sí/no en Permanencia, titulación
+  (no Título V RROO), físicas del curso seleccionado, plazas/baremo con
+  cifras oficiales o PENDIENTE, chip «¿Cómo apoyo al proyecto?» a
+  donaciones (solo Bizum) y explicar un tema deriva a su clase.
+- «Hazlo por mí»/«vale, hazlo»: botón «Preparar mi solicitud» y aviso
+  de que MICABO prepara, no tramita ni presenta por el alumno.
+- Botones de acción con el curso correcto; las respuestas FAQ ya no se
+  sobrescriben con búsqueda/IA del banco.
+
 ## 🎖️ v366 — SARGENTO CON INTENCIÓN Y CONTEXTO (Juan 28-dic)
 
 - El chat envía los últimos turnos y el servidor detecta la intención:
