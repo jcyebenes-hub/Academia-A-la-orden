@@ -2,7 +2,7 @@
 (function () {
 "use strict";
 window.WEBURL = "https://micabo.es"; /* dirección oficial (28-dic-2026); alimenta pie de temario imprimible y documento PFU */
-window.APPV = "359" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
+window.APPV = "360" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
 const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -450,7 +450,7 @@ function trainDefs() {
           act: () => startTest({ course: state.course, filter: "all", n: c.exam.questions, mode: "exam", minutes: c.exam.minutes, label: "Simulacro oficial", simulacro: true }) },
         { ico: "⏱️", t: "Modo examen", sub: "25 preguntas a ciegas",
           act: () => startTest({ course: state.course, filter: "all", n: 25, mode: "exam", minutes: 30, label: "Modo examen" }) },
-        { ico: "📜", t: "Exámenes oficiales", sub: "los de verdad, resueltos", act: ir("#/exams") }
+        { ico: "📜", t: "Exámenes tipo oficial", sub: "formato, tiempo y corrección oficiales", act: ir("#/exams") }
       ]
     },
     state.course === "cabo1" ? {
@@ -1717,26 +1717,26 @@ function vMazoEstudio() {
 }
 /* ---- EXÁMENES OFICIALES (tipo ANARO/InnoTest: banco de históricos) ---- */
 function vExams() {
-  /* v330: convocatorias y cuadernillos POR CURSO (datos de Convocatorias,
-     fuente oficial BOD; lo no contrastado va como PENDIENTE). */
+  /* v360: Exámenes tipo oficial (orden Juan 28-dic) + históricos por curso. */
   const exs = (window.OFFICIAL_EXAMS || []).filter(e => e.course === state.course);
-  const INFO = {
-    cabo: ["<li><b>I/26 en curso</b> · Res. 551/13174/26 · BOD nº 178 (11-sep-2026) · solicitudes cerradas el 26-sep-2026</li>",
-      "<li><b>Curso preparatorio</b> · 4-ene → 19-feb-2027 · examen: fecha y sede <b>PENDIENTES</b> de publicación oficial</li>",
-      "<li><b>Formato</b> · 50 preguntas + 5 de reserva · 70 min · +0,2 acierto / −0,05 error</li>"],
-    cabo1: ["<li><b>I/26 finalizado</b> · Res. 551/04582/26 · BOD nº 62 · fase presencial terminada el 9-oct-2026</li>",
-      "<li><b>I/27</b> · previsto en el primer trimestre de 2027 (a la espera de publicación en BOD)</li>",
-      "<li><b>Formato</b> · oposición + fase a distancia</li>"],
-    perm: ["<li><b>Tramo final</b> · efectos 31-dic-2026 · citación y resultados <b>PENDIENTES</b> de contraste público</li>",
-      "<li><b>Bases</b> · Orden DEF/1341/2017 con modificaciones vigentes</li>",
-      "<li><b>Formato</b> · 100 preguntas · 120 min · P = A − E/3 (los blancos no penalizan)</li>"]
+  const ids = (window.EXAMEN_TIPO_OFICIAL_1 || {})[state.course] || [];
+  const qs = ids.map(id => byId[id]).filter(Boolean);
+  const FMT = {
+    cabo: "50 preguntas + 5 de reserva · 70 min · 4 opciones<br>NO = (0,2 × aciertos) − (0,05 × errores) · aprobado: el menor entre 5 y media − desviación",
+    cabo1: "Módulo Común: 50 preguntas + 5 de reserva · 60 min · 40 de Formación Militar + 15 de Formación Sociocultural<br>NO = (0,2 × aciertos) − (0,05 × errores)",
+    perm: "100 preguntas · 120 min · 4 opciones<br>P = Aciertos − Errores / 3 (los blancos no penalizan)"
   };
-  view().innerHTML = '<div class="view-head"><a class="back" href="#/mas">←</a><h1>Exámenes oficiales 📜</h1></div>' +
-    '<div class="card" style="margin-bottom:12px"><span class="badge badge-gold">Convocatoria · ' + esc(COURSES[state.course].name) + '</span>' +
-    '<ul class="list-clean">' + (INFO[state.course] || INFO.cabo).join("") + "</ul></div>" +
+  const MIN = { cabo: 70, cabo1: 60, perm: 120 };
+  view().innerHTML = '<div class="view-head"><a class="back" href="#/entrenar">←</a><h1>Exámenes tipo oficial 📜</h1></div>' +
+    '<div class="card" style="margin-bottom:12px;border-color:var(--gold)"><span class="badge badge-gold">' + esc(COURSES[state.course].name) + '</span>' +
+    '<p class="small">Exámenes tipo oficial: preguntas originales de MICABO con el formato, tiempo y corrección de la convocatoria oficial. No son los exámenes reales de años anteriores ni tienen aval oficial; sirven para entrenar como el día del examen. Contenido según normativa vigente a 28-12-2026.</p>' +
+    '<p class="small"><b>Examen tipo oficial 1</b> · ' + qs.length + ' preguntas equilibradas por temas y dificultad, sin repetir.<br>' + (FMT[state.course] || "") + '</p>' +
+    (qs.length ? '<button class="btn btn-green btn-block" id="exTipo1">Empezar examen tipo oficial 1 (' + MIN[state.course] + ' min)</button>' : '<p class="small muted">Selección en preparación.</p>') + '</div>' +
     (exs.length
-      ? exs.map(e => '<div class="card" style="margin-bottom:10px"><h3>📜 ' + esc(e.label) + '</h3><p class="small muted">' + esc(e.source) + '</p><button class="btn btn-green btn-block" data-ex="' + e.id + '">Hacer este examen (' + e.qs.length + ' preg.)</button></div>').join("")
-      : '<div class="card center"><p class="small muted">Aún no hay cuadernillo oficial verificable de este curso en el banco. En cuanto salga por canal oficial, entra aquí. Mientras tanto, el <a href="#/entrenar">simulacro oficial</a> mantiene el formato exacto.</p></div>');
+      ? '<h3 style="margin:16px 0 8px">Cuadernillos históricos</h3>' + exs.map(e => '<div class="card" style="margin-bottom:10px"><h3>📜 ' + esc(e.label) + '</h3><p class="small muted">' + esc(e.source) + '</p><button class="btn btn-ghost btn-block" data-ex="' + e.id + '">Hacer este examen (' + e.qs.length + ' preg.)</button></div>').join("")
+      : '');
+  const b1 = $("#exTipo1");
+  if (b1) b1.onclick = () => startTest({ course: state.course, fixed: qs.slice(), mode: "exam", minutes: MIN[state.course], label: "Examen tipo oficial 1", simulacro: true });
   $$("[data-ex]").forEach(b => b.onclick = () => {
     const e = exs.find(x => x.id === b.getAttribute("data-ex"));
     startTest({ course: e.course, fixed: e.qs.map(q => Object.assign({}, q)), mode: "exam", minutes: Math.max(10, e.qs.length * 2), label: e.label, simulacro: true });

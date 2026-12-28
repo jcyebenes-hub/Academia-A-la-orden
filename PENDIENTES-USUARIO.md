@@ -1,3 +1,13 @@
+## 📜 v360 — EXÁMENES TIPO OFICIAL (Juan 28-dic)
+
+- Apartado «Exámenes tipo oficial» en Entrenar → Simulacro y examen, con el
+  aviso literal y fecha de revisión 28-12-2026: preguntas originales MICABO,
+  no exámenes reales ni aval oficial.
+- Examen tipo oficial 1 por curso, selección equilibrada del banco auditado
+  sin repetir: Cabo 55 (50+5) en 70 min, Cabo 1º 55 (40 militar + 15
+  sociocultural) en 60 min, Permanencia 100 en 120 min, con fórmulas
+  oficiales de corrección. Cuadernillos históricos se mantienen debajo.
+
 ## 🚨 v359 — CSS RESTAURADO: LA APP VOLVÍA SIN ESTILOS (28-dic)
 
 - Causa: en v358 `css/style.css` quedó sobrescrito con una página de error
