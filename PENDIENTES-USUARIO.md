@@ -1,10 +1,6 @@
-## 📡 v351 — TELEGRAM CON micabo.es
+## 🌐 v351 — MICABO.ES EN DOCUMENTOS DEL ALUMNO (Juan 28-dic)
 
-- Plantillas bod-check: dirección oficial https://micabo.es por defecto
-  (PUBLIC_URL en Render puede sobreescribirla). Fijados se actualizan
-  en la próxima pasada de agenda de Render.
-
----
+- `window.WEBURL` pasa de academia-a-la-orden.onrender.com a https://micabo.es: el pie del temario imprimible/descargable y el documento de pruebas físicas ya salen con la dirección oficial. Canónicas/OG/sitemap/QR los lleva Hosting/SEO en su lote; marketing/ y notas internas quedan como resto documentado.
 
 ## 🛠️ v350 — CORRECCIONES QA 27-DIC
 
