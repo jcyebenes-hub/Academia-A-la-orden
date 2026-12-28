@@ -2,7 +2,7 @@
 (function () {
 "use strict";
 window.WEBURL = "https://micabo.es"; /* dirección oficial (28-dic-2026); alimenta pie de temario imprimible y documento PFU */
-window.APPV = "369" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
+window.APPV = "370" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
 const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -2980,7 +2980,7 @@ const ASISTENTE_SOLICITUD = {
       ["informe", "5 · Informe complementario del Jefe de la UCO", "Debe decir expresamente «favorable» o «desfavorable» motivado."],
       ["drogas", "6 · Certificado no positivo drogas (Modelo XVII)", "Del Jefe de la UCO, prueba dentro del periodo de las bases."],
       ["titulaciones", "7 · Titulaciones del Sistema Educativo General", "Solo cuentan las anotadas en dato ES o FT de SIPERDEF en vigor al fin de plazo, o en trámite validado por MADOC."],
-      ["tgcf", "8 · Justificante TGCF si no consta en SIPERDEF", "De la Junta de Área de Educación Física y Deporte. Si consta en SIPERDEF, marca «No me aplica»."],
+      ["tgcf", "8 · Justificante TGCF si no consta en SIPERDEF", "TGCF posterior al 1-ene-2025 con «Apto», «No apto médico» o «Maternidad» anotado en SIPERDEF antes del fin de plazo; justificante de la Junta de Área solo si no consta. Si consta, «No me aplica»."],
       ["maternidad", "8 bis · Protección maternidad art. 26.6 RD 168/2009", "Instancia + informe Servicios Médicos de tu unidad si no puedes acreditar físicas por embarazo/parto/posparto. Si no es tu caso, «No me aplica»."],
       ["otros", "9 · Cualquier otro documento que quieras hacer constar", "Solo si aporta algo al expediente. Si no hay ninguno, «No me aplica»."],
       ["ipec", "10 · Colección IPEC OM 85/2002 (mensaje aparte)", "En poder de tu UCO, compulsados y cifrados con PETRADEC, nunca en el mismo mensaje que el expediente. Comprueba que tu UCO los remite."],
@@ -2997,7 +2997,7 @@ const ASISTENTE_SOLICITUD = {
     anos: 6,
     anosTexto: "6 años de servicios efectivos en el empleo de Cabo al fin del plazo",
     plazo: "I/26: 15 días naturales (cerró el 15-abr-2026). Próxima I/27: plazo PENDIENTE (~1er trimestre 2027, previsión).",
-    via: "Tu UCO graba en COT/SIPERDEF código 51 2026 001 antes del fin de plazo, con tu correo particular en observaciones (dáselo a tu UCO, no a MICABO), imprime 2 justificantes de carga que firmas (uno para ti) y remite por MENSADEF al Director del CEFOT nº 1 el PDF único legalizado (asunto 51_ACRÓNIMO UCO_1) y, en mensaje aparte, los IPEC OM 85/2002 compulsados y cifrados. Código de la próxima: PENDIENTE.",
+    via: "Código de convocatoria I/26: 5T113 2026 001 (no confundir con el de grabación). Tu UCO graba en COT/SIPERDEF código 51 2026 001 antes del fin de plazo, con tu correo particular en observaciones (dáselo a tu UCO, no a MICABO), imprime 2 justificantes de carga que firmas (uno para ti) y remite por MENSADEF al Director del CEFOT nº 1 el PDF único legalizado (asunto 51_ACRÓNIMO UCO_1) y, en mensaje aparte, los IPEC OM 85/2002 compulsados y cifrados. Código de la próxima: PENDIENTE.",
     requisitos: [
       "3 años de permanencia en determinado tipo de destinos (OM 19/2009, mod. OM 12/2019).",
       "Zona de escalafón I/26 entre 30003900 y 32357200; próxima: PENDIENTE.",
@@ -3014,7 +3014,7 @@ const ASISTENTE_SOLICITUD = {
       ["informe", "5 · Informe complementario del Jefe de la UCO", "Debe decir expresamente «favorable» o «desfavorable» motivado."],
       ["drogas", "6 · Certificado no positivo drogas (Modelo XVII)", "Del Jefe de la UCO, prueba dentro del periodo de las bases."],
       ["titulaciones", "7 · Titulaciones del Sistema Educativo General", "Solo cuentan las anotadas en dato ES o FT de SIPERDEF, o en trámite de acreditación validado por MADOC."],
-      ["tgcf", "8 · Justificante TGCF si no consta en SIPERDEF", "De la Junta de Área de Educación Física y Deporte. Si consta en SIPERDEF, marca «No me aplica»."],
+      ["tgcf", "8 · Justificante TGCF si no consta en SIPERDEF", "TGCF posterior al 1-ene-2025 con «Apto», «No apto médico» o «Maternidad» anotado en SIPERDEF antes del fin de plazo; justificante de la Junta de Área solo si no consta. Si consta, «No me aplica»."],
       ["maternidad", "8 bis · Protección maternidad art. 26.6 RD 168/2009", "Instancia + informe del Servicio Médico de tu UCO si aplica. Si no es tu caso, «No me aplica»."],
       ["otros", "9 · Cualquier otro documento que quieras hacer constar", "Solo si aporta algo al expediente. Si no hay ninguno, «No me aplica»."],
       ["ipec", "10 · Colección IPEC OM 85/2002 (mensaje aparte)", "En poder de tu UCO, compulsados y cifrados, nunca en el mismo MENSADEF que el expediente. Comprueba que tu UCO los remite."],
@@ -3048,8 +3048,9 @@ const ASISTENTE_SOLICITUD = {
       ["reparos", "6 · Nota de reparos SIPERDEF si hay errores", "Con Vº Bº del Jefe de tu UCO y tu conforme, nunca con fecha posterior al fin de plazo. Sin errores, «No me aplica»."],
       ["fisicas", "7 · Pruebas físicas en SIPERDEF (XG/ZF)", "Basta que el dato XG o ZF esté actualizado con las pruebas periódicas; compruébalo con tu UCO."],
       ["ipec", "8 · Informes de evaluación/IPEC de tu UCO", "La UCO/junta remite la documentación de evaluación; comprueba que consta y que no falta ningún informe."],
-      ["baremo", "9 · Apéndice 4, cálculo del baremo", "Lo completa el Órgano de Selección, no tú: tu trabajo es aportar y acreditar los méritos. Marca «No me aplica» si ya aportaste los méritos."],
-      ["pdf", "PDF único en color para MENSADEF (instrucción CEFOT 2026)", "Resumen CEFOT 2026: único PDF en color por aspirante nombrado «DNI, APELLIDO1 APELLIDO2, NOMBRE». Forma de remisión de la próxima: PENDIENTE en intranet/Rincón de Tropa."]
+      ["medico", "9 · Certificado médico oficial Apéndice 5 + reconocimiento", "Para las pruebas físicas: certificado según Apéndice 5 expedido dentro de los 30 días naturales anteriores, entregado al inicio; sin él, 0 en aptitudes psicofísicas. Reconocimiento médico: apto/no apto."],
+      ["baremo", "10 · Apéndice 4, cálculo del baremo", "Lo completa el Órgano de Selección, no tú: tu trabajo es aportar y acreditar los méritos. Marca «No me aplica» si ya aportaste los méritos."],
+      ["pdf", "11 · PDF único en color para MENSADEF (instrucción CEFOT 2026)", "Resumen CEFOT 2026: único PDF en color por aspirante nombrado «DNI, APELLIDO1 APELLIDO2, NOMBRE». Forma de remisión de la próxima: PENDIENTE en intranet/Rincón de Tropa."]
     ]
   }
 };
@@ -3159,11 +3160,12 @@ const ASISTENTE_AYUDA_DOC = {
   meritos: "Dónde conseguirlos: certificados de cursos/méritos que consten en tu historial o puedas acreditar en plazo, legalizados o en copia electrónica auténtica si las bases lo exigen. Revisa tu Hoja de Servicios y reclama en tu UCO lo que no conste.",
   tasa: "Dónde conseguirlo: solo si las bases vigentes exigen tasa; el justificante se obtiene por la vía que indiquen las bases. Si no consta tasa, marca «No me aplica». PENDIENTE de las bases de la próxima convocatoria.",
   reparos: "Dónde conseguirla: solo si tu Hoja de Servicios SIPERDEF tiene errores; se tramita con tu UCO. Si no hay errores, marca «No me aplica». Ejemplo: un destino mal anotado se corrige con nota de reparos, no a mano.",
-  tgcf: "Dónde conseguirlo: si tu TGCF no está grabado en SIPERDEF, pide el justificante a la Junta de Área de Educación Física y Deporte a través de tu UCO. Si ya consta, marca «No me aplica» y comprueba la fecha/ventana de las bases.",
+  tgcf: "Requisito de bases: TGCF realizado en fecha posterior al 1-ene-2025, con «Apto», «No apto médico» o «Maternidad» anotado en SIPERDEF antes del fin de plazo (un «No apto» excluye). Dónde conseguirlo: si no está grabado en SIPERDEF, pide el justificante a la Junta de Área de Educación Física y Deporte a través de tu UCO. Si ya consta, marca «No me aplica» y comprueba la fecha/ventana de las bases.",
   maternidad: "Dónde conseguirlo: instancia de acogimiento al art. 26.6 RD 168/2009 e informe de los Servicios Médicos de tu unidad/UCO con tiempo y fechas de baja. Solo si es tu caso; si no, «No me aplica».",
   otros: "Ejemplo: un documento que la unidad o tú queráis hacer constar y que no encaje en los apartados anteriores. Si no hay ninguno, «No me aplica»: no metas papeles por rellenar.",
   ipec: "Dónde están: la colección de Informes Personales de Calificación OM 85/2002 obra en poder de tu UCO y se remite en mensaje oficial aparte, compulsada y cifrada. Tu tarea: preguntar en tu UCO que se ha remitido y pedir constancia.",
   fisicas: "Dónde comprobarlo: dato XG o ZF de SIPERDEF actualizado con tus pruebas físicas periódicas; pídele a tu UCO que lo verifique antes del fin de plazo.",
+  medico: "Dónde conseguirlo: modelo Apéndice 5 de las bases (militar en intranet Defensa, Procesos de Selección 2026, o certificado médico oficial colegial), expedido dentro de los 30 días naturales anteriores a las pruebas físicas y con la literalidad de ejercicios de las bases; se entrega al Órgano de Selección al inicio. APL: facultativo de tu UCO. No subas certificados a MICABO.",
   baremo: "El Apéndice 4 lo completa el Órgano de Selección con tus méritos profesionales y académicos. Tú aportas los méritos acreditados en plazo; revisa que recompensas, cursos e idiomas constan en SIPERDEF o van legalizados.",
   pdf: "Cómo prepararlo: escanea todo en color, legible y en el orden de la checklist, en un único PDF con el nombre que digan las bases (en la última de Cabo/Cabo 1º, «DNI_apellido1_apellido2»). Ese PDF es para tu UCO: no lo subas a MICABO ni lo compartas por canales no oficiales."
 };
@@ -3394,7 +3396,7 @@ function vAsistenteSolicitud(cursoEntrada) {
   } else if (paso === 4) {
     cuerpo = asistenteSelect("fisicas", "Físicas / TGCF en SIPERDEF", [
       ["", "Elige una opción"], ["apto", "Apto / calificación registrada"], ["noapto", "No apto o no válido"], ["nose", "No consta / no lo sé"]
-    ], r.fisicas || "", "Ventana válida de la próxima convocatoria: PENDIENTE.") +
+    ], r.fisicas || "", "Última convocatoria: TGCF posterior al 1-ene-2025 anotado en SIPERDEF antes del fin de plazo. Ventana de la próxima: PENDIENTE.") +
     asistenteSelect("certificado", r.curso === "perm" ? "Aptitud psicofísica / certificado médico, si aplica" : "Certificado de no positivo en drogas Modelo XVII", [
       ["", "Elige una opción"], ["si", "Preparado / sé cómo pedirlo"], ["no", "Aún no"], ["nose", "No lo sé"]
     ], r.certificado || "", "No subas certificados a MICABO.");
