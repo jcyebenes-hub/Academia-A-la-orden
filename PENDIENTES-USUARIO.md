@@ -1,3 +1,14 @@
+## ☕ v374 — INVÍTANOS A UN CAFÉ BIZUM (28-dic)
+
+- Apoya y portada: café Bizum protagonista con textos de Contable,
+  botón «Invitar a un café · 3 € por Bizum», concepto «Café MICABO»
+  y microcopy de gracias al copiar. Importe orientativo.
+- «¿Un café cada mes?» segunda opción, voluntario y sin cobro
+  automático (Bizum no cobra solo); sin enlazar Ko-fi/PayPal.
+- Amazon equipo secundaria y sin enlazar hasta verificación.
+  Medidor: euros y «cafés de 14 para cubrir el año».
+- Reaplicado sobre v373 tras carrera de versiones (v372 café pisada).
+
 ## 📌 v373 — SEGUIMIENTO POR ALUMNO (Juan 28-dic)
 
 - Como las academias buenas (progreso por tema/curso, siguiente paso),
