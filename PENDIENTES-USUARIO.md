@@ -1,3 +1,18 @@
+## 🧾 v364 — SOLICITUD SIN OLVIDOS: SEMÁFORO Y AYUDA EN CADA APARTADO (Juan 28-dic)
+
+- Checklist completa por curso con estado de cada documento
+  (lo tengo / me falta / no me aplica), semáforo de completitud y
+  «listo para presentar» bloqueado: instancia y dossier no se descargan
+  hasta estar todo completo o confirmar la excepción a conciencia.
+- Ayuda en cada apartado con ejemplo y dónde conseguir cada dato o
+  documento por vía oficial (UCO/órgano de personal, OFAP, BOD, centro
+  de estudios), revisión final antes de descargar y recordatorio .ics
+  con alarmas 7 días y 1 día antes.
+- Guía Cl@ve/certificado en sede oficial: registro avanzado para firma,
+  básico no vale para Cl@ve Firma, alta en clave.gob.es, sin pedir
+  credenciales en MICABO. Sin inventar requisitos: PENDIENTE lo no
+  contrastado por Convocatorias.
+
 ## 🧾 v363 — SOLICITUD Y DOCUMENTACIÓN COMPLETA (Juan 28-dic)
 
 - «Preparar mi solicitud» deja de ser fase 1: instancia borrador rellena con
