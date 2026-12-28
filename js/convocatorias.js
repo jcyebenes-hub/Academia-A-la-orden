@@ -1,4 +1,4 @@
-/* MICABO · Próximas convocatorias oficiales — datos curados (última revisión: 25-dic-2026)
+/* MICABO · Próximas convocatorias oficiales — datos curados (última revisión: 23-dic-2026)
    Regla de honestidad: est:true = FECHA PREVISTA según el calendario de años anteriores
    (se muestra con "~"); est:false = dato oficial publicado. Cuando salga una convocatoria
    oficial, actualizar aquí y en tools/bod-seed.js. El panel la pinta en #convos si existe.
@@ -7,7 +7,7 @@
    ATME pasó a «solo socios» y ya no sirve de contraste público. Lo que solo consta en
    intranet/BOD restringido se marca PENDIENTE, no se rellena de memoria. */
 window.GALON_CONVOS = {
-  actualizado: "25-dic-2026",
+  actualizado: "23-dic-2026",
   cursos: [
     {
       id: "cabo",
@@ -80,12 +80,12 @@ window.GALON_CONVOS = {
       nombre: "Permanencia (Tropa y Marinería)",
       badge: "2026 · EFECTOS 31-DIC",
       badgeClass: "badge badge-green",
-      resumen: "1.000 plazas convocadas (ET 540 · AR 211 · EA 249, Res. 452/08724/26 · BOD nº 116). La condición de militar de carrera se adquiere con efectos del 31-dic-2026. Citación y resultados del examen: PENDIENTE de contraste en fuente pública. ATME anunció seleccionados del Ejército del Aire en el BOD del 22-dic y de la Armada en el BOD del 24-dic: PENDIENTE de contraste oficial, sin resolución ni listas confirmadas; Ejército de Tierra, PENDIENTE.",
+      resumen: "1.000 plazas convocadas (ET 540 · AR 211 · EA 249, Res. 452/08724/26 · BOD nº 116). La condición de militar de carrera se adquiere con efectos del 31-dic-2026. Citación y resultados del examen: PENDIENTE de contraste en fuente pública. ATME anunció seleccionados del Ejército del Aire en el BOD del 22-dic: PENDIENTE de contraste oficial, sin resolución ni listas confirmadas.",
       estado: {
         clave: "pendiente",
         titulo: "Proceso 2026 en su tramo final",
         cuando: "efectos de carrera el 31-dic-2026",
-        detalle: "Las solicitudes cerraron el 7-jul-2026 y la adquisición de la condición de militar de carrera tiene efectos del 31 de diciembre de 2026 (base común Undécima). La citación del examen y los listados se publican en la intranet de cada Ejército/Armada y en el BOD; a 25-dic-2026 no hemos podido verificar en fuente pública abierta la fecha del examen ni los seleccionados, así que queda PENDIENTE y no lo damos por hecho en ningún sentido. ATME anunció seleccionados del Ejército del Aire en el BOD del 22-dic y de la Armada en el BOD del 24-dic: PENDIENTE de contraste oficial, sin resolución ni listas confirmadas; Ejército de Tierra, PENDIENTE."
+        detalle: "Las solicitudes cerraron el 7-jul-2026 y la adquisición de la condición de militar de carrera tiene efectos del 31 de diciembre de 2026 (base común Undécima). La citación del examen y los listados se publican en la intranet de cada Ejército/Armada y en el BOD; a 23-dic-2026 no hemos podido verificar en fuente pública abierta la fecha del examen ni los seleccionados, así que queda PENDIENTE y no lo damos por hecho en ningún sentido. ATME anunció seleccionados del Ejército del Aire en el BOD del 22-dic: PENDIENTE de contraste oficial, sin resolución ni listas confirmadas."
       },
       cuenta: {
         etiqueta: "Condición de militar de carrera",
@@ -128,6 +128,11 @@ window.GALON_CONVOS = {
       '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap">' +
       '<b style="font-size:1.05rem">' + esc(c.nombre) + "</b>" +
       '<span class="' + c.badgeClass + '">' + esc(c.badge) + "</span></div>" +
+      (function(){var k=(c.estado||{}).clave;var m=k==="abierto"||k==="en_curso"?["🟢","EN CURSO","#e6f4ea","#14532d"]:k==="cerrado"?["⚪","CERRADO","#eee","#555"]:["🟠","PRÓXIMO / PENDIENTE","#fdf0d5","#7a570f"];
+        var sig=c.hitos.filter(function(h){return h.ahora;})[0]||c.hitos.filter(function(h){return h.est;})[0];
+        return '<div style="display:flex;flex-direction:column;gap:6px"><span style="align-self:flex-start;background:'+m[2]+';color:'+m[3]+';border-radius:99px;padding:4px 10px;font-weight:800;font-size:.78rem">'+m[0]+" "+m[1]+"</span>"+
+        '<div class="small"><b>Fecha clave:</b> '+esc((c.estado||{}).cuando||"PENDIENTE")+"</div>"+
+        (sig?'<div class="small"><b>Siguiente paso:</b> '+esc(sig.k+" · "+sig.d)+"</div>":"")+"</div>";})() +
       '<p class="small" style="margin:0;color:var(--muted)">' + esc(c.resumen) + "</p>" +
       '<ul style="margin:0;padding:0">' + hitos + "</ul>" +
       '<a class="btn btn-green" style="margin-top:auto" href="app.html?curso=' + c.id + '#/convocatoria">Ver mi convocatoria →</a></div>';
@@ -137,7 +142,7 @@ window.GALON_CONVOS = {
       var el = document.getElementById(id);
       if (!el) return;
       var C = window.GALON_CONVOS;
-      var grid = C.cursos.map(renderCard).join("");
+      var rank=function(c){var k=(c.estado||{}).clave;return k==="abierto"||k==="en_curso"?0:k==="cerrado"?2:1;}; var grid = C.cursos.slice().sort(function(a,b){return rank(a)-rank(b);}).map(renderCard).join("");
       var tg = (window.GALON_DONATE || {}).telegram;
       var cta = tg ? '<a class="btn btn-ghost btn-sm" href="' + esc(tg) + '" target="_blank" rel="noopener">🔔 Canal de Alertas BOD</a>'
                    : '<a class="btn btn-ghost btn-sm" href="app.html">🔔 Alertas BOD en la app</a>';

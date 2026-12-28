@@ -2,7 +2,7 @@
 (function () {
 "use strict";
 window.WEBURL = "https://micabo.es"; /* dirección oficial (28-dic-2026); alimenta pie de temario imprimible y documento PFU */
-window.APPV = "353" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
+window.APPV = "354" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
 const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1042,6 +1042,16 @@ function fechaLarga(iso) {
   const M = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
   return p[2] + " de " + M[p[1] - 1] + " de " + p[0];
 }
+/* v354 · semáforo de estado: color + icono + texto, orden abierto>próximo>cerrado */
+function convEstadoMeta(curso){
+  const k=(curso&&curso.estado&&curso.estado.clave)||"pendiente";
+  const M={abierto:{rank:0,ico:"🟢",txt:"ABIERTO",cls:"conv-sem-abierto"},en_curso:{rank:0,ico:"🟢",txt:"EN CURSO",cls:"conv-sem-abierto"},pendiente:{rank:1,ico:"🟠",txt:"PRÓXIMO / PENDIENTE",cls:"conv-sem-pendiente"},cerrado:{rank:2,ico:"⚪",txt:"CERRADO",cls:"conv-sem-cerrado"}};
+  return M[k]||M.pendiente;
+}
+function convSiguiente(curso){
+  const h=(curso.hitos||[]).find(x=>x.ahora)||(curso.hitos||[]).find(x=>x.est||/pendiente/i.test(String(x.d)))||null;
+  return h?{k:h.k,d:h.d}:null;
+}
 function panelEstado(curso) {
   const e = curso.estado || {};
   const clases = { abierto: "conv-abierto", cerrado: "conv-cerrado", en_curso: "conv-curso", pendiente: "conv-pendiente" };
@@ -1076,6 +1086,11 @@ function panelEstado(curso) {
       '<div class="conv-hero-top"><span class="conv-estado">' + ico + " " + esc(e.titulo || "Estado") + "</span>" +
         '<span class="conv-cuando">' + esc(e.cuando || "") + "</span></div>" +
       '<div class="conv-hero-nom">' + esc(curso.nombre) + "</div>" +
+      (function(){const m=convEstadoMeta(curso),sig=convSiguiente(curso);
+        return '<div class="conv-esencial" aria-label="Lo esencial de la convocatoria">'+
+        '<div><span>Estado</span><b>'+m.ico+' '+m.txt+'</b></div>'+
+        '<div><span>Fecha clave</span><b>'+esc(e.cuando||"PENDIENTE")+'</b></div>'+
+        '<div><span>Siguiente paso</span><b>'+esc(sig?sig.k+" · "+sig.d:"PENDIENTE de publicar")+'</b></div></div>';})() +
       (e.detalle ? '<p class="conv-hero-det">' + esc(e.detalle) + "</p>" : "") +
       '<div class="conv-acciones">' +
         '<button class="btn btn-gold btn-block" id="convDuda">💬 Preguntar una duda</button>' +
@@ -1102,8 +1117,10 @@ function vConvocatoria() {
       const extra = h.extra ? '<div class="small" style="color:var(--muted);margin-top:2px">' + esc(h.extra) + "</div>" : "";
       const ref = h.ref ? '<div class="small" style="color:var(--muted);margin-top:2px">' + esc(h.ref) + "</div>" : "";
       const tilde = h.est && !/pendiente/i.test(String(h.d)) ? ' <span style="color:var(--muted)">~</span>' : "";
-      return '<li style="list-style:none;display:flex;gap:8px;padding:8px 0;border-top:1px dashed var(--line)">' +
-        '<span aria-hidden="true">' + ico + '</span><div><b>' + esc(h.k) + '</b>' +
+      const fase=h.ahora?"conv-tl-ahora":(h.est?"conv-tl-proximo":"conv-tl-hecho");
+      const faseTxt=h.ahora?"AHORA":(h.est?"PRÓXIMO":"HECHO");
+      return '<li class="conv-tl-item '+fase+'">' +
+        '<span class="conv-tl-dot" aria-hidden="true">' + ico + '</span><div><span class="conv-tl-fase">'+faseTxt+'</span><b>' + esc(h.k) + '</b>' +
         '<div style="color:' + color + ';font-weight:700;font-size:.92rem">' + esc(h.d) + tilde + "</div>" + ref + extra + "</div></li>";
     }).join("");
     /* v283: si hay panel de estado, esta tarjeta queda como línea de tiempo (sin repetir
@@ -1114,7 +1131,7 @@ function vConvocatoria() {
         '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap">' +
         '<h3 style="margin:0">' + esc(curso.nombre) + '</h3><span class="' + curso.badgeClass + '">' + esc(curso.badge) + '</span></div>' +
         '<p class="small" style="margin:8px 0 4px;color:var(--muted)">' + esc(curso.resumen) + "</p>" +
-        '<ul style="margin:0;padding:0">' + hitos + "</ul></div>");
+        '<ul class="conv-timeline">' + hitos + "</ul></div>");
   }
 
   const T = window.TEMARIO;
@@ -1144,9 +1161,10 @@ function vConvocatoria() {
       '<span class="bib-act"><a class="btn btn-sm btn-ghost" href="/pdf/temarios/' + encodeURIComponent(d.f) + '" target="_blank" rel="noopener" aria-label="Consultar">📖</a>' +
       '<a class="btn btn-sm btn-green" href="/pdf/temarios/' + encodeURIComponent(d.f) + '" download aria-label="Descargar">⬇️</a></span></div>').join("") + "</div>" : "";
 
-  const sel = '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px">' +
-    [["cabo","Cabo"],["cabo1","Cabo 1º"],["perm","Permanencia"]].map(x =>
-      '<button class="btn btn-sm ' + (c === x[0] ? "btn-green" : "btn-ghost") + '" data-convcurso="' + x[0] + '">' + x[1] + "</button>").join("") + "</div>";
+  const orden=[...(C.cursos||[])].sort((a,b)=>convEstadoMeta(a).rank-convEstadoMeta(b).rank);
+  const sel = '<p class="conv-sel-lbl">Tu curso primero · toca para ver otro procedimiento</p><div class="conv-sel" role="group" aria-label="Elegir curso">' +
+    orden.map(x=>{const m=convEstadoMeta(x);const nom={cabo:"Cabo",cabo1:"Cabo 1º",perm:"Permanencia"}[x.id]||x.nombre;
+      return '<button class="conv-sel-btn '+(c===x.id?"on":"")+'" data-convcurso="'+x.id+'" aria-pressed="'+(c===x.id)+'"><b>'+nom+(x.id===state.course?' · mi curso':'')+'</b><span class="conv-sem '+m.cls+'">'+m.ico+' '+m.txt+'</span></button>';}).join("") + "</div>";
   const dudas = store.get("convoDudasOff", "") === C.actualizado ? "" :
     '<div class="card" id="convoDudas" style="margin-top:12px;border-top:5px solid var(--gold)">' +
     '<div style="display:flex;justify-content:space-between;gap:10px"><b>🎖️ ¿Tienes dudas con tu convocatoria? Estoy aquí para ayudarte</b>' +
@@ -1155,9 +1173,9 @@ function vConvocatoria() {
     '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
     ["¿Qué requisitos piden?","¿Hasta qué edad puedo presentarme?","¿Qué documentación necesito?","¿Cuáles son los plazos?","¿Cómo es el examen?","¿Cómo funciona el baremo?"].map(q =>
       '<button class="btn btn-ghost btn-sm" data-convduda="' + q + '">' + q + "</button>").join("") + "</div></div>";
-  view().innerHTML = '<div class="view-head"><h1>Convocatoria</h1></div>' + sel + dudas +
+  view().innerHTML = '<div class="view-head"><h1>Convocatoria</h1></div>' + sel +
     (curso ? panelEstado(curso) : "") +
-    card + examen + docs +
+    card + dudas + examen + docs +
     '<div class="card" style="margin-top:12px;border-left:5px solid var(--gold)"><div style="display:flex;gap:12px;align-items:flex-start">' +
       '<span style="font-size:1.6rem" aria-hidden="true">🧾</span>' +
       '<div><b>Asistente para rellenar la solicitud</b> <span class="badge badge-green">fase 1</span>' +
