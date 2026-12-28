@@ -1,3 +1,22 @@
+## 🧾 v369 — FORMULARIO CAMPO A CAMPO SEGÚN BASES OFICIALES (Juan 28-dic)
+
+- Contraste primario en teoria-txt: Cabo I/26 BOD 178 (Apéndice I/II/III,
+  docs 6.1.1 nº 1-10, COT 5C2026 001), Cabo 1º I/26 BOD 62 (Anexo I/II/IV,
+  docs 5.1.1 nº 1-9, COT 51 2026 001) y Permanencia 2026 BOD 116
+  (Apéndice 1/2/4, base Cuarta, COT 5P/6P/7P). Checklist completa numerada
+  como las bases, con TGCF/maternidad/IPEC/otros y, en Permanencia,
+  modelo 790, físicas XG/ZF, IPEC/evaluación y baremo del órgano.
+- Descarga fiel campo a campo al modelo oficial de cada curso
+  (identificación, datos militares, plazas, declaraciones: antecedentes
+  penales art. 67 LO 8/2014 en Cabo/Cabo 1º; APL/datos ciertos/
+  consentimiento en Permanencia; firma y Vº Bº Jefe de Unidad), marcada
+  borrador con CVE y enlace al BOD verificable de la sede. No se finge
+  oficialidad: el modelo de la próxima convocatoria no está publicado.
+- Titulación: en Cabo/Cabo 1º solo cuenta anotada en ES/FT SIPERDEF o en
+  trámite validado por MADOC (nueva pregunta); méritos no anotados con
+  DIC/legalizados. DNI/teléfono/correo/domicilio en blanco, sin guardar.
+- Incluye la v368 preparada (chat acción directa + titulación completa).
+
 ## 🎖️ v368 — CHAT ACCIÓN DIRECTA + TITULACIÓN COMPLETA (28-dic)
 
 - Botones de acción del Sargento (y comandos automáticos): minimizan el chat
