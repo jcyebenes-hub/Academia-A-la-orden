@@ -2,7 +2,7 @@
 (function () {
 "use strict";
 window.WEBURL = "https://micabo.es"; /* dirección oficial (28-dic-2026); alimenta pie de temario imprimible y documento PFU */
-window.APPV = "369" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
+window.APPV = "370" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
 const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -3608,7 +3608,7 @@ function render() {
   else if (h === "temario") vTemario();
   else if (h === "clases") vClases();
   else if (h.indexOf("leccion/") === 0) vLeccion(h.split("leccion/")[1]);
-  else if (h === "convocatoria") vConvocatoria();
+  else if (h === "convocatoria" || h.indexOf("convocatoria/") === 0) { const cc = h.split("/")[1]; if (["cabo","cabo1","perm"].includes(cc)) convCursoVista = cc; vConvocatoria(); } /* v370: ver la ficha de otro curso sin cambiar «mi curso» */
   else if (h === "ranking") vRanking();
   else if (h === "baremo") vBaremo();
   else if (h === "rincon") vRincon();
