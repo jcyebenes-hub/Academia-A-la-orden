@@ -1,3 +1,16 @@
+## 📌 v373 — SEGUIMIENTO POR ALUMNO (Juan 28-dic)
+
+- Como las academias buenas (progreso por tema/curso, siguiente paso),
+  pero gratis y sin vigilar: cada tema/clase se marca en curso/hecho,
+  PDF descargado (automático al descargar), vídeo visto (automático al
+  reproducir) y clase leída, desde la ficha del tema.
+- Temario y Clases enseñan ✅/◐/○ y marcas 📄▶🎓 por tema; cabecera del
+  temario con barra «X de N temas hechos (%)» y siguiente paso.
+- Nueva vista Más → Tu progreso → «Mi seguimiento» con los tres cursos,
+  porcentaje, siguiente tema y lista de lo marcado con fecha.
+- Se guarda en el estado del alumno y sincroniza con su cuenta como el
+  resto de su progreso; sin panel de vigilancia de la academia.
+
 ## 🎖️ v372 — SARGENTO CON NEGRITAS + ARREGLOS ASISTENTE (Juan 28-dic)
 
 - El bot resalta en negrita lo clave (fechas/plazos, plazas, temas,
