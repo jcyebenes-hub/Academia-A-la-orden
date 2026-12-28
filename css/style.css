@@ -1220,3 +1220,9 @@ html.dark[data-tema="oro"]{--bg:#1d1808;--card:#2a2210;--card2:#3a2f16;--line:#5
 html.dark .tabbar{background:rgba(10,32,20,.98)!important}
 html.dark .tabbar a{color:#e9e2cb!important}
 html.dark .tabbar a.on{color:#231a05!important;background:linear-gradient(150deg,#ffe9a8,#e2bd55 85%)!important}
+
+/* v365 · Apoya en dos vías (Juan/Contable 28-dic): tarjetas legibles claro/oscuro */
+.apoya-card{border:2px solid var(--line)}
+.apoya-card b{font-size:1.05rem}
+.apoya-card .t-progress{background:var(--card2)}
+html.dark .apoya-card{background:var(--card);color:var(--ink)}

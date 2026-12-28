@@ -1,3 +1,14 @@
+## 🧾 v365 — APOYA EN DOS VÍAS: PROYECTO Y NIÑO (Juan/Contable 28-dic)
+
+- Tarjeta «Apoya al proyecto»: Bizum ya anunciado + medidor honesto
+  (0 € de ~40 €/año, actualizado 25-12-2026) y hueco para la lista Amazon
+  de equipo sin enlace hasta que Contable pase uno verificado.
+- Tarjeta «Apoya a un niño» sin botón de pago, Bizum ni lista: solo
+  excedentes tras mantenimiento, destino elegido por Juan y justificante
+  publicado. Sin imágenes de menores ni promesa a un niño concreto.
+  Sustituye la tarjeta anterior de acción social en Apoya.
+- Ko-fi/PayPal siguen sin anunciar hasta acceso verificado.
+
 ## 🧾 v364 — SOLICITUD SIN OLVIDOS: SEMÁFORO Y AYUDA EN CADA APARTADO (Juan 28-dic)
 
 - Checklist completa por curso con estado de cada documento
