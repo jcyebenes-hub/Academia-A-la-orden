@@ -2,7 +2,7 @@
 (function () {
 "use strict";
 window.WEBURL = "https://micabo.es"; /* dirección oficial (28-dic-2026); alimenta pie de temario imprimible y documento PFU */
-window.APPV = "368" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
+window.APPV = "369" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
 const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -2955,13 +2955,14 @@ const ASISTENTE_SOLICITUD = {
   cabo: {
     nombre: "Ascenso a Cabo (ET)",
     fuente: "Res. 551/13174/26 · BOD nº 178 · 11-sep-2026",
-    modelo: "Instancia Apéndice I con plazas del Apéndice III (mínimo 1) y Apéndice II",
+    modelo: "Instancia Apéndice I con plazas del Apéndice III (mínimo 1, nunca vacío; más de 12, otro Apéndice I renumerado) y Apéndice II de documentación de la UCO",
+    cve: "CVE BOD-2026-178-22992 (Apéndice I), verificable en sede.defensa.gob.es/acceda/bod",
     empleo: "soldado",
     empleoTexto: "soldado de tropa del Ejército de Tierra",
     anos: 4,
     anosTexto: "4 años de servicios efectivos ininterrumpidos en el mismo Ejército (en I/26, a 30-abr-2027; fecha de la próxima: PENDIENTE)",
     plazo: "I/26: 15 días naturales desde el día siguiente al BOD (12→26-sep-2026, cerrado). Próxima convocatoria: plazo PENDIENTE.",
-    via: "El Órgano de Gestión de Personal de tu UCO graba la solicitud en COT/SIPERDEF y la remite por MENSADEF al Director del CFT nº 1. Código de la próxima convocatoria: PENDIENTE.",
+    via: "Tu UCO graba en COT/SIPERDEF código 5C2026 001 antes del fin de plazo, con tu correo particular en observaciones (dáselo a tu UCO, no a MICABO), imprime 2 justificantes de carga que firmas (uno para ti) y remite por MENSADEF al Director del CEFOT nº 1 el PDF único legalizado (asunto 5C_ACRÓNIMO UCO_1) y, en mensaje aparte, los IPEC OM 85/2002 compulsados y cifrados con PETRADEC. Código de la próxima: PENDIENTE.",
     requisitos: [
       "4 años de permanencia en determinado tipo de destinos (OM 19/2009).",
       "Zona de escalafón I/26 entre 60032900 y 67514100; próxima: PENDIENTE.",
@@ -2972,26 +2973,31 @@ const ASISTENTE_SOLICITUD = {
       "Incompatible con el XXIX Curso de Cambio de Especialidad en I/26; próxima: PENDIENTE."
     ],
     documentos: [
-      ["instancia", "Instancia Apéndice I", "Con plazas del Apéndice III (mínimo 1), según bases I/26; modelo de la próxima: PENDIENTE."],
-      ["cot", "Justificante de carga COT", "Lo genera la grabación de tu UCO en SIPERDEF/COT."],
-      ["apendice2", "Apéndice II", "Según bases I/26; modelo de la próxima: PENDIENTE."],
-      ["hoja", "Hoja General de Servicios SIPERDEF compulsada + DIC", "Y méritos no anotados, si los hay."],
-      ["informe", "Informe complementario del Jefe de la UCO", "Según bases I/26."],
-      ["drogas", "Certificado de no positivo en drogas (Modelo XVII)", "Prueba dentro del periodo exigido por las bases."],
-      ["titulaciones", "Titulaciones civiles del historial", "Las que consten y quieras aportar según bases."],
-      ["pdf", "PDF único en color preparado", "En I/26: «DNI_apellido1_apellido2». No subas ese PDF a MICABO; prepáralo para tu UCO."]
+      ["instancia", "1 · Instancia Apéndice I con plazas Apéndice III", "Mínimo 1 plaza, apartado C nunca vacío; más de 12 plazas, otro Apéndice I renumerado. Sin plaza no hay examen."],
+      ["cot", "2 · Justificante de carga COT", "2 ejemplares firmados por ti: uno para tu unidad y otro para ti. Correo particular en observaciones de COT."],
+      ["apendice2", "3 · Apéndice II (documentación de la UCO)", "Relación de documentos con aspas, conformidad tuya y firma del Jefe del Negociado de Personal."],
+      ["hoja", "4 · Hoja General de Servicios SIPERDEF + DIC", "Impresa desde SIPERDEF (no portal personal), compulsada y firmada de conformidad; DIC con originales/compulsados de méritos no anotados."],
+      ["informe", "5 · Informe complementario del Jefe de la UCO", "Debe decir expresamente «favorable» o «desfavorable» motivado."],
+      ["drogas", "6 · Certificado no positivo drogas (Modelo XVII)", "Del Jefe de la UCO, prueba dentro del periodo de las bases."],
+      ["titulaciones", "7 · Titulaciones del Sistema Educativo General", "Solo cuentan las anotadas en dato ES o FT de SIPERDEF en vigor al fin de plazo, o en trámite validado por MADOC."],
+      ["tgcf", "8 · Justificante TGCF si no consta en SIPERDEF", "De la Junta de Área de Educación Física y Deporte. Si consta en SIPERDEF, marca «No me aplica»."],
+      ["maternidad", "8 bis · Protección maternidad art. 26.6 RD 168/2009", "Instancia + informe Servicios Médicos de tu unidad si no puedes acreditar físicas por embarazo/parto/posparto. Si no es tu caso, «No me aplica»."],
+      ["otros", "9 · Cualquier otro documento que quieras hacer constar", "Solo si aporta algo al expediente. Si no hay ninguno, «No me aplica»."],
+      ["ipec", "10 · Colección IPEC OM 85/2002 (mensaje aparte)", "En poder de tu UCO, compulsados y cifrados con PETRADEC, nunca en el mismo mensaje que el expediente. Comprueba que tu UCO los remite."],
+      ["pdf", "PDF único en color, en orden y legalizado", "«DNI_apellido1_apellido2», sin comprimir ni cifrar, mismo orden 1-9 y legalizado digitalmente como copia fiel. Para tu UCO, no para MICABO."]
     ]
   },
   cabo1: {
     nombre: "Ascenso a Cabo 1º (ET)",
     fuente: "Res. 551/04582/26 · BOD nº 62 · 31-mar-2026",
-    modelo: "Instancia oficial de las bases, con méritos dentro de plazo",
+    modelo: "Instancia Anexo I con plazas del Anexo IV (mínimo 1, nunca vacío; más de 12, otro Anexo I renumerado) y Anexo II de documentación de la UCO",
+    cve: "CVE BOD-2026-062-8044 (Anexo I) y BOD-2026-062-8045 (Anexo II), verificables en sede.defensa.gob.es/acceda/bod",
     empleo: "cabo",
     empleoTexto: "Cabo",
     anos: 6,
     anosTexto: "6 años de servicios efectivos en el empleo de Cabo al fin del plazo",
     plazo: "I/26: 15 días naturales (cerró el 15-abr-2026). Próxima I/27: plazo PENDIENTE (~1er trimestre 2027, previsión).",
-    via: "Tu UCO graba la solicitud en COT/SIPERDEF y la remite por MENSADEF al Director del CFT nº 1. Código de la próxima convocatoria: PENDIENTE.",
+    via: "Tu UCO graba en COT/SIPERDEF código 51 2026 001 antes del fin de plazo, con tu correo particular en observaciones (dáselo a tu UCO, no a MICABO), imprime 2 justificantes de carga que firmas (uno para ti) y remite por MENSADEF al Director del CEFOT nº 1 el PDF único legalizado (asunto 51_ACRÓNIMO UCO_1) y, en mensaje aparte, los IPEC OM 85/2002 compulsados y cifrados. Código de la próxima: PENDIENTE.",
     requisitos: [
       "3 años de permanencia en determinado tipo de destinos (OM 19/2009, mod. OM 12/2019).",
       "Zona de escalafón I/26 entre 30003900 y 32357200; próxima: PENDIENTE.",
@@ -3001,24 +3007,31 @@ const ASISTENTE_SOLICITUD = {
       "TGCF en SIPERDEF posterior a 1-ene-2025 en I/26; ventana de la próxima: PENDIENTE. Edad y titulación: no consta límite en las bases I/26."
     ],
     documentos: [
-      ["instancia", "Instancia oficial", "Modelo de la próxima convocatoria: PENDIENTE."],
-      ["meritos", "Méritos dentro de plazo", "Los que exijan las bases vigentes."],
-      ["hoja", "Hoja General de Servicios + DIC", "Según bases I/26."],
-      ["informe", "Informe del Jefe de la UCO", "Según bases I/26."],
-      ["drogas", "Certificado de no positivo en drogas (Modelo XVII)", "Ventana exacta de la próxima: PENDIENTE de verificar en bases."],
-      ["pdf", "PDF único en color preparado", "En I/26: «DNI_apellido1_apellido2». No subas ese PDF a MICABO; prepáralo para tu UCO."]
+      ["instancia", "1 · Instancia Anexo I con plazas Anexo IV", "Mínimo 1 plaza de tu especialidad, apartado C nunca vacío; más de 12, otro Anexo I renumerado."],
+      ["cot", "2 · Justificante de carga COT", "2 ejemplares firmados por ti: uno para tu unidad y otro para ti. Correo particular en observaciones de COT."],
+      ["apendice2", "3 · Anexo II (documentación de la UCO)", "Relación digital/física con aspas, conformidad tuya y firma del Jefe del Negociado de Personal."],
+      ["hoja", "4 · Hoja General de Servicios SIPERDEF + DIC", "Impresa desde SIPERDEF (no portal personal), compulsada y firmada de conformidad; DIC con originales/compulsados de méritos no anotados."],
+      ["informe", "5 · Informe complementario del Jefe de la UCO", "Debe decir expresamente «favorable» o «desfavorable» motivado."],
+      ["drogas", "6 · Certificado no positivo drogas (Modelo XVII)", "Del Jefe de la UCO, prueba dentro del periodo de las bases."],
+      ["titulaciones", "7 · Titulaciones del Sistema Educativo General", "Solo cuentan las anotadas en dato ES o FT de SIPERDEF, o en trámite de acreditación validado por MADOC."],
+      ["tgcf", "8 · Justificante TGCF si no consta en SIPERDEF", "De la Junta de Área de Educación Física y Deporte. Si consta en SIPERDEF, marca «No me aplica»."],
+      ["maternidad", "8 bis · Protección maternidad art. 26.6 RD 168/2009", "Instancia + informe del Servicio Médico de tu UCO si aplica. Si no es tu caso, «No me aplica»."],
+      ["otros", "9 · Cualquier otro documento que quieras hacer constar", "Solo si aporta algo al expediente. Si no hay ninguno, «No me aplica»."],
+      ["ipec", "10 · Colección IPEC OM 85/2002 (mensaje aparte)", "En poder de tu UCO, compulsados y cifrados, nunca en el mismo MENSADEF que el expediente. Comprueba que tu UCO los remite."],
+      ["pdf", "PDF único en color, en orden y legalizado", "«DNI_apellido1_apellido2», sin comprimir ni cifrar, mismo orden 1-9 y legalizado digitalmente como copia fiel. Para tu UCO, no para MICABO."]
     ]
   },
   perm: {
     nombre: "Permanencia (Tropa y Marinería)",
     fuente: "Res. 452/08724/26 · BOD nº 116 · 17-jun-2026",
-    modelo: "Solicitud Apéndice 1, con titulación y méritos legalizados o copia electrónica auténtica",
+    modelo: "Solicitud Apéndice 1 (descargable en intranet Defensa: Órgano Central/Personal/Personal militar/Reclutamiento/Área de Procesos de Selección/2026) + modelo 790 de tasas (Apéndice 2, vía IPS)",
+    cve: "BOD nº 116 de 17-jun-2026, verificable en sede.defensa.gob.es/acceda/bod; Apéndice 1 también en intranet según base común Cuarta",
     empleo: "tropa",
     empleoTexto: "personal de tropa y marinería con compromiso de larga duración",
     anos: 14,
     anosTexto: "14 años de servicios al fin del plazo, los últimos 5 en el ejército solicitado; régimen transitorio Ley 8/2006: 8 años",
     plazo: "2026: 20 días naturales desde el día siguiente al BOD (18-jun→7-jul-2026, cerrado); méritos acreditados antes del 15-jul-2026. Próxima 2027: plazo PENDIENTE (~junio 2027, previsión).",
-    via: "El Jefe de tu UCO carga la solicitud en COT/SIPERDEF y remite oficio por MENSADEF con Hoja General de Servicios y méritos. Códigos de la próxima convocatoria: PENDIENTE.",
+    via: "Entregas la documentación a través del Jefe de tu UCO: carga obligatoria en COT/SIPERDEF (5P 2026 001 ET, 6P Armada, 7P EA) de forma inmediata y en plazo, con justificante para ti, y oficio MENSADEF al Director del CEFOT nº 1 (ET) con base Cuarta + Hoja General de Servicios actualizada, nota de reparos si hay y méritos, verificado/autenticado por Jefe UCO u Órgano de Personal y firmado de conformidad por ti. Solo si COT falla, en ET se remite sellada/registrada a pselectivos-cefot1@mde.es en plazo. Códigos de la próxima: PENDIENTE.",
     requisitos: [
       "Compromiso de larga duración en vigor en la fecha de efectos (31-dic del año de la convocatoria en 2026).",
       "Titulación mínima: Técnico del Sistema Educativo Español o equivalente, o estar en condiciones de obtenerla en plazo.",
@@ -3027,12 +3040,16 @@ const ASISTENTE_SOLICITUD = {
       "«Apto» en pruebas físicas periódicas OM 54/2014 y, en su caso, aptitud psicofísica DEF/15/2026 con certificado médico al inicio. Edad: no consta límite en las bases 2026."
     ],
     documentos: [
-      ["solicitud", "Solicitud Apéndice 1", "Modelo de la próxima convocatoria: PENDIENTE."],
-      ["tasa", "Justificante de tasa, si aplica", "Solo si las bases vigentes lo exigen."],
-      ["titulacion", "Titulación exigida", "Técnico del Sistema Educativo Español o equivalente."],
-      ["meritos", "Méritos legalizados o copia electrónica auténtica", "Acreditados dentro del plazo que fijen las bases."],
-      ["reparos", "Nota de reparos SIPERDEF, si hay errores", "Solo cuando existan errores que corregir."],
-      ["hoja", "Hoja General de Servicios y méritos para MENSADEF", "La remite tu UCO según bases 2026."]
+      ["solicitud", "1 · Solicitud Apéndice 1", "Con documentación adjunta marcada con X y declaraciones del apartado D. Descargable en intranet según base Cuarta."],
+      ["tasa", "2 · Modelo 790 derechos de examen (Apéndice 2)", "Ejemplar para la Administración validado por entidad financiera o justificante de pago vía IPS, o acreditación de exención/reducción."],
+      ["titulacion", "3 · Titulación exigida", "Original o copia legalizada/copia electrónica auténtica de Técnico o equivalente, o acreditación de estar en condiciones de obtenerla en plazo."],
+      ["meritos", "4 · Otra documentación del concurso", "Legalizada o copia electrónica auténtica: recompensas, titulaciones académicas/idiomas y otros méritos que no figuren en SIPERDEF."],
+      ["hoja", "5 · Hoja General de Servicios SIPERDEF actualizada", "Verificada/autenticada por Jefe UCO u Órgano de Personal, firmada de conformidad por ti, con documentos de méritos relacionados."],
+      ["reparos", "6 · Nota de reparos SIPERDEF si hay errores", "Con Vº Bº del Jefe de tu UCO y tu conforme, nunca con fecha posterior al fin de plazo. Sin errores, «No me aplica»."],
+      ["fisicas", "7 · Pruebas físicas en SIPERDEF (XG/ZF)", "Basta que el dato XG o ZF esté actualizado con las pruebas periódicas; compruébalo con tu UCO."],
+      ["ipec", "8 · Informes de evaluación/IPEC de tu UCO", "La UCO/junta remite la documentación de evaluación; comprueba que consta y que no falta ningún informe."],
+      ["baremo", "9 · Apéndice 4, cálculo del baremo", "Lo completa el Órgano de Selección, no tú: tu trabajo es aportar y acreditar los méritos. Marca «No me aplica» si ya aportaste los méritos."],
+      ["pdf", "PDF único en color para MENSADEF (instrucción CEFOT 2026)", "Resumen CEFOT 2026: único PDF en color por aspirante nombrado «DNI, APELLIDO1 APELLIDO2, NOMBRE». Forma de remisión de la próxima: PENDIENTE en intranet/Rincón de Tropa."]
     ]
   }
 };
@@ -3097,7 +3114,15 @@ function asistenteEvaluar(d) {
     else if (r.titulacion === "enplazo") revisar.push("Titulación en condiciones de obtenerla en plazo: acredita fechas y literal de las bases vigentes.");
     else if (r.titulacion && r.titulacion !== "nose") revisar.push("Titulación indicada por debajo de Técnico o equivalente, mínimo de Permanencia 2026.");
     else falta.push("Indica tu titulación; Permanencia 2026 exigía Técnico o equivalente.");
-  } else if (r.titulacion) ok.push("Titulación anotada; no consta límite de titulación en las bases de la última convocatoria.");
+    if (r.titulacionAnotada === "si") ok.push("Titulación legalizada/copia auténtica indicada como preparada.");
+    else if (r.titulacionAnotada === "no" || r.titulacionAnotada === "nose" || !r.titulacionAnotada) falta.push("Prepara la titulación legalizada o en copia electrónica auténtica (secretaría del centro, notaría, Intervención Militar u oficina de registro).");
+  } else if (r.titulacion) {
+    ok.push("Titulación anotada; no consta límite de titulación en las bases de la última convocatoria.");
+    if (r.titulacionAnotada === "si") ok.push("Titulación consta en dato ES o FT de SIPERDEF, como exigen las bases para que cuente.");
+    else if (r.titulacionAnotada === "tramite") revisar.push("Titulación en trámite: aporta el documento validado por MADOC que justifique el trámite.");
+    else if (r.titulacionAnotada === "na") ok.push("Sin titulación que aportar: nada que anotar en ES/FT.");
+    else falta.push("Comprueba en tu UCO que tu titulación está anotada en dato ES o FT de SIPERDEF: si no consta, no cuenta aunque tengas el título.");
+  }
   else falta.push("Indica tu titulación orientativa para preparar el historial.");
   if (r.fisicas === "apto") ok.push("Físicas/TGCF indicados como apto o con calificación registrada; ventana de la próxima: PENDIENTE.");
   else if (r.fisicas === "noapto") revisar.push("Físicas/TGCF indicados como no apto o no válido; revisa bases y plazos de recuperación.");
@@ -3129,11 +3154,17 @@ const ASISTENTE_AYUDA_DOC = {
   hoja: "Dónde conseguirla: pídela en el Órgano de Gestión de Personal de tu UCO (Hoja General de Servicios de SIPERDEF, compulsada, con DIC). Revisa que tus destinos, cursos y méritos constan; si falta algo, dilo antes de entregar. Ejemplo: pide la hoja con tiempo y compárala con tus certificados.",
   informe: "Dónde conseguirlo: lo emite el Jefe de tu UCO según las bases. Tú solo tienes que pedirlo con margen y comprobar que se adjunta a tu expediente. Ejemplo: avisa a tu mando/órgano de personal en cuanto salga la convocatoria.",
   drogas: "Dónde conseguirlo: certificado del Jefe de la UCO (Modelo XVII) sobre la prueba de no positivo dentro del periodo de las bases. Pregunta en tu UCO cuándo consta tu última prueba y si entra en ventana. No subas el certificado a MICABO.",
-  titulaciones: "Dónde conseguirlas: tus títulos civiles del historial; si te falta una copia, pídela al centro donde estudiaste o a la administración educativa que lo expidió. Ejemplo: adjunta solo titulaciones que consten y que las bases permitan valorar.",
+  titulaciones: "Ojo, campo a campo de bases: solo cuentan titulaciones del Sistema Educativo General anotadas en dato ES o FT de SIPERDEF en vigor al fin de plazo, o en trámite validado por MADOC. Si tu título no está anotado, pide en tu UCO la anotación con tiempo. Dónde conseguirlas: tus títulos civiles del historial; si te falta una copia, pídela al centro donde estudiaste o a la administración educativa que lo expidió. Ejemplo: adjunta solo titulaciones que consten y que las bases permitan valorar.",
   titulacion: "Dónde conseguirla: título de Técnico o equivalente; si perdiste la copia, pídela al centro donde estudiaste o a la administración educativa que lo expidió, y prepara copia legalizada o electrónica auténtica según bases. Ejemplo: no esperes al plazo, una copia auténtica puede tardar.",
   meritos: "Dónde conseguirlos: certificados de cursos/méritos que consten en tu historial o puedas acreditar en plazo, legalizados o en copia electrónica auténtica si las bases lo exigen. Revisa tu Hoja de Servicios y reclama en tu UCO lo que no conste.",
   tasa: "Dónde conseguirlo: solo si las bases vigentes exigen tasa; el justificante se obtiene por la vía que indiquen las bases. Si no consta tasa, marca «No me aplica». PENDIENTE de las bases de la próxima convocatoria.",
   reparos: "Dónde conseguirla: solo si tu Hoja de Servicios SIPERDEF tiene errores; se tramita con tu UCO. Si no hay errores, marca «No me aplica». Ejemplo: un destino mal anotado se corrige con nota de reparos, no a mano.",
+  tgcf: "Dónde conseguirlo: si tu TGCF no está grabado en SIPERDEF, pide el justificante a la Junta de Área de Educación Física y Deporte a través de tu UCO. Si ya consta, marca «No me aplica» y comprueba la fecha/ventana de las bases.",
+  maternidad: "Dónde conseguirlo: instancia de acogimiento al art. 26.6 RD 168/2009 e informe de los Servicios Médicos de tu unidad/UCO con tiempo y fechas de baja. Solo si es tu caso; si no, «No me aplica».",
+  otros: "Ejemplo: un documento que la unidad o tú queráis hacer constar y que no encaje en los apartados anteriores. Si no hay ninguno, «No me aplica»: no metas papeles por rellenar.",
+  ipec: "Dónde están: la colección de Informes Personales de Calificación OM 85/2002 obra en poder de tu UCO y se remite en mensaje oficial aparte, compulsada y cifrada. Tu tarea: preguntar en tu UCO que se ha remitido y pedir constancia.",
+  fisicas: "Dónde comprobarlo: dato XG o ZF de SIPERDEF actualizado con tus pruebas físicas periódicas; pídele a tu UCO que lo verifique antes del fin de plazo.",
+  baremo: "El Apéndice 4 lo completa el Órgano de Selección con tus méritos profesionales y académicos. Tú aportas los méritos acreditados en plazo; revisa que recompensas, cursos e idiomas constan en SIPERDEF o van legalizados.",
   pdf: "Cómo prepararlo: escanea todo en color, legible y en el orden de la checklist, en un único PDF con el nombre que digan las bases (en la última de Cabo/Cabo 1º, «DNI_apellido1_apellido2»). Ese PDF es para tu UCO: no lo subas a MICABO ni lo compartas por canales no oficiales."
 };
 const ASISTENTE_AYUDA_PASO = [
@@ -3179,22 +3210,50 @@ function asistenteEtiqueta(v) {
     sinestudios: "Sin estudios / sin titulación", eso: "Graduado en ESO", fpmedio: "FP de grado medio (Técnico)",
     bachiller: "Bachiller", fpsuperior: "FP de grado superior (Técnico Superior)", grado: "Grado universitario",
     master: "Máster universitario", equivalencia: "Otra titulación / equivalencia (PENDIENTE de contraste oficial)",
-    apto: "Apto / calificación registrada", noapto: "No apto o no válido", uco: "Mi UCO actual", otraunidad: "Otra unidad/destino" })[v] || v || "—";
+    tramite: "En trámite validado por MADOC", na: "No me aplica / sin titulación que aportar", apto: "Apto / calificación registrada", noapto: "No apto o no válido", uco: "Mi UCO actual", otraunidad: "Otra unidad/destino" })[v] || v || "—";
 }
 function asistenteFilas(d) {
   const r = d.respuestas, A = asistenteCurso(d);
+  const blanco = "________________________ (rellénalo tú en el modelo oficial; MICABO no lo guarda)";
   const filas = [["Convocatoria que preparo", A.nombre], ["Modelo oficial (última convocatoria)", A.modelo],
-    ["Nombre y apellidos", r.nombreInstancia || "________________________ (escríbelo al firmar)"],
-    ["DNI/TIP", "________________________ (no lo guardamos: escríbelo tú en el modelo oficial)"],
-    ["Empleo actual", asistenteEtiqueta(r.empleo)], ["Situación administrativa", asistenteEtiqueta(r.situacion)],
-    ["Años de servicios orientativos", r.anos === "" || r.anos == null ? "—" : String(r.anos)],
-    ["Titulación", asistenteEtiqueta(r.titulacion)], ["Físicas / TGCF en SIPERDEF", asistenteEtiqueta(r.fisicas)],
-    ["Unidad con la que coordinar la grabación", r.unidad === "otra" ? "Otra unidad/destino" : asistenteEtiqueta(r.unidad)]];
+    ["Fuente verificable", A.fuente + " · " + (A.cve || "")],
+    ["A · DNI", blanco],
+    ["A · Primer apellido / Segundo apellido / Nombre", r.nombreInstancia || blanco]];
   if (r.curso === "perm") {
+    filas.push(["A · Sexo (H/M)", blanco]);
+    filas.push(["A · Localidad y provincia de residencia, código postal", blanco]);
+    filas.push(["A · Dirección domicilio particular y teléfono particular", blanco]);
+    filas.push(["B · Ejército o Cuerpo/Escala de adscripción", blanco]);
+    filas.push(["B · Empleo", asistenteEtiqueta(r.empleo)]);
+    filas.push(["B · Especialidad fundamental", r.especialidad || blanco]);
+    filas.push(["B · Antigüedad en el empleo (día/mes/año, resolución y nº BOD)", blanco]);
+    filas.push(["B · Fecha nombramiento MILCOM/MTM (día/mes/año, resolución y nº BOD)", blanco]);
+    filas.push(["B · Unidad de destino", r.unidad === "otra" ? "Otra unidad/destino (concrétala en el modelo)" : asistenteEtiqueta(r.unidad)]);
+    filas.push(["B · Teléfono y fax de la unidad", blanco]);
+    filas.push(["B · Situación administrativa", asistenteEtiqueta(r.situacion)]);
+    filas.push(["B · Convocatorias anteriores (ordinarias / extraordinarias)", r.presentaciones || blanco]);
     filas.push(["Compromiso de larga duración en vigor", asistenteEtiqueta(r.compromiso)]);
     filas.push(["Últimos 5 años en el ejército solicitado", asistenteEtiqueta(r.ultimos5)]);
-  } else filas.push(["Permanencia en determinado tipo de destinos", asistenteEtiqueta(r.destinos)]);
-  if (r.preferencias) filas.push(["Plazas/especialidades por orden de preferencia", r.preferencias]);
+  } else {
+    filas.push(["A · Teléfono particular", blanco]);
+    filas.push(["A · Correo electrónico particular", blanco + " · también va en observaciones de COT: dáselo a tu UCO"]);
+    filas.push(["B · Especialidad", r.especialidad || blanco]);
+    filas.push(["B · Empleo", asistenteEtiqueta(r.empleo)]);
+    if (r.curso === "cabo") filas.push(["B · Nombramiento de alumno / adquisición condición de soldado (día/mes/año, BOD/año)", blanco]);
+    else filas.push(["B · Antigüedad en el empleo y adquisición condición de soldado (día/mes/año, BOD/año)", blanco]);
+    filas.push(["B · Destino y código UCO de destino", (r.unidad === "otra" ? "Otra unidad/destino" : asistenteEtiqueta(r.unidad)) + " · código UCO: " + blanco]);
+    filas.push(["B · Presentaciones a convocatorias anteriores (ninguna/una/dos/tres)", r.presentaciones || blanco]);
+    filas.push(["B · Puesto indistinto " + (r.curso === "cabo" ? "Cabo/Soldado" : "Cabo 1º/Cabo") + " (SI/NO)", blanco]);
+    if (r.curso === "cabo") filas.push(["B · Consideración de APL (SI/NO)", blanco]);
+    else filas.push(["B · Militar de carrera (SI/NO)", blanco]);
+    filas.push(["Permanencia en determinado tipo de destinos", asistenteEtiqueta(r.destinos)]);
+  }
+  filas.push(["Años de servicios orientativos", r.anos === "" || r.anos == null ? "—" : String(r.anos)]);
+  filas.push(["Titulación orientativa", asistenteEtiqueta(r.titulacion)]);
+  filas.push([r.curso === "perm" ? "Titulación legalizada/copia auténtica" : "Titulación anotada en ES/FT SIPERDEF", asistenteEtiqueta(r.titulacionAnotada)]);
+  filas.push(["Físicas / TGCF en SIPERDEF", asistenteEtiqueta(r.fisicas)]);
+  if (r.curso !== "perm") filas.push(["C · Plazas por orden de preferencia (códigos " + (r.curso === "cabo" ? "Apéndice III" : "Anexo IV") + ", mínimo 1, nunca vacío)", r.preferencias || blanco]);
+  if (r.meritos) filas.push(["Méritos no anotados que aportarás (DIC/legalizados)", r.meritos]);
   return filas;
 }
 function asistentePasosEntrega(d) {
@@ -3222,9 +3281,14 @@ function asistenteInstanciaHTML(d) {
     "<h2>Datos que ya has dado (sin repreguntar)</h2><table style='width:100%;border-collapse:collapse'>" + filas + "</table>" +
     "<h2>Documentación que acompaño / preparo</h2><ul>" + docs + "</ul>" +
     "<h2>Cómo la presento</h2><ol>" + asistentePasosEntrega(d).map(p => "<li>" + esc(p) + "</li>").join("") + "</ol>" +
+    (r.curso === "perm"
+      ? "<h2>D · Declaraciones y autorizaciones (marca con X en el modelo oficial)</h2><ul><li>Aptitud física con limitaciones (APL): SÍ / NO</li><li>Declaro que los datos consignados en esta solicitud son ciertos y que reúno las condiciones generales exigidas en esta convocatoria, comprometiéndome a probarlo documentalmente: SÍ / NO</li><li>Doy mi consentimiento/autorización para que la Administración actuante consulte o recabe los documentos que ya se encuentren en su poder o hayan sido elaborados por cualquier otra Administración: SÍ / NO</li><li>Nº de expediente: lo completa el Órgano de Selección.</li></ul>"
+      : "<h2>D · Antecedentes penales (declaración del modelo oficial)</h2><p>Declaro que actualmente carezco de antecedentes penales no cancelados, que no se me tramita procedimiento judicial ni disciplinario y que, a los efectos del artículo 67 de la Ley Orgánica 8/2014, autorizo mediante mi firma a que los órganos que correspondan del Mando de Personal del ET obtengan del Registro Central de Penados y Rebeldes del Ministerio de Justicia el certificado de antecedentes penales que pudiera obrar sobre mi persona, para unirlo al expediente. Firma solo si es cierto; si no lo es, habla antes con tu UCO.</p>") +
+    "<p>Modelo oficial verificable: <b>sede.defensa.gob.es/acceda/bod</b> · " + esc(A.cve || A.fuente) + ". La descarga de MICABO es un dossier fiel campo a campo marcado borrador porque el modelo de la próxima convocatoria aún no está publicado: no fingimos oficialidad. Cuando salga en el BOD, pasa estos datos al modelo oficial vigente" + (r.curso === "perm" ? " (también en intranet según base Cuarta)" : "") + ".</p>" +
     "<p>Declaro, a efectos de este borrador, que revisaré los datos contra las bases vigentes antes de firmar el modelo oficial y de entregarlo a mi UCO dentro de plazo.</p>" +
     "<p>En ____________________, a ____ de ____________________ de ________.</p>" +
-    "<div class='firma'><div>Firma</div><div>Nombre y apellidos<br>" + esc(r.nombreInstancia || "") + "</div></div>" +
+    "<div class='firma'><div>" + (r.curso === "perm" ? "Fdo. (el aspirante)" : "EL ASPIRANTE · Fdo.") + "</div><div>Nombre y apellidos<br>" + esc(r.nombreInstancia || "") + "</div>" +
+    (r.curso === "perm" ? "" : "<div>Vº Bº · EL JEFE DE UNIDAD</div>") + "</div>" +
     "<p style='color:#5f6f63;font-size:.88em;margin-top:28px'>Generado en tu navegador el " + hoy + ". No contiene DNI/TIP, tarjeta militar, contraseñas ni certificados porque MICABO no los pide ni los guarda. El fichero descargado contiene tus respuestas: guárdalo en un sitio seguro o bórralo al terminar.</p>" +
     "</body></html>";
 }
@@ -3256,7 +3320,7 @@ function asistenteResumenHTML(d, paraDossier) {
   return '<div class="asist-resultado" id="asistDossier">' +
     '<p class="badge badge-green">Preparación local · instancia + dossier</p>' +
     '<h2>Checklist personalizada · ' + esc(A.nombre) + '</h2>' +
-    '<p><b>Fuente:</b> ' + esc(A.fuente) + '. Datos de convocatorias revisados: ' + esc((window.GALON_CONVOS || {}).actualizado || "—") + '. Según la última convocatoria; la próxima está PENDIENTE y esto no promete admisión.</p>' +
+    '<p><b>Fuente:</b> ' + esc(A.fuente) + ' · ' + esc(A.cve || "") + '. Modelo oficial en <a href="https://sede.defensa.gob.es/acceda/bod" target="_blank" rel="noopener">sede.defensa.gob.es/acceda/bod</a>; la descarga MICABO es dossier fiel campo a campo marcado borrador hasta que el modelo de la próxima convocatoria se publique. Datos de convocatorias revisados: ' + esc((window.GALON_CONVOS || {}).actualizado || "—") + '. Según la última convocatoria; la próxima está PENDIENTE y esto no promete admisión.</p>' +
     (C ? '<p><b>Estado:</b> ' + esc(C.resumen) + '</p>' : '') +
     '<p><b>Plazo:</b> ' + esc(A.plazo) + '</p><p><b>Vía oficial:</b> ' + esc(A.via) + '</p>' +
     '<div class="asist-semaforo ' + (listo ? "ok" : "falta") + '" id="asistRevision"><b>' + (listo ? "🟢 LISTO PARA PRESENTAR" : "🔴 AÚN NO ESTÁ LISTO PARA PRESENTAR") + '</b>' +
@@ -3325,7 +3389,8 @@ function vAsistenteSolicitud(cursoEntrada) {
         ["fpsuperior", "FP de grado superior (Técnico Superior)"], ["grado", "Grado universitario"],
         ["master", "Máster universitario"], ["equivalencia", "Otra titulación / equivalencia (PENDIENTE de contraste oficial)"],
         ["enplazo", "En condiciones de obtenerla en plazo"], ["nose", "No lo sé"]
-      ], r.titulacion || "", (r.curso === "perm" ? "Permanencia 2026 exigía Técnico del Sistema Educativo Español o equivalente. " : "No consta límite de titulación en las bases de la última convocatoria. ") + "Las equivalencias solo valen si las reconocen las bases oficiales: PENDIENTE de contraste, no las des por hechas.");
+      ], r.titulacion || "", (r.curso === "perm" ? "Permanencia 2026 exigía Técnico del Sistema Educativo Español o equivalente. " : "No consta límite de titulación en las bases de la última convocatoria. ") + "Las equivalencias solo valen si las reconocen las bases oficiales: PENDIENTE de contraste, no las des por hechas.") +
+      asistenteSelect("titulacionAnotada", r.curso === "perm" ? "¿Tu titulación está legalizada o en copia electrónica auténtica?" : "¿Tu titulación consta anotada en dato ES o FT de SIPERDEF?", [["", "Elige una opción"], ["si", "Sí, consta / la tengo legalizada"], ["tramite", "En trámite de acreditación validado por MADOC"], ["no", "No consta todavía"], ["na", "No tengo titulación que aportar"], ["nose", "No lo sé"]], r.titulacionAnotada || "", "En Cabo/Cabo 1º solo cuentan las titulaciones anotadas en ES/FT o en trámite validado por MADOC. En Permanencia va legalizada o copia electrónica auténtica.");
   } else if (paso === 4) {
     cuerpo = asistenteSelect("fisicas", "Físicas / TGCF en SIPERDEF", [
       ["", "Elige una opción"], ["apto", "Apto / calificación registrada"], ["noapto", "No apto o no válido"], ["nose", "No consta / no lo sé"]
@@ -3355,6 +3420,13 @@ function vAsistenteSolicitud(cursoEntrada) {
       '<p class="small muted">Solo se guarda en este dispositivo, fuera de la sincronización, para rellenar tu borrador. No escribas tu DNI/TIP: ese hueco va en blanco para el modelo oficial. Bórralo cuando quieras con «Borrar mis datos».</p></div>' +
       '<div class="asist-campo"><label for="asist-preferencias">Plazas/especialidades por orden de preferencia (opcional)</label>' +
       '<input autocomplete="off" id="asist-preferencias" name="preferencias" type="text" maxlength="200" value="' + esc(r.preferencias || "") + '" placeholder="Ej.: 1ª … · 2ª … (según el apéndice de plazas de las bases)"></div>' +
+      '<div class="asist-campo"><label for="asist-especialidad">Especialidad (opcional, campo del modelo oficial)</label>' +
+      '<input autocomplete="off" id="asist-especialidad" name="especialidad" type="text" maxlength="60" value="' + esc(r.especialidad || "") + '" placeholder="Ej.: tu especialidad fundamental"></div>' +
+      '<div class="asist-campo"><label for="asist-presentaciones">Presentaciones a convocatorias anteriores (opcional)</label>' +
+      '<input autocomplete="off" id="asist-presentaciones" name="presentaciones" type="text" maxlength="60" value="' + esc(r.presentaciones || "") + '" placeholder="Cabo/Cabo 1º: ninguna, una, dos o tres · Permanencia: ordinarias y extraordinarias"></div>' +
+      '<div class="asist-campo"><label for="asist-meritos">Méritos no anotados en tu Hoja de Servicios (opcional)</label>' +
+      '<input autocomplete="off" id="asist-meritos" name="meritos" type="text" maxlength="200" value="' + esc(r.meritos || "") + '" placeholder="Ej.: curso/recompensa/idioma que aportarás con DIC o legalizado">' +
+      '<p class="small muted">Solo en este dispositivo, para que tu borrador salga campo a campo como el modelo oficial. DNI, teléfono, correo y domicilio no se piden ni se guardan: van en blanco para rellenarlos tú en el modelo oficial.</p></div>' +
       '<div class="asist-campo"><label for="asist-recordatorio">Fecha para recordarte entregarla a tu UCO</label>' +
       '<input autocomplete="off" id="asist-recordatorio" name="recordatorio" type="date" value="' + esc(r.recordatorio || "") + '">' +
       '<p class="small muted">Elige un día con margen antes del cierre de plazo y descarga el recordatorio para tu calendario. La fecha se queda en este dispositivo.</p></div>' +
@@ -3386,7 +3458,7 @@ function vAsistenteSolicitud(cursoEntrada) {
   const recoger = () => {
     const form = $("#asistForm"); if (!form) return;
     const fd = new FormData(form);
-    ["curso", "situacion", "empleo", "anos", "destinos", "compromiso", "ultimos5", "edad", "titulacion", "fisicas", "certificado", "unidad", "agotadas", "alumno", "nombreInstancia", "preferencias", "recordatorio"].forEach(k => {
+    ["curso", "situacion", "empleo", "anos", "destinos", "compromiso", "ultimos5", "edad", "titulacion", "fisicas", "certificado", "unidad", "agotadas", "alumno", "nombreInstancia", "preferencias", "recordatorio", "titulacionAnotada", "especialidad", "presentaciones", "meritos"].forEach(k => {
       if (fd.has(k)) r[k] = String(fd.get(k) || "").trim();
     });
     if (paso === 6) {
