@@ -2,7 +2,7 @@
 (function () {
 "use strict";
 window.WEBURL = "https://micabo.es"; /* dirección oficial (28-dic-2026); alimenta pie de temario imprimible y documento PFU */
-window.APPV = "357" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
+window.APPV = "358" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
 const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -373,7 +373,7 @@ function vHome() {
   const fails = Object.keys(state.fails).filter(id => (state.fails[id] || 0) > 0 && byId[id] && byId[id].c === state.course).length;
   const weak = weakTopics(state.course).slice(0, 3);
   view().innerHTML =
-    '<div class="view-head"><h1>' + esc((juegosState().avatar || "🪖")) + " ¡A su mando, " + esc(state.name) + '!</h1></div>' +
+    '<div class="view-head"><h1>' + esc((juegosState().avatar || "🪖")) + " ¡A sus órdenes, " + esc(state.name) + '!</h1></div>' +
     (function () { const nv = nivelInfo(); const j = juegosState(); return '<div class="card" style="margin-bottom:12px"><div class="topic-row"><span>⭐ <b>Nivel ' + nv.n + " · " + esc(nv.nombre) + '</b></span><span class="badge">' + state.xp + ' XP</span></div>' +
       '<div class="t-progress" style="margin:8px 0 4px"><i style="width:' + nv.pct + '%"></i></div>' +
       '<p class="small muted" style="margin:0">' + (nv.siguiente ? "Te faltan " + nv.faltan + " XP para «" + esc(nv.siguiente) + "»" : "Nivel máximo: honor de MICABO") +
@@ -2742,7 +2742,7 @@ function vAjustes() {
     '<div class="switch-row"><span><b>🗑️ Borrar mi progreso</b><br><span class="small muted">XP, racha, fallos e historial</span></span><button class="btn btn-ghost btn-sm" id="setReset">Borrar</button></div>' +
     '<div class="switch-row"><span><b>🔄 Actualizar la app</b><br><span class="small muted">Si ves una versión antigua: fuerza la descarga de la última</span></span><button class="btn btn-green btn-sm" id="setUpd">Actualizar</button></div>' +
     '<p class="small muted">MICABO v' + (window.APPV || "99") + ' · Banco auditado con 0 incidencias (acta pública). Sin anuncios. Tu progreso queda en tu dispositivo y, si creas cuenta, se sincroniza cifrado · <a href="mailto:academiamicabo@hotmail.com">✉️ academiamicabo@hotmail.com</a></p></div>';
-  $("#setName").onchange = e => { state.name = e.target.value.trim() || "Recluta"; save(); toast("¡A su mando, " + state.name + "!"); };
+  $("#setName").onchange = e => { state.name = e.target.value.trim() || "Recluta"; save(); toast("¡A sus órdenes, " + state.name + "!"); };
   $("#setDark").onclick = () => { const d = document.documentElement.classList.toggle("dark"); store.set("dark", d); vAjustes(); };
   const su = $("#setUpd");
   if (su) su.onclick = async () => {
