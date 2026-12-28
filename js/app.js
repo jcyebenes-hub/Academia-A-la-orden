@@ -2,7 +2,7 @@
 (function () {
 "use strict";
 window.WEBURL = "https://micabo.es"; /* dirección oficial (28-dic-2026); alimenta pie de temario imprimible y documento PFU */
-window.APPV = "373" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
+window.APPV = "374" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
 const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -2610,12 +2610,12 @@ function paso2Bizum(n) {
     '<div style="display:flex;flex-direction:column;gap:10px;padding:4px 16px 8px">' +
     '<button id="bzCop" class="btn btn-gold" style="width:100%">📋 1 · Copiar el número de destino</button>' +
     '<div class="card" style="padding:10px 12px"><b>2 · En tu app del banco</b>' +
-    '<p class="small" style="margin:6px 0 0">Bizum → Enviar dinero → pega el número copiado.<br>Importe: <b>' + n + ' €</b> <button id="bzImpC" class="btn btn-ghost btn-sm" style="padding:2px 8px">copiar</button> · Concepto: <b>MICABO</b> <button id="bzConC" class="btn btn-ghost btn-sm" style="padding:2px 8px">copiar</button></p></div>' +
+    '<p class="small" style="margin:6px 0 0">Bizum → Enviar dinero → pega el número copiado.<br>Importe: <b>' + n + ' €</b> <button id="bzImpC" class="btn btn-ghost btn-sm" style="padding:2px 8px">copiar</button> · Concepto: <b>Café MICABO</b> <button id="bzConC" class="btn btn-ghost btn-sm" style="padding:2px 8px">copiar</button></p></div>' +
     '<a class="btn btn-ghost" style="width:100%" href="' + esc(tg) + '" target="_blank" rel="noopener">📨 3 · Justificante a Telegram → muro de apoyos</a>' +
     '<p class="small muted" style="margin:0">¿Atasco? ✉️ academiamicabo@hotmail.com</p></div>';
-  $("#bzCop").onclick = () => copiar(D0.bizumRaw || "", "📋 Número copiado (oculto por seguridad) · concepto MICABO");
+  $("#bzCop").onclick = () => copiar(D0.bizumRaw || "", "¡Gracias, compañero! El café ya está en camino ☕");
   const ic = $("#bzImpC"); if (ic) ic.onclick = () => copiar(String(n), "💰 Importe " + n + " € copiado");
-  const cc = $("#bzConC"); if (cc) cc.onclick = () => copiar("MICABO", "✅ Concepto MICABO copiado");
+  const cc = $("#bzConC"); if (cc) cc.onclick = () => copiar("Café MICABO", "¡Gracias, compañero! El café ya está en camino ☕");
 }
 /* ---- APOYA: meta de la tropa + muro de apoyos (datos reales, sin contraprestación) ---- */
 async function vApoya() {
@@ -2629,15 +2629,18 @@ async function vApoya() {
   const url = donaURL();
   const ya = (state.donation || {}).off;
   $("#apoyaCuerpo").innerHTML =
-    '<div class="card apoya-card" style="margin-bottom:12px"><b>☕ Apoya al proyecto</b>' +
-    '<p class="small" style="margin:6px 0">MICABO es gratis para siempre. Tu café por Bizum o un artículo de nuestra lista de equipo mantiene la web y mejora las clases. Voluntario y sin ventajas: apoyar no desbloquea nada.</p>' +
+    '<div class="card apoya-card" style="margin-bottom:12px"><b>☕ Invítanos a un café</b>' +
+    '<p class="small" style="margin:6px 0">MICABO es gratis y lo seguirá siendo. Si te ha ayudado a estudiar, invítanos a un café: con 3 € por Bizum nos ayudas a pagar el dominio, el hosting y las herramientas que mantienen la academia en pie. Sin ventajas ni letra pequeña: solo nuestro agradecimiento y más horas de academia despierta.</p>' +
     '<div class="t-progress" style="margin:8px 0" role="img" aria-label="Medidor de mantenimiento"><i style="width:' + pct + '%"></i></div>' +
-    '<p class="small" style="margin:0"><b>' + (A.recaudado || 0) + " €</b> de ~" + metaAnual + " €/año · " + pct + '% · actualizado 25-12-2026</p>' +
+    '<p class="small" style="margin:0"><b>' + (A.recaudado || 0) + " €</b> de ~" + metaAnual + " €/año · " + pct + '% · <b>' + (A.cafes || 0) + ' de 14 cafés</b> para cubrir el año · actualizado 25-12-2026</p>' +
     '<p class="small muted" style="margin:6px 0">Pulsa, elige cuánto quieres colaborar y te guiamos paso a paso. El número va siempre oculto: se copia solo.</p>' +
-    '<div class="t-nav" style="justify-content:center"><button class="btn" id="btnBizum" aria-label="Hacer un Bizum" style="display:inline-flex;align-items:center;justify-content:center;background:#fff;border:2px solid var(--line);border-radius:999px;padding:7px 16px;cursor:pointer;min-height:52px"><img src="img/bizum-logo.png" alt="Bizum" style="height:26px;width:auto;display:block"></button></div>' +
+    '<div class="t-nav" style="justify-content:center"><button class="btn" id="btnBizum" aria-label="Invitar a un café · 3 € por Bizum" style="display:inline-flex;align-items:center;justify-content:center;background:#fff;border:2px solid var(--line);border-radius:999px;padding:7px 16px;cursor:pointer;min-height:52px"><img src="img/bizum-logo.png" alt="" style="height:26px;width:auto;display:block"><span style="margin-left:10px;font-weight:800;color:#1d2a21">Invitar a un café · 3 € por Bizum</span></button></div>' +
     '<p class="small muted" style="margin:8px 0 0">🛒 Lista de equipo en Amazon: en preparación. Publicaremos aquí el enlace cuando esté verificado.</p>' +
     '<details class="acc" style="margin-top:10px"><summary>¿En qué se gasta tu apoyo?</summary><div class="acc-body"><p class="small" style="margin:6px 0">Hoy: dominio micabo.es (5,95 €/año al renovar) y servidor, correo e IA en planes gratuitos. Con los primeros euros: tarjeta/eSIM del proyecto para WhatsApp sin usar un número personal, copias de seguridad, segundo dominio e impresión para OFAP. Si crece: hosting de pago para que la web no se duerma (~72 €/año), base de datos, correo profesional, suscripciones de IA y herramientas de edición/diseño solo si ahorran horas reales. Después: equipo de producción (PC, micrófono, iluminación, disco de copias), asociación, cuenta y gestoría cuando toque. A futuro, si hay ingresos recurrentes: personal, suministros y local. Cada gasto se activa solo con fondos previos y justificante en el libro; lo que sobre tras mantenimiento y reserva podrá donarse a niños hospitalizados sin recursos, publicando el justificante.</p></div></details>' +
     '<p class="small muted" style="margin:6px 0 0">✉️ Dudas con tu apoyo: <a href="mailto:academiamicabo@hotmail.com">academiamicabo@hotmail.com</a></p></div>' +
+    '<div class="card apoya-card" style="margin-bottom:12px"><b>¿Un café cada mes?</b>' +
+    '<p class="small" style="margin:6px 0">Si prefieres, apóyanos cada mes con lo que quieras —3 €, 5 € o lo que te venga bien—. Es voluntario, sin permanencia y sin ventajas: solo la satisfacción de mantener gratis la academia de la tropa.</p>' +
+    '<p class="small muted" style="margin:6px 0 0">Bizum no cobra solo cada mes: por ahora el café mensual lo envías tú cuando quieras, sin cobro automático.</p></div>' +
     '<div class="card apoya-card" style="margin-bottom:12px"><b>🏥 Apoya a un niño</b>' +
     '<p class="small" style="margin:6px 0">Cuando el proyecto cubra su mantenimiento y tenga excedente, una parte se donará a apoyar a niños hospitalizados sin recursos. Juan elegirá el destino y publicaremos el justificante aquí. No recaudamos dinero para este fin: el apoyo al proyecto es lo que lo hace posible.</p></div>' +
     '<div class="card" style="margin-bottom:12px"><b>💶 COSTES TRANSPARENTES · año normal</b>' +
