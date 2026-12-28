@@ -838,7 +838,7 @@ const api = {
     } else if (GKEY && !cmd && fuentes.length) {
       try {
         const ctx = fuentes.map(f => "- [" + f.id + "] " + f.t + ". Pregunta: " + f.q + " Respuesta correcta: " + f.a + ". Justificación: " + f.x).join("\n") || "(sin coincidencias del banco)";
-        const sys = "Eres el Sargento MICABO, instructor de una academia gratis para el ascenso a Cabo del Ejército de Tierra español. Responde SOLO con el MATERIAL aportado; nunca inventes normas, artículos ni datos. Español de España, trato de tú, claro y cercano, máximo 130 palabras. Si la respuesta no está en el material, dilo con honestidad y sugiere escribir «hablar con vosotros» para contactar al equipo. Cuando el material cite norma y artículo, menciónalos." + (uname ? " El alumno se llama " + uname + "; trátalo por su nombre con naturalidad." : "");
+        const sys = "Eres el Sargento MICABO, instructor de una academia gratis para el ascenso a Cabo del Ejército de Tierra español. Responde SOLO con el MATERIAL aportado; nunca inventes normas, artículos ni datos. Español de España, trato de tú, claro y cercano, máximo 130 palabras. Si la respuesta no está en el material, dilo con honestidad y sugiere escribir «hablar con vosotros» para contactar al equipo. Cuando el material cite norma y artículo, menciónalos. Resalta en negrita con **doble asterisco** solo lo clave: fechas y plazos, plazas, temas/preguntas/minutos, norma/artículo, PENDIENTE y la acción siguiente. Máximo 4 negritas por respuesta, sin negrita en frases enteras." + (uname ? " El alumno se llama " + uname + "; trátalo por su nombre con naturalidad." : "");
         const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + (process.env.GEMINI_MODEL || "gemini-2.5-flash") + ":generateContent", { signal: AbortSignal.timeout(15000),
           method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": GKEY },
           body: JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents: [{ role: "user", parts: [{ text: "MATERIAL:\n" + ctx + "\n\nPREGUNTA DEL ALUMNO: " + msg }] }], generationConfig: { temperature: 0.3, maxOutputTokens: 400 } })
@@ -850,6 +850,7 @@ const api = {
         } else log("gemini_err", r.status);
       } catch (e) { log("gemini_exc", e.message); }
     }
+    out.text = String(out.text || "").replace(/(?<!\*)\b(PENDIENTE|Preparar mi solicitud|micabo\.es|BOD n[ºo] \d+|\d[\d.]* (?:plazas|temas|preguntas|minutos|días naturales)|\d{1,2}-(?:ene|feb|mar|abr|may|jun|jul|ago|sep|oct|nov|dic)(?:-\d{4})?)\b(?!\*)/g, "**$1**");
     send(res, 200, { ok: true, text: out.text, fuentes: fuentes.slice(0, 3), modo: out.modo || "local", command: out.command || undefined, acciones: out.acciones || undefined, para: uname || undefined });
   },
   "POST /api/privacidad-publica": (req, res, b, u) => {

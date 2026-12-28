@@ -3,6 +3,7 @@
 "use strict";
 const $ = (s, el) => (el || document).querySelector(s);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const formatoBot = t => linkify(esc(t).replace(/\*\*([^*\n]{1,120})\*\*/g, "<strong>$1</strong>"));
 const linkify = t => t.replace(/(https:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener" style="color:var(--gold-d);text-decoration:underline">$1</a>').replace(/\n/g, "<br>");
 let abierto = false, ocupado = false, WA = "";
 const historialChat = []; /* v366: contexto de conversación (últimos turnos) */
@@ -146,7 +147,7 @@ window.addEventListener("hashchange", aplicaVisibilidad);
 function burbuja(quien, html) {
   const m = document.createElement("div");
   m.className = "chat-msg " + (quien === "yo" ? "chat-yo" : "chat-bot");
-  m.innerHTML = quien === "yo" ? esc(html) : linkify(esc(html));
+  m.innerHTML = quien === "yo" ? esc(html) : formatoBot(html);
   const ms = $("#chatMsgs"); if (!ms) return;
   ms.appendChild(m); ms.scrollTop = ms.scrollHeight;
   return m;
@@ -179,7 +180,7 @@ function teclea(el, txt, fin) {
     span.textContent = txt.slice(0, i);
     if (ms) ms.scrollTop = ms.scrollHeight;
     if (i < txt.length) setTimeout(tira, 16);
-    else { el.innerHTML = linkify(esc(txt)); if (fin) fin(); if (ms) ms.scrollTop = ms.scrollHeight; }
+    else { el.innerHTML = formatoBot(txt); if (fin) fin(); if (ms) ms.scrollTop = ms.scrollHeight; }
   })();
 }
 function añadeAcciones(accs) {
