@@ -2,7 +2,7 @@
 (function () {
 "use strict";
 window.WEBURL = "https://micabo.es"; /* dirección oficial (28-dic-2026); alimenta pie de temario imprimible y documento PFU */
-window.APPV = "364" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
+window.APPV = "365" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
 const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -2577,6 +2577,17 @@ async function vApoya() {
   const url = donaURL();
   const ya = (state.donation || {}).off;
   $("#apoyaCuerpo").innerHTML =
+    '<div class="card apoya-card" style="margin-bottom:12px"><b>☕ Apoya al proyecto</b>' +
+    '<p class="small" style="margin:6px 0">MICABO es gratis para siempre. Tu café por Bizum o un artículo de nuestra lista de equipo mantiene la web y mejora las clases. Voluntario y sin ventajas: apoyar no desbloquea nada.</p>' +
+    '<div class="t-progress" style="margin:8px 0" role="img" aria-label="Medidor de mantenimiento"><i style="width:' + pct + '%"></i></div>' +
+    '<p class="small" style="margin:0"><b>' + (A.recaudado || 0) + " €</b> de ~" + metaAnual + " €/año · " + pct + '% · actualizado 25-12-2026</p>' +
+    '<p class="small muted" style="margin:6px 0">Pulsa, elige cuánto quieres colaborar y te guiamos paso a paso. El número va siempre oculto: se copia solo.</p>' +
+    '<div class="t-nav" style="justify-content:center"><button class="btn" id="btnBizum" aria-label="Hacer un Bizum" style="display:inline-flex;align-items:center;justify-content:center;background:#fff;border:2px solid var(--line);border-radius:999px;padding:7px 16px;cursor:pointer;min-height:52px"><img src="img/bizum-logo.png" alt="Bizum" style="height:26px;width:auto;display:block"></button></div>' +
+    '<p class="small muted" style="margin:8px 0 0">🛒 Lista de equipo en Amazon: en preparación. Publicaremos aquí el enlace cuando esté verificado.</p>' +
+    '<details class="acc" style="margin-top:10px"><summary>¿En qué se gasta tu apoyo?</summary><div class="acc-body"><p class="small" style="margin:6px 0">Hoy: dominio micabo.es (5,95 €/año al renovar) y servidor, correo e IA en planes gratuitos. Con los primeros euros: tarjeta/eSIM del proyecto para WhatsApp sin usar un número personal, copias de seguridad, segundo dominio e impresión para OFAP. Si crece: hosting de pago para que la web no se duerma (~72 €/año), base de datos, correo profesional, suscripciones de IA y herramientas de edición/diseño solo si ahorran horas reales. Después: equipo de producción (PC, micrófono, iluminación, disco de copias), asociación, cuenta y gestoría cuando toque. A futuro, si hay ingresos recurrentes: personal, suministros y local. Cada gasto se activa solo con fondos previos y justificante en el libro; lo que sobre tras mantenimiento y reserva podrá donarse a niños hospitalizados sin recursos, publicando el justificante.</p></div></details>' +
+    '<p class="small muted" style="margin:6px 0 0">✉️ Dudas con tu apoyo: <a href="mailto:academiamicabo@hotmail.com">academiamicabo@hotmail.com</a></p></div>' +
+    '<div class="card apoya-card" style="margin-bottom:12px"><b>🏥 Apoya a un niño</b>' +
+    '<p class="small" style="margin:6px 0">Cuando el proyecto cubra su mantenimiento y tenga excedente, una parte se donará a apoyar a niños hospitalizados sin recursos. Juan elegirá el destino y publicaremos el justificante aquí. No recaudamos dinero para este fin: el apoyo al proyecto es lo que lo hace posible.</p></div>' +
     '<div class="card" style="margin-bottom:12px"><b>💶 COSTES TRANSPARENTES · año normal</b>' +
     '<p class="small muted" style="margin:6px 0 8px">Sin humo: esto cuesta de verdad mantener MICABO un año:</p>' +
     '<ul class="list-clean" style="font-size:.95rem">' +
@@ -2587,19 +2598,6 @@ async function vApoya() {
     '<li>WhatsApp del proyecto · SIM <span style="float:right"><b>~30 €/año</b></span></li>' +
     '</ul>' +
     '<p class="small" style="margin:6px 0"><b>Mantenimiento estimado: ~40 €/año</b> (estimación por confirmar). Recaudado neto hasta hoy: <b>0 €</b> · actualizado 25-12-2026. <b>Cada mes se publica lo que entra y lo que sale</b> (canal de Telegram).</p></div>' +
-    '<div class="card" style="margin-bottom:12px"><b>📊 COSTES TRANSPARENTES · 0 € de ~' + metaAnual + ' €/año</b>' +
-    '<p class="small muted" style="margin:6px 0">MICABO es gratis y lo seguirá siendo. Los costes los pone la propia tropa con cafés voluntarios.</p>' +
-    '<div class="t-progress" style="margin:8px 0"><i style="width:' + pct + '%"></i></div>' +
-    '<p class="small" style="margin:0"><b>' + (A.recaudado || 0) + " €</b> de " + metaAnual + " € · " + pct + '%</p>' +
-    '<p class="small muted" style="margin:6px 0 0">Cifras reales, sin humo: solo cuentan cafés verificados.</p></div>' +
-    '<div class="card" style="margin-bottom:12px"><b>📱 Cómo apoyar (directo, sin comisiones)</b>' +
-    '<p class="small muted" style="margin:6px 0">Pulsa, elige cuánto quieres colaborar y te guiamos paso a paso. El número va siempre oculto: se copia solo. Manda el justificante a Telegram y entras en el muro de apoyos ☕</p>' +
-    '<div class="t-nav" style="justify-content:center"><button class="btn" id="btnBizum" aria-label="Hacer un Bizum" style="display:inline-flex;align-items:center;justify-content:center;background:#fff;border:2px solid var(--line);border-radius:999px;padding:7px 16px;cursor:pointer"><img src="img/bizum-logo.png" alt="Bizum" style="height:26px;width:auto;display:block"></button>' +
-    '</div><p class="small muted" style="margin:8px 0 0">✉️ Dudas con tu apoyo: <a href="mailto:academiamicabo@hotmail.com">academiamicabo@hotmail.com</a></p></div>' +
-    '<div class="card" style="margin-bottom:12px"><b>🏥 Acción social de la tropa: Mamás en Acción</b>' +
-    '<p class="small muted" style="margin:6px 0">Compromiso público: los costes del proyecto son ~40 €/año. <b>Todo lo que recaude por encima se dona a Mamás en Acción</b>, la ONG que acompaña a niños solos en el hospital (programa Curasana · presente en el Hospital de Sant Joan d\'Alacant). Su métrica publicada: <b>15 € = 1 día acompañando a un niño que no tiene nadie</b>. Cada trimestre la tropa puede proponer y votar una causa alternativa en el canal. El justificante de cada donación se publica.</p>' +
-    ((A.donado||0) > 0 ? '<p class="small" style="margin:6px 0"><b>🏥 Impacto de la tropa: ' + (A.donado||0) + ' € donados ≈ ' + Math.floor((A.donado||0)/15) + (Math.floor((A.donado||0)/15)===1 ? ' día' : ' días') + ' de acompañamiento a niños solos</b> · justificantes publicados en el canal.</p>' : '<p class="small muted" style="margin:6px 0"><b>Aún sin donación a la causa: la primera será histórica.</b></p>') +
-    '<p class="small muted" style="margin:6px 0 0">Si prefieres, dona tú directamente en <a href="https://mamasenaccion.es/donativos/" target="_blank" rel="noopener">mamasenaccion.es</a> (15 € = 1 día) y mándanos el justificante al canal: entras en el muro de apoyos ☕.</p></div>' +
     '<div class="card" style="margin-bottom:12px"><b>🏅 Fundadores (de por vida)</b>' +
     '<p class="small muted" style="margin:6px 0">Reconocimiento de por vida para quien apoya el proyecto: galón para siempre, pase lo que pase.</p>' +
     '<p style="margin:4px 0 0">' + (A.fundadores || []).map(f => '<span class="badge badge-gold">🏅 ' + esc(f) + '</span>').join(" ") + '</p></div>' +
