@@ -49,7 +49,7 @@ const STATE_PATH = R(".bod-state.json");
 const OUT_APP = R("../js/bod-data.js");
 const OUT_BOX = R("bod-outbox.txt");
 const HARVEST = R("tg-harvest.json");
-const BASE_URL = (process.env.PUBLIC_URL || "").replace(/\/$/, ""); // solo dominio real
+const BASE_URL = (process.env.PUBLIC_URL || "https://micabo.es").replace(/\/$/, ""); // dominio oficial desde 28-dic-2026
 
 /* ---------------- utilidades ---------------- */
 function stripHtml(h) {
