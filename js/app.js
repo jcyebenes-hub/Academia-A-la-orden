@@ -2,7 +2,7 @@
 (function () {
 "use strict";
 window.WEBURL = "https://micabo.es"; /* dirección oficial (28-dic-2026); alimenta pie de temario imprimible y documento PFU */
-window.APPV = "371" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
+window.APPV = "372" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
 const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -3332,7 +3332,7 @@ function asistenteResumenHTML(d, paraDossier) {
       : '<span>Que no se quede ningún documento sin presentar: completa lo que falta o confirma abajo la excepción a conciencia. Hasta entonces, la descarga de la instancia queda bloqueada.</span>') +
     (d.excepcion && !listo ? '<span><b>Excepción confirmada por ti:</b> sabes qué falta y asumes entregarlo así o completarlo antes del cierre.</span>' : '') +
     '<span>' + (r.recordatorio ? "Tu recordatorio de entrega: " + esc(r.recordatorio) + " (alarmas 7 días y 1 día antes)." : "Pon una fecha de recordatorio con margen antes del cierre y descarga el .ics.") + '</span></div>' +
-    '<h3>✍️ Tu instancia borrador, ya rellena</h3><table class="asist-tabla">' +
+    '<h3>✍️ Tu instancia borrador, ya rellena</h3><table class="asist-tabla" id="asistTabla">' +
     asistenteFilas(d).map(f => '<tr><td><b>' + esc(f[0]) + '</b></td><td>' + esc(f[1]) + '</td></tr>').join("") + '</table>' +
     '<h3>🚀 Cómo presentarla, paso a paso</h3><ol class="asist-lista">' +
     asistentePasosEntrega(d).map(p => '<li>' + esc(p) + '</li>').join("") + '</ol>' + asistenteGuiaClaveHTML() +
@@ -3434,7 +3434,7 @@ function vAsistenteSolicitud(cursoEntrada) {
       '<p class="small muted">Elige un día con margen antes del cierre de plazo y descarga el recordatorio para tu calendario. La fecha se queda en este dispositivo.</p></div>' +
       asistenteResumenHTML(d, false) +
       '<label class="asist-opcion"><input autocomplete="off" type="checkbox" name="excepcion" value="si"' + (d.excepcion ? " checked" : "") + '><span><b>Confirmo la excepción</b><small>Sé exactamente qué documento o comprobación me falta y asumo completarlo antes del cierre o entregarlo así. Sin esta confirmación, y sin estar todo completo, la instancia no se descarga: que no se quede ningún documento sin presentar por despiste.</small></span></label>' +
-      '<div class="asist-acciones"><button class="btn btn-gold" id="asistInstancia" type="button">Descargar instancia borrador rellena (.html)</button>' +
+      '<div class="asist-acciones"><button class="btn btn-gold" id="asistInstancia" data-bloqueable="1" type="button">Descargar instancia borrador rellena (.html)</button>' +
       '<button class="btn btn-green" id="asistInstanciaImprimir" type="button">Imprimir instancia para firmar</button>' +
       '<button class="btn btn-gold" id="asistDescargar" type="button">Descargar dossier (.html)</button>' +
       '<button class="btn btn-green" id="asistImprimir" type="button">Imprimir / guardar PDF</button>' +
@@ -3477,6 +3477,8 @@ function vAsistenteSolicitud(cursoEntrada) {
   $$("#asistForm input, #asistForm select").forEach(el => el.addEventListener("change", recoger));
   const form = $("#asistForm");
   if (form) form.onsubmit = e => { e.preventDefault(); recoger(); d.paso = Math.min(total - 1, paso + 1); asistenteGuardar(d); vAsistenteSolicitud(); const t = $("#asistTitulo"); if (t) t.focus(); };
+    document.querySelectorAll("#asistInstancia,#asistImprimirInstancia,#asistDescargar,#asistImprimir").forEach(b => b.setAttribute("aria-disabled", asistenteCompletitud(d).puedeDescargar ? "false" : "true"));
+    document.querySelectorAll(".asist-campo input").forEach(inp => inp.addEventListener("input", () => { recoger(); const t = $("#asistTabla"); if (t) t.innerHTML = asistenteFilas(d).map(f => '<tr><td><b>' + esc(f[0]) + '</b></td><td>' + esc(f[1]) + '</td></tr>').join(""); }));
   const atras = $("#asistAtras"); if (atras) atras.onclick = () => { recoger(); d.paso = Math.max(0, paso - 1); asistenteGuardar(d); vAsistenteSolicitud(); };
   const revisar = $("#asistRevisar"); if (revisar) revisar.onclick = () => { d.paso = 0; asistenteGuardar(d); vAsistenteSolicitud(); };
   const borrar = $("#asistBorrar"); if (borrar) borrar.onclick = () => {

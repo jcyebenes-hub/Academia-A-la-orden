@@ -1,3 +1,13 @@
+## 🎖️ v372 — SARGENTO CON NEGRITAS + ARREGLOS ASISTENTE (Juan 28-dic)
+
+- El bot resalta en negrita lo clave (fechas/plazos, plazas, temas,
+  norma/artículo, PENDIENTE, acción siguiente): render seguro de
+  **negrita** en el chat, instrucción en el prompt y resaltado
+  determinista de respuestas locales. Sin HTML libre del alumno.
+- Asistente: URLs largas ya no desbordan, la tabla campo a campo se
+  actualiza al escribir, botones de descarga bloqueados se ven
+  atenuados (siguen avisando al pulsar) y fecha legible en oscuro.
+
 ## 🧾 v371 — PRECISIÓN CONVOCATORIAS: CÓDIGOS, TGCF Y MÉDICO (28-dic)
 
 - Cabo 1º: código de convocatoria I/26 5T113 2026 001, distinto del

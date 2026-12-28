@@ -1226,3 +1226,9 @@ html.dark .tabbar a.on{color:#231a05!important;background:linear-gradient(150deg
 .apoya-card b{font-size:1.05rem}
 .apoya-card .t-progress{background:var(--card2)}
 html.dark .apoya-card{background:var(--card);color:var(--ink)}
+
+/* v372: negrita bot, wrap asistente, botones bloqueados */
+.chat-bot strong{font-weight:800}
+.asist-resumen li,.asist-resumen p,.asist-tabla td{overflow-wrap:anywhere}
+.asist-acciones button[aria-disabled="true"]{opacity:.55;filter:grayscale(.4)}
+html.dark .asist-campo input[type="date"]{color-scheme:dark}
