@@ -1,3 +1,7 @@
+## 📌 v375 — CONTRASTE SEGUIMIENTO
+
+- Títulos de Mi seguimiento legibles en oscuro (verificación visual v373).
+
 ## ☕ v374 — INVÍTANOS A UN CAFÉ BIZUM (28-dic)
 
 - Apoya y portada: café Bizum protagonista con textos de Contable,

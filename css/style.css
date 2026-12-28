@@ -1239,3 +1239,7 @@ html.dark .asist-campo input[type="date"]{color-scheme:dark}
 .seg-resumen{margin-bottom:12px}
 .seg-btns{display:flex;flex-wrap:wrap;gap:8px}
 .seg-estado{font-size:.85em;white-space:nowrap}
+
+/* v375 contraste seguimiento oscuro */
+.seg-card h3,.seg-resumen h3{color:var(--text)}
+html.dark .seg-card h3,html.dark .seg-resumen h3{color:#f2ead2}
