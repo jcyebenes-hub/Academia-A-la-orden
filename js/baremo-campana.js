@@ -3,22 +3,30 @@
    Convocatorias + revisión Ciberseguridad. Sin DNI ni datos sensibles. */
 (function (g) {
   "use strict";
-  var BAREMO_ACTIVO = false; /* <-- INTERRUPTOR ÚNICO, OFF en producción */
+  var BAREMO_ACTIVO = false;
+  /* Titulación orientativa ordenada (misma lista que el asistente de solicitud);
+     equivalencias solo si las reconocen las bases oficiales: PENDIENTE. */
+  var TITULACIONES = ["Sin estudios / sin titulación", "Graduado en ESO", "FP de grado medio (Técnico)",
+    "Bachiller", "FP de grado superior (Técnico Superior)", "Grado universitario", "Máster universitario",
+    "Otra titulación / equivalencia (PENDIENTE de contraste oficial)"]; /* <-- INTERRUPTOR ÚNICO, OFF en producción */
   /* Campos por curso: solo lo ya contrastado en bases/asistente; resto PENDIENTE.
      No inventar pesos: Convocatorias debe confirmar cada campo antes de activar. */
   var CAMPOS = {
     cabo: [
       { id: "especialidad", t: "Especialidad/arma", tipo: "texto", fuente: "bases I/26" },
+      { id: "titulacion", t: "Titulación orientativa: " + TITULACIONES.join(" · "), tipo: "lista", fuente: "bases oficiales; equivalencias PENDIENTE" },
       { id: "ipec", t: "Grupo 1 · IPEC (40% NC)", tipo: "nota", fuente: "calculadora baremo vigente" },
       { id: "trayectoria", t: "Grupo 2 · Trayectoria (45% NC)", tipo: "nota", fuente: "calculadora baremo vigente" },
       { id: "formacion", t: "Grupo 3 · Formación (15% NC)", tipo: "nota", fuente: "calculadora baremo vigente" }
     ],
     cabo1: [
       { id: "especialidad", t: "Especialidad/arma", tipo: "texto", fuente: "bases I/26" },
+      { id: "titulacion", t: "Titulación orientativa: " + TITULACIONES.join(" · "), tipo: "lista", fuente: "bases oficiales; equivalencias PENDIENTE" },
       { id: "baremo", t: "Méritos de baremo según bases", tipo: "pendiente", fuente: "PENDIENTE contraste Convocatorias" }
     ],
     perm: [
       { id: "especialidad", t: "Especialidad/arma", tipo: "texto", fuente: "bases 2026" },
+      { id: "titulacion", t: "Titulación orientativa: " + TITULACIONES.join(" · "), tipo: "lista", fuente: "bases 2026: Técnico o equivalente; equivalencias PENDIENTE" },
       { id: "baremo", t: "Méritos de baremo según bases", tipo: "pendiente", fuente: "PENDIENTE contraste Convocatorias" }
     ]
   };
@@ -77,7 +85,7 @@
       "<p class='small muted'>Reutilizaremos en tu dispositivo lo del asistente de solicitud si ya lo tienes; guardarlo en tu cuenta solo con tu consentimiento expreso. Sin DNI ni datos sensibles, aportación voluntaria y anónima al agregado, con borrado.</p></div>";
     return "<div class='card'><h3>📊 ¿Te has examinado ya?</h3><p class='small'>Sube tu examen, te lo corregimos y te damos la nota.</p></div>";
   }
-  g.BAREMO = { ACTIVO: BAREMO_ACTIVO, CAMPOS: CAMPOS, nota: nota, corregir: corregir,
+  g.BAREMO = { ACTIVO: BAREMO_ACTIVO, CAMPOS: CAMPOS, TITULACIONES: TITULACIONES, nota: nota, corregir: corregir,
     stats: stats, campanaSVG: campanaSVG, datosLocales: datosLocales, tarjetaHTML: tarjetaHTML };
   if (typeof module !== "undefined" && module.exports) module.exports = g.BAREMO;
 })(typeof window !== "undefined" ? window : globalThis);

@@ -2,7 +2,7 @@
 (function () {
 "use strict";
 window.WEBURL = "https://micabo.es"; /* dirección oficial (28-dic-2026); alimenta pie de temario imprimible y documento PFU */
-window.APPV = "367" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
+window.APPV = "368" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
 const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -3092,9 +3092,10 @@ function asistenteEvaluar(d) {
   if (r.edad) ok.push("Edad orientativa anotada solo en este navegador; no consta límite de edad en las bases de la última convocatoria.");
   else falta.push("Edad orientativa sin anotar; no consta límite de edad en las bases de la última convocatoria.");
   if (r.curso === "perm") {
-    if (r.titulacion === "tecnico") ok.push("Titulación indicada: Técnico o equivalente.");
+    if (["tecnico", "fpmedio", "fpsuperior"].includes(r.titulacion)) ok.push("Titulación indicada: Técnico o superior de FP; acredita el título según bases.");
+    else if (["bachiller", "grado", "master", "equivalencia", "otra"].includes(r.titulacion)) revisar.push("Equivalencia con Técnico: solo vale la que reconozcan las bases oficiales; contraste PENDIENTE, no la des por hecha.");
     else if (r.titulacion === "enplazo") revisar.push("Titulación en condiciones de obtenerla en plazo: acredita fechas y literal de las bases vigentes.");
-    else if (r.titulacion) revisar.push("Titulación indicada por debajo de Técnico o equivalente, mínimo de Permanencia 2026.");
+    else if (r.titulacion && r.titulacion !== "nose") revisar.push("Titulación indicada por debajo de Técnico o equivalente, mínimo de Permanencia 2026.");
     else falta.push("Indica tu titulación; Permanencia 2026 exigía Técnico o equivalente.");
   } else if (r.titulacion) ok.push("Titulación anotada; no consta límite de titulación en las bases de la última convocatoria.");
   else falta.push("Indica tu titulación orientativa para preparar el historial.");
@@ -3175,6 +3176,9 @@ function asistenteEtiqueta(v) {
     otra: "Otra / por confirmar", soldado: "Soldado de tropa ET", cabo: "Cabo", tropa: "Tropa y marinería", otro: "Otro / por confirmar",
     si: "Sí", no: "No", nose: "No lo sé todavía", tecnico: "Técnico del Sistema Educativo Español o equivalente",
     enplazo: "En condiciones de obtener Técnico/equivalente en plazo", ninguna: "Sin titulación civil que aportar",
+    sinestudios: "Sin estudios / sin titulación", eso: "Graduado en ESO", fpmedio: "FP de grado medio (Técnico)",
+    bachiller: "Bachiller", fpsuperior: "FP de grado superior (Técnico Superior)", grado: "Grado universitario",
+    master: "Máster universitario", equivalencia: "Otra titulación / equivalencia (PENDIENTE de contraste oficial)",
     apto: "Apto / calificación registrada", noapto: "No apto o no válido", uco: "Mi UCO actual", otraunidad: "Otra unidad/destino" })[v] || v || "—";
 }
 function asistenteFilas(d) {
@@ -3315,10 +3319,13 @@ function vAsistenteSolicitud(cursoEntrada) {
     cuerpo = '<div class="asist-campo"><label for="asist-edad">Edad orientativa (opcional)</label>' +
       '<input autocomplete="off" id="asist-edad" name="edad" type="number" min="16" max="70" step="1" inputmode="numeric" value="' + esc(r.edad == null ? "" : r.edad) + '">' +
       '<p class="small muted">No consta límite de edad en las bases de la última convocatoria. No escribas fecha de nacimiento.</p></div>' +
-      asistenteSelect("titulacion", "Titulación orientativa", [
-        ["", "Elige una opción"], ["tecnico", "Técnico del Sistema Educativo Español o equivalente"],
-        ["enplazo", "En condiciones de obtener Técnico/equivalente en plazo"], ["otra", "Otra titulación civil"], ["ninguna", "Sin titulación civil que aportar"], ["nose", "No lo sé"]
-      ], r.titulacion || "", r.curso === "perm" ? "Permanencia 2026 exigía Técnico o equivalente." : "No consta límite de titulación en las bases de la última convocatoria.");
+      asistenteSelect("titulacion", "Titulación orientativa (la más alta que tengas)", [
+        ["", "Elige una opción"], ["sinestudios", "Sin estudios / sin titulación"], ["eso", "Graduado en ESO"],
+        ["fpmedio", "FP de grado medio (Técnico)"], ["bachiller", "Bachiller"],
+        ["fpsuperior", "FP de grado superior (Técnico Superior)"], ["grado", "Grado universitario"],
+        ["master", "Máster universitario"], ["equivalencia", "Otra titulación / equivalencia (PENDIENTE de contraste oficial)"],
+        ["enplazo", "En condiciones de obtenerla en plazo"], ["nose", "No lo sé"]
+      ], r.titulacion || "", (r.curso === "perm" ? "Permanencia 2026 exigía Técnico del Sistema Educativo Español o equivalente. " : "No consta límite de titulación en las bases de la última convocatoria. ") + "Las equivalencias solo valen si las reconocen las bases oficiales: PENDIENTE de contraste, no las des por hechas.");
   } else if (paso === 4) {
     cuerpo = asistenteSelect("fisicas", "Físicas / TGCF en SIPERDEF", [
       ["", "Elige una opción"], ["apto", "Apto / calificación registrada"], ["noapto", "No apto o no válido"], ["nose", "No consta / no lo sé"]

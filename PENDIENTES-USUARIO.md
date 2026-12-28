@@ -1,3 +1,16 @@
+## 🎖️ v368 — CHAT ACCIÓN DIRECTA + TITULACIÓN COMPLETA (28-dic)
+
+- Botones de acción del Sargento (y comandos automáticos): minimizan el chat
+  sin borrar la conversación ni el curso y llevan directo a la tarea, sin
+  preguntar; el botón Dudas queda para volver (oculto solo en test/resultados,
+  como hasta ahora).
+- Titulación orientativa en «Preparar mi solicitud» y en baremo/campana: lista
+  completa ordenada sin estudios · ESO · FP grado medio (Técnico) · Bachiller ·
+  FP grado superior (Técnico Superior) · Grado · Máster · otra/equivalencia.
+  Equivalencias solo si las reconocen las bases oficiales: PENDIENTE de
+  contraste. Permanencia: Técnico/FP medio/superior ok; Bachiller/Grado/Máster/
+  equivalencia a revisar, sin inventar equivalencias.
+
 ## 🎖️ v367 — SARGENTO: BATERÍA QA CORREGIDA (28-dic)
 
 - Intenciones propias sin repetir el bloque de convocatoria: documentos
