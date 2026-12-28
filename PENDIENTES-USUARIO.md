@@ -1,3 +1,16 @@
+## 🎖️ v370 — SARGENTO: RESTOS QA (28-dic)
+
+- «Vale, hazlo» (y «hazlo por mí»/seguimientos): ya no repite el bloque
+  literal; responde corto y navega directo a «Preparar mi solicitud» del
+  curso de la conversación (comando nav, chat minimizado sin borrar).
+  MICABO prepara, no tramita ni presenta por el alumno.
+- Botón «Ver convocatoria <curso>»: lleva a la ficha del curso DE LA
+  RESPUESTA (#/convocatoria/<curso>), no al seleccionado; ver otra ficha
+  no cambia «mi curso».
+- «Explícame Reales Ordenanzas en 5 minutos»: resumen real (RD 96/2009
+  arts. 1, 2, 3, 4 y 6, H-D-V y trampa típica, de la clase oficial) +
+  botón a la clase completa y test del tema.
+
 ## 🧾 v369 — FORMULARIO CAMPO A CAMPO SEGÚN BASES OFICIALES (Juan 28-dic)
 
 - Contraste primario en teoria-txt: Cabo I/26 BOD 178 (Apéndice I/II/III,
