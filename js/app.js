@@ -2,7 +2,7 @@
 (function () {
 "use strict";
 window.WEBURL = "https://micabo.es"; /* dirección oficial (28-dic-2026); alimenta pie de temario imprimible y documento PFU */
-window.APPV = "360" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
+window.APPV = "361" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
 const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1320,7 +1320,8 @@ function vConvocatoria() {
     if (c === "cabo1") examen += '<div class="card" style="margin-top:12px"><h3>📋 Cómo se reparte el examen</h3>' +
       '<div class="topic-row"><span>· Formación militar</span><b>35 preg.</b></div>' +
       '<div class="topic-row"><span>· Formación sociocultural</span><b>15 preg.</b></div>' +
-      '<p class="small muted" style="margin-top:8px">50 preguntas en total. Corrección: 0,20 por acierto y −0,05 por error.</p></div>';
+      '<div class="topic-row"><span>· Reserva (Formación militar)</span><b>5 preg.</b></div>' +
+      '<p class="small muted" style="margin-top:8px">50 preguntas + 5 de reserva. Corrección: 0,20 por acierto y −0,05 por error.</p></div>';
   }
 
   /* documentos oficiales de convocatoria (separados de los del temario) */
@@ -1723,7 +1724,7 @@ function vExams() {
   const qs = ids.map(id => byId[id]).filter(Boolean);
   const FMT = {
     cabo: "50 preguntas + 5 de reserva · 70 min · 4 opciones<br>NO = (0,2 × aciertos) − (0,05 × errores) · aprobado: el menor entre 5 y media − desviación",
-    cabo1: "Módulo Común: 50 preguntas + 5 de reserva · 60 min · 40 de Formación Militar + 15 de Formación Sociocultural<br>NO = (0,2 × aciertos) − (0,05 × errores)",
+    cabo1: "Módulo Común: 35 de Formación Militar + 15 de Formación Sociocultural + 5 de reserva (de Formación Militar) · 60 min<br>NO = (0,2 × aciertos) − (0,05 × errores)",
     perm: "100 preguntas · 120 min · 4 opciones<br>P = Aciertos − Errores / 3 (los blancos no penalizan)"
   };
   const MIN = { cabo: 70, cabo1: 60, perm: 120 };
