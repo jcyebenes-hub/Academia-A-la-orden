@@ -2,7 +2,7 @@
 (function () {
 "use strict";
 window.WEBURL = "https://micabo.es"; /* dirección oficial (28-dic-2026); alimenta pie de temario imprimible y documento PFU */
-window.APPV = "356" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
+window.APPV = "357" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
 const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -35,7 +35,89 @@ function save() { state.updatedAt = Date.now(); store.set("state", state); paint
   });
   if (cambiado) store.set("state", state);
 })();
-function level() { return Math.floor(state.xp / 300) + 1; }
+function level() { return nivelInfo().n; }
+/* ---- NIVELES CON NOMBRE (v357): mérito de estudio, sin galones ---- */
+const NIVELES = [
+  [0, "Aspirante"], [300, "Constante"], [700, "Aplicado"], [1200, "Veterano de estudio"],
+  [2000, "Guardia firme"], [3000, "Punto de apoyo"], [4500, "Referente"], [6500, "Maestro del temario"],
+  [9000, "Leyenda de la unidad"], [12000, "Honor de MICABO"]
+];
+function nivelInfo() {
+  let n = 1;
+  NIVELES.forEach((nv, i) => { if (state.xp >= nv[0]) n = i + 1; });
+  const actual = NIVELES[n - 1], siguiente = NIVELES[n] || null;
+  return { n, nombre: actual[1], siguiente: siguiente ? siguiente[1] : null,
+    faltan: siguiente ? siguiente[0] - state.xp : 0,
+    pct: siguiente ? Math.round(100 * (state.xp - actual[0]) / (siguiente[0] - actual[0])) : 100 };
+}
+/* ---- MISIONES SEMANALES: 3 por semana, semilla semana+curso ---- */
+function semanaId() {
+  const d = new Date(); const dia = (d.getDay() + 6) % 7;
+  const lunes = new Date(d.getFullYear(), d.getMonth(), d.getDate() - dia);
+  return lunes.toDateString();
+}
+function sumaSemana(clave, n) {
+  const j = juegosState();
+  if (!j.semana || j.semana.id !== semanaId()) j.semana = { id: semanaId(), contadores: {}, cobradas: {} };
+  j.semana.contadores[clave] = (j.semana.contadores[clave] || 0) + (n || 1);
+}
+const MISIONES = [
+  { id: "fallos15", ico: "🧠", t: "Limpia 15 fallos vivos", clave: "fallosLimpiados", meta: 15 },
+  { id: "retos3", ico: "🎯", t: "Completa 3 retos diarios", clave: "retos", meta: 3 },
+  { id: "duelo1", ico: "⚔️", t: "Gana 1 duelo real", clave: "duelosGanados", meta: 1 },
+  { id: "relevo2", ico: "🛡️", t: "Releva la guardia 2 veces", clave: "relevos", meta: 2 },
+  { id: "test80", ico: "🎖️", t: "80% o más en un test de 25+", clave: "tests80", meta: 1 },
+  { id: "tarjetas40", ico: "🃏", t: "Repasa 40 tarjetas", clave: "tarjetas", meta: 40 },
+  { id: "maraton15", ico: "🏃", t: "Maratón de 15 aciertos", clave: "maraton15", meta: 1 },
+  { id: "trivial1", ico: "🎡", t: "Gana 1 partida de trivial", clave: "trivial", meta: 1 }
+];
+function misionesSemana() {
+  const j = juegosState();
+  if (!j.semana || j.semana.id !== semanaId()) j.semana = { id: semanaId(), contadores: {}, cobradas: {} };
+  let h = 2166136261; const clave = semanaId() + "|" + state.course;
+  for (let i = 0; i < clave.length; i++) h = Math.imul(h ^ clave.charCodeAt(i), 16777619);
+  const orden = MISIONES.slice().sort((a, b) => ((h ^ a.id.length * 31) % 97) - ((h ^ b.id.length * 31) % 97));
+  return orden.slice(0, 3).map(m => Object.assign({}, m, {
+    prog: Math.min(m.meta, j.semana.contadores[m.clave] || 0),
+    cobrada: !!j.semana.cobradas[m.id]
+  }));
+}
+function revisaMisiones() {
+  const j = juegosState();
+  misionesSemana().forEach(m => {
+    if (m.prog >= m.meta && !m.cobrada) {
+      j.semana.cobradas[m.id] = 1;
+      const xp = awardXP(50);
+      unlock("mision1");
+      toast("🏅 ¡Misión semanal cumplida: " + m.t + "! +" + xp + " XP");
+      save();
+    }
+  });
+}
+function misionesHtml() {
+  revisaMisiones();
+  return '<div class="card" style="margin-bottom:12px"><b>🏅 Misiones de esta semana</b>' +
+    misionesSemana().map(m => '<div style="margin-top:8px"><div class="topic-row"><span>' + m.ico + " " + esc(m.t) + (m.cobrada ? ' <span class="badge badge-green">✔ +50 XP</span>' : "") + '</span><b>' + m.prog + "/" + m.meta + '</b></div>' +
+      '<div class="t-progress" style="margin-top:4px"><i style="width:' + Math.round(100 * m.prog / m.meta) + '%"></i></div></div>').join("") + "</div>";
+}
+/* ---- MAESTRÍA POR TEMA: estrellas según aciertos y fallos vivos ---- */
+function maestriaTema(t) {
+  let ok = 0, n = 0;
+  state.history.forEach(h => { if (h.course === state.course && h.byTopic && h.byTopic[t]) { ok += h.byTopic[t].ok; n += h.byTopic[t].n; } });
+  const fallos = bank(state.course).filter(q => q.t === t && (state.fails[q.id] || 0) > 0).length;
+  const acc = n ? Math.round(100 * ok / n) : null;
+  const estrellas = n >= 20 && acc >= 90 && !fallos ? 3 : n >= 20 && acc >= 80 ? 2 : n >= 5 ? 1 : 0;
+  return { t, n, acc, fallos, estrellas };
+}
+function maestriaHtml() {
+  const temas = [...new Set(bank(state.course).map(q => q.t))].map(maestriaTema)
+    .sort((a, b) => b.estrellas - a.estrellas || (b.acc || 0) - (a.acc || 0));
+  return '<div class="card" style="margin:12px 0"><h3>⭐ Maestría por tema · ' + esc(COURSES[state.course].name) + "</h3>" +
+    '<p class="small muted">★ en marcha · ★★ sólido (80% en 20+) · ★★★ dominado (90% y sin fallos vivos)</p>' +
+    temas.map(m => '<div class="topic-row" style="padding:4px 0"><span>' + "★★★".slice(0, m.estrellas) + "☆☆☆".slice(0, 3 - m.estrellas) + " <b>" + esc(m.t) + '</b></span><span class="small muted">' +
+      (m.n ? m.acc + "% en " + m.n + (m.fallos ? " · " + m.fallos + " fallos vivos" : "") : "sin tocar") + "</span></div>").join("") + "</div>";
+}
+
 /* ---- JUEGOS Y RECOMPENSAS (v355): una sola puerta de XP y de memoria ----
    Antes cada modo sumaba XP por su cuenta (el estudio contaba dos veces) y
    duelo/maratón/trivial/flashcards no registraban fallos: jugar no enseñaba
@@ -65,7 +147,12 @@ function awardXP(n, capKey, capMax) {
     j.caps[capKey] = usado + n;
   }
   if (j.xpDia >= 300) n = Math.ceil(n / 2);
+  const nivelAntes = nivelInfo().n;
   state.xp += n; j.xpDia += n;
+  const nivelAhora = nivelInfo();
+  if (nivelAhora.n > nivelAntes) {
+    setTimeout(() => { toast("🎉 ¡Nivel " + nivelAhora.n + " · " + nivelAhora.nombre + "!"); try { confetti(); fanfare(); } catch (e) {} }, 400);
+  }
   return n;
 }
 /* Racha común a todos los modos + protector: 1 por cada 7 días (máx. 2);
@@ -93,7 +180,8 @@ function registraRespuesta(q, ok, opts) {
   let xp;
   if (ok) {
     const recuperada = (state.fails[q.id] || 0) > 0;
-    if (recuperada) delete state.fails[q.id];
+    if (recuperada) { delete state.fails[q.id]; sumaSemana("fallosLimpiados"); }
+    if (opts.capKey === "tarjetas") sumaSemana("tarjetas");
     xp = opts.xpOk != null ? opts.xpOk : recuperada ? 8 : j.aciertosHoy[q.id] ? 1 : 5;
     j.aciertosHoy[q.id] = 1;
   } else {
@@ -116,6 +204,7 @@ let toastT = null;
 function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 2600); }
 
 if (store.get("dark", false)) document.documentElement.classList.add("dark");
+try { const tv = (store.get("state", {}).juegos || {}).temaVisual; if (tv) document.documentElement.setAttribute("data-tema", tv); } catch (e) {}
 /* migración v78: la elección recordada antigua se libera UNA vez (todos vuelven a que se les pregunte tras actualizar) */
 (function () { const o = state.opts || (state.opts = {}); if (!o.v78) { delete o.recordarCurso; o.v78 = 1; save(); } })();
 
@@ -284,7 +373,12 @@ function vHome() {
   const fails = Object.keys(state.fails).filter(id => (state.fails[id] || 0) > 0 && byId[id] && byId[id].c === state.course).length;
   const weak = weakTopics(state.course).slice(0, 3);
   view().innerHTML =
-    '<div class="view-head"><h1>¡A su mando, ' + esc(state.name) + '!</h1></div>' +
+    '<div class="view-head"><h1>' + esc((juegosState().avatar || "🪖")) + " ¡A su mando, " + esc(state.name) + '!</h1></div>' +
+    (function () { const nv = nivelInfo(); const j = juegosState(); return '<div class="card" style="margin-bottom:12px"><div class="topic-row"><span>⭐ <b>Nivel ' + nv.n + " · " + esc(nv.nombre) + '</b></span><span class="badge">' + state.xp + ' XP</span></div>' +
+      '<div class="t-progress" style="margin:8px 0 4px"><i style="width:' + nv.pct + '%"></i></div>' +
+      '<p class="small muted" style="margin:0">' + (nv.siguiente ? "Te faltan " + nv.faltan + " XP para «" + esc(nv.siguiente) + "»" : "Nivel máximo: honor de MICABO") +
+      (j.protectores ? " · 🛡️ Protectores de racha: " + j.protectores : "") + '</p></div>'; })() +
+    misionesHtml() +
     '<div id="newsTick" class="news-tick" role="marquee"></div>' +
     (function () { const cv = (window.GALON_CONVOS && window.GALON_CONVOS.cursos || []).find(x => x.id === state.course); return cv ? '<a class="card" href="#/convocatoria" style="display:block;margin:0 0 12px;text-decoration:none;color:inherit;border-left:5px solid var(--gold)"><b>📢 Convocatoria · ' + esc(cv.nombre) + '</b><p class="small muted" style="margin:4px 0">' + esc(cv.badge) + ' · ' + esc(cv.resumen) + '</p><b>Ver mi convocatoria →</b></a>' : ""; })() +
     '<div id="onlineChip" class="small" style="margin:-4px 0 10px">🟢 conectando…</div>' +
@@ -404,7 +498,8 @@ function trainDefs() {
         { ico: "🎡", t: "Trivial", sub: "la ruleta de 6 quesitos",
           act: () => { if (location.hash === "#/trivial") render(); else location.hash = "#/trivial"; } },
         { ico: "⚔️", t: "Duelo", sub: "reta a otro opositor", act: () => { D = null; location.hash = "#/duelo"; } },
-        { ico: "🏃", t: "Maratón", sub: "3 vidas, preguntas infinitas", act: () => { M = null; location.hash = "#/maraton"; } }
+        { ico: "🏃", t: "Maratón", sub: "3 vidas, preguntas infinitas", act: () => { M = null; location.hash = "#/maraton"; } },
+        { ico: "🛡️", t: "El relevo de la guardia", sub: "6 puestos · seguro o dudo", act: () => { R = null; location.hash = "#/relevo"; } }
       ]
     },
     {
@@ -661,7 +756,8 @@ function finishTest() {
   marcaDia();
   state.history.push({ d: Date.now(), course: S.cfg.course, mode: S.cfg.label, n: S.list.length, acc, score, RA, RE, BL, byTopic, byDiff });
   if (state.history.length > 60) state.history = state.history.slice(-60);
-  if (S.cfg.daily) { state.daily = { date: new Date().toDateString(), done: true }; xp += awardXP(30, "retoDiario", 30); }
+  if (S.cfg.daily) { state.daily = { date: new Date().toDateString(), done: true }; xp += awardXP(30, "retoDiario", 30); sumaSemana("retos"); }
+  if (S.list.length >= 25 && acc >= 80) sumaSemana("tests80");
   save();
   checkAch();
   if (window.cloudSync) { try { window.cloudSync(false); } catch (e) {} }
@@ -1468,10 +1564,17 @@ let FC = null;
 function vCards() {
   if (MFS) return vMazoEstudio();
   if (FC && FC.tab === "mios") return vMazos();
-  if (!FC || FC.course !== state.course) FC = { course: state.course, deck: shuffle(bank(state.course)), i: 0, good: 0, bad: 0, flip: false, tab: "banco" };
+  if (!FC || FC.course !== state.course) {
+    const todo = bank(state.course);
+    const prio = shuffle(todo.filter(q => (state.fails[q.id] || 0) > 0))
+      .concat(shuffle(todo.filter(q => !(state.fails[q.id] > 0) && !state.seen[q.id])))
+      .concat(shuffle(todo.filter(q => !(state.fails[q.id] > 0) && state.seen[q.id])));
+    FC = { course: state.course, deck: prio.slice(0, 20), i: 0, good: 0, bad: 0, flip: false, tab: "banco" };
+  }
   const deck = FC.deck, q = deck[FC.i];
   if (!q) {
-    view().innerHTML = '<div class="view-head"><a class="back" href="#/mas">←</a><h1>Flashcards 🃏</h1></div><div class="card center"><h3>¡Baraja completada!</h3><p>Sabías <b>' + FC.good + '</b> de ' + deck.length + ' tarjetas.</p><button class="btn btn-green" id="fcAgain">Otra ronda</button> <a class="btn btn-ghost" href="#/fallos">Repasar fallos</a></div>';
+    if (!FC.cerrada) { FC.cerrada = 1; marcaDia(); save(); }
+    view().innerHTML = '<div class="view-head"><a class="back" href="#/mas">←</a><h1>Flashcards 🃏</h1></div><div class="card center"><h3>¡Sesión completada!</h3><p>Sabías <b>' + FC.good + '</b> de ' + deck.length + ' tarjetas.</p><button class="btn btn-green" id="fcAgain">Otras 20</button> <a class="btn btn-ghost" href="#/fallos">Repasar fallos</a></div>';
     $("#fcAgain").onclick = () => { FC = null; vCards(); };
     return;
   }
@@ -1717,7 +1820,14 @@ const ACH = [
  { id: "duel1", icon: "⚔️", name: "Duelista", desc: "Gana tu primer duelo 1vs1" },
  { id: "cards50", icon: "🃏", name: "Baraja limpiada", desc: "Repasa 50 tarjetas sabidas" },
  { id: "ofi", icon: "📜", name: "Historiador", desc: "Completa un examen oficial histórico" },
- { id: "level5", icon: "🏅", name: "Nivel 5", desc: "Alcanza el nivel 5 de experiencia" }
+ { id: "level5", icon: "🏅", name: "Nivel 5", desc: "Alcanza el nivel 5 de experiencia" },
+ { id: "trivial1", icon: "🎡", name: "Quesito completo", desc: "Gana una partida de trivial" },
+ { id: "maraton25", icon: "🏃", name: "Fondo de armario", desc: "25 aciertos en un maratón" },
+ { id: "relevo1", icon: "🛡️", name: "Guardia relevada", desc: "Completa El relevo de la guardia" },
+ { id: "cal90", icon: "🎯", name: "Instinto fino", desc: "Calibración del 90% en el relevo (20+ seguros)" },
+ { id: "streak14", icon: "🔥", name: "Dos semanas", desc: "Racha de 14 días entrenando" },
+ { id: "streak30", icon: "🌋", name: "Mes de guardia", desc: "Racha de 30 días entrenando" },
+ { id: "mision1", icon: "🏅", name: "Misión cumplida", desc: "Completa una misión semanal" }
 ];
 function unlock(id) {
   if (state.ach && state.ach[id]) return;
@@ -1737,6 +1847,12 @@ function checkAch() {
   if (state.xp >= 2000) unlock("xp2000");
   if (level() >= 5) unlock("level5");
   if ((state.cardsDone || 0) >= 50) unlock("cards50");
+  if (state.streak >= 14) unlock("streak14");
+  if (state.streak >= 30) unlock("streak30");
+  const jg = juegosState();
+  if (jg.maratonBest >= 25) unlock("maraton25");
+  if (jg.relevo && jg.relevo.partidas >= 1 && hist.some(h => h.mode === "Relevo de la guardia" && h.score >= 6)) unlock("relevo1");
+  if (jg.relevo && jg.relevo.calN >= 20 && jg.relevo.calOk / jg.relevo.calN >= 0.9) unlock("cal90");
   const last = hist[hist.length - 1];
   if (last) {
     if (last.RA >= 10 && last.RE === 0) unlock("clean");
@@ -1746,15 +1862,76 @@ function checkAch() {
 }
 
 /* ---- VISTA LOGROS ---- */
+function progresoLogro(id) {
+  const hist = state.history, j = juegosState();
+  const mapa = {
+    first: [Math.min(1, hist.length), 1], t10: [Math.min(10, hist.length), 10],
+    streak3: [Math.min(3, state.streak), 3], streak7: [Math.min(7, state.streak), 7],
+    streak14: [Math.min(14, state.streak), 14], streak30: [Math.min(30, state.streak), 30],
+    xp500: [Math.min(500, state.xp), 500], xp2000: [Math.min(2000, state.xp), 2000],
+    cards50: [Math.min(50, state.cardsDone || 0), 50], level5: [Math.min(5, nivelInfo().n), 5],
+    maraton25: [Math.min(25, j.maratonBest), 25],
+    relevo1: [Math.min(1, (j.relevo || {}).partidas || 0), 1],
+    cal90: [Math.min(20, (j.relevo || {}).calN || 0), 20]
+  };
+  return mapa[id] || null;
+}
+function parteSemanal() {
+  const nv = nivelInfo(), j = juegosState();
+  const temas = [...new Set(bank(state.course).map(q => q.t))].map(maestriaTema);
+  const dominados = temas.filter(m => m.estrellas === 3).length;
+  const txt = "🛡️ Parte semanal MICABO · " + state.name + "\n" +
+    "Nivel " + nv.n + " · " + nv.nombre + " · " + state.xp + " XP · racha " + state.streak + " días 🔥\n" +
+    "Misiones: " + misionesSemana().map(m => (m.cobrada ? "✔" : m.prog + "/" + m.meta) + " " + m.t).join(" · ") + "\n" +
+    "Temas dominados: " + dominados + "/" + temas.length + " · Entreno gratis en micabo.es";
+  if (navigator.share) navigator.share({ title: "MICABO", text: txt }).catch(() => {});
+  else if (navigator.clipboard) navigator.clipboard.writeText(txt).then(() => toast("Parte copiado: pégalo en tu grupo 📋")).catch(() => toast(txt));
+  else toast(txt);
+}
+function diplomaMicabo() {
+  const temas = [...new Set(bank(state.course).map(q => q.t))].map(maestriaTema);
+  if (!temas.every(m => m.estrellas === 3)) { toast("Diploma al dominar todos los temas (★★★): te faltan " + temas.filter(m => m.estrellas < 3).length); return; }
+  const html = "<!doctype html><html lang='es'><head><meta charset='utf-8'><title>Diploma MICABO</title>" +
+    "<style>body{font-family:Georgia,serif;background:#f3efe3;color:#1d2a21;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0}" +
+    ".d{border:6px double #c9971f;background:#fffdf6;padding:48px 56px;text-align:center;max-width:640px}h1{color:#143d26}small{color:#5f6f63}</style></head><body><div class='d'>" +
+    "<p>🛡️ MICABO · Academia de Tropa</p><h1>Diploma de dominio</h1>" +
+    "<p>Se reconoce a <b>" + esc(state.name) + "</b> el dominio de todos los temas de <b>" + esc(COURSES[state.course].name) + "</b> en MICABO.</p>" +
+    "<p>" + new Date().toLocaleDateString("es-ES") + " · " + state.xp + " XP · racha " + state.streak + " días</p>" +
+    "<small>Reconocimiento interno de MICABO, academia gratuita sin ánimo de lucro. Sin valor oficial ni administrativo.</small>" +
+    "</div></body></html>";
+  descargaArchivo("diploma-micabo-" + state.course + ".html", html, "text/html");
+  toast("🎓 Diploma descargado");
+}
 function vLogros() {
+  revisaMisiones();
   const got = Object.keys(state.ach || {}).length;
+  const nv = nivelInfo(), j = juegosState();
+  const orden = ACH.slice().sort((a, b) => {
+    const pa = progresoLogro(a.id), pb = progresoLogro(b.id);
+    const ra = state.ach && state.ach[a.id] ? 2 : pa ? 1 - pa[0] / pa[1] : 1;
+    const rb = state.ach && state.ach[b.id] ? 2 : pb ? 1 - pb[0] / pb[1] : 1;
+    return ra - rb;
+  });
   view().innerHTML = '<div class="view-head"><a class="back" href="#/mas">←</a><h1>Logros 🏅</h1><span class="badge" style="margin-left:auto">' + got + "/" + ACH.length + '</span></div>' +
+    '<div class="card" style="margin-bottom:12px"><div class="topic-row"><span>⭐ <b>Nivel ' + nv.n + " · " + esc(nv.nombre) + '</b></span><span class="badge">' + state.xp + ' XP</span></div>' +
+    '<div class="t-progress" style="margin:8px 0 4px"><i style="width:' + nv.pct + '%"></i></div>' +
+    '<p class="small muted" style="margin:0">' + (nv.siguiente ? "Te faltan " + nv.faltan + " XP para «" + esc(nv.siguiente) + "»" : "Nivel máximo") +
+    " · 🔥 Racha " + state.streak + " días" + (j.protectores ? " · 🛡️ " + j.protectores + " protector(es)" : "") + "</p>" +
+    '<div class="t-nav" style="margin-top:10px"><button class="btn btn-gold btn-sm" id="parteBtn">📣 Parte semanal</button>' +
+    '<button class="btn btn-ghost btn-sm" id="diplomaBtn">🎓 Diploma de dominio</button></div></div>' +
+    misionesHtml() +
     '<div class="t-progress" style="margin-bottom:12px"><i style="width:' + Math.round(100 * got / ACH.length) + '%"></i></div>' +
-    '<div class="grid2">' + ACH.map(a => {
+    '<div class="grid2">' + orden.map(a => {
       const on = state.ach && state.ach[a.id];
-      return '<div class="card" style="opacity:' + (on ? 1 : 0.45) + '"><h3>' + a.icon + " " + esc(a.name) + (on ? ' <span class="badge badge-green">✔</span>' : "") + '</h3><p class="small muted">' + esc(a.desc) + "</p></div>";
+      const p = progresoLogro(a.id);
+      return '<div class="card" style="opacity:' + (on ? 1 : 0.75) + '"><h3>' + a.icon + " " + esc(a.name) + (on ? ' <span class="badge badge-green">✔</span>' : "") + '</h3><p class="small muted">' + esc(a.desc) + "</p>" +
+        (on ? '<p class="small muted">' + new Date(on).toLocaleDateString("es-ES") + "</p>"
+          : p ? '<div class="t-progress" style="margin:6px 0 2px"><i style="width:' + Math.round(100 * p[0] / p[1]) + '%"></i></div><p class="small muted">' + p[0] + "/" + p[1] + "</p>" : "") + "</div>";
     }).join("") + "</div>" +
+    maestriaHtml() +
     '<p class="small muted center" style="margin-top:10px">Comparte tus medallas en redes y reta a tu unidad 📣</p>';
+  $("#parteBtn").onclick = parteSemanal;
+  $("#diplomaBtn").onclick = diplomaMicabo;
 }
 
 /* ---- DUELO 1vs1: duelos REALES asíncronos (mismo examen, servidor compara) + entrenamiento contra la máquina ---- */
@@ -1768,6 +1945,20 @@ async function refrescaDuelos() {
   try {
     const r = await fetch("/api/duelo/mis?u=" + encodeURIComponent(state.name || ""));
     const d = await r.json();
+    /* cobrar duelos terminados mientras esperabas (antes el XP se perdía) */
+    (d.duelos || []).forEach(x => {
+      if (x.estado !== "terminado" || x.mi == null) return;
+      const j = juegosState();
+      if (j.duelosCobrados[x.id]) return;
+      j.duelosCobrados[x.id] = 1;
+      const gano = x.ganador && nName(x.ganador) === nName(state.name), empate = !x.ganador;
+      if (gano || empate) {
+        const xp = awardXP(gano ? 30 : 10);
+        if (gano) { unlock("duel1"); sumaSemana("duelosGanados"); }
+        toast((gano ? "🏆 ¡Ganaste tu duelo contra " : "🤝 Empate en tu duelo contra ") + (x.rol === "de" ? x.para : x.de) + "! +" + xp + " XP");
+      }
+      save();
+    });
     if (!d.duelos || !d.duelos.length) { cont.innerHTML = '<span class="muted">Aún no tienes duelos reales. ¡Lanza el primero! 🚀</span>'; return; }
     cont.innerHTML = d.duelos.map(x => {
       if (x.estado === "terminado") {
@@ -1875,7 +2066,7 @@ async function finishOnline() {
     const tie = x.estado === "terminado" && !x.ganador;
     let xpDuelo = 0;
     if (win || tie) { const j = juegosState(); if (!j.duelosCobrados[x.id]) { j.duelosCobrados[x.id] = 1; xpDuelo = awardXP(win ? 30 : 10); } }
-    if (win) { unlock("duel1"); setTimeout(confetti, 300); fanfare(); }
+    if (win) { unlock("duel1"); sumaSemana("duelosGanados"); setTimeout(confetti, 300); fanfare(); }
     marcaDia(); save();
     const rivalName = x.rol === "de" ? x.para : x.de;
     const msg = x.estado === "terminado" ? (win ? "¡Victoria! ⚔️ +" + xpDuelo + " XP" : tie ? "Empate 🤝 +" + xpDuelo + " XP" : "Derrota… revancha 💪") : "Puntuación registrada · esperando a " + rivalName + " ⏳";
@@ -1972,6 +2163,112 @@ window.shareDuel = function () {
   else toast(txt);
 };
 
+
+/* ---- EL RELEVO DE LA GUARDIA (juego original MICABO, v357) ----
+   6 puestos (temas) que relevar con 2 aciertos cada uno. Preguntas
+   intercaladas de fallos vivos, SRS vencidos y temas flojos; antes de
+   responder marcas confianza (Seguro/Dudo) y lo fallado reaparece 3-5
+   preguntas después hasta dominarlo. Entrena recuperación, intercalado
+   y calibración: lo que decide arriesgar o dejar en blanco en el examen. */
+let R = null;
+function relevoPregunta(tema, usadas) {
+  const pool = bank(state.course).filter(q => q.t === tema && !usadas[q.id]);
+  if (!pool.length) return null;
+  const due = pool.filter(q => state.srs[q.id] && state.srs[q.id].due <= Date.now());
+  const fallos = pool.filter(q => (state.fails[q.id] || 0) > 0);
+  const nuevas = pool.filter(q => !state.seen[q.id]);
+  const fuente = fallos.length ? fallos : due.length ? due : nuevas.length ? nuevas : pool;
+  return fuente[Math.floor(Math.random() * fuente.length)];
+}
+function nuevoRelevo() {
+  const temas = {};
+  bank(state.course).forEach(q => { temas[q.t] = temas[q.t] || { t: q.t, n: 0, fallos: 0 }; temas[q.t].n++; if ((state.fails[q.id] || 0) > 0) temas[q.t].fallos++; });
+  const debil = weakTopics(state.course);
+  const orden = Object.values(temas).filter(x => x.n >= 4)
+    .sort((a, b) => (b.fallos - a.fallos) || ((debil.find(w => w.t === a.t) || { acc: 100 }).acc - (debil.find(w => w.t === b.t) || { acc: 100 }).acc));
+  const puestos = shuffle(orden.slice(0, Math.min(10, orden.length))).slice(0, 6)
+    .map(x => ({ t: x.t, ok: 0, meta: 2 }));
+  const usadas = {}, cola = [];
+  for (let ronda = 0; ronda < 2; ronda++) puestos.forEach((p, pi) => {
+    const q = relevoPregunta(p.t, usadas);
+    if (q) { usadas[q.id] = 1; cola.push({ q, puesto: pi, orden: shuffle([0, 1, 2, 3]) }); }
+  });
+  R = { puestos, cola, i: 0, usadas, confianza: null, respondida: null, puntos: 0, calOk: 0, calN: 0, total: 0, xpSesion: 0, fin: false };
+}
+function vRelevo() {
+  if (!R) nuevoRelevo();
+  const relevados = R.puestos.filter(p => p.ok >= p.meta).length;
+  if (R.fin || relevados >= R.puestos.length || R.i >= R.cola.length || R.total >= 40) {
+    const completo = relevados >= R.puestos.length;
+    if (!R.cerrado) {
+      R.cerrado = 1;
+      const j = juegosState();
+      j.relevo = j.relevo || { partidas: 0, calOk: 0, calN: 0 };
+      j.relevo.partidas++; j.relevo.calOk += R.calOk; j.relevo.calN += R.calN; if (completo) sumaSemana("relevos");
+      R.xpFin = awardXP((completo ? 20 : 5) + R.puntos * 2, "relevo", 40);
+      marcaDia();
+      state.history.push({ d: Date.now(), course: state.course, mode: "Relevo de la guardia", n: R.total, acc: R.total ? Math.round(100 * R.puestos.reduce((s, p) => s + p.ok, 0) / R.total) : 0, score: relevados, RA: R.puestos.reduce((s, p) => s + p.ok, 0), RE: Math.max(0, R.total - R.puestos.reduce((s, p) => s + p.ok, 0)), BL: 0, byTopic: {}, byDiff: {} });
+      if (state.history.length > 60) state.history = state.history.slice(-60);
+      save(); checkAch();
+      if (completo) { setTimeout(confetti, 300); fanfare(); }
+    }
+    const cal = R.calN ? Math.round(100 * R.calOk / R.calN) : null;
+    view().innerHTML = '<div class="view-head"><a class="back" href="#/entrenar">←</a><h1>El relevo de la guardia 🛡️</h1></div>' +
+      '<div class="score-hero"><span class="badge" style="background:rgba(255,255,255,.15);color:#ffe9a8">Parte de relevo · ' + esc(COURSES[state.course].badge) + '</span>' +
+      '<div class="num">' + relevados + "/" + R.puestos.length + '</div>' +
+      '<div><b>' + (completo ? "¡Guardia relevada! 🛡️" : "Relevo incompleto: la guardia sigue") + " · +" + (R.xpSesion + (R.xpFin || 0)) + ' XP</b></div>' +
+      '<div class="small" style="margin-top:8px;opacity:.85">Puntos de guardia: ' + R.puntos + (cal != null ? " · Cuando dices «seguro» aciertas el " + cal + "%" : "") + '</div>' +
+      '<div class="small" style="opacity:.7">' + (cal == null ? "Marca tu confianza en la próxima guardia para medir tu calibración." : cal >= 90 ? "Calibración de veterano: fíate de tu instinto." : cal >= 70 ? "Buena calibración: en examen, arriesga solo lo seguro." : "Te fías de más: en examen, lo dudoso déjalo en blanco.") + "</div></div>" +
+      '<div class="card" style="margin:12px 0">' + R.puestos.map(p => '<div class="topic-row"><span>' + (p.ok >= p.meta ? "✅" : "🟨") + " <b>" + esc(p.t) + '</b></span><span class="badge">' + p.ok + "/" + p.meta + "</span></div>").join("") + "</div>" +
+      '<div class="t-nav" style="justify-content:center"><button class="btn btn-gold" id="rAgain">Otra guardia</button><a class="btn btn-ghost" href="#/entrenar">Salir</a></div>';
+    $("#rAgain").onclick = () => { R = null; vRelevo(); };
+    return;
+  }
+  const item = R.cola[R.i], q = item.q, puesto = R.puestos[item.puesto];
+  view().innerHTML = '<div class="view-head"><a class="back" href="#/entrenar" id="rQuit">✕</a><h1 style="font-size:1.05rem">Relevo de la guardia 🛡️</h1><span class="badge" style="margin-left:auto">' + relevados + "/" + R.puestos.length + " puestos · ⭐ " + R.puntos + "</span></div>" +
+    '<div class="t-progress" style="margin-bottom:10px"><i style="width:' + Math.round(100 * R.puestos.reduce((s, p) => s + Math.min(p.ok, p.meta), 0) / (R.puestos.length * 2)) + '%"></i></div>' +
+    '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px">' + R.puestos.map((p, pi) => '<span class="badge' + (p.ok >= p.meta ? " badge-green" : pi === item.puesto ? " badge-gold" : "") + '">' + (p.ok >= p.meta ? "✅ " : "") + esc(p.t) + " " + p.ok + "/" + p.meta + "</span>").join("") + "</div>" +
+    '<div class="q-card"><div><span class="badge">Puesto · ' + esc(puesto.t) + '</span> <span class="pill-diff d' + q.d + '">' + diffLabel(q.d) + '</span></div>' +
+    '<p class="q-text">' + esc(q.q) + "</p>" +
+    (R.respondida == null
+      ? '<p class="small muted" style="margin:4px 0 8px">Antes de responder: ¿cómo lo llevas?</p><div class="t-nav" style="justify-content:center;margin-bottom:10px">' +
+        '<button class="btn ' + (R.confianza === "seguro" ? "btn-gold" : "btn-ghost") + '" id="rSeguro">🎯 Seguro</button>' +
+        '<button class="btn ' + (R.confianza === "dudo" ? "btn-gold" : "btn-ghost") + '" id="rDudo">🤔 Dudo</button></div>'
+      : "") +
+    '<div id="ropts">' + item.orden.map((oi, pos) => '<button class="opt" data-o="' + oi + '"' + (R.confianza || R.respondida != null ? "" : " disabled") + '><b>' + "ABCD"[pos] + ".</b> " + esc(q.o[oi]) + "</button>").join("") + "</div>" +
+    '<div id="rres"></div></div>';
+  $("#rQuit").onclick = () => { R = null; };
+  const bs = $("#rSeguro"), bd = $("#rDudo");
+  if (bs) bs.onclick = () => { R.confianza = "seguro"; vRelevo(); };
+  if (bd) bd.onclick = () => { R.confianza = "dudo"; vRelevo(); };
+  if (R.respondida != null) {
+    $$("#ropts .opt").forEach(b2 => { const j = parseInt(b2.getAttribute("data-o"), 10); b2.disabled = true; if (j === q.a) b2.classList.add("ok"); else if (j === R.respondida) b2.classList.add("ko"); });
+    const ok = R.respondida === q.a;
+    $("#rres").innerHTML = panelCorreccion(q, R.respondida, ok) +
+      '<div class="t-nav" style="margin-top:10px"><button class="btn btn-green" id="rNext">Siguiente puesto →</button></div>';
+    $("#rNext").onclick = () => { R.i++; R.confianza = null; R.respondida = null; vRelevo(); };
+    return;
+  }
+  $$("#ropts .opt").forEach(btn => btn.onclick = () => {
+    if (!R.confianza) { toast("Marca primero: ¿seguro o dudo?"); return; }
+    const i = parseInt(btn.getAttribute("data-o"), 10), ok = i === q.a;
+    R.respondida = i; R.total++;
+    R.xpSesion += registraRespuesta(q, ok, { capKey: "relevoPreguntas", capMax: 30 });
+    if (R.confianza === "seguro") { R.calN++; if (ok) { R.calOk++; R.puntos++; } else R.puntos = Math.max(0, R.puntos - 1); }
+    if (ok) { puesto.ok++; sfxGood(); }
+    else {
+      sfxBad();
+      /* lo fallado vuelve 3-5 preguntas después, opciones rebarajadas */
+      const pos = Math.min(R.cola.length, R.i + 3 + Math.floor(Math.random() * 3));
+      R.cola.splice(pos, 0, { q, puesto: item.puesto, orden: shuffle([0, 1, 2, 3]) });
+      /* y una pregunta nueva del mismo puesto al final para poder relevarlo */
+      const extra = relevoPregunta(puesto.t, R.usadas);
+      if (extra) { R.usadas[extra.id] = 1; R.cola.push({ q: extra, puesto: item.puesto, orden: shuffle([0, 1, 2, 3]) }); }
+    }
+    vRelevo();
+  });
+}
+
 /* ---- RETO DIARIO ---- */
 function vDiario() {
   const done = state.daily.date === new Date().toDateString() && state.daily.done;
@@ -1979,7 +2276,23 @@ function vDiario() {
     view().innerHTML = '<div class="view-head"><a class="back" href="#/entrenar">←</a><h1>Reto diario 🎯</h1></div><div class="score-hero"><div class="num">✔</div><div><b>¡Reto de hoy completado!</b></div><div class="small" style="margin-top:8px;opacity:.85">Vuelve mañana para mantener tu racha. Racha actual: ' + state.streak + ' días 🔥</div></div><div class="t-nav" style="justify-content:center"><a class="btn btn-green" href="#/entrenar">Seguir entrenando</a></div>';
     return;
   }
-  startTest({ course: state.course, filter: "all", n: 10, mode: "study", label: "Reto diario", daily: true });
+  /* mismas 10 para todos hoy en este curso (semilla fecha+curso), temas
+     intercalados y hasta 2 refuerzos personales de tus fallos vivos */
+  let h = 2166136261; const clave = new Date().toDateString() + "|" + state.course;
+  for (let i = 0; i < clave.length; i++) h = Math.imul(h ^ clave.charCodeAt(i), 16777619);
+  let sem = h >>> 0;
+  const rng = () => { sem = (sem + 0x6D2B79F5) | 0; let t = Math.imul(sem ^ sem >>> 15, 1 | sem); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const pool = bank(state.course).slice();
+  for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); const t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
+  const lista = [];
+  while (lista.length < 10 && pool.length) {
+    let ix = pool.findIndex(q => !lista.length || q.t !== lista[lista.length - 1].t);
+    if (ix < 0) ix = 0;
+    lista.push(pool.splice(ix, 1)[0]);
+  }
+  const fallos = shuffle(bank(state.course).filter(q => (state.fails[q.id] || 0) > 0 && !lista.some(x => x.id === q.id))).slice(0, 2);
+  fallos.forEach((q, i) => { lista[lista.length - 1 - i] = q; });
+  startTest({ course: state.course, fixed: lista, mode: "study", label: "Reto diario", daily: true });
 }
 
 /* ---- TEST A LA CARTA ---- */
@@ -2030,6 +2343,7 @@ function vSRS() {
     return;
   }
   if (SR.i >= SR.ids.length) {
+    marcaDia(); save();
     view().innerHTML = '<div class="view-head"><a class="back" href="#/entrenar">←</a><h1>Repaso espaciado 🧬</h1></div><div class="card center"><h3>Sesión completada 🎉</h3><p>Volverán por el camino programado: lo difícil mañana, lo fácil más tarde.</p><a class="btn btn-green" href="#/entrenar">Hecho</a></div>';
     SR = null; return;
   }
@@ -2055,20 +2369,29 @@ function vSRS() {
 
 /* ---- MARATÓN (3 vidas, infinito) ---- */
 let M = null;
+function guardaMaraton() {
+  if (!M || M.guardado || M.ok + M.re === 0) return;
+  M.guardado = 1;
+  const total = M.ok + M.re, acc = total ? Math.round(100 * M.ok / total) : 0;
+  const j = juegosState();
+  if (M.ok > j.maratonBest) { j.maratonBest = M.ok; M.record = 1; }
+  if (M.ok >= 15) sumaSemana("maraton15");
+  state.history.push({ d: Date.now(), course: state.course, mode: "Maratón", n: total, acc, score: M.ok, RA: M.ok, RE: M.re, BL: 0, byTopic: {}, byDiff: {} });
+  if (state.history.length > 60) state.history = state.history.slice(-60);
+  marcaDia(); save(); checkAch();
+}
 function vMaraton() {
-  if (!M) M = { list: shuffle(bank(state.course)), i: 0, lives: 3, ok: 0, re: 0 };
+  if (!M) M = { list: shuffle(bank(state.course)), i: 0, lives: 3, ok: 0, re: 0, xpSesion: 0 };
   const end = M.lives <= 0 || M.i >= M.list.length;
   if (end) {
     const total = M.ok + M.re;
     const acc = total ? Math.round(100 * M.ok / total) : 0;
-    if (M.ok + M.re > 0) {
-      state.history.push({ d: Date.now(), course: state.course, mode: "Maratón", n: total, acc, score: M.ok, RA: M.ok, RE: M.re, BL: 0, byTopic: {}, byDiff: {} });
-      save(); checkAch();
-    }
+    guardaMaraton();
     const win = M.ok >= 15;
     if (win) { setTimeout(confetti, 200); fanfare(); }
     view().innerHTML = '<div class="score-hero"><span class="badge" style="background:rgba(255,255,255,.15);color:#ffe9a8">Maratón · ' + COURSES[state.course].badge + '</span><div class="num">' + M.ok + '<small style="font-size:1.1rem"> aciertos</small></div><div><b>' + (win ? "¡Corredor de fondo! 🏅" : "Buen ritmo 💪") + "</b></div>" +
-      '<div class="small" style="margin-top:8px;opacity:.85">' + (M.lives <= 0 ? "Sin vidas: 3 fallos" : "Ronda agotada") + " · Precisión " + acc + '%</div></div>' +
+      '<div class="small" style="margin-top:8px;opacity:.85">' + (M.lives <= 0 ? "Sin vidas: 3 fallos" : "Ronda agotada") + " · Precisión " + acc + "% · +" + (M.xpSesion || 0) + ' XP</div>' +
+      '<div class="small" style="opacity:.7">' + (M.record ? "🥇 ¡Nuevo récord personal!" : "Tu récord: " + juegosState().maratonBest + " aciertos") + '</div></div>' +
       '<div class="t-nav" style="justify-content:center"><button class="btn btn-gold" id="mAgain">Otra ronda</button><a class="btn btn-ghost" href="#/entrenar">Salir</a></div>';
     $("#mAgain").onclick = () => { M = null; vMaraton(); };
     M = null;
@@ -2076,17 +2399,18 @@ function vMaraton() {
   }
   const q = M.list[M.i];
   view().innerHTML = '<div class="view-head"><a class="back" href="#/entrenar" id="mtQuit">✕</a><h1 style="font-size:1.05rem">Maratón 🏃</h1><span class="badge" style="margin-left:auto">' + "❤️".repeat(M.lives) + " · " + M.ok + '</span></div>' +
-    '<div class="t-progress" style="margin-bottom:12px"><i style="width:' + Math.round(100 * M.i / M.list.length) + '%"></i></div>' +
+    '<div class="t-progress" style="margin-bottom:12px"><i style="width:' + Math.min(100, Math.round(100 * M.ok / 25)) + '%"></i></div>' +
     '<div class="q-card"><div><span class="badge">' + esc(q.t) + '</span></div><p class="q-text">' + esc(q.q) + '</p><div id="mopts">' +
     q.o.map((op, i) => '<button class="opt" data-o="' + i + '"><b>' + "ABCD"[i] + ".</b> " + esc(op) + "</button>").join("") + '</div><div id="mres"></div></div>';
-  $("#mtQuit").onclick = () => { M = null; };
+  $("#mtQuit").onclick = () => { guardaMaraton(); M = null; };
   $$("#mopts .opt").forEach(btn => btn.onclick = () => {
     const i = parseInt(btn.getAttribute("data-o"), 10), ok = i === q.a;
     if (ok) { M.ok++; sfxGood(); } else { M.lives--; M.re++; sfxBad(); }
     M.xpSesion = (M.xpSesion || 0) + registraRespuesta(q, ok, { capKey: "maraton", capMax: 60 });
     save();
     $$("#mopts .opt").forEach((b2, j) => { b2.disabled = true; if (j === q.a) b2.classList.add("ok"); else if (j === i) b2.classList.add("ko"); });
-    $("#mres").innerHTML = (ok ? "" : '<div class="explain"><b>❌ ' + esc(q.x) + ' <span class="ref">📖 ' + esc(q.r) + "</span></div>") +
+    if (ok && M.ok > 0 && M.ok % 10 === 0) toast("🏃 ¡" + M.ok + " aciertos! Sigue así");
+    $("#mres").innerHTML = panelCorreccion(q, i, ok) +
       '<div class="t-nav" style="margin-top:10px"><button class="btn btn-green" id="mNext">' + (M.lives <= 0 ? "Ver resultado 🏁" : "Siguiente →") + "</button></div>";
     $("#mNext").onclick = () => { M.i++; vMaraton(); };
   });
@@ -2411,6 +2735,10 @@ function vAjustes() {
     '<div class="switch-row"><span><b>🔊 Efectos de sonido</b></span><button class="btn btn-ghost btn-sm" id="setSound">' + (state.sound === false ? "Activar" : "Desactivar") + "</button></div>" +
     '<div class="switch-row"><span><b>✅ Corrección instantánea (estilo academia)</b><br><span class="small muted">En los tests: al contestar se corrige al momento (verde/rojo, explicación y tarjetas pintadas), como en la academia de tu amigo. Los SIMULACROS mantienen el modo examen real.</span></span><button class="btn btn-ghost btn-sm" id="setIns">' + (state.opts && state.opts.inmediata === false ? "Activar" : "Desactivar") + "</button></div>" +
     '<div class="switch-row"><span><b>⏩ Avanzar solo al acertar</b><br><span class="small muted">En estudio: acierto → siguiente en 1 s; fallo → pausa para leer. Los simulacros nunca avanzan solos.</span></span><button class="btn btn-ghost btn-sm" id="setAuto">' + (state.opts && state.opts.auto === false ? "Activar" : "Desactivar") + "</button></div>" +
+    '<div class="switch-row"><span><b>🎨 Tema visual</b><br><span class="small muted">Se desbloquea subiendo de nivel: crema (1), bosque (2), oro (3), noche (5)</span></span><span>' +
+      [["crema", 1], ["bosque", 2], ["oro", 3], ["noche", 5]].map(t => '<button class="btn btn-ghost btn-sm" data-tema="' + t[0] + '"' + (nivelInfo().n < t[1] ? " disabled" : "") + ">" + t[0] + (nivelInfo().n < t[1] ? " 🔒" + t[1] : "") + "</button>").join(" ") + "</span></div>" +
+    '<div class="switch-row"><span><b>🪖 Tu avatar</b><br><span class="small muted">Se desbloquea con logros: 0, 3, 6 y 10 medallas</span></span><span>' +
+      [["🪖", 0], ["🎖️", 3], ["🛡️", 6], ["👑", 10]].map(a => '<button class="btn btn-ghost btn-sm" data-avatar="' + a[0] + '"' + (Object.keys(state.ach || {}).length < a[1] ? " disabled" : "") + ">" + a[0] + (Object.keys(state.ach || {}).length < a[1] ? " 🔒" + a[1] : "") + "</button>").join(" ") + "</span></div>" +
     '<div class="switch-row"><span><b>🗑️ Borrar mi progreso</b><br><span class="small muted">XP, racha, fallos e historial</span></span><button class="btn btn-ghost btn-sm" id="setReset">Borrar</button></div>' +
     '<div class="switch-row"><span><b>🔄 Actualizar la app</b><br><span class="small muted">Si ves una versión antigua: fuerza la descarga de la última</span></span><button class="btn btn-green btn-sm" id="setUpd">Actualizar</button></div>' +
     '<p class="small muted">MICABO v' + (window.APPV || "99") + ' · Banco auditado con 0 incidencias (acta pública). Sin anuncios. Tu progreso queda en tu dispositivo y, si creas cuenta, se sincroniza cifrado · <a href="mailto:academiamicabo@hotmail.com">✉️ academiamicabo@hotmail.com</a></p></div>';
@@ -2425,6 +2753,8 @@ function vAjustes() {
     } catch (e) {}
     location.reload();
   };
+  $$("[data-tema]").forEach(b => b.onclick = () => { const t = b.getAttribute("data-tema"); juegosState().temaVisual = t; document.documentElement.setAttribute("data-tema", t); save(); toast("🎨 Tema " + t + " aplicado"); });
+  $$("[data-avatar]").forEach(b => b.onclick = () => { juegosState().avatar = b.getAttribute("data-avatar"); save(); toast("Avatar actualizado " + juegosState().avatar); });
   $("#setSound").onclick = () => { state.sound = (state.sound === false) ? true : false; save(); vAjustes(); };
   $("#setIns").onclick = () => { state.opts = state.opts || {}; state.opts.inmediata = (state.opts.inmediata === false) ? true : false; save(); vAjustes(); toast(state.opts.inmediata !== false ? "✅ Corrección instantánea activada" : "Modo examen: se corrige al final"); };
   $("#setAuto").onclick = () => { state.opts = state.opts || {}; state.opts.auto = (state.opts.auto === false) ? true : false; save(); vAjustes(); toast(state.opts.auto ? "⏩ Avance activado: al acertar, sola" : "Avance manual: tú das a Siguiente"); };
@@ -3036,6 +3366,7 @@ function render() {
   else if (h === "custom") vCustom();
   else if (h === "srs") vSRS();
   else if (h === "maraton") vMaraton();
+  else if (h === "relevo") vRelevo();
   else if (h === "esquemas") vEsquemas();
   else if (h === "normas") vNormas();
   else if (h === "biblio") vBiblio();
@@ -3044,7 +3375,7 @@ function render() {
   else if (h === "cuenta" && window.vCuenta) window.vCuenta();
   else vHome();
 }
-window.AO = { bank, stateRef: () => state, toast, save, byId, COURSES, view, render, awardXP, registraRespuesta, marcaDia, sfxGood, sfxBad };
+window.AO = { bank, stateRef: () => state, toast, save, byId, COURSES, view, render, awardXP, registraRespuesta, marcaDia, sfxGood, sfxBad, unlock, sumaSemana };
 window.abrirCursos = abrirCursos; /* el selector de cursos lo usan módulos externos (perfil, login) */ /* puente para módulos externos (trivial) */
 window.addEventListener("hashchange", render);
 paintChips();

@@ -1,3 +1,22 @@
+## 🛡️ v357 — JUEGOS B-E: RELEVO DE LA GUARDIA Y RECOMPENSAS (28-dic)
+
+- Lote B: el duelo real cobra XP/logro aunque ganes esperando al rival;
+  trivial con categorías reales de cada curso (antes temas de Cabo en los
+  tres) y sonidos; reto diario con semilla (mismas 10 para todos hoy,
+  intercaladas, 2 refuerzos de tus fallos); maratón con récord, hitos y
+  explicación también al acertar; flashcards en sesiones de 20 priorizando
+  fallos y no vistas.
+- Lote C: juego original «El relevo de la guardia»: 6 puestos por tema,
+  preguntas intercaladas de fallos/SRS/temas flojos, confianza Seguro/Dudo
+  con calibración y lo fallado reaparece hasta dominarlo.
+- Lote D: niveles con nombre y barra, 3 misiones semanales (+50 XP),
+  insignias con progreso y fecha (19), maestría por tema con estrellas.
+- Lote E: temas visuales y avatar desbloqueables por nivel/logros, parte
+  semanal compartible y diploma de dominio (reconocimiento interno, sin
+  valor oficial). Todo gratis, sin ventajas por donar.
+- Check verde + prueba automática local jugando reto, relevo, maratón,
+  flashcards y trivial. Lote de Juegos y recompensas.
+
 ## 🎮 v356 — JUEGOS: MEMORIA Y XP JUSTO (Lote A, 28-dic)
 
 - Duelo, maratón, trivial y flashcards ya registran fallos en «Tu memoria»

@@ -1196,3 +1196,10 @@ html.dark .conv-tl-ahora .conv-tl-fase{color:var(--gold)}
   body[data-ruta="convocatoria"] .chat-fab-txt{display:none}
   body[data-ruta="convocatoria"] #view{padding-bottom:170px}
 }
+
+/* temas visuales desbloqueables por nivel (v357) */
+html[data-tema="bosque"]{--bg:#e4ecdd;--card:#fbfdf6;--card2:#d5e2c8;--line:#b9cba6}
+html[data-tema="oro"]{--bg:#f6ecd2;--card:#fffaf0;--card2:#efdfae;--line:#ddc37a;--gold:#b8860b}
+html[data-tema="noche"]{--bg:#101623;--card:#182136;--card2:#1f2b47;--ink:#e8ecf6;--muted:#9fb0d8;--line:#2c3a5c}
+html.dark[data-tema="bosque"]{--bg:#0f1a10;--card:#16241a;--card2:#1d3023;--line:#2c4634}
+html.dark[data-tema="oro"]{--bg:#1d1808;--card:#2a2210;--card2:#3a2f16;--line:#5c4a1e}
