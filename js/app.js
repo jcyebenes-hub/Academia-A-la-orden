@@ -2,7 +2,7 @@
 (function () {
 "use strict";
 window.WEBURL = "https://micabo.es"; /* dirección oficial (28-dic-2026); alimenta pie de temario imprimible y documento PFU */
-window.APPV = "354" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
+window.APPV = "355" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
 const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1048,14 +1048,25 @@ function convEstadoMeta(curso){
   const M={abierto:{rank:0,ico:"🟢",txt:"ABIERTO",cls:"conv-sem-abierto"},en_curso:{rank:0,ico:"🟢",txt:"EN CURSO",cls:"conv-sem-abierto"},pendiente:{rank:1,ico:"🟠",txt:"PRÓXIMO / PENDIENTE",cls:"conv-sem-pendiente"},cerrado:{rank:2,ico:"⚪",txt:"CERRADO",cls:"conv-sem-cerrado"}};
   return M[k]||M.pendiente;
 }
+function convFaseHito(h){
+  const d=String(h.d||"");
+  if(/pendiente/i.test(d)) return "proximo";
+  const meses={ene:0,feb:1,mar:2,abr:3,may:4,jun:5,jul:6,ago:7,sep:8,oct:9,nov:10,dic:11};
+  const m=d.match(/(\d{1,2})-(ene|feb|mar|abr|may|jun|jul|ago|sep|oct|nov|dic)-(\d{4})/i);
+  let futura=false;
+  if(m){const hoy=new Date();const a=Date.UTC(hoy.getFullYear(),hoy.getMonth(),hoy.getDate());const b=Date.UTC(+m[3],meses[m[2].toLowerCase()],+m[1]);futura=b>a;}
+  if(h.ahora) return futura?"proximo":"ahora";
+  if(h.est||futura) return "proximo";
+  return "hecho";
+}
 function convSiguiente(curso){
-  const h=(curso.hitos||[]).find(x=>x.ahora)||(curso.hitos||[]).find(x=>x.est||/pendiente/i.test(String(x.d)))||null;
+  const h=(curso.hitos||[]).find(x=>convFaseHito(x)!=="hecho")||null;
   return h?{k:h.k,d:h.d}:null;
 }
 function panelEstado(curso) {
   const e = curso.estado || {};
   const clases = { abierto: "conv-abierto", cerrado: "conv-cerrado", en_curso: "conv-curso", pendiente: "conv-pendiente" };
-  const iconos = { abierto: "🟢", cerrado: "🔴", en_curso: "🟡", pendiente: "🟠" };
+  const iconos = { abierto: "🟢", cerrado: "⚪", en_curso: "🟢", pendiente: "🟠" }; /* v355: mismo semáforo que selector/esencial */
   const cl = clases[e.clave] || "conv-pendiente";
   const ico = iconos[e.clave] || "🟠";
 
@@ -1112,13 +1123,14 @@ function vConvocatoria() {
   let card = "";
   if (curso) {
     const hitos = curso.hitos.map(h => {
-      const ico = h.ahora ? "⏳" : (h.est ? "📅" : "✅");
-      const color = h.ahora ? "var(--gold)" : (h.est ? "var(--muted)" : "var(--ok)");
+      const faseH = convFaseHito(h);
+      const ico = faseH==="ahora" ? "⏳" : (faseH==="proximo" ? "📅" : "✅");
+      const color = faseH==="ahora" ? "var(--gold)" : (faseH==="proximo" ? "var(--muted)" : "var(--ok)");
       const extra = h.extra ? '<div class="small" style="color:var(--muted);margin-top:2px">' + esc(h.extra) + "</div>" : "";
       const ref = h.ref ? '<div class="small" style="color:var(--muted);margin-top:2px">' + esc(h.ref) + "</div>" : "";
       const tilde = h.est && !/pendiente/i.test(String(h.d)) ? ' <span style="color:var(--muted)">~</span>' : "";
-      const fase=h.ahora?"conv-tl-ahora":(h.est?"conv-tl-proximo":"conv-tl-hecho");
-      const faseTxt=h.ahora?"AHORA":(h.est?"PRÓXIMO":"HECHO");
+      const fase="conv-tl-"+faseH;
+      const faseTxt=faseH==="ahora"?"AHORA":(faseH==="proximo"?(/pendiente/i.test(String(h.d))?"PRÓXIMO / PENDIENTE":"PRÓXIMO"):"HECHO");
       return '<li class="conv-tl-item '+fase+'">' +
         '<span class="conv-tl-dot" aria-hidden="true">' + ico + '</span><div><span class="conv-tl-fase">'+faseTxt+'</span><b>' + esc(h.k) + '</b>' +
         '<div style="color:' + color + ';font-weight:700;font-size:.92rem">' + esc(h.d) + tilde + "</div>" + ref + extra + "</div></li>";
@@ -2352,7 +2364,7 @@ function vAjustes() {
 }
 
 /* ---- router ---- */
-const TABS = { home: "home", entrenar: "entrenar", test: "entrenar", results: "entrenar", tema: "entrenar", bloque: "entrenar", fallos: "entrenar", temario: "temario", leccion: "temario", clases: "temario", convocatoria: "temario", asistente: "temario", tramita: "mas", stats: "stats", mas: "mas", ranking: "mas", baremo: "mas", fisicas: "mas", ajustes: "mas", cards: "mas", exams: "mas", plan: "mas", duelo: "mas", logros: "mas", diario: "entrenar", custom: "entrenar", srs: "entrenar", maraton: "entrenar", esquemas: "mas", normas: "mas", biblio: "mas", consulta: "mas", apoya: "mas", cuenta: "mas" };
+const TABS = { home: "home", entrenar: "entrenar", test: "entrenar", results: "entrenar", tema: "entrenar", bloque: "entrenar", fallos: "entrenar", temario: "temario", leccion: "temario", clases: "temario", convocatoria: "ninguna", asistente: "ninguna", tramita: "mas", stats: "stats", mas: "mas", ranking: "mas", baremo: "mas", fisicas: "mas", ajustes: "mas", cards: "mas", exams: "mas", plan: "mas", duelo: "mas", logros: "mas", diario: "entrenar", custom: "entrenar", srs: "entrenar", maraton: "entrenar", esquemas: "mas", normas: "mas", biblio: "mas", consulta: "mas", apoya: "mas", cuenta: "mas" };
 /* ===== ☕ aviso de apoyo (suave, con permiso y en el momento justo) =====
    - Solo si hay URL de donación REAL y el usuario no ha apoyado (flag del servidor o su palabra).
    - Nunca antes de 3 sesiones (primero damos, luego pedimos).
@@ -2911,7 +2923,7 @@ function render() {
   const h = (location.hash || "#/home").replace("#/", "");
   stopTimer();
   try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {}
-  $$("#tabbar a").forEach(a => a.classList.toggle("on", a.getAttribute("data-tab") === (TABS[h] || TABS[h.split("/")[0]] || "home")));
+  document.body.dataset.ruta=h.split("/")[0]; $$("#tabbar a").forEach(a => a.classList.toggle("on", a.getAttribute("data-tab") === (TABS[h] || TABS[h.split("/")[0]] || "home")));
   window.scrollTo(0, 0);
   if (puertaBloquea(h)) { vPuerta(); return; }
   if (h === "home") vHome();

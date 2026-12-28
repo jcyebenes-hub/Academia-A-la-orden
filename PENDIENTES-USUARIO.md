@@ -1,3 +1,12 @@
+## 🟢 v355 — CONVOCATORIAS: SEMÁFORO Y FASES COHERENTES (QA 28-dic)
+
+- Badge hero unificado con selector/esencial (🟢 EN CURSO, ⚪ CERRADO).
+  Línea de tiempo por fecha real: examen PENDIENTE ya no sale HECHO y el
+  curso preparatorio sale PRÓXIMO hasta el 4-ene-2027 (AHORA solo al llegar).
+  Círculos numerados sin recorte izquierdo, botón Dudas compacto en
+  Convocatoria para no tapar texto y nav inferior sin marcar Temario en
+  Convocatoria/Asistente.
+
 ## 📢 v354 — CONVOCATORIAS INTUITIVAS (Juan 28-dic)
 
 - Por defecto tu curso guardado («mi curso»), selector visible ordenado por
