@@ -1,3 +1,10 @@
+## 🔎 v353 — PÁGINAS SEO POR CURSO (Juan 28-dic)
+
+- Nuevas cabo.html, cabo1.html y permanencia.html con canónica micabo.es,
+  cifras vigentes (+4.200 preguntas, 82 clases), enlazadas desde el pie de
+  la portada y en sitemap.txt (8 URL). Añadidas a la lista blanca
+  PUBLIC_ROOT de server.js (solo eso). Lote Hosting/SEO publicado por Desarrollo.
+
 ## 🌐 v352 — CANÓNICAS Y QR A MICABO.ES (Juan 28-dic)
 
 - Base canónica https://micabo.es en index/app (canónicas, OG, JSON-LD),

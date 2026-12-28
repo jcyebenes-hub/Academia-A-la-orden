@@ -3,3 +3,6 @@ https://micabo.es/app.html
 https://micabo.es/legal/terminos.html
 https://micabo.es/legal/privacidad.html
 https://micabo.es/legal/cookies.html
+https://micabo.es/cabo.html
+https://micabo.es/cabo1.html
+https://micabo.es/permanencia.html
