@@ -40,7 +40,7 @@ function monta() {
     '<div class="chat-chips" id="chatChips"></div>' +
     '<form class="chat-in" id="chatForm"><input id="chatIn" type="text" maxlength="400" placeholder="Escribe tu duda…" autocomplete="off"><button class="chat-send" type="submit" aria-label="Enviar">➤</button></form>';
   document.body.appendChild(win);
-  $("#chatX").onclick = () => { abierto = false; win.classList.remove("on"); const f = $("#chatFab"); if (f) f.setAttribute("aria-expanded", "false"); };
+  $("#chatX").onclick = () => minimizaChat();
   CHIPS.forEach(c => {
     const b = document.createElement("button"); b.type = "button"; b.className = "chat-chip"; b.textContent = c;
     b.onclick = () => { $("#chatIn").value = c; $("#chatForm").dispatchEvent(new Event("submit")); };
@@ -115,6 +115,14 @@ function aplicaVisibilidad() {
   if (ocultar) ocultaBocadillo(false);
   if (ocultar && abierto) { abierto = false; fab.setAttribute("aria-expanded", "false"); const w = document.getElementById("chatWin"); if (w) w.classList.remove("on"); }
 }
+/* v368: minimizar (no borrar) el chat: la conversación y el curso se conservan
+   en el DOM/estado y el botón Dudas queda para volver cuando quieras. */
+function minimizaChat() {
+  abierto = false;
+  const w = document.getElementById("chatWin"); if (w) w.classList.remove("on");
+  const f = document.getElementById("chatFab"); if (f) f.setAttribute("aria-expanded", "false");
+  aplicaVisibilidad();
+}
 window.__chatAplicaVisibilidad = aplicaVisibilidad;
 
 /* v283: abrir el chat desde cualquier pantalla, con la pregunta ya puesta (o enviada).
@@ -180,7 +188,7 @@ function añadeAcciones(accs) {
   accs.slice(0, 4).forEach(a => {
     const b = document.createElement("button"); b.type = "button"; b.className = "chat-chip";
     b.textContent = a.l || "Ir";
-    b.onclick = () => { if (window.AO) ejecuta(a.c); else burbuja("bot", "Dale a «Abrir la app» y pídemelo dentro: te lo ejecuto al momento. 🫡"); };
+    b.onclick = () => { if (window.AO) { minimizaChat(); ejecuta(a.c); } else burbuja("bot", "Dale a «Abrir la app» y pídemelo dentro: te lo ejecuto al momento. 🫡"); };
     box.appendChild(b);
   });
   ms.appendChild(box); ms.scrollTop = ms.scrollHeight;
@@ -196,7 +204,7 @@ function pregunta(txt) {
       const mb = burbuja("bot", "");
       historialChat.push({ rol: "bot", texto: String(d.text || "").slice(0, 300) }); if (historialChat.length > 6) historialChat.shift();
       teclea(mb, d.text || "…", () => {
-        if (d.command) { if (window.AO) setTimeout(() => ejecuta(d.command), 350); else burbuja("bot", "Para que pueda ejecutártelo, dale a «Abrir la app» y pídemelo dentro. 🫡"); }
+        if (d.command) { if (window.AO) setTimeout(() => { minimizaChat(); ejecuta(d.command); }, 350); else burbuja("bot", "Para que pueda ejecutártelo, dale a «Abrir la app» y pídemelo dentro. 🫡"); }
         if (d.acciones && d.acciones.length) añadeAcciones(d.acciones);
         (d.fuentes || []).slice(0, 3).forEach(f => {
           const b = document.createElement("div"); b.className = "chat-fuente";
