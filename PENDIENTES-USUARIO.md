@@ -1,3 +1,14 @@
+## 🎖️ v366 — SARGENTO CON INTENCIÓN Y CONTEXTO (Juan 28-dic)
+
+- El chat envía los últimos turnos y el servidor detecta la intención:
+  si el alumno pide rellenar/preparar la documentación, ya no repite el
+  bloque de convocatoria; responde que sí, distingue plazo cerrado de
+  preparación anticipada para la próxima (PENDIENTE lo no publicado) y
+  ofrece botón directo «Preparar mi solicitud» reutilizando su curso.
+- Seguimientos cortos («¿podemos hacerlo ya?») se resuelven con el
+  contexto de la conversación; la IA, si está activa, también lo recibe
+  con orden de no repetir el bloque anterior.
+
 ## 🧾 v365 — APOYA EN DOS VÍAS: PROYECTO Y NIÑO (Juan/Contable 28-dic)
 
 - Tarjeta «Apoya al proyecto»: Bizum ya anunciado + medidor honesto
