@@ -48,6 +48,11 @@ window.mergeStates = function (local, remote) {
     out.tramita[k] = { checks: Object.assign({}, b.checks || {}, a.checks || {}), datos: datosLocales };
   }
   out.stars = Object.assign({}, remote.stars || {}, local.stars || {});
+  /* juegos/recompensas: lo local manda, pero no perder cobros ni récords remotos */
+  out.juegos = Object.assign({}, remote.juegos || {}, local.juegos || {});
+  out.juegos.duelosCobrados = Object.assign({}, (remote.juegos || {}).duelosCobrados || {}, (local.juegos || {}).duelosCobrados || {});
+  out.juegos.maratonBest = Math.max((remote.juegos || {}).maratonBest || 0, (local.juegos || {}).maratonBest || 0);
+  out.juegos.protectores = Math.max((remote.juegos || {}).protectores || 0, (local.juegos || {}).protectores || 0);
   out.notes = Object.assign({}, remote.notes || {});
   Object.keys(local.notes || {}).forEach(k => {
     const a = local.notes[k] || "", b = remote.notes[k] || "";
@@ -95,7 +100,7 @@ function limpiarDatosSolicitudLocal() {
    todo lo personal del dispositivo; el progreso de invitado solo se fusiona
    UNA vez, al registrarse, y no reaparece tras logout. */
 function estadoVacio(curso) {
-  return { course: ["cabo", "cabo1", "perm"].includes(curso) ? curso : "cabo", name: "Recluta", xp: 0, streak: 0, lastDay: null, fails: {}, history: [], seen: {}, blanks: {}, srs: {}, daily: {}, stars: {}, notes: {}, tramita: {}, donation: {}, mazos: [], opts: { v78: 1 } };
+  return { course: ["cabo", "cabo1", "perm"].includes(curso) ? curso : "cabo", name: "Recluta", xp: 0, streak: 0, lastDay: null, fails: {}, history: [], seen: {}, blanks: {}, srs: {}, daily: {}, stars: {}, notes: {}, tramita: {}, donation: {}, mazos: [], juegos: {}, opts: { v78: 1 } };
 }
 function aplicarEstadoLocal(nuevo) {
   const limpio = Object.assign(estadoVacio(nuevo && nuevo.course), nuevo || {});

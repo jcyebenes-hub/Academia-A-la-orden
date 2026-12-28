@@ -2,7 +2,7 @@
 (function () {
 "use strict";
 window.WEBURL = "https://micabo.es"; /* dirección oficial (28-dic-2026); alimenta pie de temario imprimible y documento PFU */
-window.APPV = "355" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
+window.APPV = "356" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
 const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -36,6 +36,76 @@ function save() { state.updatedAt = Date.now(); store.set("state", state); paint
   if (cambiado) store.set("state", state);
 })();
 function level() { return Math.floor(state.xp / 300) + 1; }
+/* ---- JUEGOS Y RECOMPENSAS (v355): una sola puerta de XP y de memoria ----
+   Antes cada modo sumaba XP por su cuenta (el estudio contaba dos veces) y
+   duelo/maratón/trivial/flashcards no registraban fallos: jugar no enseñaba
+   al sistema qué repasar. Ahora todo pasa por registraRespuesta/awardXP. */
+function hoyStr() { return new Date().toDateString(); }
+function juegosState() {
+  const j = state.juegos || (state.juegos = {});
+  if (!j.caps || typeof j.caps !== "object") j.caps = {};
+  if (!j.aciertosHoy || typeof j.aciertosHoy !== "object") j.aciertosHoy = {};
+  if (!j.duelosCobrados || typeof j.duelosCobrados !== "object") j.duelosCobrados = {};
+  if (j.dia !== hoyStr()) { j.dia = hoyStr(); j.xpDia = 0; j.caps = {}; j.aciertosHoy = {}; }
+  j.xpDia = Math.max(0, Math.floor(Number(j.xpDia) || 0));
+  j.maratonBest = Math.max(0, Math.floor(Number(j.maratonBest) || 0));
+  j.protectores = Math.max(0, Math.min(2, Math.floor(Number(j.protectores) || 0)));
+  return j;
+}
+/* XP con topes anti-farmeo: capKey/capMax = máximo diario por esa vía;
+   a partir de 300 XP en el día, el XP vale la mitad. Devuelve lo sumado. */
+function awardXP(n, capKey, capMax) {
+  n = Math.max(0, Math.floor(Number(n) || 0));
+  if (!n) return 0;
+  const j = juegosState();
+  if (capKey && capMax != null) {
+    const usado = j.caps[capKey] || 0;
+    n = Math.min(n, Math.max(0, capMax - usado));
+    if (!n) return 0;
+    j.caps[capKey] = usado + n;
+  }
+  if (j.xpDia >= 300) n = Math.ceil(n / 2);
+  state.xp += n; j.xpDia += n;
+  return n;
+}
+/* Racha común a todos los modos + protector: 1 por cada 7 días (máx. 2);
+   si se falla un día, se gasta solo y la racha sobrevive. */
+function marcaDia() {
+  const j = juegosState(), today = hoyStr();
+  if (state.lastDay === today) return;
+  const ayer = new Date(Date.now() - 864e5).toDateString();
+  const anteayer = new Date(Date.now() - 2 * 864e5).toDateString();
+  if (state.lastDay === ayer) state.streak += 1;
+  else if (state.lastDay === anteayer && j.protectores > 0) { j.protectores -= 1; state.streak += 1; toast("🛡️ Protector de racha usado: tu racha de " + state.streak + " días sobrevive"); }
+  else state.streak = 1;
+  state.lastDay = today;
+  if (state.streak % 7 === 0 && j.protectores < 2) { j.protectores += 1; toast("🛡️ ¡Protector de racha ganado! Tienes " + j.protectores); }
+  save();
+}
+/* Registra una respuesta en TODOS los modos: memoria (fallos/SRS) + XP.
+   Acierto: +8 si recupera un fallo vivo, +5 primera vez hoy, +1 repetido.
+   Fallo: +1 por el esfuerzo y entra en repaso. opts: xpOk/xpKo/capKey/capMax. */
+function registraRespuesta(q, ok, opts) {
+  opts = opts || {};
+  if (!q || !q.id) return 0;
+  const j = juegosState();
+  state.seen[q.id] = 1;
+  let xp;
+  if (ok) {
+    const recuperada = (state.fails[q.id] || 0) > 0;
+    if (recuperada) delete state.fails[q.id];
+    xp = opts.xpOk != null ? opts.xpOk : recuperada ? 8 : j.aciertosHoy[q.id] ? 1 : 5;
+    j.aciertosHoy[q.id] = 1;
+  } else {
+    state.fails[q.id] = (state.fails[q.id] || 0) + 1;
+    if (!state.srs[q.id]) state.srs[q.id] = { b: 0, due: Date.now() };
+    xp = opts.xpKo != null ? opts.xpKo : 1;
+  }
+  const ganado = awardXP(xp, opts.capKey, opts.capMax);
+  save();
+  return ganado;
+}
+
 function paintChips() {
   const c = COURSES[state.course];
   $("#courseBadge").textContent = c.badge;
@@ -553,10 +623,10 @@ function answer(q, i) {
   if (S.check) { if (i === q.a) sfxGood(); else sfxBad(); }
   const total = S.list.length, answered = Object.keys(S.ans).filter(id => S.ans[id] !== null).length;
   const bar = $(".t-progress i"); if (bar) bar.style.width = Math.round(100 * answered / total) + "%";
-  if (S.study) {
-    if (i === q.a) { state.xp += 5; } else { state.xp += 1; }
+  if (S.study || S.check) {
+    S.registradas = S.registradas || {};
+    if (!S.registradas[q.id]) { S.registradas[q.id] = 1; S.xpSesion = (S.xpSesion || 0) + registraRespuesta(q, i === q.a); }
     if (i === q.a) sfxGood(); else sfxBad();
-    save();
     /* avance automático al acertar (ajustable en Ajustes; el fallo SIEMPRE pausa para leer la corrección) */
     if (i === q.a && state.opts && state.opts.auto !== false && S.idx < S.list.length - 1) {
       $("#explain").innerHTML = panelCorreccion(q, i, true);
@@ -580,25 +650,18 @@ function finishTest() {
     if (a === null) BL++; else if (ok) RA++; else RE++;
     [[byTopic, q.t], [byBlock, q.b], [byDiff, q.d]].forEach(([o, k]) => { o[k] = o[k] || { ok: 0, n: 0 }; o[k].n++; if (ok) o[k].ok++; });
     if (a === null) state.blanks[q.id] = 1;
-    if (a !== null && !ok) { state.fails[q.id] = (state.fails[q.id] || 0) + 1; if (!state.srs[q.id]) state.srs[q.id] = { b: 0, due: Date.now() }; }
-    if (ok && state.fails[q.id]) delete state.fails[q.id];
+    S.registradas = S.registradas || {};
+    if (a !== null && !S.registradas[q.id]) { S.registradas[q.id] = 1; S.xpSesion = (S.xpSesion || 0) + registraRespuesta(q, ok); }
   });
   let score = c.exam.good * RA - c.exam.bad * RE;
   score = Math.max(0, Math.min(c.exam.max, score));
   score = Math.round(score * 100) / 100;
   const acc = S.list.length ? Math.round(100 * RA / S.list.length) : 0;
-  let xp = RA * 5 + (RA + RE) * 1 + (S.cfg.simulacro ? 50 : 10);
-  state.xp += xp;
-  // racha
-  const today = new Date().toDateString();
-  if (state.lastDay !== today) {
-    const y = new Date(Date.now() - 864e5).toDateString();
-    state.streak = (state.lastDay === y) ? state.streak + 1 : 1;
-    state.lastDay = today;
-  }
+  let xp = (S.xpSesion || 0) + awardXP(S.cfg.simulacro ? 25 : 10);
+  marcaDia();
   state.history.push({ d: Date.now(), course: S.cfg.course, mode: S.cfg.label, n: S.list.length, acc, score, RA, RE, BL, byTopic, byDiff });
   if (state.history.length > 60) state.history = state.history.slice(-60);
-  if (S.cfg.daily) { state.daily = { date: new Date().toDateString(), done: true }; state.xp += 50; }
+  if (S.cfg.daily) { state.daily = { date: new Date().toDateString(), done: true }; xp += awardXP(30, "retoDiario", 30); }
   save();
   checkAch();
   if (window.cloudSync) { try { window.cloudSync(false); } catch (e) {} }
@@ -1424,8 +1487,8 @@ function vCards() {
       : '<button class="btn btn-gold" id="fcFlip">Ver respuesta</button>') + "</div>";
   $("#fcMios").onclick = () => { FC.tab = "mios"; vCards(); };
   if (FC.flip) {
-    $("#fcGood").onclick = () => { FC.good++; FC.i++; FC.flip = false; state.xp += 2; state.cardsDone = (state.cardsDone || 0) + 1; if ((state.cardsDone || 0) >= 50) unlock("cards50"); save(); vCards(); };
-    $("#fcBad").onclick = () => { FC.bad++; FC.i++; FC.flip = false; vCards(); };
+    $("#fcGood").onclick = () => { FC.good++; FC.i++; FC.flip = false; registraRespuesta(q, true, { xpOk: 1, capKey: "tarjetas", capMax: 30 }); state.cardsDone = (state.cardsDone || 0) + 1; if ((state.cardsDone || 0) >= 50) unlock("cards50"); save(); vCards(); };
+    $("#fcBad").onclick = () => { FC.bad++; FC.i++; FC.flip = false; registraRespuesta(q, false, { xpKo: 0 }); vCards(); };
   } else $("#fcFlip").onclick = () => { FC.flip = true; vCards(); };
 }
 
@@ -1545,7 +1608,7 @@ function vMazoEstudio() {
       ? '<button class="btn btn-green" id="mzGood">✅ La sabía</button><button class="btn btn-ghost" id="mzBad">❌ No la sabía</button>'
       : '<button class="btn btn-gold" id="mzFlip">Ver respuesta</button>') + "</div>";
   if (MFS.flip) {
-    $("#mzGood").onclick = () => { MFS.good++; c.ok = (c.ok || 0) + 1; MFS.i++; MFS.flip = false; state.xp += 2; state.cardsDone = (state.cardsDone || 0) + 1; if ((state.cardsDone || 0) >= 50) unlock("cards50"); save(); vCards(); };
+    $("#mzGood").onclick = () => { MFS.good++; c.ok = (c.ok || 0) + 1; MFS.i++; MFS.flip = false; awardXP(1, "tarjetas", 30); state.cardsDone = (state.cardsDone || 0) + 1; if ((state.cardsDone || 0) >= 50) unlock("cards50"); save(); vCards(); };
     $("#mzBad").onclick = () => { MFS.bad++; c.ko = (c.ko || 0) + 1; MFS.miss.push(idx); MFS.i++; MFS.flip = false; save(); vCards(); };
   } else $("#mzFlip").onclick = () => { MFS.flip = true; vCards(); };
 }
@@ -1810,11 +1873,12 @@ async function finishOnline() {
     D.online = x;
     const win = x.estado === "terminado" && x.ganador && nName(x.ganador) === nName(state.name);
     const tie = x.estado === "terminado" && !x.ganador;
-    if (win) { state.xp += 40; unlock("duel1"); setTimeout(confetti, 300); fanfare(); }
-    else if (tie) { state.xp += 15; }
-    save();
+    let xpDuelo = 0;
+    if (win || tie) { const j = juegosState(); if (!j.duelosCobrados[x.id]) { j.duelosCobrados[x.id] = 1; xpDuelo = awardXP(win ? 30 : 10); } }
+    if (win) { unlock("duel1"); setTimeout(confetti, 300); fanfare(); }
+    marcaDia(); save();
     const rivalName = x.rol === "de" ? x.para : x.de;
-    const msg = x.estado === "terminado" ? (win ? "¡Victoria! ⚔️ +40 XP" : tie ? "Empate 🤝 +15 XP" : "Derrota… revancha 💪") : "Puntuación registrada · esperando a " + rivalName + " ⏳";
+    const msg = x.estado === "terminado" ? (win ? "¡Victoria! ⚔️ +" + xpDuelo + " XP" : tie ? "Empate 🤝 +" + xpDuelo + " XP" : "Derrota… revancha 💪") : "Puntuación registrada · esperando a " + rivalName + " ⏳";
     view().innerHTML = '<div class="view-head"><a class="back" href="#/entrenar">←</a><h1>Duelo 1vs1 ⚔️</h1></div>' +
       '<div class="score-hero"><span class="badge" style="background:rgba(255,255,255,.15);color:#ffe9a8">' + esc(x.de) + " vs " + esc(x.para) + '</span><div class="num">' + D.me + "/10</div><div><b>" + msg + "</b></div>" +
       (x.estado === "terminado" && x.rival != null ? '<div class="small" style="margin-top:6px;opacity:.85">Rival: ' + x.rival + "/10</div>" : "") + '</div>' +
@@ -1843,7 +1907,7 @@ function vDuelo() {
       '<div class="card" style="margin-bottom:12px"><b>🎫 ¿Tienes un código?</b>' +
       '<div style="display:flex;gap:8px;margin-top:8px"><input type="text" id="codInput" placeholder="ABC123" maxlength="6" autocapitalize="characters" style="flex:1;min-width:0;text-transform:uppercase;letter-spacing:.2em"><button class="btn btn-gold btn-sm" id="unirBtn">Unirme</button></div>' +
       '<div id="misDuelos" class="small" style="margin-top:10px"></div></div>' +
-      '<p class="small muted">…o entrena contra la máquina (5 preguntas · +40 XP por victoria):</p>' +
+      '<p class="small muted">…o entrena contra la máquina (5 preguntas · XP según rival, una vez al día por rival):</p>' +
       rivals.map((r, i) => '<div class="card" style="margin-bottom:10px"><div class="topic-row"><span>' + r.emoji + " <b>" + esc(r.name) + '</b> <span class="badge">' + r.diff + " · " + Math.round(r.acc * 100) + '%</span></span><button class="btn btn-gold btn-sm" data-r="' + i + '">Reto</button></div></div>').join("");
     $("#crearCodBtn").onclick = crearCodigo;
     $("#azarBtn").onclick = buscarAzar;
@@ -1870,6 +1934,7 @@ function vDuelo() {
     $$("#dopts .opt").forEach(btn => btn.onclick = () => {
       const i = parseInt(btn.getAttribute("data-o"), 10);
       const ok = i === q.a, foeOk = D.foeAns ? D.foeAns[D.i] : false;
+      D.xpSesion = (D.xpSesion || 0) + registraRespuesta(q, ok);
       if (ok) { D.me++; sfxGood(); } else sfxBad();
       if (foeOk) D.foe++;
       $$("#dopts .opt").forEach((b2, j) => { b2.disabled = true; if (j === q.a) b2.classList.add("ok"); else if (j === i) b2.classList.add("ko"); });
@@ -1879,9 +1944,11 @@ function vDuelo() {
         else if (D.online) finishOnline();
         else {
           D.phase = "end";
-          if (D.me > D.foe) { state.xp += 40; unlock("duel1"); }
-          else if (D.me === D.foe) state.xp += 15;
-          save();
+          const premio = [10, 20, 30, 40][rivals.indexOf(D.rival)] || 10;
+          D.xpDuelo = D.me > D.foe ? awardXP(premio, "dueloMaquina:" + D.rival.name, premio)
+            : D.me === D.foe ? awardXP(5, "dueloMaquina:" + D.rival.name, premio) : 0;
+          if (D.me > D.foe) unlock("duel1");
+          marcaDia(); save();
           vDuelo();
         }
       };
@@ -1889,7 +1956,7 @@ function vDuelo() {
   } else {
     const win = D.me > D.foe, tie = D.me === D.foe;
     if (win) { setTimeout(confetti, 300); fanfare(); }
-    view().innerHTML = '<div class="score-hero"><span class="badge" style="background:rgba(255,255,255,.15);color:#ffe9a8">Duelo · ' + D.rival.emoji + " " + esc(D.rival.name) + '</span><div class="num">' + D.me + " – " + D.foe + "</div><div><b>" + (win ? "¡Victoria! ⚔️ +40 XP" : tie ? "Empate 🤝 +15 XP" : "Derrota… revancha 💪") + "</b></div></div>" +
+    view().innerHTML = '<div class="score-hero"><span class="badge" style="background:rgba(255,255,255,.15);color:#ffe9a8">Duelo · ' + D.rival.emoji + " " + esc(D.rival.name) + '</span><div class="num">' + D.me + " – " + D.foe + "</div><div><b>" + (win ? "¡Victoria! ⚔️ +" + (D.xpDuelo || 0) + " XP" : tie ? "Empate 🤝 +" + (D.xpDuelo || 0) + " XP" : "Derrota… revancha 💪") + "</b></div></div>" +
       '<div class="t-nav" style="justify-content:center"><button class="btn btn-gold" id="dAgain">Otro duelo</button><button class="btn btn-ghost" id="dShare">Compartir 📣</button></div>';
     $("#dAgain").onclick = () => { D = null; vDuelo(); };
     const ds = $("#dShare"); if (ds) ds.onclick = () => window.shareDuel(); /* lote 4 CSP: sin onclick inline */
@@ -1980,9 +2047,9 @@ function vSRS() {
       const cur = state.srs[q.id] || { b: 0, due: 0 };
       cur.b = Math.min(4, cur.b + 1);
       cur.due = Date.now() + Math.pow(2, cur.b) * 864e5;
-      state.srs[q.id] = cur; state.xp += 3; save(); SR.i++; SR.flip = false; vSRS();
+      state.srs[q.id] = cur; registraRespuesta(q, true, { xpOk: 3, capKey: "tarjetas", capMax: 30 }); state.srs[q.id] = cur; save(); SR.i++; SR.flip = false; vSRS();
     };
-    $("#srBad").onclick = () => { state.srs[q.id] = { b: 0, due: Date.now() + 3600e3 }; save(); SR.i++; SR.flip = false; vSRS(); };
+    $("#srBad").onclick = () => { registraRespuesta(q, false, { xpKo: 0 }); state.srs[q.id] = { b: 0, due: Date.now() + 3600e3 }; save(); SR.i++; SR.flip = false; vSRS(); };
   } else $("#srFlip").onclick = () => { SR.flip = true; vSRS(); };
 }
 
@@ -2015,7 +2082,8 @@ function vMaraton() {
   $("#mtQuit").onclick = () => { M = null; };
   $$("#mopts .opt").forEach(btn => btn.onclick = () => {
     const i = parseInt(btn.getAttribute("data-o"), 10), ok = i === q.a;
-    if (ok) { M.ok++; state.xp += 2; sfxGood(); } else { M.lives--; M.re++; sfxBad(); }
+    if (ok) { M.ok++; sfxGood(); } else { M.lives--; M.re++; sfxBad(); }
+    M.xpSesion = (M.xpSesion || 0) + registraRespuesta(q, ok, { capKey: "maraton", capMax: 60 });
     save();
     $$("#mopts .opt").forEach((b2, j) => { b2.disabled = true; if (j === q.a) b2.classList.add("ok"); else if (j === i) b2.classList.add("ko"); });
     $("#mres").innerHTML = (ok ? "" : '<div class="explain"><b>❌ ' + esc(q.x) + ' <span class="ref">📖 ' + esc(q.r) + "</span></div>") +
@@ -2976,7 +3044,7 @@ function render() {
   else if (h === "cuenta" && window.vCuenta) window.vCuenta();
   else vHome();
 }
-window.AO = { bank, stateRef: () => state, toast, save, byId, COURSES, view, render };
+window.AO = { bank, stateRef: () => state, toast, save, byId, COURSES, view, render, awardXP, registraRespuesta, marcaDia, sfxGood, sfxBad };
 window.abrirCursos = abrirCursos; /* el selector de cursos lo usan módulos externos (perfil, login) */ /* puente para módulos externos (trivial) */
 window.addEventListener("hashchange", render);
 paintChips();
