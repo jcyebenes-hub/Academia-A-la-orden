@@ -597,7 +597,7 @@ const api = {
     saveUsers();
     const tok = nuevaSesion(id, req);
     setCookie(req, res, tok);
-    sendMail(email, "Confirma tu cuenta de MICABO", "¡A su mando, " + name + "! Confirma tu email: " + (ENV.PUBLIC_URL || "") + "/api/verify?t=" + vtok).catch(() => {});
+    sendMail(email, "Confirma tu cuenta de MICABO", "¡A sus órdenes, " + name + "! Confirma tu email: " + (ENV.PUBLIC_URL || "") + "/api/verify?t=" + vtok).catch(() => {});
     audit("register", ip, id);
     send(res, 200, { ok: true, user: publicUser(users[id]) });
   },

@@ -1,3 +1,12 @@
+## 🫡 v358 — «¡A SUS ÓRDENES!» + NAV INFERIOR LEGIBLE (Juan 28-dic)
+
+- Saludo corregido a «¡A sus órdenes, Recluta!» en toda la web (inicio,
+  toast al cambiar nombre y correo de confirmación); cazadas las variantes
+  «a su mando» (quedan solo en textos legales/preguntas oficiales).
+- Navegación inferior: iconos y etiquetas crema sobre verde oscuro y
+  seleccionado dorado con texto oscuro, en claro y oscuro (antes el
+  seleccionado era dorado sobre dorado y el resto casi invisible).
+
 ## 🛡️ v357 — JUEGOS B-E: RELEVO DE LA GUARDIA Y RECOMPENSAS (28-dic)
 
 - Lote B: el duelo real cobra XP/logro aunque ganes esperando al rival;
