@@ -2,7 +2,7 @@
 (function () {
 "use strict";
 window.WEBURL = "https://micabo.es"; /* dirección oficial (28-dic-2026); alimenta pie de temario imprimible y documento PFU */
-window.APPV = "361" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
+window.APPV = "362" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
 const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1548,7 +1548,7 @@ function vBaremo() {
     '<label class="f">Grupo 2 · Trayectoria (45%): <span id="vG2">6.0</span></label><input type="range" id="g2" min="0" max="10" step="0.5" value="6">' +
     '<label class="f">Grupo 3 · Formación (15%): <span id="vG3">5.0</span></label><input type="range" id="g3" min="0" max="10" step="0.5" value="5"></div>' +
     '<div><label class="f">Nota de examen NO (0-10): <span id="vNO">5.0</span></label><input type="range" id="gNO" min="0" max="10" step="0.1" value="5">' +
-    '<div class="score-hero" style="margin-top:14px;padding:18px"><div class="small">NC = <b id="rNC">—</b> · NCO = (NC+NO)/2</div><div class="num" id="rNCO">—</div><div id="rMsg" class="small"></div></div></div></div></div>';
+    '<div class="score-hero" style="margin-top:14px;padding:18px"><div class="small">NC = <b id="rNC">—</b> · NCO = (NC+NO)/2</div><div class="num" id="rNCO">—</div><div id="rMsg" class="small"></div></div></div></div></div>' + (window.BAREMO ? window.BAREMO.tarjetaHTML(state.course) : '');
   const upd = () => {
     const g1 = parseFloat($("#g1").value), g2 = parseFloat($("#g2").value), g3 = parseFloat($("#g3").value), no = parseFloat($("#gNO").value);
     $("#vG1").textContent = g1.toFixed(1); $("#vG2").textContent = g2.toFixed(1); $("#vG3").textContent = g3.toFixed(1); $("#vNO").textContent = no.toFixed(1);
