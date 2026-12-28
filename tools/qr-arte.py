@@ -48,7 +48,7 @@ PAPER = (253, 251, 244)     # crema de la casa
 GOLD = (201, 151, 31)
 
 ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_URL = "https://academia-a-la-orden.onrender.com/?qr=art"
+DEFAULT_URL = "https://micabo.es/?qr=art"
 
 # Modulación del tamaño de la mancha según la foto.
 # min_coverage se queda en 0.52: por debajo, el centro del módulo empieza a

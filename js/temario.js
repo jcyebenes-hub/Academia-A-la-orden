@@ -449,7 +449,7 @@ window.logoDataURI = async function () {
 window.qrDataURI = async function () {
   try {
     const img = new Image();
-    img.src = "img/qr-arte@2x.png";
+    img.src = "img/qr-arte.svg";
     if (img.decode) { await img.decode(); }
     else { await new Promise((ok, ko) => { img.onload = ok; img.onerror = ko; }); }
     /* 320 px basta de sobra para imprimirlo a 96 px: el documento pesa
