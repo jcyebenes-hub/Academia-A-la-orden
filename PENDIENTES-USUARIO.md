@@ -1,3 +1,10 @@
+## 🌐 v352 — CANÓNICAS Y QR A MICABO.ES (Juan 28-dic)
+
+- Base canónica https://micabo.es en index/app (canónicas, OG, JSON-LD),
+  robots.txt y sitemap.txt sin restos de academia-a-la-orden.onrender.com;
+  tools/qr-*.py e img/qr-arte.svg (vectorizado exacto del PNG de Hosting, la vía GitHub no admite binarios) codifican https://micabo.es/?qr=art.
+  Lote de Hosting/SEO publicado por Desarrollo web.
+
 ## 🌐 v351 — MICABO.ES EN DOCUMENTOS DEL ALUMNO (Juan 28-dic)
 
 - `window.WEBURL` pasa de academia-a-la-orden.onrender.com a https://micabo.es: el pie del temario imprimible/descargable y el documento de pruebas físicas ya salen con la dirección oficial. Canónicas/OG/sitemap/QR los lleva Hosting/SEO en su lote; marketing/ y notas internas quedan como resto documentado.

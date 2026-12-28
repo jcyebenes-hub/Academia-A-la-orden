@@ -1,5 +1,5 @@
 # MICABO · Academia de Tropa
-# Al apuntar micabo.es a Render, actualizar la línea Sitemap a https://micabo.es/sitemap.txt
+# Dirección oficial: https://micabo.es
 User-agent: *
 Allow: /
 Disallow: /api/
@@ -8,4 +8,4 @@ Disallow: /data/
 Disallow: /tools/
 Disallow: /marketing/
 
-Sitemap: https://academia-a-la-orden.onrender.com/sitemap.txt
+Sitemap: https://micabo.es/sitemap.txt

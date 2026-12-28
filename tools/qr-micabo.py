@@ -41,7 +41,7 @@ GOLD = (201, 151, 31)       # --gold    #c9971f   (solo para el anillo del emble
 EMBLEM_RATIO = 0.20
 RING_RATIO = 0.04          # anillo de separación crema alrededor del emblema
 
-DEFAULT_URL = "https://academia-a-la-orden.onrender.com/?utm_source=qr"
+DEFAULT_URL = "https://micabo.es/?utm_source=qr"
 
 ROOT = Path(__file__).resolve().parent.parent
 EMBLEM = ROOT / "img" / "qr-soldado.png"
@@ -131,7 +131,7 @@ def build(url: str, out: Path, size: int) -> Path:
 def main() -> None:
     ap = argparse.ArgumentParser(description="Genera el QR de marca de MICABO.")
     ap.add_argument("--url", default=DEFAULT_URL,
-                    help="URL que abrirá el QR (por defecto, la de Render)")
+                    help="URL que abrirá el QR (por defecto, micabo.es)")
     args = ap.parse_args()
 
     print(f"URL destino: {args.url}")
