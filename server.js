@@ -1105,7 +1105,7 @@ const api = {
 const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".ico": "image/x-icon", ".md": "text/plain; charset=utf-8", ".webmanifest": "application/manifest+json", ".sql": "text/plain; charset=utf-8", ".pdf": "application/pdf", ".txt": "text/plain; charset=utf-8" };
 /* Lista blanca de estáticos públicos (v297): todo lo demás responde 404,
    incluidos data/, .env*, tools/, sql/, marketing/ y cualquier .md interno. */
-const PUBLIC_ROOT = new Set(["/index.html", "/app.html", "/reset.html", "/revisar.html", "/temario-cabo-completo.html", "/manifest.json", "/sw.js", "/icon.png", "/icon.svg", "/favicon.ico", "/robots.txt", "/sitemap.txt", "/sitemap.xml", "/version.json"]);
+const PUBLIC_ROOT = new Set(["/index.html", "/app.html", "/reset.html", "/revisar.html", "/temario-cabo-completo.html", "/cabo.html", "/cabo1.html", "/permanencia.html", "/89b97b48c39e5109136170f551219e89.txt", "/manifest.json", "/sw.js", "/icon.png", "/icon.svg", "/favicon.ico", "/robots.txt", "/sitemap.txt", "/sitemap.xml", "/version.json"]);
 const PUBLIC_DIRS = [
   [/^\/css\//, new Set([".css"])],
   [/^\/js\//, new Set([".js"])],
