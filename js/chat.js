@@ -5,6 +5,7 @@ const $ = (s, el) => (el || document).querySelector(s);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const linkify = t => t.replace(/(https:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener" style="color:var(--gold-d);text-decoration:underline">$1</a>').replace(/\n/g, "<br>");
 let abierto = false, ocupado = false, WA = "";
+const historialChat = []; /* v366: contexto de conversación (últimos turnos) */
 /* v346: avatar propio del Sargento MICABO (SVG en línea, sin emblemas
    oficiales ni galones): gorra verde lisa, auriculares con micrófono. */
 const AVATAR = '<svg class="chat-avatar-svg" viewBox="0 0 48 48" aria-hidden="true" focusable="false">' +
@@ -51,6 +52,7 @@ function monta() {
     if (!txt || ocupado) return;
     inp.value = "";
     burbuja("yo", txt);
+    historialChat.push({ rol: "yo", texto: txt }); if (historialChat.length > 6) historialChat.shift();
     pregunta(txt);
   };
   aplicaVisibilidad();
@@ -187,11 +189,12 @@ function pregunta(txt) {
   ocupado = true;
   const esp = burbuja("bot", "…");
   esp.classList.add("chat-espera");
-  fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ msg: txt, curso: (window.AO && AO.stateRef && AO.stateRef().course) || "" }) })
+  fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ msg: txt, historial: historialChat.slice(0, -1), curso: (window.AO && AO.stateRef && AO.stateRef().course) || "" }) })
     .then(r => r.json().then(d => { if (!r.ok) throw new Error(d.error || "HTTP " + r.status); return d; }))
     .then(d => {
       esp.remove();
       const mb = burbuja("bot", "");
+      historialChat.push({ rol: "bot", texto: String(d.text || "").slice(0, 300) }); if (historialChat.length > 6) historialChat.shift();
       teclea(mb, d.text || "…", () => {
         if (d.command) { if (window.AO) setTimeout(() => ejecuta(d.command), 350); else burbuja("bot", "Para que pueda ejecutártelo, dale a «Abrir la app» y pídemelo dentro. 🫡"); }
         if (d.acciones && d.acciones.length) añadeAcciones(d.acciones);
