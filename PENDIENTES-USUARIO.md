@@ -1,3 +1,15 @@
+## 🧾 v371 — PRECISIÓN CONVOCATORIAS: CÓDIGOS, TGCF Y MÉDICO (28-dic)
+
+- Cabo 1º: código de convocatoria I/26 5T113 2026 001, distinto del
+  código de grabación COT 51 2026 001; ambos literales en bases BOD 62.
+- Cabo/Cabo 1º: TGCF posterior al 1-ene-2025 con Apto/No apto médico/
+  Maternidad anotado en SIPERDEF antes del fin de plazo; informe Jefe UCO
+  y certificado Modelo XVII ya constan como documentos 5 y 6.
+- Permanencia: certificado médico oficial Apéndice 5 (30 días naturales
+  antes de físicas, entrega al inicio, sin él 0) y reconocimiento médico
+  apto/no apto como documento 9; compromiso larga duración y titulación
+  Técnico o equivalente ya se preguntan y evalúan.
+
 ## 🎖️ v370 — SARGENTO: RESTOS QA (28-dic)
 
 - «Vale, hazlo» (y «hazlo por mí»/seguimientos): ya no repite el bloque
