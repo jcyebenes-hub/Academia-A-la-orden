@@ -1,3 +1,11 @@
+## 📜 v361 — CABO 1º: ETIQUETA 35+15+5 EN EXÁMENES TIPO OFICIAL (28-dic)
+
+- Confirmado por Temario: mandan las bases — Cabo 1º es **35 de Formación
+  Militar + 15 de Formación Sociocultural + 5 de reserva** (las 40 militares
+  de la selección son 35 del examen + 5 de reserva). Reetiquetado así en el
+  apartado «Exámenes tipo oficial», en la tarjeta de reparto del examen y en
+  el temario, sin cambiar ninguna pregunta.
+
 ## 📜 v360 — EXÁMENES TIPO OFICIAL (Juan 28-dic)
 
 - Apartado «Exámenes tipo oficial» en Entrenar → Simulacro y examen, con el

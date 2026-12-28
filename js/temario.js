@@ -267,7 +267,7 @@ window.TEMARIO_CB1 = [
    "Liderazgo militar: concepto, responsabilidad del mando, toma de decisiones, comunicación, motivación y cohesión, ejemplo personal."
   ],
   "esencial": [
-   "Reparto oficial del examen de oposición (convocatoria I/26): 35 preguntas de Formación Militar + 15 de Sociocultural = 50. Corrección NO = (0,2 × aciertos) − (0,05 × errores).",
+   "Reparto oficial del examen de oposición (convocatoria I/26): 35 preguntas de Formación Militar + 15 de Sociocultural + 5 de reserva (de Formación Militar). Corrección NO = (0,2 × aciertos) − (0,05 × errores).",
    "El temario oficial de la fase de oposición está publicado en RINCÓN DE TROPA (lo dice la propia convocatoria). En la app tienes tests de todo esto por tema.",
    "Machaca primero Reales Ordenanzas y LO 8/2014: son el corazón del bloque y las gemelas del banco ya te preparan las trampas."
   ],
