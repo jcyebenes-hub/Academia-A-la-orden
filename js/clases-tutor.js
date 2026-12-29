@@ -66,6 +66,7 @@ window.CLASES_TUTOR = {
 
 "cabo:1.4:1": {
   titulo: "Régimen Disciplinario (LO 8/2014): faltas y sanciones",
+  video: "https://youtu.be/mHIfIQV3jGU",
   minutos: 12, peso: "Normativa: 20 de 50 en el reparto I/25 registrado en MICABO; este tema concentra cifras",
   gancho: "Aquí el examen no pregunta filosofía: pregunta números. Tres tipos de falta y tres escaleras de sanción con días exactos. Se aprende con una tabla, no leyendo la ley entera.",
   esquema: [
@@ -90,6 +91,7 @@ window.CLASES_TUTOR = {
 
 "cabo:1.4:2": {
   titulo: "Código Penal Militar (LO 14/2015): dónde empieza el delito",
+  video: "https://youtu.be/8JPhmaDTzHI",
   minutos: 8, peso: "Normativa: 20 de 50 en el reparto I/25 registrado en MICABO",
   gancho: "La frontera entre falta y delito es una de las preguntas sutiles favoritas: mismo hecho, dos leyes. Esta clase fija qué regula cada una.",
   esquema: [
@@ -113,6 +115,7 @@ window.CLASES_TUTOR = {
 
 "cabo:1.6:5": {
   titulo: "Iniciativas y quejas (RD 176/2014): no las confundas",
+  video: "https://youtu.be/sMkrib72EB0",
   minutos: 8, peso: "Normativa: 20 de 50 en el reparto I/25 registrado en MICABO",
   gancho: "Iniciativa y queja suenan a lo mismo y el examen lo sabe. La diferencia está en tres cosas: qué persiguen, a quién afectan y por qué vía van.",
   esquema: [
@@ -137,6 +140,7 @@ window.CLASES_TUTOR = {
 
 "cabo:1.7:1": {
   titulo: "Modelo de liderazgo K-2: los números 4-8-3",
+  video: "https://youtu.be/jaAb3iFfPEc",
   minutos: 8, peso: "Liderazgo: 3 de 50 en el reparto I/25 registrado en MICABO",
   gancho: "El K-2 se pregunta por sus cifras y sus etapas. Si fijas el 4-8-3 y la escalera de campamentos, tienes la clase entera.",
   esquema: [
@@ -161,6 +165,7 @@ window.CLASES_TUTOR = {
 
 "cabo:2.1:2": {
   titulo: "La escuadra: tu unidad, tu examen",
+  video: "https://youtu.be/WfbYle-6E4A",
   minutos: 10, peso: "Instrucción táctica: 13 de 50 en el reparto I/25 registrado en MICABO, el bloque técnico mayor",
   gancho: "Vas a mandar una escuadra: el examen quiere saber si conoces su composición, sus misiones y las tuyas como jefe. Todo sale de dos páginas de teoría.",
   esquema: [
@@ -186,6 +191,7 @@ window.CLASES_TUTOR = {
 
 "cabo:2.2:1": {
   titulo: "Cartografía: escala y curvas de nivel sin miedo",
+  video: "https://youtu.be/QvXeHnI7ocI",
   minutos: 10, peso: "Topografía: 3 de 50 en el reparto I/25 registrado en MICABO",
   gancho: "Topografía asusta y solo son tres ideas: la escala convierte centímetros en metros, la cuadrícula es de 1 km y las curvas cuentan la altura. Con eso se responden casi todas.",
   esquema: [
@@ -211,6 +217,7 @@ window.CLASES_TUTOR = {
 
 "cabo:2.3:2": {
   titulo: "Fusil HK G-36: la ficha que cae en el examen",
+  video: "https://youtu.be/q4AlpZaKVvI",
   minutos: 10, peso: "Armamento y tiro: 6 de 50 en el reparto I/25 registrado en MICABO",
   gancho: "Del G-36 cae la ficha técnica: calibre, cargador, cadencia, velocidad inicial y pesos. Es una lista cerrada: se memoriza como una tabla de multiplicar.",
   esquema: [
@@ -238,6 +245,7 @@ window.CLASES_TUTOR = {
 
 "cabo:2.3:5": {
   titulo: "Teoría del tiro: balística y las cuatro líneas",
+  video: "https://youtu.be/PhtuDozXU_A",
   minutos: 10, peso: "Armamento y tiro: 6 de 50 en el reparto I/25 registrado en MICABO",
   gancho: "Las líneas de tiro se confunden porque se parecen los nombres. Si las colocas en un dibujo mental una sola vez, no se vuelven a mezclar.",
   esquema: [
@@ -848,6 +856,7 @@ window.CLASES_TUTOR = {
 /* ===== Lote 4 · 21-dic-2026 · Cabo 1º y Permanencia ===== */
 "cabo1:1:1": {
   titulo: "Reales Ordenanzas para Cabo 1º: código de conducta y acción del mando",
+  video: "https://youtu.be/oMQMhkIUvOM",
   minutos: 11,
   peso: "Bloque de formación militar del temario de Cabo 1º",
   gancho: "Como cabo primero ya no solo cumples el código de conducta: lo haces cumplir en tu pelotón. Las Ordenanzas te dan el qué (arts. 1-6), el cómo ser (arts. 14-23) y el cómo mandar (arts. 53-62).",
@@ -874,6 +883,7 @@ window.CLASES_TUTOR = {
 
 "cabo1:1:2": {
   titulo: "Derechos y deberes del cabo primero (LO 9/2011)",
+  video: "https://youtu.be/q_a3dYJwYy8",
   minutos: 11,
   peso: "Bloque de formación militar del temario de Cabo 1º",
   gancho: "La LO 9/2011 es tu estatuto: derechos que puedes ejercer y deberes que te limitan. El cabo primero que la domina sabe dónde acaba su derecho y empieza su obligación, y puede orientar a su tropa sin meterla en un lío.",
@@ -900,6 +910,7 @@ window.CLASES_TUTOR = {
 
 "cabo1:1:3": {
   titulo: "Régimen disciplinario para Cabo 1º (LO 8/2014): corregir y dar parte",
+  video: "https://youtu.be/fi7kENyEzLQ",
   minutos: 12,
   peso: "Bloque de formación militar del temario de Cabo 1º; tema de cifras",
   gancho: "El cabo primero corrige en el acto y da parte, pero no sanciona: la potestad sancionadora es de otros. Tu examen va de escaleras de días y de saber exactamente qué puedes y qué no puedes hacer ante una falta.",
@@ -925,6 +936,7 @@ window.CLASES_TUTOR = {
 
 "cabo1:1:4": {
   titulo: "Código Penal Militar para Cabo 1º (LO 14/2015): la frontera del delito",
+  video: "https://youtu.be/yjAa3VGBzhg",
   minutos: 9,
   peso: "Bloque de formación militar del temario de Cabo 1º",
   gancho: "Mismo hecho, dos leyes: si es falta, LO 8/2014; si es delito militar, LO 14/2015. El cabo primero que distingue la frontera sabe cuándo un parte disciplinario se queda corto.",
@@ -949,6 +961,7 @@ window.CLASES_TUTOR = {
 
 "cabo1:1:5": {
   titulo: "Organización militar y situaciones administrativas para Cabo 1º",
+  video: "https://youtu.be/H6wEkPKQo5k",
   minutos: 11,
   peso: "Bloque de formación militar del temario de Cabo 1º",
   gancho: "Dos mapas en una clase: dónde encaja tu unidad en el Ejército de Tierra y en qué situación administrativa puede estar cada militar de tu pelotón. Ambos caen como enumeraciones cerradas.",
