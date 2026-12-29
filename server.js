@@ -91,6 +91,7 @@ function jugadorNombre(u, raw) {
   return String(raw || "").trim().slice(0, 24) || "Anónimo";
 }
 function cursoValido(raw) { return ["cabo", "cabo1", "perm"].includes(raw) ? raw : "cabo"; }
+function semanaISO() { const d = new Date(); const dia = (d.getUTCDay() + 6) % 7; d.setUTCDate(d.getUTCDate() - dia + 3); const ini = new Date(Date.UTC(d.getUTCFullYear(), 0, 4)); const sem = 1 + Math.round(((d - ini) / 86400000 - 3 + ((ini.getUTCDay() + 6) % 7)) / 7); return d.getUTCFullYear() + "-S" + String(sem).padStart(2, "0"); }
 /* lote 4: token de partida para invitados. Se emite al crear/unir (una sola
    vez; reentrar con el mismo nombre NO lo reemite, o quien sepa código y
    nombre podría robar el sitio), en disco solo va su hash, y escribir el
@@ -1202,6 +1203,28 @@ const api = {
     saveDuelos();
     send(res, 200, dueloVista(d, jugador));
   },
+  /* La torre de la guardia: ranking semanal por curso (piso más alto).
+     Marca solo con cuenta; semana ISO, se reinicia sola. */
+  "POST /api/torre/marca": (req, res, b, u) => {
+    if (!u) return send(res, 401, { error: "Crea tu cuenta gratis para entrar en el ranking" });
+    const curso = cursoValido((b || {}).curso);
+    const piso = Math.max(1, Math.min(500, parseInt((b || {}).piso, 10) || 1));
+    const sem = semanaISO();
+    const datos = jread(path.join(DATA, "torre.json"), {});
+    if (datos.semana !== sem) { datos.semana = sem; datos.rows = {}; }
+    const prev = datos.rows[u.id];
+    if (!prev || piso > prev.piso || prev.curso !== curso) datos.rows[u.id] = { name: u.name, curso, piso: prev && prev.curso === curso ? Math.max(prev.piso, piso) : piso };
+    try { fs.writeFileSync(path.join(DATA, "torre.json"), JSON.stringify(datos)); } catch (e) {}
+    send(res, 200, { ok: true, semana: sem });
+  },
+  "GET /api/torre/ranking": (req, res, b, u, q) => {
+    const curso = cursoValido(q.get("curso"));
+    const datos = jread(path.join(DATA, "torre.json"), {});
+    const rows = datos.semana === semanaISO()
+      ? Object.values(datos.rows || {}).filter(r => r.curso === curso).sort((a, b2) => b2.piso - a.piso).slice(0, 20)
+      : [];
+    send(res, 200, { semana: semanaISO(), curso, rows });
+  },
   "GET /api/duelo/mis": (req, res, b, u, q) => {
     const quien = u ? jugadorNombre(u) : String(q.get("u") || "").trim().slice(0, 24);
     if (!quien) return send(res, 200, { duelos: [] });
@@ -1403,7 +1426,7 @@ const server = http.createServer((req, res) => {
     if (!handler) return send(res, 404, { error: "Endpoint no encontrado: " + req.method + " " + pathname });
     if (req.method === "POST" && !/webhooks|verify/.test(pathname) && !sameOrigin(req)) return send(res, 403, { error: "Origen no permitido" });
     const WEBHOOKS = ["POST /api/webhooks/kofi"];
-    const PUBLIC = ["GET /api/health", "GET /api/config", "POST /api/register", "POST /api/login", "POST /api/logout", "POST /api/reset-request", "POST /api/reset-confirm", "GET /api/verify", "GET /api/ranking", "POST /api/beat", "POST /api/google", "POST /api/chat", "GET /api/online", "GET /api/apoyos", "POST /api/checkout", "GET /api/checkout/sid", "POST /api/checkout/confirm", "GET /api/admin/stats", "GET /api/admin/errores", "POST /api/errores", "POST /api/admin/login", "POST /api/duelo/crear", "GET /api/duelo/mis", "POST /api/duelo/resultado", "GET /api/duelo/recientes", "POST /api/duelo/unir", "POST /api/duelo/azar", "POST /api/trivial/crear", "POST /api/trivial/unir", "POST /api/trivial/estado", "GET /api/trivial/ver"].concat(WEBHOOKS);
+    const PUBLIC = ["GET /api/health", "GET /api/config", "POST /api/register", "POST /api/login", "POST /api/logout", "POST /api/reset-request", "POST /api/reset-confirm", "GET /api/verify", "GET /api/ranking", "GET /api/torre/ranking", "POST /api/beat", "POST /api/google", "POST /api/chat", "GET /api/online", "GET /api/apoyos", "POST /api/checkout", "GET /api/checkout/sid", "POST /api/checkout/confirm", "GET /api/admin/stats", "GET /api/admin/errores", "POST /api/errores", "POST /api/admin/login", "POST /api/duelo/crear", "GET /api/duelo/mis", "POST /api/duelo/resultado", "GET /api/duelo/recientes", "POST /api/duelo/unir", "POST /api/duelo/azar", "POST /api/trivial/crear", "POST /api/trivial/unir", "POST /api/trivial/estado", "GET /api/trivial/ver"].concat(WEBHOOKS);
     const u = userFromReq(req);
     if (!PUBLIC.includes(req.method + " " + pathname) && !u) return send(res, 401, { error: "Sesión no iniciada" });
     if (u && !/login|register|google|logout/.test(pathname)) rotarSesionSiToca(req, res);

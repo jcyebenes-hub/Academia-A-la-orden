@@ -1,3 +1,16 @@
+## 🗼 v404 — LA TORRE DE LA GUARDIA, JUEGO NUEVO (idea de Juan 30-dic)
+
+- Mini soldado que sube pisos sin fin acertando: 3 vidas, jefe cada 10
+  pisos, cofre con comodín 50:50 en los pisos 5/15/25…, descanso tras
+  cada jefe que recupera una vida, racha y récord personal.
+- Los pisos cambian de forma por zonas cada 10: 🌳 cuartel → 🏰
+  fortaleza → 🌙 castillo → ☁️ nubes → 🪐 espacio sin fin. Dificultad
+  real del banco (F/M/D) creciente, arriba tus fallos/SRS y contrarreloj.
+  Solo preguntas de tu curso; fallos a «Tu memoria», XP con tope diario.
+- Ranking semanal por curso en el servidor (piso más alto, se reinicia
+  cada semana; marca solo con cuenta). Reto por WhatsApp al terminar.
+- En Entrenar → Duelos y juegos. Probado en local + check verde.
+
 ## ⚔️ v403 — RETAR A JUGADORES EN LÍNEA + MÁQUINA POR NIVELES (Juan 30-dic)
 
 - En el ranking, botón «⚔️ Retar» junto a quien esté 🟢 en línea y en tu
