@@ -17,7 +17,7 @@ document.getElementById("year").textContent = new Date().getFullYear();
 })();
 
 
-/* v380 · Entrar compacto en cabecera: con sesión, avatar+nombre a la app;
+/* v381 · Entrar limpio en cabecera, solo texto; con sesión, avatar+nombre a la app;
    sin sesión, Entrar a #/cuenta y «Empezar gratis» para nuevos. */
 (function(){
   var a=document.getElementById("lEntrar"); if(!a||!window.fetch) return;
