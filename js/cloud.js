@@ -325,6 +325,22 @@ function conReauth(accion) {
 }
 
 /* --- vista #/cuenta --- */
+/* v384 botón principal antes de Pruebas físicas: estado real del alumno */
+function continuarCursoCard() {
+  let st = {}, seg = { total: 0, hechos: 0, enCurso: 0, pct: 0, siguiente: null };
+  try { st = window.AO.stateRef() || {}; seg = window.AO.segResumen(st.course) || seg; } catch (e) {}
+  const curso = (window.AO && window.AO.COURSES && window.AO.COURSES[st.course] && window.AO.COURSES[st.course].name) || "mi curso";
+  const marcas = Object.keys(st.seguimiento || {}).filter(k => k.indexOf((st.course || "") + ":") === 0).length;
+  const conProgreso = seg.hechos > 0 || seg.enCurso > 0 || marcas > 0 || (st.history || []).some(h => h.course === st.course);
+  const sig = seg.siguiente;
+  const href = sig ? "#/leccion/" + sig.clave : "#/seguimiento";
+  const detalle = sig
+    ? esc(curso) + " · Siguiente paso: Tema " + esc(sig.n) + " · " + esc(sig.titulo) + (seg.total ? " · " + seg.hechos + "/" + seg.total + " temas hechos" : "")
+    : esc(curso) + " · Temario marcado completo: repasa tu seguimiento";
+  return '<a class="continuar-curso" href="' + href + '" aria-label="' + (conProgreso ? "Continuar donde lo dejé" : "Comenzar mi curso") + ': ' + detalle + '">' +
+    '<span class="continuar-curso-txt"><b>' + (conProgreso ? "▶ Continuar donde lo dejé" : "▶ Comenzar mi curso") + '</b><small>' + detalle + '</small></span>' +
+    '<span class="continuar-curso-go" aria-hidden="true">›</span></a>';
+}
 /* Tarjeta de pruebas físicas dentro del perfil: resumen y acceso directo */
 function pfuCard() {
   let d = null;
@@ -421,6 +437,7 @@ window.vCuenta = async function () {
     '<div class="num" style="font-size:1.6rem">' + esc(C.user.name) + '</div>' +
     '<div class="small" style="opacity:.85">' + esc(C.user.email) + (C.user.founder ? " · 🏅 <b>FUNDADOR</b>" : "") + '</div>' +
     (C.user.plan !== "free" && C.user.planEnds ? '<div class="small" style="margin-top:6px;opacity:.85">Renueva: ' + new Date(C.user.planEnds).toLocaleDateString("es-ES") + "</div>" : '<div class="small" style="margin-top:6px"><a class="btn btn-gold btn-sm" href="/index.html#precios" style="text-decoration:none">☕ Apoyar el proyecto</a></div>') + "</div>" +
+    continuarCursoCard() +
     pfuCard() +
     '<div class="card" style="margin-bottom:12px"><div class="topic-row"><span>☁️ <b>Sincronización</b><br><span class="small muted">Tu progreso viaja contigo: cuartel, casa y móvil</span></span><button class="btn btn-green btn-sm" id="btnSync">Sincronizar</button></div></div>' +
     '<div class="card" style="margin-bottom:12px"><h3>🟢 En línea ahora</h3><div id="onlineList"></div></div>' +

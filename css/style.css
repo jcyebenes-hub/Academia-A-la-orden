@@ -1338,3 +1338,12 @@ html.dark .l-entrar{color:#ffe9a8!important;border-color:rgba(255,233,168,.55)}
   body[data-ruta="cuenta"] #view{padding-bottom:190px}
   body[data-ruta="cuenta"] .auth-hero{padding-bottom:190px}
 }
+
+/* v384 · botón principal continuar/comenzar curso antes de PFU */
+.continuar-curso{display:flex;align-items:center;gap:12px;min-height:64px;margin:0 0 12px;padding:14px 16px;border-radius:16px;background:linear-gradient(155deg,#2e8a56,#1f5c38 78%);color:#fff;text-decoration:none;box-shadow:0 8px 18px -8px rgba(31,92,56,.60)}
+.continuar-curso-txt{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.continuar-curso-txt b{font-size:1.08rem;line-height:1.2}
+.continuar-curso-txt small{font-size:.86rem;line-height:1.35;opacity:.92;overflow-wrap:anywhere}
+.continuar-curso-go{font-size:1.8rem;font-weight:900;line-height:1}
+.continuar-curso:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+html.dark .continuar-curso{background:linear-gradient(155deg,#2f9660,#17452b 80%);color:#fff}

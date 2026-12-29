@@ -1,3 +1,10 @@
+## ▶ v384 — COMENZAR / CONTINUAR MI CURSO (29-dic)
+
+- En Mi cuenta, antes de Pruebas físicas PFU: botón principal
+  «Comenzar mi curso» sin progreso o «Continuar donde lo dejé» con
+  progreso real, enlazando al siguiente tema del seguimiento de su
+  curso con temas hechos/total. Claro/oscuro, móvil, sin apelotonar.
+
 ## 🔑 v383 — FAB DUDAS SIN TAPAR LA CUENTA (29-dic)
 
 - En móvil, `#/cuenta`: botón Dudas compacto (solo avatar) y aire
