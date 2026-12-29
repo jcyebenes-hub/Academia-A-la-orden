@@ -1,3 +1,15 @@
+## 🛡️ v399 — VIGILANCIA DE ERRORES FASE 2 (29-dic)
+
+- Contador agregado de errores solo en memoria del servidor:
+  tipo de lista cerrada (servidor_500, cliente_js, cliente_promesa,
+  cliente_recurso) + ruta normalizada sin query ni ids + hora.
+  Sin IP guardada, sin UA, sin sesión/usuario, sin mensajes crudos.
+  Retención máx. 7 días; lectura solo tras admin
+  (`GET /api/admin/errores`). Beacon cliente con lista blanca,
+  máx. 5 por carga y rate-limit 20/10 min por IP (IP no guardada).
+  Aviso en log si un tipo supera 20/h o aparece por primera vez
+  desde el arranque. Condiciones de Ciberseguridad aplicadas.
+
 ## 👤 v398 — AVATAR A MI PERFIL (29-dic)
 
 - El avatar de la cabecera, en portada y en la app, ahora abre
