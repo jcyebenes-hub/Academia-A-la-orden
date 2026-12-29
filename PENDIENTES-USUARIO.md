@@ -1,3 +1,9 @@
+## 🔑 v383 — FAB DUDAS SIN TAPAR LA CUENTA (29-dic)
+
+- En móvil, `#/cuenta`: botón Dudas compacto (solo avatar) y aire
+  inferior extra; el pie de la tarjeta (Google y texto 0 €) queda
+  libre al desplazar, claro y oscuro, sin tapar la navegación.
+
 ## 🔑 v382 — ENTRAR/REGISTRO CORTO Y RESULTÓN (29-dic)
 
 - Entrar/crear cuenta y puerta suave: «Cuenta gratis · tu progreso
