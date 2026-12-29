@@ -1,3 +1,11 @@
+## ▶️ v390 — CANAL YOUTUBE CON AVATAR/BANNER + HERO MÓVIL (29-dic)
+
+- Tarjeta «Todo el canal @academiamicabo» en Clases en vídeo con
+  banner MICABO · Academia de Tropa y avatar circular del canal,
+  enlace directo a youtube.com/@academiamicabo, claro y oscuro.
+- Hero móvil: menos espacio superior antes de «Toda tu carrera de
+  tropa» (26 px a ≤640 px), sin apelotonar título, texto ni CTA.
+
 ## ⚖️ v389 — COMPARATIVA: MICABO PRIMERA Y 0 € PROTAGONISTA (29-dic)
 
 - Comparativa de portada reordenada: Característica → MICABO →
