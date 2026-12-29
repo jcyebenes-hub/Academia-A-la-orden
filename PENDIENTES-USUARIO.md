@@ -1,3 +1,13 @@
+## ⚖️ v389 — COMPARATIVA: MICABO PRIMERA Y 0 € PROTAGONISTA (29-dic)
+
+- Comparativa de portada reordenada: Característica → MICABO →
+  Academia clásica → Plataforma solo-test; fila Precio la primera
+  con «0 €» grande (verde en claro, dorado en oscuro) y «Gratis
+  para siempre · donaciones voluntarias» debajo.
+- Tabla fija (31/27/21/21 %) que cabe a 390 px sin scroll
+  horizontal ni tarjetas, claro y oscuro; columna MICABO dorada
+  con bordes laterales. Renumerado a v389 sobre main v388.
+
 ## ▶️ v388 — MINIATURAS YOUTUBE REALES + 15 VÍDEOS ENLAZADOS (29-dic)
 
 - Portada y fichas de clase con la miniatura real de YouTube

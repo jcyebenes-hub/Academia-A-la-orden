@@ -1393,3 +1393,24 @@ html.dark .continuar-curso{background:var(--card);color:inherit}
 .video-facade::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(12,39,24,.18),rgba(12,39,24,.72))}
 .video-facade .video-play,.video-facade-t,.video-facade-s{position:relative;z-index:1;text-shadow:0 1px 8px rgba(0,0,0,.65)}
 .vid-card:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+/* v389 · comparativa: MICABO primera tras la característica, 0 € protagonista, 390px sin scroll horizontal (claro/oscuro) */
+.cmp-wrap{text-align:left;overflow:hidden;border-radius:var(--radius);box-shadow:var(--shadow)}
+table.cmp{table-layout:fixed;box-shadow:none}
+table.cmp .cmp-c-feat{width:31%}
+table.cmp .cmp-c-micabo{width:27%}
+table.cmp .cmp-c-otra{width:21%}
+table.cmp th.hl{background:linear-gradient(180deg,#e3b23a,#c9971f);color:#231a05;font-size:1.05rem;letter-spacing:.02em}
+table.cmp td.hl{background:rgba(201,151,31,.16);box-shadow:inset 2px 0 0 var(--gold),inset -2px 0 0 var(--gold)}
+html.dark table.cmp td.hl{background:rgba(201,151,31,.20)}
+table.cmp td.cmp-feat{font-weight:800}
+table.cmp .cmp-precio small{display:block;font-size:.78rem;line-height:1.35;margin-top:2px}
+.cmp-cero{display:block;font-size:2rem;line-height:1;font-weight:950;color:var(--green-d);letter-spacing:-.02em}
+html.dark .cmp-cero{color:#f2d47e}
+@media(max-width:640px){
+  table.cmp{font-size:.78rem;line-height:1.35}
+  table.cmp th,table.cmp td{padding:9px 7px;overflow-wrap:break-word;hyphens:auto}
+  table.cmp th.hl{font-size:.92rem}
+  .cmp-cero{font-size:1.6rem}
+  table.cmp .cmp-precio small{font-size:.7rem}
+}
