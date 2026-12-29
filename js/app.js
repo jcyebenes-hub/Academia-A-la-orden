@@ -2,7 +2,7 @@
 (function () {
 "use strict";
 window.WEBURL = "https://micabo.es"; /* dirección oficial (28-dic-2026); alimenta pie de temario imprimible y documento PFU */
-window.APPV = "390" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
+window.APPV = "391" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
 const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -2668,7 +2668,8 @@ function paso2Bizum(n) {
 }
 /* ---- APOYA: meta de la tropa + muro de apoyos (datos reales, sin contraprestación) ---- */
 async function vApoya() {
-  view().innerHTML = '<div class="view-head"><a class="back" href="#/mas">←</a><h1>Apoya ☕</h1></div>' +
+  view().innerHTML = '<div class="view-head"><a class="back" href="#/mas">←</a><h1>Apoya, tú eliges ☕</h1></div>' +
+    '<p class="apoya-intro">Gracias por estar aquí, compañero. Puedes echar una mano al <b>proyecto</b>, para que MICABO siga <b>gratis para toda la tropa</b>, o conocer cómo, cuando haya <b>excedentes</b>, ayudaremos también a <b>niños hospitalizados sin recursos</b>. Sin obligación y sin ventajas: solo corazón.</p>' +
     '<div id="apoyaCuerpo"><p class="small muted center">Cargando…</p></div>';
   let A = { recaudado: 0, cafes: 0, fundadores: [], fundadores_limite: 100 };
   try { A = await (await fetch("/api/apoyos")).json(); } catch (e) {}

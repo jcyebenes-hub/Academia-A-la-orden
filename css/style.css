@@ -1426,3 +1426,22 @@ html.dark .vid-thumb.canal-banner{border:1px solid rgba(242,212,126,.35)}
   .hero h1{margin-top:0}
   .hero-grid{gap:28px}
 }
+
+/* v391 · Apoya cálido + aire en portada/Apoya sin alargar en móvil (claro/oscuro) */
+.apoya-intro{margin:2px 2px 16px;line-height:1.65;color:var(--muted)}
+.apoya-intro b{color:var(--ink)}
+#apoyaCuerpo .card{margin-bottom:16px!important;padding:20px}
+#apoyaCuerpo .card p{line-height:1.65;margin-top:8px;margin-bottom:8px}
+#apoyaCuerpo .list-clean li{padding:8px 0;line-height:1.55}
+section.block p.sub{line-height:1.65;margin-bottom:26px}
+section.block .grid3,section.block .grid2,section.block .price-grid{gap:18px}
+section.block .card p{line-height:1.62;margin:.45em 0}
+@media(max-width:640px){
+  section.block{padding:48px 0}
+  section.block p.sub{margin-bottom:22px}
+  section.block .card{padding:19px}
+  section.block .list-clean li{padding:8px 0}
+  #apoyaCuerpo .card{padding:18px;margin-bottom:14px!important}
+  .apoya-intro{margin-bottom:14px}
+}
+html.dark .apoya-intro{color:var(--muted)}
