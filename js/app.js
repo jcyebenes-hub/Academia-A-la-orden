@@ -2,7 +2,7 @@
 (function () {
 "use strict";
 window.WEBURL = "https://micabo.es"; /* dirección oficial (28-dic-2026); alimenta pie de temario imprimible y documento PFU */
-window.APPV = "401" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
+window.APPV = "402" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
 const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -2180,6 +2180,11 @@ function vDuelo() {
   ];
   if (!D || D.phase === "pick") {
     view().innerHTML = '<div class="view-head"><a class="back" href="#/mas">←</a><h1>Duelo 1vs1 ⚔️</h1></div>' +
+      introJuego({ kicker: "1 contra 1 · 5-10 preguntas", titulo: "El mismo examen que tu rival",
+        texto: "Respondéis <b>las mismas preguntas</b>: gana quien más acierte. Contra la máquina son 5; contra un compañero, 10 y cada uno a su ritmo con un código.",
+        pasos: [["⚔️ Elige rival", "Máquina, código o al azar."], ["❓ Responde", "Ves su acierto al momento."],
+          ["🧠 Repaso", "Tus fallos van a tu memoria."], ["⭐ XP", "Según rival, una vez al día."]],
+        recompensa: "Ganar un duelo real cuenta para tu misión semanal." }) +
       '<p class="small muted" style="margin:2px 0 8px">Juegas como <b>' + esc(state.name || "Anónimo") + '</b> · cámbialo en Más → Ajustes</p>' +
       '<div id="zonaCodigo"></div>' +
       '<div class="card" style="margin-bottom:12px"><b>🎯 Retar a un amigo</b>' +
@@ -2290,6 +2295,18 @@ function nuevoRelevo() {
   R = { puestos, cola, i: 0, usadas, confianza: null, respondida: null, puntos: 0, calOk: 0, calN: 0, total: 0, xpSesion: 0, fin: false };
 }
 function vRelevo() {
+  if (!R && !window.__relevoOk) {
+    view().innerHTML = '<div class="view-head"><a class="back" href="#/entrenar">←</a><h1>El relevo de la guardia 🛡️</h1></div>' +
+      introJuego({ kicker: "Juego original MICABO · 5 minutos", titulo: "Releva los 6 puestos de tu temario",
+        texto: "Cada puesto es un tema y pide <b>2 aciertos</b>. Antes de responder marcas <b>🎯 Seguro</b> o <b>🤔 Dudo</b>: así mides tu calibración, lo que decide arriesgar o dejar en blanco en el examen real. Lo que fallas <b>reaparece</b> a las pocas preguntas hasta dominarlo.",
+        pasos: [["🛡️ 6 puestos", "Temas flojos y fallos primero."], ["🎯 Seguro/Dudo", "Puntos de guardia si aciertas seguro."],
+          ["🔁 Reencuentro", "El fallo vuelve en la misma sesión."], ["📋 Parte final", "Tu calibración, en una frase."]],
+        recompensa: "Hasta +70 XP por guardia completa." }) +
+      '<button class="btn btn-green btn-block" id="relevoGo">▶ Montar la guardia</button>';
+    $("#relevoGo").onclick = () => { window.__relevoOk = 1; vRelevo(); };
+    return;
+  }
+  window.__relevoOk = 0;
   if (!R) nuevoRelevo();
   const relevados = R.puestos.filter(p => p.ok >= p.meta).length;
   if (R.fin || relevados >= R.puestos.length || R.i >= R.cola.length || R.total >= 40) {
@@ -2364,12 +2381,36 @@ function vRelevo() {
 }
 
 /* ---- RETO DIARIO ---- */
+
+/* ---- CÓMO SE JUEGA: explicación breve antes de cada juego (v402) ---- */
+function introJuego(o) {
+  return '<div class="card" style="margin-bottom:12px;border-color:var(--gold)">' +
+    '<span class="badge badge-gold">' + esc(o.kicker) + "</span>" +
+    "<h3 style=\"margin:8px 0 4px\">" + esc(o.titulo) + "</h3>" +
+    '<p class="small" style="line-height:1.55">' + o.texto + "</p>" +
+    '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0">' +
+    o.pasos.map(p => '<div style="background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:9px 11px;font-size:.86rem;line-height:1.45"><b style="display:block">' + esc(p[0]) + "</b>" + esc(p[1]) + "</div>").join("") +
+    "</div>" +
+    '<p class="small muted" style="margin:0">🏆 ' + esc(o.recompensa) + "</p></div>";
+}
 function vDiario() {
   const done = state.daily.date === new Date().toDateString() && state.daily.done;
   if (done) {
     view().innerHTML = '<div class="view-head"><a class="back" href="#/entrenar">←</a><h1>Reto diario 🎯</h1></div><div class="score-hero"><div class="num">✔</div><div><b>¡Reto de hoy completado!</b></div><div class="small" style="margin-top:8px;opacity:.85">Vuelve mañana para mantener tu racha. Racha actual: ' + state.streak + ' días 🔥</div></div><div class="t-nav" style="justify-content:center"><a class="btn btn-green" href="#/entrenar">Seguir entrenando</a></div>';
     return;
   }
+  if (!window.__retoOk) {
+    view().innerHTML = '<div class="view-head"><a class="back" href="#/entrenar">←</a><h1>Reto diario 🎯</h1></div>' +
+      introJuego({ kicker: "El de hoy · 3 minutos", titulo: "10 preguntas, las mismas para toda la tropa",
+        texto: "Cada día, un reto nuevo de tu curso con temas mezclados y <b>2 refuerzos de tus fallos</b>. Se corrige al momento, con explicación y fuente.",
+        pasos: [["🎯 Responde", "10 preguntas, sin reloj."], ["🧠 Aprende", "Cada fallo entra en tu repaso."],
+          ["🔥 Racha", "Completarlo mantiene tu racha."], ["⭐ XP", "+30 extra al terminar."]],
+        recompensa: "Mantén la racha: a los 7 días ganas un protector." }) +
+      '<button class="btn btn-green btn-block" id="retoGo">▶ Empezar el reto de hoy</button>';
+    $("#retoGo").onclick = () => { window.__retoOk = 1; vDiario(); };
+    return;
+  }
+  window.__retoOk = 0;
   /* mismas 10 para todos hoy en este curso (semilla fecha+curso), temas
      intercalados y hasta 2 refuerzos personales de tus fallos vivos */
   let h = 2166136261; const clave = new Date().toDateString() + "|" + state.course;
@@ -2475,6 +2516,18 @@ function guardaMaraton() {
   marcaDia(); save(); checkAch();
 }
 function vMaraton() {
+  if (!M && !window.__maratonOk) {
+    view().innerHTML = '<div class="view-head"><a class="back" href="#/entrenar">←</a><h1>Maratón 🏃</h1></div>' +
+      introJuego({ kicker: "Resistencia · 3 vidas", titulo: "¿Cuántas aguantas seguidas?",
+        texto: "Preguntas de todo tu curso, una tras otra. Tienes <b>3 vidas</b>: cada fallo quita una y va a tu repaso. La meta son <b>25 aciertos</b>.",
+        pasos: [["❤️ 3 vidas", "Tres fallos y se acabó."], ["🏃 Ritmo", "Sin reloj: manda la precisión."],
+          ["🥇 Récord", "Tu mejor marca queda guardada."], ["⭐ XP", "Por acierto, con tope diario."]],
+        recompensa: "15 aciertos cuentan para tu misión semanal." }) +
+      '<button class="btn btn-green btn-block" id="maratonGo">▶ A correr</button>';
+    $("#maratonGo").onclick = () => { window.__maratonOk = 1; vMaraton(); };
+    return;
+  }
+  window.__maratonOk = 0;
   if (!M) M = { list: shuffle(bank(state.course)), i: 0, lives: 3, ok: 0, re: 0, xpSesion: 0 };
   const end = M.lives <= 0 || M.i >= M.list.length;
   if (end) {
@@ -3819,7 +3872,7 @@ function render() {
   else if (h) noLista("Apartado no encontrado");
   else vHome();
 }
-window.AO = { bank, stateRef: () => state, toast, save, byId, COURSES, view, render, awardXP, registraRespuesta, marcaDia, sfxGood, sfxBad, unlock, sumaSemana, segResumen };
+window.AO = { bank, stateRef: () => state, toast, save, byId, COURSES, view, render, awardXP, registraRespuesta, marcaDia, sfxGood, sfxBad, unlock, sumaSemana, segResumen, confetti, fanfare };
 window.abrirCursos = abrirCursos; /* el selector de cursos lo usan módulos externos (perfil, login) */ /* puente para módulos externos (trivial) */
 window.addEventListener("hashchange", render);
 paintChips();

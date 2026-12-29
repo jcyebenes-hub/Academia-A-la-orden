@@ -1,3 +1,19 @@
+## 🎡 v402 — TRIVIAL LEGENDARIO Y CÓMO SE JUEGA (Juan 29-dic)
+
+- Juan entró al trivial sin saber qué era: ahora cada juego explica antes
+  de empezar cómo se juega (trivial, reto diario, maratón, relevo y duelo,
+  con pasos y recompensa en 10 segundos).
+- Trivial como videojuego de hoy: intro con quesitos animados, dado que
+  rueda y brilla, racha 🔥 con multiplicador de puntos, comodines
+  ✂️ 50:50 / 💡 pista / 🔄 otra pregunta (uno de cada por partida),
+  quesito +250 con confeti, final con trofeo, puntos, XP, marca y
+  compartir, sonido opcional con interruptor y respeto a
+  «reducir movimiento». Claro/oscuro y móvil.
+- Recuperadas las categorías reales por curso y el XP/memoria por la
+  puerta común (una sobrescritura posterior a v357 las había revertido).
+- Check verde + prueba automática jugando reto, relevo, maratón,
+  flashcards y trivial con comodín. Muestra aprobada por Juan.
+
 ## 🗂️ v401 — 82 ESQUEMAS ORGANIGRAMA EN CADA CLASE (29-dic)
 
 - Los 82 esquemas organigrama aprobados por Juan cuelgan en la ficha
