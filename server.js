@@ -70,7 +70,7 @@ function normName(s) { return String(s || "").trim().toLowerCase(); }
 function dueloVista(d, quien, token) {
   const rol = normName(quien) === normName(d.de) ? "de" : "para";
   const rival = rol === "de" ? "para" : "de";
-  const v = { id: d.id, de: d.de, para: d.para, codigo: d.codigo, azar: !!d.azar, curso: d.curso, estado: d.estado, ganador: d.ganador, creado: d.creado, ids: d.ids, rol, mi: d.res[rol] != null ? d.res[rol] : null, rival: d.res[rival] != null ? d.res[rival] : null };
+  const v = { id: d.id, de: d.de, para: d.para, codigo: d.codigo, azar: !!d.azar, reto: !!d.reto, retoAceptado: !!d.retoAceptado, curso: d.curso, estado: d.estado, ganador: d.ganador, creado: d.creado, ids: d.ids, rol, mi: d.res[rol] != null ? d.res[rol] : null, rival: d.res[rival] != null ? d.res[rival] : null };
   if (token) v.token = token; /* lote 4: solo al crear/unir, una única vez */
   return v;
 }
@@ -480,12 +480,13 @@ const bad = (res, msg) => send(res, 400, { error: msg });
 const PRESENCE = new Map(); // clave → { name, ts }
 setInterval(() => { const t = Date.now(); for (const [k, v] of PRESENCE) if (t - v.ts > 120000) PRESENCE.delete(k); }, 60000).unref();
 function presenceSnapshot() {
-  const t = now(), users = []; let anon = 0;
+  const t = now(), users = [], detalle = []; let anon = 0;
   for (const v of PRESENCE.values()) {
     if (t - v.ts > 120000) continue;
-    if (v.name && !esQA("", v.name)) users.push(v.name); else if (!v.name) anon++; /* QA invisible en público (ni cuenta como anónimo con nombre) */
+    if (v.name && !esQA("", v.name)) { users.push(v.name); detalle.push({ name: v.name, curso: v.curso || null }); }
+    else if (!v.name) anon++; /* QA invisible en público (ni cuenta como anónimo con nombre) */
   }
-  return { total: users.length + anon, users: users.slice(0, 20), anon };
+  return { total: users.length + anon, users: users.slice(0, 20), detalle: detalle.slice(0, 20), anon };
 }
 function setCookie(req, res, tok) {
   const parts = ["galon_token=" + tok, "Path=/", "HttpOnly", "SameSite=Lax", "Max-Age=" + 30 * 86400];
@@ -1091,7 +1092,7 @@ const api = {
       if (esQA(users[k].email, users[k].name)) return;
       const st = jread(path.join(DATA, "progress", k + ".json"), null);
       const xp = Math.max(0, Math.min(1000000, Math.floor(Number(st && st.xp) || 0)));
-      if (xp > 0 && !users[k].ocultoPublico) rows.push({ name: users[k].name, xp });
+      if (xp > 0 && !users[k].ocultoPublico) rows.push({ name: users[k].name, xp, curso: users[k].curso || null });
     });
     rows.sort((a, b) => b.xp - a.xp);
     send(res, 200, { total: rows.length, users: rows.slice(0, 50) });
@@ -1101,7 +1102,7 @@ const api = {
     const anon = String((b || {}).anon || "").replace(/[^a-f0-9]/gi, "").slice(0, 32);
     const key = u ? "u:" + u.id : "a:" + anon;
     if (key.length < 4) return send(res, 400, { error: "falta identificador" });
-    PRESENCE.set(key, { name: u && !u.ocultoPublico && !esQA(u.email, u.name) ? u.name : null, ts: now() });
+    PRESENCE.set(key, { name: u && !u.ocultoPublico && !esQA(u.email, u.name) ? u.name : null, curso: cursoValido((b || {}).curso), ts: now() });
     send(res, 200, presenceSnapshot());
   },
   "GET /api/online": (req, res) => send(res, 200, presenceSnapshot()),
@@ -1157,6 +1158,49 @@ const api = {
     const token = emiteTokenPartida(duelos[id], "de");
     saveDuelos();
     send(res, 200, { matched: false, duelo: dueloVista(duelos[id], jugador, token) });
+  },
+  /* reto directo a un jugador EN LÍNEA de tu mismo curso (Juan 30-dic):
+     exige cuenta en ambos lados, objetivo presente y mismo curso; las
+     preguntas salen solo del banco de ese curso. Anti-spam: máx. 5 retos
+     pendientes por retador y sin duplicar reto pendiente al mismo rival. */
+  "POST /api/duelo/retar": (req, res, b, u) => {
+    if (!u) return send(res, 401, { error: "Crea tu cuenta gratis para retar a jugadores en línea" });
+    const de = jugadorNombre(u);
+    const para = String((b || {}).para || "").trim().slice(0, 24);
+    const curso = cursoValido((b || {}).curso);
+    if (!para || normName(para) === normName(de)) return send(res, 400, { error: "Elige a otro jugador" });
+    const t = now();
+    const presente = [...PRESENCE.values()].find(v => v.name && normName(v.name) === normName(para) && t - v.ts <= 120000);
+    if (!presente) return send(res, 409, { error: para + " ya no está en línea" });
+    if ((presente.curso || curso) !== curso) return send(res, 409, { error: "Solo se reta a jugadores de tu mismo curso" });
+    const pendientes = Object.values(duelos).filter(d => d.reto && d.estado === "pendiente" && normName(d.de) === normName(de));
+    if (pendientes.length >= 5) return send(res, 429, { error: "Tienes 5 retos pendientes: espera respuesta" });
+    if (pendientes.some(d => normName(d.para) === normName(para))) return send(res, 409, { error: "Ya tienes un reto pendiente con " + para });
+    const pool = bankIdsCurso(curso);
+    if (pool.length < 10) return send(res, 500, { error: "Banco insuficiente para ese curso" });
+    const ids = barajarCrypto(pool).slice(0, 10);
+    const id = idPartida("D");
+    duelos[id] = { id, de, para, codigo: nuevoCodigo(), curso, ids, res: {}, estado: "pendiente", terminado: 0, ganador: "", creado: now(), reto: true, retoAceptado: false, deUid: u.id };
+    const token = emiteTokenPartida(duelos[id], "de");
+    saveDuelos();
+    send(res, 200, dueloVista(duelos[id], de, token));
+  },
+  "POST /api/duelo/reto/responder": (req, res, b, u) => {
+    if (!u) return send(res, 401, { error: "Inicia sesión para responder al reto" });
+    const d = duelos[String((b || {}).id || "")];
+    if (!d || !d.reto) return send(res, 404, { error: "Reto no encontrado" });
+    const jugador = jugadorNombre(u);
+    if (normName(jugador) !== normName(d.para)) return send(res, 403, { error: "Este reto no es para ti" });
+    if (d.estado !== "pendiente" || d.retoAceptado) return send(res, 409, { error: "Este reto ya se respondió" });
+    if ((b || {}).acepta) {
+      d.retoAceptado = true; d.paraUid = u.id;
+      const token = emiteTokenPartida(d, "para");
+      saveDuelos();
+      return send(res, 200, dueloVista(d, jugador, token));
+    }
+    d.estado = "rechazado";
+    saveDuelos();
+    send(res, 200, dueloVista(d, jugador));
   },
   "GET /api/duelo/mis": (req, res, b, u, q) => {
     const quien = u ? jugadorNombre(u) : String(q.get("u") || "").trim().slice(0, 24);

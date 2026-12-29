@@ -1,3 +1,17 @@
+## ⚔️ v403 — RETAR A JUGADORES EN LÍNEA + MÁQUINA POR NIVELES (Juan 30-dic)
+
+- En el ranking, botón «⚔️ Retar» junto a quien esté 🟢 en línea y en tu
+  mismo curso (preguntas solo de ese curso; el servidor lo comprueba:
+  cuenta en ambos lados, objetivo presente, mismo curso, máx. 5 retos
+  pendientes y sin duplicar). Al retado le salta aviso en la app para
+  aceptar o rechazar; si acepta, duelo de 10 preguntas como siempre.
+- Invitar amigos sigue igual: código por WhatsApp en duelo y trivial,
+  y contrincante al azar en el duelo.
+- Contra la máquina, 5 niveles visibles: Fácil 60% · Medio 78% ·
+  Difícil 90% · Extremo 97% · Imposible 99,5% (XP 10/20/30/40/60).
+- Probado en local con dos cuentas: retar, duplicado rechazado, curso
+  distinto rechazado, aceptar con token y objetivo no en línea.
+
 ## 🎡 v402 — TRIVIAL LEGENDARIO Y CÓMO SE JUEGA (Juan 29-dic)
 
 - Juan entró al trivial sin saber qué era: ahora cada juego explica antes

@@ -2,7 +2,7 @@
 (function () {
 "use strict";
 window.WEBURL = "https://micabo.es"; /* dirección oficial (28-dic-2026); alimenta pie de temario imprimible y documento PFU */
-window.APPV = "402" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
+window.APPV = "403" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
 const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1625,9 +1625,32 @@ function vRanking() {
       return;
     }
     const on = ((window.GALON_ONLINE || {}).users || []);
-    box.innerHTML = api.users.map((r, i) =>
-      '<div class="rank-row"><span class="rank-pos">' + (i + 1) + '</span><span><b>' + esc(r.name) + "</b>" + (on.indexOf(r.name) >= 0 ? ' <span class="badge badge-green">🟢 en línea</span>' : "") + '</span><span class="rank-xp">' + r.xp + " XP</span></div>"
-    ).join("");
+    const detalle = ((window.GALON_ONLINE || {}).detalle || []);
+    const cursoDe = nombre => { const d = detalle.find(x => x.name === nombre); return d ? d.curso : null; };
+    box.innerHTML = api.users.map((r, i) => {
+      const enLinea = on.indexOf(r.name) >= 0;
+      const mismoCurso = (r.curso || cursoDe(r.name)) === state.course;
+      const soyYo = cu && r.name === cu.name;
+      return '<div class="rank-row"><span class="rank-pos">' + (i + 1) + '</span><span><b>' + esc(r.name) + "</b>" +
+        (enLinea ? ' <span class="badge badge-green">🟢 en línea</span>' : "") +
+        (r.curso ? ' <span class="badge">' + esc((COURSES[r.curso] || {}).badge || r.curso) + "</span>" : "") + "</span>" +
+        '<span class="rank-xp">' + r.xp + " XP</span>" +
+        (enLinea && mismoCurso && !soyYo ? '<button class="btn btn-gold btn-sm" data-retar="' + esc(r.name) + '">⚔️ Retar</button>' : "") +
+        "</div>";
+    }).join("") +
+      '<p class="small muted" style="margin-top:8px">⚔️ Solo se reta a jugadores <b>en línea y de tu mismo curso</b>: las 10 preguntas salen de tu temario. Para invitar a un amigo, código por WhatsApp en el duelo o el trivial.</p>';
+    $$("[data-retar]").forEach(btn => btn.onclick = async () => {
+      if (!cu) { toast("Crea tu cuenta gratis para retar ⚔️"); location.hash = "#/cuenta"; return; }
+      btn.disabled = true; btn.textContent = "Retando…";
+      try {
+        const r = await fetch("/api/duelo/retar", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ para: btn.getAttribute("data-retar"), curso: state.course }) });
+        const v = await r.json();
+        if (v.error) { toast(v.error); btn.disabled = false; btn.textContent = "⚔️ Retar"; return; }
+        try { const m = JSON.parse(localStorage.getItem("galon_duelo_toks") || "{}"); if (v.token) { m[v.id] = v.token; localStorage.setItem("galon_duelo_toks", JSON.stringify(m)); } } catch (e) {}
+        toast("⚔️ ¡Reto enviado a " + v.para + "! Juega tus 10 mientras responde");
+        location.hash = "#/duelo";
+      } catch (e) { toast("Sin conexión con el servidor"); btn.disabled = false; btn.textContent = "⚔️ Retar"; }
+    });
     const n = $("#rankNote");
     if (n) n.innerHTML = "⚡ <b>" + api.total + "</b> reclutas con cuenta · " + (on.length ? "<b>" + on.length + "</b> en línea ahora mismo" : "nadie en línea en este instante") + " · sin bots, sin números inventados.";
   });
@@ -2176,13 +2199,14 @@ function vDuelo() {
     { name: "Sdo. «Novato» Ruiz", acc: 0.6, emoji: "🌱", diff: "Fácil" },
     { name: "Cbo 1º «Zorro» Martín", acc: 0.78, emoji: "🦊", diff: "Medio" },
     { name: "Sge. «Lobo» Ortiz", acc: 0.9, emoji: "🐺", diff: "Difícil" },
-    { name: "Stgo. «Cobra» Vargas", acc: 0.97, emoji: "💀", diff: "Extremo" }
+    { name: "Stgo. «Cobra» Vargas", acc: 0.97, emoji: "💀", diff: "Extremo" },
+    { name: "La Máquina «Oráculo»", acc: 0.995, emoji: "🤖", diff: "Imposible" }
   ];
   if (!D || D.phase === "pick") {
     view().innerHTML = '<div class="view-head"><a class="back" href="#/mas">←</a><h1>Duelo 1vs1 ⚔️</h1></div>' +
       introJuego({ kicker: "1 contra 1 · 5-10 preguntas", titulo: "El mismo examen que tu rival",
         texto: "Respondéis <b>las mismas preguntas</b>: gana quien más acierte. Contra la máquina son 5; contra un compañero, 10 y cada uno a su ritmo con un código.",
-        pasos: [["⚔️ Elige rival", "Máquina, código o al azar."], ["❓ Responde", "Ves su acierto al momento."],
+        pasos: [["⚔️ Elige rival", "En línea, código, azar o máquina."], ["❓ Responde", "Ves su acierto al momento."],
           ["🧠 Repaso", "Tus fallos van a tu memoria."], ["⭐ XP", "Según rival, una vez al día."]],
         recompensa: "Ganar un duelo real cuenta para tu misión semanal." }) +
       '<p class="small muted" style="margin:2px 0 8px">Juegas como <b>' + esc(state.name || "Anónimo") + '</b> · cámbialo en Más → Ajustes</p>' +
@@ -2197,7 +2221,7 @@ function vDuelo() {
       '<div class="card" style="margin-bottom:12px"><b>🎫 ¿Tienes un código?</b>' +
       '<div style="display:flex;gap:8px;margin-top:8px"><input type="text" id="codInput" placeholder="ABC123" maxlength="6" autocapitalize="characters" style="flex:1;min-width:0;text-transform:uppercase;letter-spacing:.2em"><button class="btn btn-gold btn-sm" id="unirBtn">Unirme</button></div>' +
       '<div id="misDuelos" class="small" style="margin-top:10px"></div></div>' +
-      '<p class="small muted">…o entrena contra la máquina (5 preguntas · XP según rival, una vez al día por rival):</p>' +
+      '<div class="card" style="margin-bottom:12px"><b>🤖 Contra la máquina</b><p class="small muted" style="margin:6px 0 0">Si no hay jugadores, entrena contra la máquina: 5 preguntas de tu curso y 5 niveles, de <b>Fácil</b> a <b>Imposible</b>. XP según rival, una vez al día por rival.</p></div>' +
       rivals.map((r, i) => '<div class="card" style="margin-bottom:10px"><div class="topic-row"><span>' + r.emoji + " <b>" + esc(r.name) + '</b> <span class="badge">' + r.diff + " · " + Math.round(r.acc * 100) + '%</span></span><button class="btn btn-gold btn-sm" data-r="' + i + '">Reto</button></div></div>').join("");
     $("#crearCodBtn").onclick = crearCodigo;
     $("#azarBtn").onclick = buscarAzar;
@@ -2234,7 +2258,7 @@ function vDuelo() {
         else if (D.online) finishOnline();
         else {
           D.phase = "end";
-          const premio = [10, 20, 30, 40][rivals.indexOf(D.rival)] || 10;
+          const premio = [10, 20, 30, 40, 60][rivals.indexOf(D.rival)] || 10;
           D.xpDuelo = D.me > D.foe ? awardXP(premio, "dueloMaquina:" + D.rival.name, premio)
             : D.me === D.foe ? awardXP(5, "dueloMaquina:" + D.rival.name, premio) : 0;
           if (D.me > D.foe) unlock("duel1");
@@ -3872,6 +3896,48 @@ function render() {
   else if (h) noLista("Apartado no encontrado");
   else vHome();
 }
+/* ---- RETOS ENTRANTES: aviso en la app cuando te retan (v403) ---- */
+(function avisoRetos() {
+  let avisados = {};
+  try { avisados = JSON.parse(localStorage.getItem("galon_retos_avisados") || "{}"); } catch (e) {}
+  async function mira() {
+    try {
+      if (!window.fetch || document.querySelector(".reto-bg")) return;
+      const r = await fetch("/api/duelo/mis?u=" + encodeURIComponent(state.name || ""));
+      const d = await r.json();
+      const reto = (d.duelos || []).find(x => x.reto && !x.retoAceptado && x.estado === "pendiente" &&
+        String(x.para || "").trim().toLowerCase() === String(state.name || "").trim().toLowerCase() && !avisados[x.id]);
+      if (!reto) return;
+      avisados[reto.id] = 1;
+      try { localStorage.setItem("galon_retos_avisados", JSON.stringify(avisados)); } catch (e) {}
+      const bg = document.createElement("div");
+      bg.className = "sheet-bg reto-bg";
+      bg.innerHTML = '<div class="tmodal" role="dialog" aria-modal="true" style="text-align:center">' +
+        '<div style="font-size:2.6rem">⚔️</div><h3>¡Te han retado!</h3>' +
+        "<p><b>" + esc(reto.de) + "</b> te reta a un duelo de <b>" + esc((COURSES[reto.curso] || {}).name || reto.curso) + "</b>: las mismas 10 preguntas para los dos.</p>" +
+        '<div class="t-nav" style="justify-content:center"><button class="btn btn-green" id="retoSi">⚔️ Aceptar y jugar</button>' +
+        '<button class="btn btn-ghost" id="retoNo">Ahora no</button></div></div>';
+      document.body.appendChild(bg);
+      const responde = async acepta => {
+        try {
+          const rr = await fetch("/api/duelo/reto/responder", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: reto.id, acepta }) });
+          const v = await rr.json();
+          bg.remove();
+          if (v.error) { toast(v.error); return; }
+          if (acepta) {
+            try { const m = JSON.parse(localStorage.getItem("galon_duelo_toks") || "{}"); if (v.token) { m[v.id] = v.token; localStorage.setItem("galon_duelo_toks", JSON.stringify(m)); } } catch (e) {}
+            toast("⚔️ ¡Duelo aceptado contra " + reto.de + "!");
+            location.hash = "#/duelo";
+          } else toast("Reto rechazado. Sin rencores 🫡");
+        } catch (e) { bg.remove(); toast("Sin conexión con el servidor"); }
+      };
+      document.querySelector("#retoSi").onclick = () => responde(true);
+      document.querySelector("#retoNo").onclick = () => responde(false);
+    } catch (e) {}
+  }
+  setTimeout(mira, 4000);
+  setInterval(mira, 20000);
+})();
 window.AO = { bank, stateRef: () => state, toast, save, byId, COURSES, view, render, awardXP, registraRespuesta, marcaDia, sfxGood, sfxBad, unlock, sumaSemana, segResumen, confetti, fanfare };
 window.abrirCursos = abrirCursos; /* el selector de cursos lo usan módulos externos (perfil, login) */ /* puente para módulos externos (trivial) */
 window.addEventListener("hashchange", render);
