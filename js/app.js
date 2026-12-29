@@ -2,7 +2,7 @@
 (function () {
 "use strict";
 window.WEBURL = "https://micabo.es"; /* dirección oficial (28-dic-2026); alimenta pie de temario imprimible y documento PFU */
-window.APPV = "394" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
+window.APPV = "395" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
 const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -3701,22 +3701,39 @@ function puertaBloquea(h) {
 }
 function vSeguimiento() {
   const nombres = { cabo: "Cabo", cabo1: "Cabo 1º", perm: "Permanencia" };
-  const tarjetas = ["cabo", "cabo1", "perm"].map(curso => {
-    const seg = segResumen(curso), spec = specDe(curso);
-    if (!spec) return "";
-    const filas = [];
-    spec.bloques.forEach(b => b.temas.forEach(t => {
-      const clave = curso + ":" + (b.key || b.n) + ":" + t.n, s = segDe(clave);
-      if (s.estado || s.pdf || s.video || s.clase) filas.push('<a class="lec-row" href="#/leccion/' + clave + '"><span class="lec-n">' + t.n + '</span><span class="lec-t"><b>' + esc(t.titulo) + '</b><small>' + esc(b.titulo) + (s.fecha ? " · " + esc(s.fecha) : "") + '</small></span><span class="seg-estado">' + segIcono(clave) + segMini(clave) + '</span><span class="lec-go">›</span></a>');
-    }));
-    return '<div class="card seg-resumen"><h3 style="margin-top:0">' + nombres[curso] + '</h3>' +
-      '<div class="seg-barra" role="progressbar" aria-valuenow="' + seg.pct + '" aria-valuemin="0" aria-valuemax="100"><span style="width:' + seg.pct + '%"></span></div>' +
-      '<p style="margin:8px 0 0"><b>' + seg.hechos + " de " + seg.total + " temas hechos (" + seg.pct + "%)</b>" + (seg.enCurso ? " · " + seg.enCurso + " en curso" : "") + '</p>' +
-      (seg.siguiente ? '<p class="small muted" style="margin:4px 0 8px">Siguiente paso: <a href="#/leccion/' + seg.siguiente.clave + '">Tema ' + seg.siguiente.n + " · " + esc(seg.siguiente.titulo) + '</a></p>' : "") +
-      (filas.length ? filas.join("") : '<p class="small muted">Aún sin marcas. Entra en un tema y pulsa «Tema hecho» cuando lo des.</p>') + '</div>';
-  }).join("");
+  const curso = ["cabo", "cabo1", "perm"].includes(state.course) ? state.course : "cabo";
+  const seg = segResumen(curso), spec = specDe(curso);
+  const pendientes = Math.max(0, seg.total - seg.hechos - seg.enCurso);
+  const selector = '<div class="seg-selector" role="group" aria-label="Curso de mi seguimiento">' +
+    ["cabo", "cabo1", "perm"].map(c => '<button type="button" class="seg-curso' + (c === curso ? " on" : "") + '" data-seg-curso="' + c + '" aria-pressed="' + (c === curso) + '">' + nombres[c] + '</button>').join("") + '</div>';
+  let bloques = "";
+  if (spec) spec.bloques.forEach(b => {
+    const filas = b.temas.map(t => {
+      const clave = curso + ":" + (b.key || b.n) + ":" + t.n, m = segDe(clave);
+      const estado = m.estado === "hecho" ? "hecho" : m.estado === "curso" ? "curso" : "pendiente";
+      const etiqueta = estado === "hecho" ? "✅ Hecho" : estado === "curso" ? "◐ En curso" : "○ Pendiente";
+      const esSiguiente = seg.siguiente && seg.siguiente.clave === clave;
+      const marca = (ok, txt) => '<span class="seg-marca' + (ok ? " ok" : "") + '">' + txt + (ok ? " ✓" : "") + '</span>';
+      return '<a class="seg-tema seg-' + estado + (esSiguiente ? " seg-siguiente" : "") + '" href="#/leccion/' + clave + '" aria-label="Tema ' + t.n + ', ' + esc(t.titulo) + ', ' + etiqueta.replace(/^[✅◐○] /, "") + '">' +
+        '<span class="seg-num" aria-hidden="true">' + (estado === "hecho" ? "✓" : t.n) + '</span>' +
+        '<span class="seg-tema-cuerpo"><b>Tema ' + t.n + ' · ' + esc(t.titulo) + '</b>' +
+        '<span class="seg-marcas">' + marca(m.clase, "🎓 Clase") + marca(m.pdf, "📄 PDF") + marca(m.video, "▶ Vídeo") + (m.fecha ? '<span class="seg-fecha">' + esc(m.fecha) + '</span>' : "") + '</span></span>' +
+        '<span class="seg-pill seg-pill-' + estado + '">' + etiqueta + (esSiguiente ? '<small>Siguiente paso</small>' : "") + '</span><span class="lec-go" aria-hidden="true">›</span></a>';
+    }).join("");
+    bloques += '<section class="card seg-bloque"><h3>' + esc(b.titulo) + '</h3><div class="seg-lista">' + filas + '</div></section>';
+  });
   view().innerHTML = '<div class="view-head"><a class="back" href="#/mas">←</a><h1>Mi seguimiento 📌</h1>' +
-    '<p class="small muted" style="margin:2px 0 0">Qué temas, clases, vídeos y PDF llevas dados, curso a curso. Es tu seguimiento: queda en tu dispositivo y, con cuenta, sincronizado para ti.</p></div>' + tarjetas;
+    '<p class="small muted" style="margin:2px 0 0">Solo tu curso: lo que llevas dado y lo que te queda, tema a tema.</p></div>' + selector +
+    '<div class="card seg-resumen"><div class="seg-resumen-cab"><h2>' + nombres[curso] + '</h2><b>' + seg.pct + '%</b></div>' +
+    '<div class="seg-barra" role="progressbar" aria-label="Temas hechos de ' + nombres[curso] + '" aria-valuenow="' + seg.pct + '" aria-valuemin="0" aria-valuemax="100"><span style="width:' + seg.pct + '%"></span></div>' +
+    '<div class="seg-conteos"><span><b>' + seg.hechos + '</b> hechos</span><span><b>' + seg.enCurso + '</b> en curso</span><span><b>' + pendientes + '</b> pendientes</span><span><b>' + seg.total + '</b> temas</span></div>' +
+    (seg.siguiente ? '<a class="btn btn-gold btn-block seg-continuar" href="#/leccion/' + seg.siguiente.clave + '">▶ Siguiente paso · Tema ' + seg.siguiente.n + ' · ' + esc(seg.siguiente.titulo) + '</a>' : '<p class="seg-completo">🏁 Temario marcado completo. Buen trabajo, compañero.</p>') + '</div>' +
+    '<p class="seg-leyenda"><span>✅ Hecho</span><span>◐ En curso</span><span>○ Pendiente</span><span>✓ en Clase/PDF/Vídeo = ya dado</span></p>' + bloques;
+  document.querySelectorAll("[data-seg-curso]").forEach(b => b.onclick = () => {
+    const c = b.getAttribute("data-seg-curso");
+    if (c !== state.course) { state.course = c; save(); }
+    vSeguimiento();
+  });
 }
 function render() {
   const h = (location.hash || "#/home").replace("#/", "");
