@@ -2,7 +2,7 @@
 (function () {
 "use strict";
 window.WEBURL = "https://micabo.es"; /* dirección oficial (28-dic-2026); alimenta pie de temario imprimible y documento PFU */
-window.APPV = "375" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
+window.APPV = "376" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
 const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -665,7 +665,7 @@ function vTest() {
     '<button class="btn btn-ghost" id="bFlag">🚩 Marcar</button><button class="btn btn-ghost" id="bStar">' + (state.stars[q.id] ? "★ Guardada" : "☆ Guardar") + '</button>' + (S.study ? '<button class="btn btn-ghost" id="bSpeak" title="Escuchar la pregunta">🔊</button>' : "") +
     (S.idx < total - 1 ? '<button class="btn btn-green" id="bNext">Siguiente →</button>' : '<button class="btn btn-gold" id="bFinish">Finalizar 🏁</button>') + "</div>" +
     "</div></div>";
-  $("#quitTest").onclick = e => { if (!confirm("¿Abandonar el test? No se guardará el resultado.")) { e.preventDefault(); return; } stopTimer(); if (S && S.autoT) clearTimeout(S.autoT); S = null; };
+  $("#quitTest").onclick = async e => { e.preventDefault(); if (!await micaboConfirm("¿Abandonar el test? No se guardará el resultado.",{titulo:"Abandonar test",ok:"Abandonar",peligro:true})) return; stopTimer(); if (S && S.autoT) clearTimeout(S.autoT); S = null; location.hash = "#/entrenar"; };
   if (S.cfg.perQ && !S.study) {
     S.perQId = setInterval(() => {
       S.qLeft--;
@@ -1702,9 +1702,9 @@ function vMazos() {
     vCards();
   });
   $$("[data-add]").forEach(b => b.onclick = () => vMazoForm(b.getAttribute("data-add")));
-  $$("[data-del]").forEach(b => b.onclick = () => {
+  $$("[data-del]").forEach(b => b.onclick = async () => {
     const m = ms.find(x => x.id === b.getAttribute("data-del"));
-    if (m && confirm("¿Borrar el mazo «" + m.name + "» con sus " + m.cards.length + " tarjetas? No hay vuelta atrás.")) {
+    if (m && await micaboConfirm("¿Borrar el mazo «" + m.name + "» con sus " + m.cards.length + " tarjetas? No hay vuelta atrás.",{titulo:"Borrar mazo",ok:"Borrar",peligro:true})) {
       state.mazos = ms.filter(x => x.id !== m.id); save(); toast("Mazo borrado"); vCards();
     }
   });
@@ -2813,7 +2813,7 @@ function vAjustes() {
   $("#setSound").onclick = () => { state.sound = (state.sound === false) ? true : false; save(); vAjustes(); };
   $("#setIns").onclick = () => { state.opts = state.opts || {}; state.opts.inmediata = (state.opts.inmediata === false) ? true : false; save(); vAjustes(); toast(state.opts.inmediata !== false ? "✅ Corrección instantánea activada" : "Modo examen: se corrige al final"); };
   $("#setAuto").onclick = () => { state.opts = state.opts || {}; state.opts.auto = (state.opts.auto === false) ? true : false; save(); vAjustes(); toast(state.opts.auto ? "⏩ Avance activado: al acertar, sola" : "Avance manual: tú das a Siguiente"); };
-  $("#setReset").onclick = () => { if (confirm("¿Borrar todo tu progreso en este dispositivo?")) { store.del("state"); location.reload(); } };
+  $("#setReset").onclick = async () => { if (await micaboConfirm("¿Borrar todo tu progreso en este dispositivo?",{titulo:"Borrar progreso",ok:"Borrar",peligro:true})) { store.del("state"); location.reload(); } };
 }
 
 /* ---- router ---- */
@@ -2969,8 +2969,8 @@ function vTramitaCurso(id) {
     const n = T.items.filter(it => tr2.checks[it.id]).length;
     toast(n === T.items.length ? "🎉 Checklist completa — dossier listo" : "Checklist " + n + "/" + T.items.length);
   });
-  const bb = $("#btnBorrarSolicitud"); if (bb) bb.onclick = () => {
-    if (!confirm("¿Borrar tus datos de la solicitud guardados en este dispositivo?")) return;
+  const bb = $("#btnBorrarSolicitud"); if (bb) bb.onclick = async () => {
+    if (!await micaboConfirm("¿Borrar tus datos de la solicitud guardados en este dispositivo?",{titulo:"Borrar datos",ok:"Borrar",peligro:true})) return;
     store.del("solicitud");
     Object.values(state.tramita || {}).forEach(tr2 => { if (tr2) tr2.datos = {}; });
     save(); toast("Datos de la solicitud borrados de este dispositivo");
@@ -3537,8 +3537,8 @@ function vAsistenteSolicitud(cursoEntrada) {
     document.querySelectorAll(".asist-campo input").forEach(inp => inp.addEventListener("input", () => { recoger(); const t = $("#asistTabla"); if (t) t.innerHTML = asistenteFilas(d).map(f => '<tr><td><b>' + esc(f[0]) + '</b></td><td>' + esc(f[1]) + '</td></tr>').join(""); }));
   const atras = $("#asistAtras"); if (atras) atras.onclick = () => { recoger(); d.paso = Math.max(0, paso - 1); asistenteGuardar(d); vAsistenteSolicitud(); };
   const revisar = $("#asistRevisar"); if (revisar) revisar.onclick = () => { d.paso = 0; asistenteGuardar(d); vAsistenteSolicitud(); };
-  const borrar = $("#asistBorrar"); if (borrar) borrar.onclick = () => {
-    if (!confirm("¿Borrar las respuestas del asistente guardadas en este navegador?")) return;
+  const borrar = $("#asistBorrar"); if (borrar) borrar.onclick = async () => {
+    if (!await micaboConfirm("¿Borrar las respuestas del asistente guardadas en este navegador?",{titulo:"Borrar respuestas",ok:"Borrar",peligro:true})) return;
     store.del("solicitud"); toast("Datos del asistente borrados de este navegador"); vAsistenteSolicitud(state.course);
   };
   const revisionFinal = () => {
@@ -3549,14 +3549,14 @@ function vAsistenteSolicitud(cursoEntrada) {
     const rev = $("#asistRevision"); if (rev) rev.scrollIntoView({ behavior: "smooth", block: "center" });
     return false;
   };
-  const descargar = $("#asistDescargar"); if (descargar) descargar.onclick = () => {
+  const descargar = $("#asistDescargar"); if (descargar) descargar.onclick = async () => {
     if (!revisionFinal()) return;
-    if (!confirm("El fichero descargado contiene tus respuestas de la solicitud. Guárdalo en un sitio seguro o bórralo cuando termines. ¿Descargar?")) return;
+    if (!await micaboConfirm("El fichero descargado contiene tus respuestas de la solicitud. Guárdalo en un sitio seguro o bórralo cuando termines. ¿Descargar?",{titulo:"Descargar dossier",ok:"Descargar"})) return;
     descargaArchivo("dossier-solicitud.html", asistenteDossierHTML(d), "text/html");
     toast("Dossier descargado: generado en tu navegador");
   };
   const copiar = $("#asistCopiar"); if (copiar) copiar.onclick = async () => {
-    if (!confirm("La lista copiada contendrá tus respuestas de la solicitud. ¿Copiarla?")) return;
+    if (!await micaboConfirm("La lista copiada contendrá tus respuestas de la solicitud. ¿Copiarla?",{titulo:"Copiar lista",ok:"Copiar"})) return;
     const ev = asistenteEvaluar(d);
     const texto = "MICABO · Checklist " + A.nombre + "\nFuente: " + A.fuente + "\n\nLo que ya encaja:\n" +
       ev.ok.map(x => "✅ " + x).join("\n") + "\n\nA revisar:\n" + ev.revisar.map(x => "⚠️ " + x).join("\n") +
@@ -3566,15 +3566,15 @@ function vAsistenteSolicitud(cursoEntrada) {
     try { await navigator.clipboard.writeText(texto); toast("Lista copiada"); }
     catch (e) { toast("No se pudo copiar; descarga el dossier"); }
   };
-  const instancia = $("#asistInstancia"); if (instancia) instancia.onclick = () => {
+  const instancia = $("#asistInstancia"); if (instancia) instancia.onclick = async () => {
     if (!revisionFinal()) return;
-    if (!confirm("El fichero descargado contiene tu instancia borrador con tus respuestas. Guárdalo en un sitio seguro o bórralo cuando termines. ¿Descargar?")) return;
+    if (!await micaboConfirm("El fichero descargado contiene tu instancia borrador con tus respuestas. Guárdalo en un sitio seguro o bórralo cuando termines. ¿Descargar?",{titulo:"Descargar instancia",ok:"Descargar"})) return;
     descargaArchivo("instancia-borrador.html", asistenteInstanciaHTML(d), "text/html");
     toast("Instancia borrador descargada: revísala, fírmala y pásala al modelo oficial");
   };
-  const instanciaImprimir = $("#asistInstanciaImprimir"); if (instanciaImprimir) instanciaImprimir.onclick = () => {
+  const instanciaImprimir = $("#asistInstanciaImprimir"); if (instanciaImprimir) instanciaImprimir.onclick = async () => {
     if (!revisionFinal()) return;
-    if (!confirm("La impresión/PDF contendrá tu instancia borrador con tus respuestas. Guárdala en un sitio seguro o bórrala cuando termines. ¿Continuar?")) return;
+    if (!await micaboConfirm("La impresión/PDF contendrá tu instancia borrador con tus respuestas. Guárdala en un sitio seguro o bórrala cuando termines. ¿Continuar?",{titulo:"Imprimir instancia",ok:"Continuar"})) return;
     const url = URL.createObjectURL(new Blob([asistenteInstanciaHTML(d)], { type: "text/html" }));
     const w = window.open(url, "_blank");
     if (!w) { descargaArchivo("instancia-borrador.html", asistenteInstanciaHTML(d), "text/html"); toast("Sin ventana de impresión: te la he descargado"); }
@@ -3587,9 +3587,9 @@ function vAsistenteSolicitud(cursoEntrada) {
     descargaArchivo("recordatorio-solicitud.ics", ics, "text/calendar");
     toast("Recordatorio descargado: ábrelo para añadirlo a tu calendario");
   };
-  const imprimir = $("#asistImprimir"); if (imprimir) imprimir.onclick = () => {
+  const imprimir = $("#asistImprimir"); if (imprimir) imprimir.onclick = async () => {
     if (!revisionFinal()) return;
-    if (!confirm("La impresión/PDF contendrá tus respuestas de la solicitud. Guárdala en un sitio seguro o bórrala cuando termines. ¿Continuar?")) return;
+    if (!await micaboConfirm("La impresión/PDF contendrá tus respuestas de la solicitud. Guárdala en un sitio seguro o bórrala cuando termines. ¿Continuar?",{titulo:"Imprimir",ok:"Continuar"})) return;
     window.print();
   };
 }
