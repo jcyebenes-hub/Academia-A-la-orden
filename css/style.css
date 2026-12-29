@@ -1366,3 +1366,8 @@ html.dark .aviso-dominio{background:#3a2f10;color:#ffe9a8}
 html.dark .aviso-dominio a{color:#231a05}
 @media(max-width:640px){.app-top #cloudChip.con-sesion{max-width:158px;font-size:.72rem}.chip-nombre{max-width:64px}}
 @media(max-width:380px){.chip-nombre{display:none}.app-top #cloudChip.con-sesion{max-width:132px}}
+
+/* v385 · Continuar/Comenzar = tarjeta como las inferiores de Mi cuenta */
+.continuar-curso{display:block;background:var(--card);color:var(--ink,inherit);box-shadow:var(--shadow)}
+.continuar-curso .topic-row{border-top:0;padding:0;gap:12px}
+html.dark .continuar-curso{background:var(--card);color:inherit}

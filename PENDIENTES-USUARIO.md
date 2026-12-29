@@ -9,6 +9,11 @@
 - En la dirección antigua (onrender) aviso visible con paso a
   micabo.es conservando ruta; sin redirección automática para no
   romper la sesión ni el progreso local de ese origen.
+- «Continuar donde lo dejé / Comenzar mi curso» con el mismo estilo
+  de tarjeta que las inferiores de Mi cuenta (PFU/Sincronización).
+- Google solo se monta en micabo.es (botón popup, sin One Tap ni
+  auto-selección); en la dirección antigua el botón lleva a
+  micabo.es#/cuenta, sin mensajes con la dirección antigua.
 
 ## ▶ v384 — COMENZAR / CONTINUAR MI CURSO (29-dic)
 
