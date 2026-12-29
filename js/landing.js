@@ -16,3 +16,22 @@ document.getElementById("year").textContent = new Date().getFullYear();
   } else els.forEach(run);
 })();
 
+
+/* v380 · Entrar compacto en cabecera: con sesión, avatar+nombre a la app;
+   sin sesión, Entrar a #/cuenta y «Empezar gratis» para nuevos. */
+(function(){
+  var a=document.getElementById("lEntrar"); if(!a||!window.fetch) return;
+  fetch("/api/me",{credentials:"same-origin",headers:{"Accept":"application/json"}})
+    .then(function(r){return r.ok?r.json():null;})
+    .then(function(d){
+      var u=d&&d.user; if(!u||!u.name) return;
+      var nombre=String(u.name).trim().split(/\s+/)[0]||"Mi cuenta";
+      var inicial=nombre.charAt(0).toUpperCase();
+      a.href="app.html#/home"; a.classList.add("con-sesion");
+      a.setAttribute("aria-label","Ir a la app como "+nombre);
+      a.innerHTML='<span class="l-entrar-ava" aria-hidden="true"></span><span class="l-entrar-txt"></span>';
+      a.children[0].textContent=inicial; a.children[1].textContent=nombre;
+      var hero=document.getElementById("heroCta");
+      if(hero){hero.textContent="🎖️ Continuar en la app";}
+    }).catch(function(){});
+})();
