@@ -1,3 +1,13 @@
+## 📌 v395 — MI SEGUIMIENTO: SOLO TU CURSO (29-dic)
+
+- Mi seguimiento ya no mezcla los tres cursos: selector claro
+  Cabo / Cabo 1º / Permanencia y solo se ve el curso elegido
+  (cambiarlo ahí cambia «mi curso»).
+- Dentro: barra y conteos hechos / en curso / pendientes,
+  siguiente paso destacado y todos los temas por bloque con
+  estado ✅ Hecho, ◐ En curso u ○ Pendiente y marcas
+  Clase/PDF/Vídeo con ✓ cuando están dadas. Claro/oscuro, móvil.
+
 ## ▶️ v394 — IMAGEN DEL CANAL COMPLETA (29-dic)
 
 - Reparada la tarjeta «Todo el canal @academiamicabo»: el avatar
