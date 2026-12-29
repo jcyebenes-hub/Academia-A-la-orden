@@ -227,7 +227,7 @@ function paintChip() {
   let chip = $("#cloudChip");
   if (!chip) {
     chip = document.createElement("a");
-    chip.id = "cloudChip"; chip.href = "#/cuenta";
+    chip.id = "cloudChip"; chip.href = "#/perfil";
     const bar = document.querySelector(".app-top .wrap");
     if (bar) bar.appendChild(chip);
   }
@@ -241,11 +241,13 @@ function paintChip() {
     chip.className = "xp-chip con-sesion solo-avatar";
     chip.innerHTML = '<span class="chip-ava" aria-hidden="true"></span>';
     chip.children[0].textContent = ava;
-    chip.setAttribute("aria-label", "Tu cuenta, " + visible + (C.user ? "" : " (tu progreso en este dispositivo)"));
+    chip.href = "#/perfil";
+    chip.setAttribute("aria-label", "Tu perfil, " + visible + ". Abrir perfil y configuración" + (C.user ? "" : " (tu progreso en este dispositivo)"));
     chip.title = visible;
     guardaPistaCabecera(visible, Math.max(local.xp, pista.xp || 0), !!C.user || !!pista.cuenta, ava);
-    chip.onclick = e => { e.preventDefault(); if (C.user) abrirPerfil(); else if (location.hash === "#/home") render(); else location.hash = "#/home"; };
+    chip.onclick = e => { e.preventDefault(); if (location.hash !== "#/perfil") history.replaceState(null, "", "#/perfil"); abrirPerfil(); };
   } else {
+    chip.href = "#/cuenta";
     chip.className = "auth-cta";
     chip.innerHTML = "<b>Entrar</b>";
     chip.removeAttribute("title");
@@ -301,24 +303,33 @@ window.onboardingCurso = onboardingCurso;
 window.abrirPerfil = function () {
   const old = $("#sheetBg"); if (old) old.remove();
   const u = C.user;
-  const inicial = (u && u.name ? u.name : "?").trim().charAt(0).toUpperCase();
+  const local = progresoLocal();
+  const nombreVisible = (u && u.name) || local.nombre || (store.get("cabecera", {}) || {}).name || "Recluta";
+  const inicial = avatarCabecera(nombreVisible, store.get("cabecera", null) || {});
   const fila = (ico, txt, sub, id) => '<button class="opt" id="' + id + '" style="text-align:left"><b style="margin-right:8px">' + ico + '</b><span style="flex:1"><b>' + txt + '</b>' + (sub ? '<br><span class="small muted">' + sub + '</span>' : "") + "</span><span style='color:var(--gold);font-weight:800'>›</span></button>";
   const bg = document.createElement("div");
   bg.id = "sheetBg"; bg.className = "sheet-bg";
-  bg.innerHTML = '<div class="sheet">' +
+  bg.innerHTML = '<div class="sheet perfil-sheet" role="dialog" aria-modal="true" aria-label="Mi perfil y configuración">' +
     '<div style="display:flex;align-items:center;gap:12px;padding:14px 18px 6px">' +
       '<div style="width:52px;height:52px;border-radius:50%;background:var(--gold);color:#101830;font-weight:900;font-size:1.5rem;display:flex;align-items:center;justify-content:center">' + inicial + "</div>" +
-      '<div style="flex:1;min-width:0"><b style="font-size:1.05rem">' + (u ? esc(u.name) : "Sin cuenta") + "</b>" +
+      '<div style="flex:1;min-width:0"><b style="font-size:1.05rem">' + esc(nombreVisible) + "</b>" +
       '<div class="small muted">' + (u ? (u.plan === "free" ? "Plan Recluta · gratis" + (u.founder ? " · 🏅 fundador" : "") : esc(u.planLabel)) : "Toca entrar para sincronizar tu progreso") + "</div></div>" +
-      (u ? '<div style="text-align:right"><b>' + (typeof state !== "undefined" ? state.xp : 0) + ' XP</b><div class="small muted">Nv ' + (typeof level === "function" ? level() : 1) + "</div></div>" : "") +
+      '<div style="text-align:right"><b>' + (typeof state !== "undefined" ? state.xp : 0) + ' XP</b><div class="small muted">Nv ' + (typeof level === "function" ? level() : 1) + "</div></div>" +
     "</div>" +
     '<div style="display:flex;flex-direction:column;gap:8px;padding:8px 16px 18px">' +
       (u ? fila("👤", "Mi perfil", "Datos de la cuenta, facturas y salir", "pfCuenta") : fila("🔑", "Entrar o crear cuenta", "Gratis: ranking real y sync", "pfCuenta")) +
-      fila("⚙️", "Ajustes", "Modo oscuro, sonido, auto-avance…", "pfAjustes") +
+      fila("⚙️", "Ajustes y avatar", "Avatar, modo oscuro, sonido…", "pfAjustes") +
       (typeof COURSES !== "undefined" ? fila("🎓", "Cambiar de curso", "Cabo · Cabo 1º · Permanente", "pfCurso") : "") +
       (u ? fila("🚪", "Cerrar sesión", "", "pfSalir") : "") +
     "</div></div>";
   document.body.appendChild(bg);
+  const cerrar = document.createElement("button");
+  cerrar.type = "button"; cerrar.className = "perfil-cerrar"; cerrar.textContent = "✕";
+  cerrar.setAttribute("aria-label", "Cerrar mi perfil");
+  cerrar.onclick = () => { bg.remove(); const c = $("#cloudChip"); if (c) c.focus(); };
+  bg.querySelector(".sheet").appendChild(cerrar);
+  bg.addEventListener("keydown", e => { if (e.key === "Escape") cerrar.onclick(); });
+  const primero = bg.querySelector(".opt"); if (primero) primero.focus();
   bg.onclick = e => { if (e.target === bg) bg.remove(); };
   const ir = h => { bg.remove(); if (location.hash === h) render(); else location.hash = h; };
   const el = id => document.getElementById(id);
@@ -500,7 +511,7 @@ window.GalonCloudInit = function () {
   api("GET", "/api/me").then(d => {
     if (d.user) prepararEstadoParaCuenta(d.user, false, true); /* sesión viva: estado legado se adopta; de otra cuenta, se limpia */
     else if (store.get("stateOwner", null) && store.get("stateOwner", null) !== "guest") limpiarSesionLocal(); /* sesión caducada: invitado sin rastro */
-    C.user = d.user; paintChip(); aplicaCursoCuenta(d.user); window.cloudSync(false); beat(); if (d.user && !d.user.cursoElegido && !store.get("cursoPreguntado_" + d.user.id, 0)) setTimeout(() => onboardingCurso(d.user), 700);
+    C.user = d.user; paintChip(); if (location.hash === "#/perfil") abrirPerfil(); aplicaCursoCuenta(d.user); window.cloudSync(false); beat(); if (d.user && !d.user.cursoElegido && !store.get("cursoPreguntado_" + d.user.id, 0)) setTimeout(() => onboardingCurso(d.user), 700);
   }).catch(() => { paintChip(); beat(); });
 };
 paintChip(); /* v385: pinta ya con la pista local, sin esperar a /api/me */
