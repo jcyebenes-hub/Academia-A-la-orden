@@ -1,3 +1,14 @@
+## 🧭 v377 — PLAN Y ACCESOS SIN BOTONES MUERTOS (29-dic)
+
+- Plan de estudio y accesos de Más/Inicio con navegación explícita
+  (hash + render) para que ningún toque se pierda.
+- Ruta desconocida o función no lista: aviso claro «Aún no está
+  lista» con vuelta a Más, nunca silencio ni vuelta a Inicio.
+- Auditoría accesos Más/Inicio: todas las rutas existen en router
+  (seguimiento, ranking, logros, rincón, plan, cards, exams,
+  esquemas, normas, baremo, físicas, tramita, duelo, biblio,
+  consulta, apoya, cuenta, ajustes + Inicio).
+
 ## 🪟 v376 — MODAL PROPIO MICABO (29-dic)
 
 - Fuera confirm/alert nativos en toda la web (cerrar sesión, eliminar
