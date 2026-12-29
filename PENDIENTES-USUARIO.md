@@ -1,3 +1,15 @@
+## 🔑 v385 — CABECERA SESIÓN/XP + AVISO ONRENDER (29-dic)
+
+- Con cuenta o con XP/progreso local, cabecera de app y portada:
+  avatar (inicial) + nombre + «Continuar», nunca «Entrar /
+  Registrarse». Pista local `galon_cabecera` compartida portada/app
+  en el mismo dominio; se pinta al instante sin esperar a /api/me
+  y no se revierte a «Entrar» si la sesión vive en el otro dominio.
+  Al cerrar sesión se borra la pista. Claro/oscuro, móvil.
+- En la dirección antigua (onrender) aviso visible con paso a
+  micabo.es conservando ruta; sin redirección automática para no
+  romper la sesión ni el progreso local de ese origen.
+
 ## ▶ v384 — COMENZAR / CONTINUAR MI CURSO (29-dic)
 
 - En Mi cuenta, antes de Pruebas físicas PFU: botón principal

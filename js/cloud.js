@@ -117,6 +117,7 @@ function limpiarSesionLocal() {
     Object.keys(localStorage).filter(k => k.indexOf("galon_cursoPreguntado_") === 0).forEach(k => localStorage.removeItem(k));
   } catch (e) {}
   window.soyCafetero = false;
+  store.del("cabecera"); /* v385: sin rastro de nombre en cabecera tras salir */
   /* se conservan solo preferencias del dispositivo: tema oscuro, avisos vistos */
 }
 function prepararEstadoParaCuenta(user, esRegistro, adoptarLegado) {
@@ -168,7 +169,21 @@ async function beat() {
 setInterval(beat, 45000);
 window.cloudBeat = beat;
 
-/* --- chip de cuenta en la cabecera --- */
+/* --- chip de cuenta en la cabecera (v385) ---
+   Con cuenta o con XP/progreso local: avatar + nombre + Continuar,
+   NUNCA «Entrar / Registrarse». La pista local (galon_cabecera) la
+   lee también la portada, para que portada y app digan lo mismo en
+   el mismo dominio aunque /api/me tarde o la sesión sea de otro. */
+function progresoLocal() {
+  const st = store.get("state", {}) || {};
+  const xp = Math.max(0, Math.floor(Number(st.xp) || 0));
+  const nombre = String(st.name || "").trim();
+  const hay = xp > 0 || (Array.isArray(st.history) && st.history.length > 0) || (nombre && nombre !== "Recluta");
+  return { hay: hay, xp: xp, nombre: nombre && nombre !== "Recluta" ? nombre : "" };
+}
+function guardaPistaCabecera(nombre, xp, cuenta) {
+  store.set("cabecera", { name: String(nombre || "").trim().split(/\s+/)[0] || "", xp: xp || 0, cuenta: !!cuenta });
+}
 function paintChip() {
   let chip = $("#cloudChip");
   if (!chip) {
@@ -177,16 +192,29 @@ function paintChip() {
     const bar = document.querySelector(".app-top .wrap");
     if (bar) bar.appendChild(chip);
   }
-  if (C.user) {
-    chip.className = "xp-chip";
-    chip.textContent = "👤 " + C.user.name.split(" ")[0] + (C.user.plan !== "free" ? " · " + C.user.plan.toUpperCase() : "");
-    chip.onclick = e => { e.preventDefault(); abrirPerfil(); };   /* v75: tocar TU chip = perfil + ajustes */
+  const local = progresoLocal();
+  const pista = store.get("cabecera", null) || {};
+  const nombre = C.user ? String(C.user.name || "").trim().split(/\s+/)[0]
+    : (local.nombre || pista.name || "");
+  if (C.user || local.hay || pista.cuenta || pista.xp > 0) {
+    const visible = nombre || "Recluta";
+    chip.className = "xp-chip con-sesion";
+    chip.innerHTML = '<span class="chip-ava" aria-hidden="true"></span><span class="chip-nombre"></span><span class="chip-continuar">Continuar</span>';
+    chip.children[0].textContent = visible.charAt(0).toUpperCase();
+    chip.children[1].textContent = visible;
+    chip.setAttribute("aria-label", "Continuar como " + visible + (C.user ? " (tu cuenta)" : " (tu progreso en este dispositivo)"));
+    chip.title = "Continuar como " + visible;
+    guardaPistaCabecera(visible, Math.max(local.xp, pista.xp || 0), !!C.user || !!pista.cuenta);
+    chip.onclick = e => { e.preventDefault(); if (C.user) abrirPerfil(); else if (location.hash === "#/home") render(); else location.hash = "#/home"; };
   } else {
     chip.className = "auth-cta";
     chip.innerHTML = "🔑 <b>Entrar / Registrarse</b>";
+    chip.removeAttribute("title");
+    chip.setAttribute("aria-label", "Entrar o registrarse en MICABO");
     chip.onclick = e => { e.preventDefault(); if (location.hash === "#/cuenta") render(); else location.hash = "#/cuenta"; };
   }
 }
+window.paintCloudChip = paintChip;
 /* ventana de perfil: tocar tu usuario arriba = perfil + ajustes */
 window.estaDentro = function () { return !!C.user; }; /* portero: ¿hay sesión iniciada? */
 function nombreCurso(id) { return { cabo: "Ascenso a Cabo", cabo1: "Cabo 1º", perm: "Tropa Permanente" }[id] || id; }
@@ -479,4 +507,5 @@ window.GalonCloudInit = function () {
     C.user = d.user; paintChip(); aplicaCursoCuenta(d.user); window.cloudSync(false); beat(); if (d.user && !d.user.cursoElegido && !store.get("cursoPreguntado_" + d.user.id, 0)) setTimeout(() => onboardingCurso(d.user), 700);
   }).catch(() => { paintChip(); beat(); });
 };
+paintChip(); /* v385: pinta ya con la pista local, sin esperar a /api/me */
 })();
