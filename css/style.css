@@ -1446,3 +1446,11 @@ section.block .card p{line-height:1.62;margin:.45em 0}
   .apoya-intro{margin-bottom:14px}
 }
 html.dark .apoya-intro{color:var(--muted)}
+
+/* v394 · imagen canal completa: el avatar no hereda el estirado de miniatura */
+.vid-thumb.canal-banner{justify-content:flex-start;padding:24px 14px 84px}
+.vid-thumb.canal-banner img.canal-avatar{position:absolute;inset:auto auto 12px 50%;width:64px;height:64px;max-width:64px;aspect-ratio:1/1;object-fit:contain;object-position:center;transform:translateX(-50%)}
+@media(max-width:640px){
+  .vid-thumb.canal-banner{padding:22px 12px 80px}
+  .vid-thumb.canal-banner img.canal-avatar{width:60px;height:60px;max-width:60px;bottom:10px}
+}
