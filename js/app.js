@@ -2,7 +2,7 @@
 (function () {
 "use strict";
 window.WEBURL = "https://micabo.es"; /* dirección oficial (28-dic-2026); alimenta pie de temario imprimible y documento PFU */
-window.APPV = "385" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
+window.APPV = "386" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
 const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -2845,7 +2845,7 @@ function vAjustes() {
     location.reload();
   };
   $$("[data-tema]").forEach(b => b.onclick = () => { const t = b.getAttribute("data-tema"); juegosState().temaVisual = t; document.documentElement.setAttribute("data-tema", t); save(); toast("🎨 Tema " + t + " aplicado"); });
-  $$("[data-avatar]").forEach(b => b.onclick = () => { juegosState().avatar = b.getAttribute("data-avatar"); save(); toast("Avatar actualizado " + juegosState().avatar); });
+  $$("[data-avatar]").forEach(b => b.onclick = () => { juegosState().avatar = b.getAttribute("data-avatar"); save(); toast("Avatar actualizado " + juegosState().avatar); if (window.paintCloudChip) window.paintCloudChip(); });
   $("#setSound").onclick = () => { state.sound = (state.sound === false) ? true : false; save(); vAjustes(); };
   $("#setIns").onclick = () => { state.opts = state.opts || {}; state.opts.inmediata = (state.opts.inmediata === false) ? true : false; save(); vAjustes(); toast(state.opts.inmediata !== false ? "✅ Corrección instantánea activada" : "Modo examen: se corrige al final"); };
   $("#setAuto").onclick = () => { state.opts = state.opts || {}; state.opts.auto = (state.opts.auto === false) ? true : false; save(); vAjustes(); toast(state.opts.auto ? "⏩ Avance activado: al acertar, sola" : "Avance manual: tú das a Siguiente"); };

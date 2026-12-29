@@ -1371,3 +1371,12 @@ html.dark .aviso-dominio a{color:#231a05}
 .continuar-curso{display:block;background:var(--card);color:var(--ink,inherit);box-shadow:var(--shadow)}
 .continuar-curso .topic-row{border-top:0;padding:0;gap:12px}
 html.dark .continuar-curso{background:var(--card);color:inherit}
+
+/* v386 · cabecera: con sesión solo avatar; sin sesión Entrar limpio (390px, claro/oscuro) */
+.app-top #cloudChip.con-sesion.solo-avatar{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;min-width:44px;max-width:44px;padding:0;border-radius:50%;flex:0 0 44px}
+.app-top #cloudChip.solo-avatar .chip-ava{width:36px;height:36px;flex-basis:36px;font-size:1rem}
+.app-top #cloudChip.auth-cta{display:inline-flex;align-items:center;justify-content:center;min-height:44px;flex:0 0 auto}
+.l-entrar.con-sesion.solo-avatar{width:44px;height:44px;min-width:44px;max-width:44px;padding:0;justify-content:center;border-radius:50%;flex:0 0 44px}
+.l-entrar.solo-avatar .l-entrar-ava{width:34px;height:34px;flex-basis:34px;font-size:1rem}
+.promo-bar[hidden]{display:none!important}
+@media(max-width:390px){.l-entrar{max-width:none}.l-entrar.con-sesion.solo-avatar{max-width:44px}}
