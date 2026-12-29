@@ -195,7 +195,7 @@ function paintOnline() {
 }
 async function beat() {
   try {
-    const r = await fetch("/api/beat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ anon: C.user ? undefined : ANON }) });
+    const r = await fetch("/api/beat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ anon: C.user ? undefined : ANON, curso: (window.AO && window.AO.stateRef && window.AO.stateRef().course) || undefined }) });
     if (r.ok) { window.GALON_ONLINE = await r.json(); paintOnline(); }
   } catch (e) { /* sin conexión: no pasa nada */ }
 }
