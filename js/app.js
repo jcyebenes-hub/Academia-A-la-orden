@@ -2,7 +2,7 @@
 (function () {
 "use strict";
 window.WEBURL = "https://micabo.es"; /* dirección oficial (28-dic-2026); alimenta pie de temario imprimible y documento PFU */
-window.APPV = "403" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
+window.APPV = "404" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
 const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -562,7 +562,8 @@ function trainDefs() {
           act: () => { if (location.hash === "#/trivial") render(); else location.hash = "#/trivial"; } },
         { ico: "⚔️", t: "Duelo", sub: "reta a otro opositor", act: () => { D = null; location.hash = "#/duelo"; } },
         { ico: "🏃", t: "Maratón", sub: "3 vidas, preguntas infinitas", act: () => { M = null; location.hash = "#/maraton"; } },
-        { ico: "🛡️", t: "El relevo de la guardia", sub: "6 puestos · seguro o dudo", act: () => { R = null; location.hash = "#/relevo"; } }
+        { ico: "🛡️", t: "El relevo de la guardia", sub: "6 puestos · seguro o dudo", act: () => { R = null; location.hash = "#/relevo"; } },
+        { ico: "🗼", t: "La torre de la guardia", sub: "sube pisos sin fin · ranking semanal", act: () => { location.hash = "#/torre"; } }
       ]
     },
     {
@@ -2968,7 +2969,7 @@ function vAjustes() {
 }
 
 /* ---- router ---- */
-const TABS = { home: "home", entrenar: "entrenar", test: "entrenar", results: "entrenar", tema: "entrenar", bloque: "entrenar", fallos: "entrenar", temario: "temario", leccion: "temario", clases: "temario", seguimiento: "mas", convocatoria: "ninguna", asistente: "ninguna", tramita: "mas", stats: "stats", mas: "mas", ranking: "mas", baremo: "mas", fisicas: "mas", ajustes: "mas", cards: "mas", exams: "mas", plan: "mas", duelo: "mas", logros: "mas", diario: "entrenar", custom: "entrenar", srs: "entrenar", maraton: "entrenar", esquemas: "mas", normas: "mas", biblio: "mas", consulta: "mas", apoya: "mas", cuenta: "mas", perfil: "mas", trivial: "entrenar", relevo: "entrenar", rincon: "mas" };
+const TABS = { home: "home", entrenar: "entrenar", test: "entrenar", results: "entrenar", tema: "entrenar", bloque: "entrenar", fallos: "entrenar", temario: "temario", leccion: "temario", clases: "temario", seguimiento: "mas", convocatoria: "ninguna", asistente: "ninguna", tramita: "mas", stats: "stats", mas: "mas", ranking: "mas", baremo: "mas", fisicas: "mas", ajustes: "mas", cards: "mas", exams: "mas", plan: "mas", duelo: "mas", logros: "mas", diario: "entrenar", custom: "entrenar", srs: "entrenar", maraton: "entrenar", esquemas: "mas", normas: "mas", biblio: "mas", consulta: "mas", apoya: "mas", cuenta: "mas", perfil: "mas", trivial: "entrenar", relevo: "entrenar", torre: "entrenar", rincon: "mas" };
 /* ===== ☕ aviso de apoyo (suave, con permiso y en el momento justo) =====
    - Solo si hay URL de donación REAL y el usuario no ha apoyado (flag del servidor o su palabra).
    - Nunca antes de 3 sesiones (primero damos, luego pedimos).
@@ -3886,6 +3887,7 @@ function render() {
   else if (h === "srs") vSRS();
   else if (h === "maraton") vMaraton();
   else if (h === "relevo") vRelevo();
+  else if (h === "torre") { if (window.vTorre) { try { window.vTorre(); } catch (e) { toast("Fallo en la torre: " + (e && e.message ? e.message : "?")); } } }
   else if (h === "esquemas") vEsquemas();
   else if (h === "normas") vNormas();
   else if (h === "biblio") vBiblio();
