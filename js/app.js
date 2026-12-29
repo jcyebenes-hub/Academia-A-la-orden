@@ -2,7 +2,7 @@
 (function () {
 "use strict";
 window.WEBURL = "https://micabo.es"; /* dirección oficial (28-dic-2026); alimenta pie de temario imprimible y documento PFU */
-window.APPV = "376" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
+window.APPV = "377" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
 const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -325,6 +325,8 @@ function fmtTime(s) { s = Math.max(0, s); const m = Math.floor(s / 60), r = s % 
 
 /* ================= VISTAS ================= */
 const view = () => $("#view");
+function irA(h){ if(location.hash===h) render(); else location.hash=h; }
+function noLista(nombre){ view().innerHTML='<div class="view-head"><a class="back" href="#/mas">←</a><h1>'+esc(nombre)+'</h1></div><div class="card"><h3>🚧 Aún no está lista</h3><p>Esta función todavía no está disponible. No es fallo tuyo: vuelve a Más y sigue con el resto, que sí funciona.</p><a class="btn btn-green" href="#/mas">Volver a Más</a></div>'; }
 
 const CURSO_ICO = { cabo: "🪖", cabo1: "⭐", perm: "🎯" };
 function courseCards() {
@@ -438,6 +440,7 @@ function vHome() {
       '<div class="card"><h3>⚠️ Tus puntos débiles</h3><p>' + (weak.length ? weak.map(w => "· " + esc(w.t) + " (" + w.acc + "%)").join("<br>") : "Haz tu primer test y te diremos dónde fallas.") + '</p><a class="btn btn-ghost btn-sm" href="#/stats">Ver estadísticas</a></div>' +
     '</div>';
   bindCourses();
+  $$("#view a[href^='#/']").forEach(a=>a.onclick=e=>{e.preventDefault();irA(a.getAttribute("href"));});
   const gs = $("#goStudy"); if (gs) gs.onclick = () => abrirCursos(true);
   /* Novedades rotativas: convocatorias + noticias de la app (pasan solas, se tocan y entran) */
   const cvN = (window.GALON_CONVOS && window.GALON_CONVOS.cursos || []).find(x => x.id === state.course);
@@ -2745,7 +2748,7 @@ function vMas() {
         '<div class="mas-h"><span class="mas-ico">' + g.ico + '</span>' +
           '<div><b>' + g.t + '</b><small>' + g.sub + '</small></div></div>' +
         '<div class="mas-grid">' +
-          g.modos.map(m => '<a class="mode" href="' + m[0] + '"><span class="mi">' + m[1] + '</span><b>' + m[2] + '</b><span>' + m[3] + '</span></a>').join("") +
+          g.modos.map(m => '<a class="mode" data-ir="' + m[0] + '" href="' + m[0] + '"><span class="mi">' + m[1] + '</span><b>' + m[2] + '</b><span>' + m[3] + '</span></a>').join("") +
         '</div>' +
       '</section>').join("") +
     '<div class="card" style="margin-top:12px"><h3>📡 Alertas BOD</h3><div id="bodList" class="small"></div></div>' +
@@ -2759,6 +2762,7 @@ function vMas() {
     if (url) { da.setAttribute("href", url); da.setAttribute("target", "_blank"); da.setAttribute("rel", "noopener"); da.textContent = "☕ Invitar a un café"; }
     else { da.textContent = "☕ Cafetera en instalación · únete al canal mientras tanto"; if (D0.telegram) { da.setAttribute("href", D0.telegram); da.setAttribute("target", "_blank"); da.setAttribute("rel", "noopener"); } }
   }
+  $$("[data-ir]").forEach(a=>a.onclick=e=>{e.preventDefault();irA(a.getAttribute("data-ir"));});
   renderBOD();
 }
 function renderBOD() {
@@ -2817,7 +2821,7 @@ function vAjustes() {
 }
 
 /* ---- router ---- */
-const TABS = { home: "home", entrenar: "entrenar", test: "entrenar", results: "entrenar", tema: "entrenar", bloque: "entrenar", fallos: "entrenar", temario: "temario", leccion: "temario", clases: "temario", seguimiento: "mas", convocatoria: "ninguna", asistente: "ninguna", tramita: "mas", stats: "stats", mas: "mas", ranking: "mas", baremo: "mas", fisicas: "mas", ajustes: "mas", cards: "mas", exams: "mas", plan: "mas", duelo: "mas", logros: "mas", diario: "entrenar", custom: "entrenar", srs: "entrenar", maraton: "entrenar", esquemas: "mas", normas: "mas", biblio: "mas", consulta: "mas", apoya: "mas", cuenta: "mas" };
+const TABS = { home: "home", entrenar: "entrenar", test: "entrenar", results: "entrenar", tema: "entrenar", bloque: "entrenar", fallos: "entrenar", temario: "temario", leccion: "temario", clases: "temario", seguimiento: "mas", convocatoria: "ninguna", asistente: "ninguna", tramita: "mas", stats: "stats", mas: "mas", ranking: "mas", baremo: "mas", fisicas: "mas", ajustes: "mas", cards: "mas", exams: "mas", plan: "mas", duelo: "mas", logros: "mas", diario: "entrenar", custom: "entrenar", srs: "entrenar", maraton: "entrenar", esquemas: "mas", normas: "mas", biblio: "mas", consulta: "mas", apoya: "mas", cuenta: "mas", trivial: "entrenar", relevo: "entrenar", rincon: "mas" };
 /* ===== ☕ aviso de apoyo (suave, con permiso y en el momento justo) =====
    - Solo si hay URL de donación REAL y el usuario no ha apoyado (flag del servidor o su palabra).
    - Nunca antes de 3 sesiones (primero damos, luego pedimos).
@@ -3724,7 +3728,8 @@ function render() {
   else if (h === "biblio") vBiblio();
   else if (h === "consulta") vConsulta();
   else if (h === "apoya") vApoya();
-  else if (h === "cuenta" && window.vCuenta) window.vCuenta();
+  else if (h === "cuenta") { if(window.vCuenta) window.vCuenta(); else noLista("Mi cuenta"); }
+  else if (h) noLista("Apartado no encontrado");
   else vHome();
 }
 window.AO = { bank, stateRef: () => state, toast, save, byId, COURSES, view, render, awardXP, registraRespuesta, marcaDia, sfxGood, sfxBad, unlock, sumaSemana };
