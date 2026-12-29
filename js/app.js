@@ -2,7 +2,7 @@
 (function () {
 "use strict";
 window.WEBURL = "https://micabo.es"; /* dirección oficial (28-dic-2026); alimenta pie de temario imprimible y documento PFU */
-window.APPV = "383" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
+window.APPV = "384" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
 const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -3762,7 +3762,7 @@ function render() {
   else if (h) noLista("Apartado no encontrado");
   else vHome();
 }
-window.AO = { bank, stateRef: () => state, toast, save, byId, COURSES, view, render, awardXP, registraRespuesta, marcaDia, sfxGood, sfxBad, unlock, sumaSemana };
+window.AO = { bank, stateRef: () => state, toast, save, byId, COURSES, view, render, awardXP, registraRespuesta, marcaDia, sfxGood, sfxBad, unlock, sumaSemana, segResumen };
 window.abrirCursos = abrirCursos; /* el selector de cursos lo usan módulos externos (perfil, login) */ /* puente para módulos externos (trivial) */
 window.addEventListener("hashchange", render);
 paintChips();
