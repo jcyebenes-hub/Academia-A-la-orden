@@ -2,7 +2,7 @@
 (function () {
 "use strict";
 window.WEBURL = "https://micabo.es"; /* dirección oficial (28-dic-2026); alimenta pie de temario imprimible y documento PFU */
-window.APPV = "399" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
+window.APPV = "400" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
 const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -2511,16 +2511,16 @@ function vMaraton() {
 function vEsquemas() {
   const list = (window.ESQUEMAS || {})[state.course] || [];
   const blocks = list.map((b, bi) => '<details class="acc" open><summary>' + esc(b.t) + '</summary><div class="acc-body"><ul class="list-clean">' +
-    b.lines.map(l => "<li>▸ " + esc(l) + "</li>").join("") + '</ul><button class="btn btn-ghost btn-sm" data-spk="' + bi + '">🔊 Escuchar</button> <button class="btn btn-ghost btn-sm" data-prn="' + bi + '">🖨️ PDF</button></div></details>').join("");
+    b.lines.map(l => "<li>▸ " + esc(l) + "</li>").join("") + '</ul><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px"><button class="btn btn-ghost btn-sm" style="min-height:44px" data-spk="' + bi + '" aria-label="Escuchar el esquema ' + esc(b.t) + '">🔊 Escuchar</button><button class="btn btn-ghost btn-sm" style="min-height:44px" data-txt="' + bi + '" aria-label="Descargar en texto el esquema ' + esc(b.t) + '">⬇️ Descargar (.txt)</button><button class="btn btn-ghost btn-sm" style="min-height:44px" data-prn="' + bi + '" aria-label="Imprimir o guardar en PDF el esquema ' + esc(b.t) + '">🖨️ PDF</button></div></div></details>').join("");
   view().innerHTML = '<div class="view-head"><a class="back" href="#/mas">←</a><h1>Esquemas 🗂️</h1><span class="badge badge-gold" style="margin-left:auto">vigente sept-2026</span></div>' +
-    '<p class="small muted">Lo esencial de cada bloque, con la normativa vigente. Estudia aquí y remata con los tests. Curso en audio incluido: escucha cada esquema en guardias o marchas.</p>' +
-    '<button class="btn btn-green btn-sm" id="schDown" style="margin-bottom:12px">⬇️ Descargar todos los esquemas (.txt)</button>' + blocks;
-  $("#schDown").onclick = () => {
-    const txt = "ESQUEMAS MICABO · " + COURSES[state.course].name + " · vigente sept-2026\n\n" +
-      list.map(b => "== " + b.t + " ==\n" + b.lines.map(l => "- " + l).join("\n")).join("\n\n");
-    descargaArchivo("galon-esquemas-" + state.course + ".txt", txt, "text/plain");
-    toast("⬇️ Esquemas descargados");
-  };
+    '<p class="small muted">Lo esencial de cada bloque, con la normativa vigente. Descarga cada esquema por separado, en texto o PDF, y remata con los tests. Curso en audio incluido: escucha cada esquema en guardias o marchas.</p>' + blocks;
+  $$("[data-txt]").forEach(btn => btn.onclick = () => {
+    const b = list[parseInt(btn.getAttribute("data-txt"), 10)];
+    const slug = b.t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "bloque";
+    const txt = "ESQUEMA MICABO · " + COURSES[state.course].name + " · vigente sept-2026\n\n== " + b.t + " ==\n" + b.lines.map(l => "- " + l).join("\n") + "\n";
+    descargaArchivo("micabo-esquema-" + state.course + "-" + slug + ".txt", txt, "text/plain");
+    toast("⬇️ Esquema descargado");
+  });
   $$("[data-prn]").forEach(btn => btn.onclick = async () => {
     const b = list[parseInt(btn.getAttribute("data-prn"), 10)];
     const w = window.open("", "_blank");

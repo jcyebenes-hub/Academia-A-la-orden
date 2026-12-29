@@ -1,3 +1,13 @@
+## 🗂️ v400 — ESQUEMAS: DESCARGA INDIVIDUAL (29-dic)
+
+- Fuera el botón protagonista «Descargar todos los esquemas (.txt)»
+  (Juan: tiene que ser individual por tema/bloque).
+- Cada esquema/bloque lleva su propia descarga: «⬇️ Descargar (.txt)»
+  con solo ese bloque y nombre de fichero por bloque, junto a
+  «🔊 Escuchar» y «🖨️ PDF» (imprimir/guardar PDF de ese bloque).
+- Botones ≥44 px con aria-label por bloque, fila con wrap en móvil,
+  claro/oscuro con clases existentes.
+
 ## 🛡️ v399 — VIGILANCIA DE ERRORES FASE 2 (29-dic)
 
 - Contador agregado de errores solo en memoria del servidor:
