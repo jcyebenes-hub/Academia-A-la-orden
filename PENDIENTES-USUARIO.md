@@ -1,3 +1,12 @@
+## ☕ v391 — APOYA CÁLIDO + AIRE SIN ALARGAR (29-dic)
+
+- Cabecera Apoya y portada reescritas: tú eliges proyecto/niño,
+  mantenemos MICABO gratis y con excedentes ayudamos a niños
+  hospitalizados sin recursos; tono cálido, sin ventajas.
+- Más aire entre párrafos, tarjetas y secciones de portada y
+  Apoya, compensado en móvil para no alargar la página;
+  claro y oscuro.
+
 ## ▶️ v390 — CANAL YOUTUBE CON AVATAR/BANNER + HERO MÓVIL (29-dic)
 
 - Tarjeta «Todo el canal @academiamicabo» en Clases en vídeo con
