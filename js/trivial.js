@@ -69,19 +69,65 @@
       ".tv-btn.green{background:linear-gradient(145deg,#4fd68f,#2aa163);color:#07230f}" +
       "@keyframes tvFade{from{opacity:0}to{opacity:1}}" +
       "@keyframes tvPop{from{opacity:0;transform:scale(.9) translateY(12px)}to{opacity:1;transform:none}}" +
+      /* ---- v402 LEGENDARIO: ritmo, animación y recompensa ---- */
+      ".tv-hero{text-align:center;padding:22px 16px 16px;border-radius:22px;margin-bottom:12px;color:#fff;" +
+      "background:radial-gradient(120% 140% at 50% 0%,#27407e 0%,#101c3d 55%,#0a1226 100%);box-shadow:0 16px 40px rgba(10,18,38,.45);overflow:hidden;position:relative}" +
+      ".tv-hero h2{margin:6px 0 4px;font-size:1.55rem;letter-spacing:.01em}" +
+      ".tv-hero p{margin:0 auto;max-width:34em;opacity:.88;font-size:.94rem;line-height:1.5}" +
+      ".tv-ring{display:flex;justify-content:center;gap:7px;margin:14px 0 4px}" +
+      ".tv-ring span{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.15rem;" +
+      "border:2.5px solid rgba(255,255,255,.85);box-shadow:0 6px 16px rgba(0,0,0,.4);animation:tvFloat 2.6s ease-in-out infinite}" +
+      ".tv-ring span:nth-child(2){animation-delay:.25s}.tv-ring span:nth-child(3){animation-delay:.5s}" +
+      ".tv-ring span:nth-child(4){animation-delay:.75s}.tv-ring span:nth-child(5){animation-delay:1s}.tv-ring span:nth-child(6){animation-delay:1.25s}" +
+      "@keyframes tvFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}" +
+      ".tv-pasos{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}" +
+      ".tv-paso{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:.88rem;line-height:1.45}" +
+      ".tv-paso b{display:block;font-size:1.02rem;margin-bottom:2px}" +
+      ".tv-dado.rodando{animation:tvRoll .55s ease-in-out}" +
+      "@keyframes tvRoll{0%{transform:rotate(0) scale(1)}25%{transform:rotate(-14deg) scale(1.12)}55%{transform:rotate(12deg) scale(1.05)}80%{transform:rotate(-6deg)}100%{transform:rotate(0) scale(1)}}" +
+      ".tv-dado.listo{animation:tvGlow 1.6s ease-in-out infinite}" +
+      "@keyframes tvGlow{0%,100%{box-shadow:0 9px 22px rgba(0,0,0,.45),0 0 0 0 rgba(217,182,78,.55)}50%{box-shadow:0 9px 22px rgba(0,0,0,.45),0 0 0 12px rgba(217,182,78,0)}}" +
+      ".tv-racha{display:inline-flex;align-items:center;gap:5px;font-weight:900;border-radius:999px;padding:4px 12px;" +
+      "background:linear-gradient(145deg,#ffb03a,#e2762d);color:#2a1400;box-shadow:0 5px 14px rgba(226,118,45,.45);animation:tvPop .25s}" +
+      ".tv-puntos{font-weight:900;font-size:1.02rem}" +
+      ".tv-comodines{display:flex;gap:7px;justify-content:center;padding:8px 12px 0;flex-wrap:wrap}" +
+      ".tv-comodin{border:2px solid #d9b64e;background:rgba(217,182,78,.14);color:#6d5205;border-radius:999px;" +
+      "padding:7px 12px;font-weight:800;font-size:.8rem;cursor:pointer;min-height:38px}" +
+      ".tv-comodin:disabled{opacity:.38;cursor:default;text-decoration:line-through}" +
+      ".tv-opt.oculta{opacity:.25;pointer-events:none}" +
+      ".tv-chip.pop{animation:tvQuesito .6s cubic-bezier(.2,.9,.3,1.4)}" +
+      "@keyframes tvQuesito{0%{transform:scale(.6)}55%{transform:scale(1.28) rotate(-3deg)}100%{transform:scale(1)}}" +
+      ".tv-final{text-align:center;padding:26px 18px;border-radius:22px;color:#fff;margin-top:12px;" +
+      "background:radial-gradient(120% 150% at 50% 0%,#8a6a12 0%,#4a3a08 55%,#241b03 100%);box-shadow:0 16px 40px rgba(36,27,3,.5)}" +
+      ".tv-final .trofeo{font-size:3.4rem;display:block;animation:tvFloat 2.2s ease-in-out infinite}" +
+      ".tv-final h2{margin:8px 0 4px}.tv-final p{opacity:.92;line-height:1.55}" +
+      ".tv-sonido{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font-weight:700;cursor:pointer;min-height:38px}" +
+      "@media (prefers-reduced-motion:reduce){.tv-ring span,.tv-dado.rodando,.tv-dado.listo,.tv-chip.pop,.tv-final .trofeo,.tv-cell.dest rect{animation:none!important}#tvTok{transition:none}}" +
+
       "";
     document.head.appendChild(s);
   }
 
   /* ---- categorías (colores tipo tablero clásico, temas del examen) ---- */
-  const CATS = [
-    { n: "Armamento", c: "#d84b9b", c2: "#8f2b64", e: "🪖", t: ["Armamento y tiro", "Armamento", "Tiro"] },
-    { n: "Primeros auxilios", c: "#37a86b", c2: "#1f6f45", e: "🚑", t: ["Primeros auxilios", "NBQ"] },
-    { n: "OTAN y UE", c: "#8a5a3b", c2: "#5c3a24", e: "🌍", t: ["OTAN y UE", "Logística", "Instrucción cívica"] },
-    { n: "Topografía", c: "#2f9de2", c2: "#1c6395", e: "🧭", t: ["Topografía"] },
-    { n: "Transmisiones", c: "#e2762d", c2: "#964a17", e: "📡", t: ["Transmisiones"] },
-    { n: "Reales Ordenanzas", c: "#f2c11b", c2: "#a8840e", e: "📜", t: ["Reales Ordenanzas", "Carrera militar", "Régimen Disciplinario", "Código Penal Militar", "Constitución", "Seguridad", "Igualdad"] }
+  const PALETA = [
+    { c: "#d84b9b", c2: "#8f2b64", e: "🪖" }, { c: "#37a86b", c2: "#1f6f45", e: "🚑" },
+    { c: "#8a5a3b", c2: "#5c3a24", e: "🌍" }, { c: "#2f9de2", c2: "#1c6395", e: "🧭" },
+    { c: "#e2762d", c2: "#964a17", e: "📡" }, { c: "#f2c11b", c2: "#a8840e", e: "📜" }
   ];
+  let CATS = PALETA.map((p, i) => ({ n: "Quesito " + (i + 1), c: p.c, c2: p.c2, e: p.e, t: [] }));
+  function catsParaCurso(all) {
+    const cuenta = {};
+    all.forEach(q => { cuenta[q.t] = (cuenta[q.t] || 0) + 1; });
+    const temas = Object.keys(cuenta).sort((a, b) => cuenta[b] - cuenta[a] || (a < b ? -1 : 1));
+    const cubos = PALETA.map(p => ({ n: "", c: p.c, c2: p.c2, e: p.e, t: [], total: 0 }));
+    temas.forEach(t => {
+      const cubo = cubos.reduce((m, c) => c.total < m.total ? c : m, cubos[0]);
+      cubo.t.push(t); cubo.total += cuenta[t];
+      if (!cubo.n) cubo.n = t;
+    });
+    cubos.forEach((c, i) => { if (!c.n) c.n = "Quesito " + (i + 1); });
+    return cubos;
+  }
 
   /* ---- tablero: hub + 6 radios × 6 casillas + anillo de 18 — TODO dentro del lienzo 440×440 ---- */
   const C = 220, RADS = [58, 84, 110, 136, 162, 188];   /* última casilla a 188: +19 de alto = 427 < 440, nada se corta */
@@ -129,14 +175,8 @@
     let all = ((A.bank && st()) ? A.bank(cur) : []);
     if (!all || !all.length) all = bancoCrudo(cur);   /* red de seguridad definitiva */
     all = all.filter(q => q.o && q.o.length === 4);
-    const pools = CATS.map(c => all.filter(q => c.t.indexOf(q.t) >= 0));
-    const total = pools.reduce((s, p) => s + p.length, 0);
-    if (total < 60) { /* curso con pocos temas: reparto equitativo de todo el banco */
-      const rep = CATS.map(() => []);
-      all.forEach((q, i) => rep[i % 6].push(q));
-      return rep;
-    }
-    return pools;
+    CATS = catsParaCurso(all);
+    return CATS.map(c => all.filter(q => c.t.indexOf(q.t) >= 0));
   }
 
   function nuevaPartida(modo, sala) {
@@ -145,7 +185,7 @@
       sala: sala || null,          /* {codigo, rol, seed, curso} */
       seed: sala ? sala.seed : Math.floor(Math.random() * 2147483647),
       rng: null, tirada: 0, dado: null, dests: null, destElegida: null, posPrev: null, abierto: false,
-      pos: "s0_1", wedges: {}, aciertos: 0, preguntas: 0, usadas: {},
+      pos: "s0_1", wedges: {}, aciertos: 0, preguntas: 0, usadas: {}, racha: 0, mejorRacha: 0, puntos: 0, comodines: { cincuenta: 1, pista: 1, cambio: 1 },
       fin: false, gano: false, enviadoFin: false, pollT: null
     };
     G.rng = mulberry32(G.seed);
@@ -156,8 +196,22 @@
 
   /* ---- dado y movimiento: el dado saca COLOR, el jugador ELIGE casilla siempre ---- */
   function tirar() {
-    if (!G || G.fin || G.dado != null || G.abierto) return;
+    if (!G || G.fin || G.dado != null || G.abierto || G.rodando) return;
     if (document.querySelector(".tv-bg")) return;
+    const btn = $("#tvDado"), cara = $("#tvDadoF");
+    const reducido = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (btn && cara && !reducido) {
+      G.rodando = true;
+      btn.classList.remove("listo"); btn.classList.add("rodando");
+      const caras = ["🪖", "🚑", "🌍", "🧭", "📡", "📜"];
+      let n = 0;
+      const iv = setInterval(() => { cara.textContent = caras[n++ % 6]; }, 85);
+      setTimeout(() => { clearInterval(iv); btn.classList.remove("rodando"); G.rodando = false; tirarYa(); }, 560);
+      return;
+    }
+    tirarYa();
+  }
+  function tirarYa() {
     G.tirada++;
     const v = G.rng();
     G.dado = Math.floor(v * 6);
@@ -234,12 +288,36 @@
       '<span class="ico">' + CATS[o.cat].e + '</span><span class="nm">' + esc(CATS[o.cat].n) + '</span><span class="no">' + esc(o.titulo) + "</span></div>" +
       '<p class="tv-q">' + esc(o.q.q) + "</p>" +
       '<div class="tv-opts">' + o.orden.map((oi, pos) => '<button class="tv-opt" data-o="' + oi + '"><span class="lt">' + "ABCD"[pos] + "</span><span>" + esc(o.q.o[oi]) + "</span></button>").join("") + "</div>" +
+      '<div class="tv-comodines" id="tvComodines">' +
+      '<button class="tv-comodin" id="tvC50"' + (G && G.comodines.cincuenta ? "" : " disabled") + '>✂️ 50:50</button>' +
+      '<button class="tv-comodin" id="tvCPista"' + (G && G.comodines.pista ? "" : " disabled") + '>💡 Pista</button>' +
+      '<button class="tv-comodin" id="tvCCambio"' + (G && G.comodines.cambio ? "" : " disabled") + '>🔄 Otra pregunta</button></div>' +
       '<div id="tvExpl"></div><div class="tv-foot" id="tvFoot"></div></div>';
     document.body.appendChild(bg);
     $$(".tv-bg .tv-opt").forEach(b => b.onclick = () => {
       $$(".tv-bg .tv-opt").forEach(x => { x.disabled = true; });
+      const cm = $("#tvComodines"); if (cm) cm.style.display = "none";
       o.alResponder(parseInt(b.getAttribute("data-o"), 10));
     });
+    const c50 = $("#tvC50"), cp = $("#tvCPista"), cc = $("#tvCCambio");
+    if (c50) c50.onclick = () => {
+      if (!G.comodines.cincuenta) return;
+      G.comodines.cincuenta = 0; c50.disabled = true;
+      const malas = $$(".tv-bg .tv-opt").filter(b => parseInt(b.getAttribute("data-o"), 10) !== o.q.a);
+      malas.slice(0, 2).forEach(b => { b.classList.add("oculta"); b.disabled = true; });
+    };
+    if (cp) cp.onclick = () => {
+      if (!G.comodines.pista) return;
+      G.comodines.pista = 0; cp.disabled = true;
+      const ex = $("#tvExpl");
+      if (ex) ex.innerHTML = '<div class="tv-expl">💡 <b>Pista:</b> es de <b>' + esc(o.q.t || CATS[o.cat].n) + '</b> · fuente: ' + esc(o.q.r || "Banco MICABO") + "</div>";
+    };
+    if (cc) cc.onclick = () => {
+      if (!G.comodines.cambio) return;
+      G.comodines.cambio = 0;
+      cierraModal(); G.abierto = false;
+      preguntar(o.cat);
+    };
   }
   function cierraModal() { $$(".tv-bg").forEach(b => b.remove()); }
   function pintaResultado(q, ok, elegida, extra, boton, alCont) {
@@ -254,11 +332,20 @@
   }
   function responder(elegida, q, cat) {
     const ok = elegida === q.a;
-    if (ok) { G.aciertos++; try { sfxGood(); } catch (e) {} } else { try { sfxBad(); } catch (e) {} }
+    const A = AOg();
+    if (A.registraRespuesta) A.registraRespuesta(q, ok);
+    if (ok) {
+      G.aciertos++; G.racha++; G.mejorRacha = Math.max(G.mejorRacha, G.racha);
+      G.puntos += 100 + Math.min(100, (G.racha - 1) * 25);
+      try { A.sfxGood && A.sfxGood(); } catch (e) {}
+    } else {
+      G.racha = 0;
+      try { A.sfxBad && A.sfxBad(); } catch (e) {}
+    }
     const N = NODES[G.destElegida];
     let extra = "";
     if (ok) {
-      if (N.hq) { G.wedges[N.cat] = 1; extra = "<br>🧩 <b>Quesito conseguido: " + esc(CATS[N.cat].n) + "!</b>"; }
+      if (N.hq && !G.wedges[N.cat]) { G.wedges[N.cat] = 1; G.puntos += 250; G.ultimoQuesito = N.cat; extra = "<br>🧩 <b>¡QUESITO! " + esc(CATS[N.cat].n) + " · +250 puntos</b>"; const A2 = AOg(); try { A2.confetti && A2.confetti(); A2.fanfare && A2.fanfare(); } catch (e) {} }
       if (N.hub) { pintaResultado(q, true, elegida, "", "🏆 Pregunta final", () => { cierraModal(); G.abierto = false; final(); }); refrescaHUD(); if (G.modo === "sala") informa(); return; }
     } else {
       G.pos = G.posPrev != null ? G.posPrev : G.pos;   /* fallo: la ficha vuelve a su casilla */
@@ -285,6 +372,8 @@
       titulo: "🎖️ PREGUNTA FINAL", cat, q, orden: [0, 1, 2, 3],
       alResponder: (elegida) => {
         const ok = elegida === q.a;
+        const A = AOg(); if (A.registraRespuesta) A.registraRespuesta(q, ok);
+        if (ok) { G.aciertos++; G.puntos += 500; }
         pintaResultado(q, ok, elegida, "", ok ? "Ver victoria 🏆" : "Ver resultado", () => { cierraModal(); G.abierto = false; finPartida(ok, false); });
       }
     });
@@ -297,7 +386,31 @@
     const lg = $("#tvLog"); if (lg) lg.innerHTML = "<b>" + msg + "</b>";
     const btn = $("#tvDado"); if (btn) btn.disabled = true;
     if (gano && !G.misionContada) { G.misionContada = 1; const A = AOg(); if (A.sumaSemana) A.sumaSemana("trivial"); if (A.unlock) A.unlock("trivial1"); }
-    if (st()) { st().xp += gano ? 50 : 5; const A = AOg(); if (A.save) A.save(); }
+    const A = AOg();
+    let xpTv = 0;
+    if (A.awardXP) xpTv = gano ? A.awardXP(40, "trivial", 40) : A.awardXP(5, "trivialDerrota", 5);
+    if (A.marcaDia) A.marcaDia();
+    if (A.save) A.save();
+    if (gano) { try { A.confetti && A.confetti(); A.fanfare && A.fanfare(); } catch (e) {} }
+    const fin = document.createElement("div");
+    fin.className = "tv-final";
+    fin.innerHTML = '<span class="trofeo">' + (gano ? "🏆" : "🎡") + "</span><h2>" +
+      (gano ? "¡Tablero completado, " + esc((st() && st().name) || "Recluta") + "!" : "Partida terminada") + "</h2>" +
+      "<p>🧩 " + Object.keys(G.wedges).length + "/6 quesitos · ⭐ " + G.puntos + " puntos · 🔥 mejor racha " + G.mejorRacha +
+      "<br>🎯 " + G.aciertos + "/" + G.preguntas + " aciertos en " + G.tirada + " tiradas" +
+      (xpTv ? "<br><b>+" + xpTv + " XP</b> a tu nivel" : "") + "</p>" +
+      '<div class="t-nav" style="justify-content:center;margin-top:12px">' +
+      '<button class="tv-btn" id="tvOtra2">🔁 Otra partida</button>' +
+      '<button class="tv-btn green" id="tvComparte">📣 Compartir</button></div>';
+    const wrap = document.querySelector(".tv-wrap");
+    if (wrap) wrap.appendChild(fin);
+    const o2 = $("#tvOtra2"); if (o2) o2.onclick = () => nuevaPartida("solo");
+    const cp2 = $("#tvComparte");
+    if (cp2) cp2.onclick = () => {
+      const txt = "🎡 Trivial de la Tropa MICABO: " + Object.keys(G.wedges).length + "/6 quesitos · " + G.puntos + " puntos · racha 🔥" + G.mejorRacha + ". ¿Me ganas? micabo.es";
+      if (navigator.share) navigator.share({ title: "MICABO", text: txt }).catch(() => {});
+      else if (navigator.clipboard) navigator.clipboard.writeText(txt).then(() => toastT("Copiado: pégalo en tu grupo 📋"));
+    };
     if (G.modo === "sala") { G.enviadoFin = true; informa(true); }
     else {
       try {
@@ -378,11 +491,14 @@
       "</svg>" +
       '<div class="tv-hud"><div class="tv-chips" id="tvChips"></div><div class="tv-stats" id="tvStats"></div><div id="tvRival" class="tv-rival small muted"></div></div>' +
       '<div class="tv-log" id="tvLog">Pulsa el dado: saca un COLOR y <b>tú eliges</b> la casilla 🎯</div>' +
-      '<button class="tv-dado" id="tvDado" aria-label="Tirar el dado"><span id="tvDadoF">🎲</span><small>TIRAR</small></button>' +
+      '<button class="tv-dado listo" id="tvDado" aria-label="Tirar el dado"><span id="tvDadoF">🎲</span><small>TIRAR</small></button>' +
+      '<button class="tv-sonido" id="tvSonido" aria-label="Activar o silenciar sonidos">' + ((st() && st().sound === false) ? "🔇 Sonido" : "🔊 Sonido") + "</button>" +
       "</div>";
     SV = $("#tvBoard");
     const d = $("#tvDado");
     d.onclick = tirar;
+    const sn = $("#tvSonido");
+    if (sn) sn.onclick = () => { const s2 = st(); if (s2) { s2.sound = s2.sound === false ? true : false; const A = AOg(); if (A.save) A.save(); sn.textContent = s2.sound === false ? "🔇 Sonido" : "🔊 Sonido"; } };
     const sx = $("#tvSalir"); if (sx) sx.onclick = () => { if (G && G.pollT) clearInterval(G.pollT); cierraModal(); G = null; location.hash = "#/entrenar"; };
     /* UN solo listener de tablero: resuelve la casilla destino más cercana al toque (nada de doble disparo) */
     SV.addEventListener("click", ev => {
@@ -418,17 +534,35 @@
     const q = $("#tvChips");
     if (q) q.innerHTML = CATS.map((c, i) => '<span class="tv-chip' + (G.wedges[i] ? " on" : "") + '" style="border-color:' + c.c + (G.wedges[i] ? ";background:" + c.c + ";color:#101830" : "") + '">' + c.e + " " + esc(c.n) + (G.wedges[i] ? " ✓" : "") + "</span>").join("");
     const s = $("#tvStats");
-    if (s) s.textContent = "🎯 " + G.aciertos + "/" + G.preguntas + " (" + (G.preguntas ? Math.round(100 * G.aciertos / G.preguntas) : 0) + "%) · tiradas " + G.tirada + "/60 · 🧩 " + Object.keys(G.wedges).length + "/6";
+    if (s) s.innerHTML = '<span class="tv-puntos">⭐ ' + G.puntos + ' puntos</span> · 🎯 ' + G.aciertos + "/" + G.preguntas +
+      " · tiradas " + G.tirada + "/60 · 🧩 " + Object.keys(G.wedges).length + "/6" +
+      (G.racha >= 2 ? '<br><span class="tv-racha">🔥 Racha ×' + G.racha + "</span>" : "");
+    if (G.ultimoQuesito != null && q) {
+      const chip = q.children[G.ultimoQuesito];
+      if (chip) chip.classList.add("pop");
+      G.ultimoQuesito = null;
+    }
   }
   function toastT(m) { const A = AOg(); try { A.toast(m); } catch (e) { const lg = $("#tvLog"); if (lg) lg.textContent = m; } }
 
   /* ---- vistas ---- */
   function vTrivial() {
+    const curso = (st() && st().course) || "cabo";
+    poolsFor(curso); /* nombres reales de los quesitos de TU curso */
     view().innerHTML =
       '<div class="view-head"><h1>🎡 Trivial de la Tropa</h1></div>' +
-      '<div class="card" style="margin-bottom:12px"><span class="badge badge-gold">La ruleta del examen</span><h3>6 categorías, 6 quesitos, 1 pregunta final</h3>' +
-      "<p>Tira el dado: sale un <b>color</b> y <b>TÚ eliges</b> a qué casilla de ese color moverte (siempre, aunque solo haya una). La pregunta se abre en pantalla al aterrizar: acierta y avanzas; falla y la ficha <b>retrocede</b>. En las casillas ⭐ de cada radio ganas el <b>quesito</b> de esa categoría. Con los 6, al centro: pregunta final y victoria.</p>" +
-      '<div class="tleg">' + CATS.map(c => '<span class="tq" style="border-color:' + c.c + '">' + c.e + " " + esc(c.n) + "</span>").join("") + "</div></div>" +
+      '<div class="tv-hero"><span class="badge badge-gold">La ruleta del examen</span>' +
+      '<div class="tv-ring">' + CATS.map(c => '<span style="background:linear-gradient(145deg,' + c.c + "," + c.c2 + ')">' + c.e + "</span>").join("") + "</div>" +
+      "<h2>6 quesitos. 1 pregunta final.</h2>" +
+      "<p>El tablero de tu oposición: cada quesito es un bloque de tu temario. Gánalos todos y entra al centro.</p></div>" +
+      '<div class="tv-pasos">' +
+      '<div class="tv-paso"><b>🎲 1 · Tira el dado</b>Sale un color: tú eliges la casilla que brilla.</div>' +
+      '<div class="tv-paso"><b>❓ 2 · Responde</b>Acierta y avanzas; falla y retrocedes. Todo fallo va a tu repaso.</div>' +
+      '<div class="tv-paso"><b>🧩 3 · Gana quesitos</b>En las casillas ⭐ de cada color. +250 puntos por quesito.</div>' +
+      '<div class="tv-paso"><b>🏆 4 · Pregunta final</b>Con los 6, al centro. Victoria: +40 XP y tu marca guardada.</div>' +
+      "</div>" +
+      '<p class="small muted center" style="margin:2px 0 12px">🔥 Encadena aciertos para multiplicar puntos · comodines ✂️ 50:50, 💡 pista y 🔄 otra pregunta, uno de cada por partida · 🔊 sonido opcional</p>' +
+      '<div class="tleg" style="margin-bottom:12px">' + CATS.map(c => '<span class="tq" style="border-color:' + c.c + '">' + c.e + " " + esc(c.n) + "</span>").join("") + "</div>" +
       '<div class="grid2">' +
       '<div class="card"><h3>🎲 Solitario</h3><p>Partida libre contra el tablero. <b>Solo preguntas de tu curso</b>: nada de mezclas. Tu mejor marca se guarda.</p><button class="btn btn-green btn-block" id="tSolo">Jugar ya</button></div>' +
       '<div class="card"><h3>⚔️ Por código</h3><p>Mismo tablero y mismos dados para los dos. Gana quien acabe en menos tiradas.</p>' +
