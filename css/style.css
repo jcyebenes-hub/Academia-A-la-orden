@@ -1326,3 +1326,15 @@ html.dark .l-entrar{color:#ffe9a8!important;border-color:rgba(255,233,168,.55)}
  .l-entrar{max-width:118px;font-size:.9rem}
 }
 @media(prefers-reduced-motion:reduce){.l-entrar{transition:none!important}}
+
+/* v383 · FAB Dudas no tapa el pie de la tarjeta de cuenta (móvil):
+   compacto solo avatar en #/cuenta y aire inferior extra para que
+   el pie (Google + texto 0 €) se pueda desplazar por encima del FAB
+   y la nav, en claro y oscuro. */
+@media(max-width:560px){
+  body[data-ruta="cuenta"] #chatFab{padding:5px;min-height:54px;border-radius:50%}
+  body[data-ruta="cuenta"] .chat-fab-txt{display:none}
+  body[data-ruta="cuenta"] #chatBubble{bottom:150px}
+  body[data-ruta="cuenta"] #view{padding-bottom:190px}
+  body[data-ruta="cuenta"] .auth-hero{padding-bottom:190px}
+}
