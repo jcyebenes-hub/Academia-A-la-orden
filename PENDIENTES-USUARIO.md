@@ -1,3 +1,10 @@
+## ▶️ v394 — IMAGEN DEL CANAL COMPLETA (29-dic)
+
+- Reparada la tarjeta «Todo el canal @academiamicabo»: el avatar
+  ya no hereda el estirado de las miniaturas de vídeo; se ve
+  completo, circular y en proporción correcta, sin recorte ni
+  deformación, en móvil claro y oscuro.
+
 ## 📣 v393 — CANALES EN EL PIE/QR (29-dic)
 
 - Debajo del QR ya no salen solo Instagram y correo: fila de
