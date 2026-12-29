@@ -1,3 +1,11 @@
+## 🔑 v380 — ENTRAR COMPACTO EN CABECERA DE PORTADA (29-dic)
+
+- «Entrar» compacto junto al menú/hamburguesa en micabo.es, enlaza a
+  `app.html#/cuenta`; con sesión muestra avatar (inicial) + nombre y
+  lleva a la app (`#/home`), y el CTA pasa a «Continuar en la app».
+- Sin sesión se mantiene «Empezar gratis» para nuevos. 390 px sin
+  recortes, claro/oscuro, foco visible y etiqueta accesible.
+
 ## ☕ v379 — APOYA EN MENÚ PRINCIPAL (29-dic)
 
 - «☕ Apoya el proyecto» en menú principal portada, móvil (hamburguesa, fila ≥52px) y escritorio, enlaza a Apoya café Bizum (`app.html#/apoya`).
