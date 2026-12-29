@@ -1,3 +1,15 @@
+## 🗂️ v401 — 82 ESQUEMAS ORGANIGRAMA EN CADA CLASE (29-dic)
+
+- Los 82 esquemas organigrama aprobados por Juan cuelgan en la ficha
+  de cada clase del Tutor (tema y repaso): vista previa del
+  organigrama, «⬇️ Descargar esquema (organigrama)» individual por
+  tema y «🔍 Ver en grande». Sin botón de descargar todos.
+- Servidos como SVG vectorial en `img/esquemas/` (82 ficheros,
+  ~800 KB en total; los PNG A4 de Diseño pesan 50 MB y la vía
+  GitHub solo admite texto UTF-8). Mismo contenido y formato
+  organigrama: idea central, columnas, trampa, mnemotecnia,
+  fuente y pie micabo.es. Carga perezosa, claro/oscuro.
+
 ## 🗂️ v400 — ESQUEMAS: DESCARGA INDIVIDUAL (29-dic)
 
 - Fuera el botón protagonista «Descargar todos los esquemas (.txt)»
