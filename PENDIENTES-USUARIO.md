@@ -1,3 +1,10 @@
+## 🔑 v381 — ENTRAR SIN ICONO EN CABECERA DE PORTADA (29-dic)
+
+- «Entrar» limpio, solo texto, junto al menú/hamburguesa en micabo.es,
+  enlaza a `app.html#/cuenta`; con sesión se mantiene avatar (inicial)
+  + nombre y lleva a la app (`#/home`).
+- 390 px sin recortes, claro/oscuro, foco visible y etiqueta accesible.
+
 ## 🔑 v380 — ENTRAR COMPACTO EN CABECERA DE PORTADA (29-dic)
 
 - «Entrar» compacto junto al menú/hamburguesa en micabo.es, enlaza a
