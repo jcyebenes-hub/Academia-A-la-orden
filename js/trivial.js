@@ -74,28 +74,14 @@
   }
 
   /* ---- categorías (colores tipo tablero clásico, temas del examen) ---- */
-  /* Categorías REALES de cada curso: los temas del banco se reparten en 6
-     quesitos equilibrados (antes eran temas de Cabo en los 3 cursos y en
-     Permanencia se ganaba «Armamento» respondiendo Reales Ordenanzas). */
-  const PALETA = [
-    { c: "#d84b9b", c2: "#8f2b64", e: "🪖" }, { c: "#37a86b", c2: "#1f6f45", e: "🚑" },
-    { c: "#8a5a3b", c2: "#5c3a24", e: "🌍" }, { c: "#2f9de2", c2: "#1c6395", e: "🧭" },
-    { c: "#e2762d", c2: "#964a17", e: "📡" }, { c: "#f2c11b", c2: "#a8840e", e: "📜" }
+  const CATS = [
+    { n: "Armamento", c: "#d84b9b", c2: "#8f2b64", e: "🪖", t: ["Armamento y tiro", "Armamento", "Tiro"] },
+    { n: "Primeros auxilios", c: "#37a86b", c2: "#1f6f45", e: "🚑", t: ["Primeros auxilios", "NBQ"] },
+    { n: "OTAN y UE", c: "#8a5a3b", c2: "#5c3a24", e: "🌍", t: ["OTAN y UE", "Logística", "Instrucción cívica"] },
+    { n: "Topografía", c: "#2f9de2", c2: "#1c6395", e: "🧭", t: ["Topografía"] },
+    { n: "Transmisiones", c: "#e2762d", c2: "#964a17", e: "📡", t: ["Transmisiones"] },
+    { n: "Reales Ordenanzas", c: "#f2c11b", c2: "#a8840e", e: "📜", t: ["Reales Ordenanzas", "Carrera militar", "Régimen Disciplinario", "Código Penal Militar", "Constitución", "Seguridad", "Igualdad"] }
   ];
-  let CATS = PALETA.map((p, i) => ({ n: "Quesito " + (i + 1), c: p.c, c2: p.c2, e: p.e, t: [] }));
-  function catsParaCurso(all) {
-    const cuenta = {};
-    all.forEach(q => { cuenta[q.t] = (cuenta[q.t] || 0) + 1; });
-    const temas = Object.keys(cuenta).sort((a, b) => cuenta[b] - cuenta[a] || (a < b ? -1 : 1));
-    const cubos = PALETA.map((p, i) => ({ n: "", c: p.c, c2: p.c2, e: p.e, t: [], total: 0 }));
-    temas.forEach(t => {
-      const cubo = cubos.reduce((m, c) => c.total < m.total ? c : m, cubos[0]);
-      cubo.t.push(t); cubo.total += cuenta[t];
-      if (!cubo.n) cubo.n = t;
-    });
-    cubos.forEach((c, i) => { if (!c.n) c.n = "Quesito " + (i + 1); });
-    return cubos;
-  }
 
   /* ---- tablero: hub + 6 radios × 6 casillas + anillo de 18 — TODO dentro del lienzo 440×440 ---- */
   const C = 220, RADS = [58, 84, 110, 136, 162, 188];   /* última casilla a 188: +19 de alto = 427 < 440, nada se corta */
@@ -143,8 +129,14 @@
     let all = ((A.bank && st()) ? A.bank(cur) : []);
     if (!all || !all.length) all = bancoCrudo(cur);   /* red de seguridad definitiva */
     all = all.filter(q => q.o && q.o.length === 4);
-    CATS = catsParaCurso(all);
-    return CATS.map(c => all.filter(q => c.t.indexOf(q.t) >= 0));
+    const pools = CATS.map(c => all.filter(q => c.t.indexOf(q.t) >= 0));
+    const total = pools.reduce((s, p) => s + p.length, 0);
+    if (total < 60) { /* curso con pocos temas: reparto equitativo de todo el banco */
+      const rep = CATS.map(() => []);
+      all.forEach((q, i) => rep[i % 6].push(q));
+      return rep;
+    }
+    return pools;
   }
 
   function nuevaPartida(modo, sala) {
@@ -262,8 +254,7 @@
   }
   function responder(elegida, q, cat) {
     const ok = elegida === q.a;
-    const A = AOg(); if (A.registraRespuesta) A.registraRespuesta(q, ok);
-    if (ok) { G.aciertos++; try { A.sfxGood && A.sfxGood(); } catch (e) {} } else { try { A.sfxBad && A.sfxBad(); } catch (e) {} }
+    if (ok) { G.aciertos++; try { sfxGood(); } catch (e) {} } else { try { sfxBad(); } catch (e) {} }
     const N = NODES[G.destElegida];
     let extra = "";
     if (ok) {
@@ -294,7 +285,6 @@
       titulo: "🎖️ PREGUNTA FINAL", cat, q, orden: [0, 1, 2, 3],
       alResponder: (elegida) => {
         const ok = elegida === q.a;
-        const A = AOg(); if (A.registraRespuesta) A.registraRespuesta(q, ok);
         pintaResultado(q, ok, elegida, "", ok ? "Ver victoria 🏆" : "Ver resultado", () => { cierraModal(); G.abierto = false; finPartida(ok, false); });
       }
     });
@@ -303,10 +293,11 @@
   /* ---- fin y servidor ---- */
   function finPartida(gano, cap) {
     G.fin = true; G.gano = !!gano; G.dado = null;
-    let msg = gano ? "🏆 ¡VICTORIA! Tablero completo en " + G.tirada + " tiradas" : (cap ? "⏱️ Fin: 60 tiradas · " + Object.keys(G.wedges).length + "/6 quesitos" : "😞 La final te ha caído… ¡otra ronda!");
+    const msg = gano ? "🏆 ¡VICTORIA! Tablero completo en " + G.tirada + " tiradas" : (cap ? "⏱️ Fin: 60 tiradas · " + Object.keys(G.wedges).length + "/6 quesitos" : "😞 La final te ha caído… ¡otra ronda!");
     const lg = $("#tvLog"); if (lg) lg.innerHTML = "<b>" + msg + "</b>";
     const btn = $("#tvDado"); if (btn) btn.disabled = true;
-    const A = AOg(); let xpTv = 0; if (A.awardXP) xpTv = gano ? A.awardXP(40, "trivial", 40) : A.awardXP(5, "trivialDerrota", 5); if (gano) { if (A.unlock) A.unlock("trivial1"); if (A.sumaSemana) A.sumaSemana("trivial"); } if (A.marcaDia) A.marcaDia(); if (A.save) A.save(); if (xpTv) msg += " · +" + xpTv + " XP";
+    if (gano && !G.misionContada) { G.misionContada = 1; const A = AOg(); if (A.sumaSemana) A.sumaSemana("trivial"); if (A.unlock) A.unlock("trivial1"); }
+    if (st()) { st().xp += gano ? 50 : 5; const A = AOg(); if (A.save) A.save(); }
     if (G.modo === "sala") { G.enviadoFin = true; informa(true); }
     else {
       try {
