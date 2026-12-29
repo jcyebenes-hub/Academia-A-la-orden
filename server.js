@@ -1227,7 +1227,7 @@ function serveStatic(req, res, pathname, search) {
 }
 
 /* ---------- servidor ---------- */
-const CSP = "default-src 'self'; script-src 'self' https://accounts.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; img-src 'self' data: blob: https://www.gstatic.com https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://accounts.google.com; frame-src https://accounts.google.com https://www.youtube-nocookie.com; frame-ancestors 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'";
+const CSP = "default-src 'self'; script-src 'self' https://accounts.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; img-src 'self' data: blob: https://www.gstatic.com https://*.googleusercontent.com https://i.ytimg.com; font-src 'self' data:; connect-src 'self' https://accounts.google.com; frame-src https://accounts.google.com https://www.youtube-nocookie.com; frame-ancestors 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'";
 /* lote 5 CSP paso B: scripts inline de landing/reset/revisar/login admin
    movidos a ficheros js/; script-src ya sin 'unsafe-inline'. style-src lo
    conserva (atributos style= y <style> en landing/app): paso C futuro.

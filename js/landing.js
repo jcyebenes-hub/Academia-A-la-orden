@@ -51,3 +51,17 @@ document.getElementById("year").textContent = new Date().getFullYear();
       pinta(u.name,ava);
     }).catch(function(){});
 })();
+
+/* v388 · miniaturas YouTube portada: maxres -> hq -> degradado */
+(function(){
+  document.querySelectorAll(".vid-thumb img").forEach(function(img){
+    function aHq(){
+      if(img.dataset.hq){ img.remove(); return; }
+      img.dataset.hq="1"; img.removeAttribute("srcset");
+      img.src=img.src.replace("maxresdefault.jpg","hqdefault.jpg");
+    }
+    img.addEventListener("error",aHq);
+    img.addEventListener("load",function(){ if(img.naturalWidth<=120) aHq(); });
+    if(img.complete && img.naturalWidth<=120) aHq();
+  });
+})();

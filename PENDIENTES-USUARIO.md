@@ -1,3 +1,15 @@
+## ▶️ v388 — MINIATURAS YOUTUBE REALES + 15 VÍDEOS ENLAZADOS (29-dic)
+
+- Portada y fichas de clase con la miniatura real de YouTube
+  (maxres con hq de respaldo, `loading=lazy`, play encima y degradado
+  MICABO si la imagen falla). CSP `img-src` admite solo
+  `i.ytimg.com` para las miniaturas; el reproductor sigue sin cargar
+  hasta tocarlo.
+- Enlazados en su ficha los 13 vídeos publicados que faltaban
+  (mapa `youtube/mapa-videos-clases.md`): 8 de Cabo y 5 de Cabo 1º.
+  Total 15/82 clases con vídeo; Permanencia aún sin vídeo publicado.
+- Portada suma la clase de Cabo 1º «Organización militar».
+
 ## 🧹 v387 — PORTADA SIN PÍLDORA DE CURSOS (29-dic)
 
 - Fuera la píldora «Ejército de Tierra · Cabo · Cabo 1º ·
