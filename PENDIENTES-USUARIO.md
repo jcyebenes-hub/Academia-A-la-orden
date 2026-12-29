@@ -1,3 +1,8 @@
+## ☕ v379 — APOYA EN MENÚ PRINCIPAL (29-dic)
+
+- «☕ Apoya el proyecto» en menú principal portada, móvil (hamburguesa, fila ≥52px) y escritorio, enlaza a Apoya café Bizum (`app.html#/apoya`).
+- Sin tapar «Abrir la app» ni «Empezar gratis»; claro/oscuro, foco visible y etiqueta accesible.
+
 ## ☕ v378 — BIZUM FIEL HONESTO: MODAL MICABO (29-dic)
 
 - Apoya y portada: botón distintivo Bizum (logo, blanco, ≥56px,
