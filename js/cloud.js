@@ -202,9 +202,10 @@ async function beat() {
 setInterval(beat, 45000);
 window.cloudBeat = beat;
 
-/* --- chip de cuenta en la cabecera (v385) ---
-   Con cuenta o con XP/progreso local: avatar + nombre + Continuar,
-   NUNCA «Entrar / Registrarse». La pista local (galon_cabecera) la
+/* --- chip de cuenta en la cabecera (v386) ---
+   Con cuenta o con XP/progreso local: SOLO avatar (el elegido en
+   Ajustes o, si no hay, la inicial), sin nombre ni «Continuar»
+   recortados. Sin sesión: «Entrar» limpio. La pista local la
    lee también la portada, para que portada y app digan lo mismo en
    el mismo dominio aunque /api/me tarde o la sesión sea de otro. */
 function progresoLocal() {
@@ -214,8 +215,13 @@ function progresoLocal() {
   const hay = xp > 0 || (Array.isArray(st.history) && st.history.length > 0) || (nombre && nombre !== "Recluta");
   return { hay: hay, xp: xp, nombre: nombre && nombre !== "Recluta" ? nombre : "" };
 }
-function guardaPistaCabecera(nombre, xp, cuenta) {
-  store.set("cabecera", { name: String(nombre || "").trim().split(/\s+/)[0] || "", xp: xp || 0, cuenta: !!cuenta });
+function guardaPistaCabecera(nombre, xp, cuenta, avatar) {
+  store.set("cabecera", { name: String(nombre || "").trim().split(/\s+/)[0] || "", xp: xp || 0, cuenta: !!cuenta, avatar: avatar || "" });
+}
+function avatarCabecera(nombre, pista) {
+  const st = store.get("state", {}) || {};
+  const elegido = (st.juegos && st.juegos.avatar) || (pista && pista.avatar) || "";
+  return ["🪖", "🎖️", "🛡️", "👑"].includes(elegido) ? elegido : String(nombre || "R").charAt(0).toUpperCase();
 }
 function paintChip() {
   let chip = $("#cloudChip");
@@ -231,17 +237,17 @@ function paintChip() {
     : (local.nombre || pista.name || "");
   if (C.user || local.hay || pista.cuenta || pista.xp > 0) {
     const visible = nombre || "Recluta";
-    chip.className = "xp-chip con-sesion";
-    chip.innerHTML = '<span class="chip-ava" aria-hidden="true"></span><span class="chip-nombre"></span><span class="chip-continuar">Continuar</span>';
-    chip.children[0].textContent = visible.charAt(0).toUpperCase();
-    chip.children[1].textContent = visible;
-    chip.setAttribute("aria-label", "Continuar como " + visible + (C.user ? " (tu cuenta)" : " (tu progreso en este dispositivo)"));
-    chip.title = "Continuar como " + visible;
-    guardaPistaCabecera(visible, Math.max(local.xp, pista.xp || 0), !!C.user || !!pista.cuenta);
+    const ava = avatarCabecera(visible, pista);
+    chip.className = "xp-chip con-sesion solo-avatar";
+    chip.innerHTML = '<span class="chip-ava" aria-hidden="true"></span>';
+    chip.children[0].textContent = ava;
+    chip.setAttribute("aria-label", "Tu cuenta, " + visible + (C.user ? "" : " (tu progreso en este dispositivo)"));
+    chip.title = visible;
+    guardaPistaCabecera(visible, Math.max(local.xp, pista.xp || 0), !!C.user || !!pista.cuenta, ava);
     chip.onclick = e => { e.preventDefault(); if (C.user) abrirPerfil(); else if (location.hash === "#/home") render(); else location.hash = "#/home"; };
   } else {
     chip.className = "auth-cta";
-    chip.innerHTML = "🔑 <b>Entrar / Registrarse</b>";
+    chip.innerHTML = "<b>Entrar</b>";
     chip.removeAttribute("title");
     chip.setAttribute("aria-label", "Entrar o registrarse en MICABO");
     chip.onclick = e => { e.preventDefault(); if (location.hash === "#/cuenta") render(); else location.hash = "#/cuenta"; };

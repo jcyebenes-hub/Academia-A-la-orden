@@ -1,3 +1,11 @@
+## 🔑 v386 — CABECERA SOLO AVATAR (29-dic)
+
+- Con sesión/progreso, cabecera de app y portada: solo avatar
+  circular (el elegido en Ajustes o la inicial), sin nombre ni
+  «Continuar» recortados; tocarlo abre cuenta/app. Sin sesión:
+  «Entrar» limpio. Banner «Empieza hoy» oculto con sesión.
+  390 px, claro y oscuro.
+
 ## 🔑 v385 — CABECERA SESIÓN/XP + AVISO ONRENDER (29-dic)
 
 - Con cuenta o con XP/progreso local, cabecera de app y portada:

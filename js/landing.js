@@ -17,21 +17,22 @@ document.getElementById("year").textContent = new Date().getFullYear();
 })();
 
 
-/* v385 · cabecera portada sincronizada con la app: con cuenta o con
-   XP/progreso local (galon_state/galon_cabecera, mismo dominio),
-   avatar + nombre y «Continuar en la app», nunca «Entrar». Se pinta
+/* v386 · cabecera portada sincronizada con la app: con cuenta o con
+   XP/progreso local, SOLO avatar (elegido o inicial) y sin banner
+   «Empieza hoy»; sin sesión, «Entrar» limpio. Se pinta
    al instante desde local y /api/me solo confirma/actualiza; si la
    sesión vive en el otro dominio, no se vuelve a «Entrar». */
 (function(){
   var a=document.getElementById("lEntrar"); if(!a) return;
   function lee(k){ try{ return JSON.parse(localStorage.getItem(k)||"null"); }catch(e){ return null; } }
-  function pinta(nombre){
+  function pinta(nombre,avatar){
     var visible=String(nombre||"").trim().split(/\s+/)[0]||"Recluta";
-    a.href="app.html#/home"; a.classList.add("con-sesion");
-    a.setAttribute("aria-label","Continuar en la app como "+visible);
-    a.innerHTML='<span class="l-entrar-ava" aria-hidden="true"></span><span class="l-entrar-txt"></span><span class="l-entrar-cont">Continuar</span>';
-    a.children[0].textContent=visible.charAt(0).toUpperCase();
-    a.children[1].textContent=visible;
+    a.href="app.html#/home"; a.classList.add("con-sesion","solo-avatar");
+    a.setAttribute("aria-label","Tu cuenta, "+visible+". Abrir la app");
+    a.title=visible;
+    a.innerHTML='<span class="l-entrar-ava" aria-hidden="true"></span>';
+    a.children[0].textContent=["🪖","🎖️","🛡️","👑"].indexOf(avatar)>=0?avatar:visible.charAt(0).toUpperCase();
+    var promo=document.querySelector(".promo-bar"); if(promo) promo.hidden=true;
     var hero=document.getElementById("heroCta");
     if(hero){hero.textContent="🎖️ Continuar en la app"; hero.href="app.html#/home";}
   }
@@ -39,13 +40,14 @@ document.getElementById("year").textContent = new Date().getFullYear();
   var xp=Math.max(0,Math.floor(Number(st.xp)||0));
   var nombreLocal=String(st.name||"").trim();
   var hayLocal=xp>0||(Array.isArray(st.history)&&st.history.length>0)||(nombreLocal&&nombreLocal!=="Recluta")||pista.cuenta||pista.xp>0;
-  if(hayLocal) pinta(nombreLocal&&nombreLocal!=="Recluta"?nombreLocal:pista.name);
+  if(hayLocal) pinta(nombreLocal&&nombreLocal!=="Recluta"?nombreLocal:pista.name,(st.juegos&&st.juegos.avatar)||pista.avatar);
   if(!window.fetch) return;
   fetch("/api/me",{credentials:"same-origin",headers:{"Accept":"application/json"}})
     .then(function(r){return r.ok?r.json():null;})
     .then(function(d){
       var u=d&&d.user; if(!u||!u.name) return; /* sin sesión aquí: se queda lo local */
-      try{ localStorage.setItem("galon_cabecera",JSON.stringify({name:String(u.name).trim().split(/\s+/)[0],xp:xp,cuenta:true})); }catch(e){}
-      pinta(u.name);
+      var ava=(st.juegos&&st.juegos.avatar)||pista.avatar||"";
+      try{ localStorage.setItem("galon_cabecera",JSON.stringify({name:String(u.name).trim().split(/\s+/)[0],xp:xp,cuenta:true,avatar:ava})); }catch(e){}
+      pinta(u.name,ava);
     }).catch(function(){});
 })();
