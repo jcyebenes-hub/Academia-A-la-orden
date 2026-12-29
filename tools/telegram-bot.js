@@ -164,7 +164,7 @@ async function despacha(chatId, text) {
   const cursoDe = (x) => /cabo ?1|cabo1|primero/.test(x) ? "cabo1" : /(^|\s)perm/.test(x) ? "perm" : /(^|\s)cabo/.test(x) ? "cabo" : null;
 
   if (t.startsWith("/start")) {
-    return api("sendMessage", { chat_id: chatId, reply_markup: KB, text: "🎖 ¡Hola! Soy el bot de MICABO, tu academia de tropa.\n\nPreguntas reales de los exámenes de ascenso — gratis y sin registro. Toca un botón de abajo 👇 (en cada pregunta, la respuesta viene oculta: tócala y se revela)." });
+    return api("sendMessage", { chat_id: chatId, reply_markup: KB, text: "🎖 ¡Hola! Soy el bot de MICABO, tu academia de tropa.\n\nPreguntas tipo oficial, originales MICABO, para los exámenes de ascenso — gratis, registro en 1 minuto. Toca un botón de abajo 👇 (en cada pregunta, la respuesta viene oculta: tócala y se revela)." });
   }
   if (t.startsWith("/ayuda") || t === "/help" || /^(ayuda|help)\b/.test(t)) {
     return api("sendMessage", { chat_id: chatId, reply_markup: KB, text: AYUDA });
@@ -201,7 +201,7 @@ async function despacha(chatId, text) {
     return api("sendMessage", { chat_id: chatId, text: "🫡 ¡Hasta pronto! Aquí me quedo: toca «🎲 Pregunta» cuando vuelvas." });
   }
   if (/gratis|precio|pagar|pago|donaci|donar|cuesta|coste|caf(e|é)/.test(t)) {
-    return api("sendMessage", { chat_id: chatId, text: "Todo MICABO es gratis y sin registro: ni muros de pago ni funciones bloqueadas. Se mantiene con donaciones voluntarias (un café ☕) — quien no colabora tiene exactamente lo mismo." + (APPLINK ? "\n\nApp completa: " + APPLINK : "") });
+    return api("sendMessage", { chat_id: chatId, text: "Todo MICABO es gratis, con registro en 1 minuto: ni muros de pago ni funciones bloqueadas. Se mantiene con donaciones voluntarias (un café ☕) — quien no colabora tiene exactamente lo mismo." + (APPLINK ? "\n\nApp completa: " + APPLINK : "") });
   }
   if (/qui(e|é)n (eres|es galon|es alaorden)|que (es galon|es alaorden|eres)|qui(e|é)nes sois/.test(t)) {
     return api("sendMessage", { chat_id: chatId, text: "Soy el bot de MICABO 🎖 — la academia gratuita para ascender a Cabo, Cabo 1º o Permanencia en el Ejército de Tierra. Pregunto, tú contestas, subes de nivel.\n\nToca «🎲 Pregunta» y lo vemos." });
