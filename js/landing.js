@@ -27,8 +27,8 @@ document.getElementById("year").textContent = new Date().getFullYear();
   function lee(k){ try{ return JSON.parse(localStorage.getItem(k)||"null"); }catch(e){ return null; } }
   function pinta(nombre,avatar){
     var visible=String(nombre||"").trim().split(/\s+/)[0]||"Recluta";
-    a.href="app.html#/home"; a.classList.add("con-sesion","solo-avatar");
-    a.setAttribute("aria-label","Tu cuenta, "+visible+". Abrir la app");
+    a.href="app.html#/perfil"; a.classList.add("con-sesion","solo-avatar");
+    a.setAttribute("aria-label","Tu perfil, "+visible+". Abrir perfil y configuración");
     a.title=visible;
     a.innerHTML='<span class="l-entrar-ava" aria-hidden="true"></span>';
     a.children[0].textContent=["🪖","🎖️","🛡️","👑"].indexOf(avatar)>=0?avatar:visible.charAt(0).toUpperCase();

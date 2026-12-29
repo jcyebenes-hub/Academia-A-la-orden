@@ -1,3 +1,14 @@
+## 👤 v398 — AVATAR A MI PERFIL (29-dic)
+
+- El avatar de la cabecera, en portada y en la app, ahora abre
+  «Mi perfil y configuración» (antes en portada llevaba a Inicio
+  y en la app, con progreso local sin sesión cargada, no parecía
+  ir a ningún sitio). Ruta `#/perfil`: menú con Mi perfil/cuenta,
+  Ajustes y avatar, Cambiar de curso y Cerrar sesión si hay sesión.
+- Hoja accesible: diálogo con etiqueta, botón ✕ de 44 px, Escape
+  cierra y devuelve el foco al avatar, foco visible; claro/oscuro
+  y móvil. Sin sesión sigue «Entrar» limpio hacia `#/cuenta`.
+
 ## 🎮 v397 — SARGENTO: JUEGOS DIRECTOS (29-dic)
 
 - «Quiero jugar al trivial», «trivial digo», «no, el duelo» y el
