@@ -1,3 +1,12 @@
+## 📣 v393 — CANALES EN EL PIE/QR (29-dic)
+
+- Debajo del QR ya no salen solo Instagram y correo: fila de
+  canales reales verificados (200): Instagram, YouTube, TikTok,
+  Telegram (@galon_alertas), canal de WhatsApp y correo, con
+  iconos SVG propios, 44 px táctiles, foco visible y etiqueta
+  accesible, claro/oscuro y móvil. Facebook/Threads no se
+  enlazan: no hay cuentas de la academia.
+
 ## ✅ v392 — RECLAMO VERAZ: GRATIS · REGISTRO EN 1 MINUTO (29-dic)
 
 - Fuera «Sin registro · Sin tarjeta · Tarda 2 minutos» y variantes
