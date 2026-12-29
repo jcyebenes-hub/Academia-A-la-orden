@@ -155,7 +155,7 @@ function burbuja(quien, html) {
 /* v189: el Sargento EJECUTA — el server devuelve command y aquí se obra */
 function ejecuta(c) {
   try {
-    if (c.type === "nav" && c.to) { location.hash = c.to; return; }
+    if (c.type === "nav" && c.to) { if (location.hash === c.to && window.AO && AO.render) AO.render(); else location.hash = c.to; return; }
     const st = (window.AO && AO.stateRef && AO.stateRef()) || { course: "cabo" };
     const curso = ["cabo", "cabo1", "perm"].includes(st.course) ? st.course : "cabo";
     const CC = (typeof COURSES !== "undefined" && COURSES[curso] && COURSES[curso].exam) ? COURSES[curso].exam : { questions: 50, minutes: 70 };

@@ -766,33 +766,83 @@ const api = {
     /* v191: nombre del alumno con sesión para un trato cercano (tope 20; el cliente escapa) */
     const uname = (u && users[u.id] && String(users[u.id].name || "").trim().slice(0, 20)) || "";
     let out = null;
-    /* ---- ACCIONES (v189): el Sargento no solo responde, también EJECUTA.
-       Verbo de acción + objetivo (navegación o test) → devuelve command que ejecuta el cliente.
-       Sin verbos no hay acción: las preguntas informativas siguen su cadena normal. ---- */
+    /* ---- ACCIONES (v189, ampliado v397): el Sargento EJECUTA.
+       Juan cazó «quiero jugar al trivial» / «trivial digo» sin respuesta útil:
+       se entiende querer/apetecer/jugar/vamos/dame/ponme, la corrección corta
+       («trivial digo», «no, el duelo») y el nombre del juego a secas, y se lleva
+       directo cerrando el chat. Las preguntas informativas («¿qué es el
+       trivial?», «¿cómo funciona el duelo?») NO navegan: siguen su cadena. ---- */
     let cmd = null;
-    if (/(lanza|lanzar|arranca|arrancar|empieza|empezar|hazme|ponme|abre|abreme|abrir|ll[eé]vame|ll[eé]vateme|vamos a|ve a|ir a)/.test(m)) {
-      const TOPICOS = [["orden cerrado","Orden Cerrado"],["escuadra","Escuadra y equipo"],["topograf[íi]a|topo\b","Topografía"],["armamento|armas","Armamento"],["transmisi[óo]n","Transmisiones"],["nbq","NBQ"],["primeros auxilios|socorrismo","Primeros auxilios"],["tiro","Tiro"],["combatiente","Instrucción del combatiente"],["ordenanza","Reales Ordenanzas"],["disciplina","Régimen Disciplinario"],["penal","Código Penal Militar"],["derechos","Derechos y deberes"],["liderazgo","Liderazgo"],["ingl[ée]s","Inglés"],["carrera militar","Carrera militar"],["r[ée]gimen interior","Régimen Interior"],["seguridad","Seguridad en las FAS"],["c[íi]vica","Formación Cívica y Humana"]];
-      const sim = /simulacro/.test(m), modoEx = /modo examen/.test(m);
-      const quiereTest = /(test|simulacro|modo examen|examen)/.test(m) && /(lanza|lanzar|arranca|arrancar|empieza|empezar|hazme|ponme)/.test(m);
-      if (quiereTest) {
+    const mm = " " + m.replace(/\s+/g, " ").trim() + " ";
+    const NAV = [
+      [/\b(misiones|mision semanal|misiones semanales)\b/, "#/logros", "tus misiones de la semana 🏅"],
+      [/\b(tu memoria|mis fallos|fallos vivos|repasar fallos|repaso de fallos|fallos)\b/, "#/fallos", "Tu memoria, a limpiar fallos 🧠"],
+      [/\b(reto diario|reto de hoy|reto)\b/, "#/diario", "el reto diario 🎯"],
+      [/\b(relevo de la guardia|relevo)\b/, "#/relevo", "El relevo de la guardia 🛡️"],
+      [/\b(flashcards?|tarjetas|fichas)\b/, "#/cards", "las flashcards 🃏"],
+      [/\btrivial\b/, "#/trivial", "el Trivial de la Tropa 🎡"],
+      [/\b(duelos?|1vs1|uno contra uno)\b/, "#/duelo", "el duelo 1vs1 ⚔️"],
+      [/\bmaraton\b/, "#/maraton", "la maratón 🏃"],
+      [/\b(examenes tipo oficial|examen tipo oficial|tipo oficial)\b/, "#/exams", "los exámenes tipo oficial 📝"],
+      [/\btemario\b/, "#/temario", "el temario 📚"],
+      [/\bbibliot/, "#/biblio", "la biblioteca 📖"],
+      [/\b(repaso espaciado|srs)\b/, "#/srs", "el repaso espaciado 🔁"],
+      [/\ba la carta\b/, "#/custom", "el test a la carta 🎛️"],
+      [/\b(logros?|insignias?|medallas?)\b/, "#/logros", "tus logros 🏅"],
+      [/\b(estadisticas?|progreso|resultados?)\b/, "#/results", "tu progreso 📊"],
+      [/\b(apoyar|apoya|cafe|bizum|donar)\b/, "#/apoya", "Apoya ☕"],
+      [/\bajustes?\b/, "#/ajustes", "los ajustes ⚙️"],
+      [/\b(perfil|cuenta)\b/, "#/cuenta", "tu cuenta 👤"],
+      [/\besquemas?\b/, "#/esquemas", "los esquemas 🗺️"],
+      [/\b(juegos?|jugar)\b/, "#/entrenar/juegos", "los juegos 🎮"],
+      [/\bentrenar\b/, "#/entrenar", "Entrenar 💪"]
+    ];
+    const buscaNav = txt => { for (const [re, h, d] of NAV) if (re.test(txt)) return { type: "nav", to: h, destino: d }; return null; };
+    const negado = /\b(no quiero|no me apetece|no vamos|no jugamos|no deseo)\b/.test(mm);
+    const esInfo = /\b(que es|como funciona|como se juega|como es|explicame|explica|cuantos?|cuantas?|cuando|por que|para que|que significa|en que consiste|diferencia)\b/.test(mm);
+    const verboAccion = /\b(quiero|querria|me apetece|apetece|vamos|jugamos|jugar|juega|echamos|echar|dame|ponme|pon|abre|abreme|abrir|llévame|llevame|llevateme|ve|ir|lanza|lanzar|arranca|arrancar|empieza|empezar|hazme|haz|hacer|preparame|prepara|toca|entra|entrar|meteme|pasame|pasa|ensename|muestrame|dale|a por)\b/.test(mm);
+    const correccion = /\b(digo|mejor|no|ese|esa|este|esta)\b/.test(mm) && mm.trim().split(" ").length <= 6;
+    const nombreSeco = mm.trim().split(" ").length <= 4 && (!!buscaNav(mm) || /\b(modo examen|simulacro|test)\b/.test(mm));
+    if (!esInfo && !negado && (verboAccion || correccion || nombreSeco)) {
+      const TOPICOS = [["orden cerrado","Orden Cerrado"],["escuadra","Escuadra y equipo"],["topografia|topo\\b","Topografía"],["armamento|armas","Armamento"],["transmision","Transmisiones"],["nbq","NBQ"],["primeros auxilios|socorrismo","Primeros auxilios"],["tiro","Tiro"],["combatiente","Instrucción del combatiente"],["ordenanza","Reales Ordenanzas"],["disciplina","Régimen Disciplinario"],["penal","Código Penal Militar"],["derechos","Derechos y deberes"],["liderazgo","Liderazgo"],["ingles","Inglés"],["carrera militar","Carrera militar"],["regimen interior","Régimen Interior"],["seguridad","Seguridad en las FAS"],["civica","Formación Cívica y Humana"]];
+      if (/\bmodo examen\b/.test(mm)) cmd = { type: "examen25" };
+      else if (/\b(simulacro|examen)\b/.test(mm) && !/\btipo oficial\b/.test(mm)) cmd = { type: "simulacro" };
+      else if (/\btest\b/.test(mm)) {
         let topico = null;
-        for (const [k, v] of TOPICOS) { if (new RegExp(k).test(m)) { topico = v; break; } }
-        if (sim) cmd = { type: "simulacro" };
-        else if (modoEx) cmd = { type: "examen25" };
-        else cmd = { type: "test", topic: topico };
-      } else {
-        const NAV = [["duelo","#/duelo"],["trivial","#/trivial"],["marat[óo]n","#/maraton"],["temario","#/temario"],["bibliot","#/biblio"],["flashcard","#/cards"],["fichas","#/cards"],["repaso espaciado","#/srs"],["\bsrs\b","#/srs"],["oficiales","#/exams"],["a la carta","#/custom"],["reto diario","#/diario"],["\bdiario\b","#/diario"],["\bfallos\b","#/fallos"],["logro","#/logros"],["insignia","#/logros"],["estad[íi]stica","#/results"],["progreso","#/results"],["apoy","#/apoya"],["\bcaf[eé]\b","#/apoya"],["ajuste","#/ajustes"],["perfil","#/cuenta"],["\bcuenta\b","#/cuenta"],["esquema","#/esquemas"],["entrenar","#/entrenar"]];
-        for (const [k, h] of NAV) { if (new RegExp(k).test(m)) { cmd = { type: "nav", to: h, destino: k.replace(/\\b|\[|\]|\(|\)|[íì][óò][éè]/g, "") }; break; } }
-      }
+        for (const [k, v] of TOPICOS) { if (new RegExp(k).test(mm)) { topico = v; break; } }
+        cmd = { type: "test", topic: topico };
+      } else cmd = buscaNav(mm);
       if (cmd) {
         let t = uname ? "🕴️ ¡A sus órdenes, " + uname + "! " : "🕴️ A sus órdenes. ";
-        if (cmd.type === "nav") t += "Marchando hacia la sección pedida — si no te lleva, recarga la página (tienes caché antigua).";
-        else if (cmd.type === "simulacro") t += "Cargo el SIMULACRO oficial de tu curso, con su formato y penalización. Cronómetro en marcha, sin piedad.";
+        if (cmd.type === "nav") t += "Marchando: " + (cmd.destino || "la sección pedida") + ".";
+        else if (cmd.type === "simulacro") t += "Cargo el SIMULACRO de tu curso, con su formato y penalización. Cronómetro en marcha, sin piedad.";
         else if (cmd.type === "examen25") t += "Modo examen: 25 preguntas en 30 minutos. Que no te tiemble el pulso.";
         else if (cmd.topic) t += "Lanzo test de " + cmd.topic + ". A por ello, que estos puntos se pagan caros en el corte.";
         else t += "Lanzo un test rápido de 10 preguntas al bote.";
         out = { text: t, command: cmd, fuentes: [] };
       }
+    }
+    /* v397 contexto: «vale / sí / dale / ese» tras hablar de un juego lleva a ese juego */
+    if (!cmd && /^\s*(vale|ok|si|venga|dale|ese|esa|vamos|perfecto|claro)[.! ]*$/.test(m.trim())) {
+      const histTxt = norm((Array.isArray(b.historial) ? b.historial : []).map(x => (x && x.texto) || "").join(" "));
+      let c2 = null, mejorPos = -1;
+      for (const [re, h, d] of NAV) { const mm2 = re.exec(" " + histTxt + " "); if (mm2 && mm2.index >= mejorPos) { mejorPos = mm2.index; c2 = { type: "nav", to: h, destino: d }; } }
+      if (c2 && !/documentacion|solicitud|instancia|papeles/.test(histTxt)) {
+        cmd = c2;
+        out = { text: (uname ? "🕴️ ¡A sus órdenes, " + uname + "! " : "🕴️ A sus órdenes. ") + "Marchando: " + cmd.destino + ".", command: cmd, fuentes: [] };
+      }
+    }
+    if (!cmd && esInfo && /\b(trivial|duelo|maraton|flashcards?|relevo|reto diario|misiones)\b/.test(mm)) {
+      const INFO_JUEGOS = [
+        [/\btrivial\b/, "🎡 El **Trivial de la Tropa**: ruleta de 6 quesitos con preguntas de tu curso, solo o por código contra un compañero. Di «quiero jugar al trivial» y te llevo directo."],
+        [/\bduelo\b/, "⚔️ El **duelo 1vs1**: retas a otro opositor con un código, 10 preguntas para cada uno y gana quien más acierte. Di «quiero un duelo» y te llevo directo."],
+        [/\bmaraton\b/, "🏃 La **maratón**: preguntas sin fin con 3 vidas; a ver cuántas encadenas. Di «vamos a la maratón» y te llevo directo."],
+        [/\b(flashcards?|tarjetas)\b/, "🃏 Las **flashcards**: tarjetas de repaso rápido, pregunta por un lado y respuesta por el otro. Di «quiero tarjetas» y te llevo directo."],
+        [/\brelevo\b/, "🛡️ **El relevo de la guardia**: 6 puestos, en cada uno decides si estás seguro o dudas. Di «jugamos al relevo» y te llevo directo."],
+        [/\breto diario\b/, "🎯 El **reto diario**: 10 preguntas cada día para mantener la racha y sumar XP. Di «quiero el reto diario» y te llevo directo."],
+        [/\bmisiones\b/, "🏅 Las **misiones de la semana**: 3 retos semanales con botón Ir para cumplirlos y +50 XP cada una. Di «dame mis misiones» y te llevo directo."]
+      ];
+      for (const [re, txt] of INFO_JUEGOS) if (re.test(mm)) { out = { text: txt, fuentes: [] }; break; }
     }
     /* v335: si la pregunta nombra un curso, responder de ese, no del seleccionado */
     const menciones = [];

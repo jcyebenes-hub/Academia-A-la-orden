@@ -2,7 +2,7 @@
 (function () {
 "use strict";
 window.WEBURL = "https://micabo.es"; /* dirección oficial (28-dic-2026); alimenta pie de temario imprimible y documento PFU */
-window.APPV = "395" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
+window.APPV = "397" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
 const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -133,10 +133,30 @@ function revisaMisiones() {
     }
   });
 }
+function irMision(id) {
+  const ir = h => { if (location.hash === h) render(); else location.hash = h; };
+  if (id === "fallos15") {
+    const vivos = bank(state.course).filter(q => (state.fails[q.id] || 0) > 0).length;
+    if (vivos) startTest({ course: state.course, filter: "fallos", n: 999, mode: "study", label: "Repaso de fallos · Tu memoria" });
+    else { toast("Aún sin fallos vivos: haz un test y los que falles entrarán en Tu memoria"); ir("#/entrenar/memoria"); }
+  }
+  else if (id === "retos3") ir("#/diario");
+  else if (id === "duelo1") { D = null; ir("#/duelo"); }
+  else if (id === "relevo2") { R = null; ir("#/relevo"); }
+  else if (id === "test80") startTest({ course: state.course, filter: "all", n: 25, mode: "study", label: "Test de 25 · misión 80%" });
+  else if (id === "tarjetas40") { FC = null; ir("#/cards"); }
+  else if (id === "maraton15") { M = null; ir("#/maraton"); }
+  else if (id === "trivial1") ir("#/trivial");
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest ? e.target.closest("[data-mision-ir]") : null;
+  if (b) irMision(b.getAttribute("data-mision-ir"));
+});
 function misionesHtml() {
   revisaMisiones();
   return '<div class="card" style="margin-bottom:12px"><b>🏅 Misiones de esta semana</b>' +
-    misionesSemana().map(m => '<div style="margin-top:8px"><div class="topic-row"><span>' + m.ico + " " + esc(m.t) + (m.cobrada ? ' <span class="badge badge-green">✔ +50 XP</span>' : "") + '</span><b>' + m.prog + "/" + m.meta + '</b></div>' +
+    misionesSemana().map(m => '<div class="mision"><div class="mision-fila"><span class="mision-t">' + m.ico + " " + esc(m.t) + (m.cobrada ? ' <span class="badge badge-green">✔ +50 XP</span>' : "") + '</span><b class="mision-prog">' + m.prog + "/" + m.meta + '</b>' +
+      '<button type="button" class="btn btn-gold btn-sm mision-ir" data-mision-ir="' + m.id + '" aria-label="Ir a cumplir la misión: ' + esc(m.t) + '">' + (m.cobrada ? "Otra vez" : (m.prog ? "Seguir" : "Ir")) + ' ▶</button></div>' +
       '<div class="t-progress" style="margin-top:4px"><i style="width:' + Math.round(100 * m.prog / m.meta) + '%"></i></div></div>').join("") + "</div>";
 }
 /* ---- MAESTRÍA POR TEMA: estrellas según aciertos y fallos vivos ---- */
@@ -3774,7 +3794,7 @@ function render() {
       window.__cargandoTrivial = true;
       toast("Cargando el trivial…");
       const sc = document.createElement("script");
-      sc.src = "js/trivial.js?v=95";
+      sc.src = "js/trivial.js?v=397";
       sc.onload = () => { window.__cargandoTrivial = false; render(); };
       sc.onerror = () => { window.__cargandoTrivial = false; toast("Cierra y abre la app para actualizar la caché"); };
       document.head.appendChild(sc);

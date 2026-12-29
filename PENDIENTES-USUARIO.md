@@ -1,3 +1,27 @@
+## 🎮 v397 — SARGENTO: JUEGOS DIRECTOS (29-dic)
+
+- «Quiero jugar al trivial», «trivial digo», «no, el duelo» y el
+  nombre del juego a secas ahora llevan directo cerrando el chat:
+  trivial, duelo, maratón, flashcards/tarjetas, relevo, reto
+  diario, misiones, fallos/Tu memoria, test, examen/simulacro y
+  exámenes tipo oficial. «Vale/dale/ese» tras hablar de un juego
+  también lleva a ese juego.
+- Las preguntas informativas («¿qué es el trivial?», «¿cómo es el
+  examen?») siguen respondiéndose sin navegar.
+- Incluye la v396 de misiones pulsables, que quedó preparada sin
+  publicar por caducar la tarjeta de aprobación.
+
+## 🏅 v396 — MISIONES PULSABLES: BOTÓN IR/SEGUIR (29-dic)
+
+- Cada misión semanal lleva botón Ir/Seguir/Otra vez (≥44 px)
+  que lleva directo a su modo: fallos vivos a Tu memoria
+  (test de fallos; sin fallos, a la sección Tu memoria),
+  retos al reto diario, duelo, relevo, test de 25 para el
+  80%, tarjetas a flashcards, maratón y trivial.
+- Progreso: la victoria en trivial ahora suma a su misión
+  (antes nunca contaba); el resto ya sumaba al cumplir.
+  Claro/oscuro, móvil, foco visible y etiqueta accesible.
+
 ## 📌 v395 — MI SEGUIMIENTO: SOLO TU CURSO (29-dic)
 
 - Mi seguimiento ya no mezcla los tres cursos: selector claro
