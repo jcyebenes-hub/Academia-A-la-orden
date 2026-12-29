@@ -1,3 +1,9 @@
+## 🧹 v387 — PORTADA SIN PÍLDORA DE CURSOS (29-dic)
+
+- Fuera la píldora «Ejército de Tierra · Cabo · Cabo 1º ·
+  Permanente» del hero de micabo.es; el título sube sin hueco
+  (`margin-top:0`), en claro y oscuro, con y sin sesión.
+
 ## 🔑 v386 — CABECERA SOLO AVATAR (29-dic)
 
 - Con sesión/progreso, cabecera de app y portada: solo avatar
