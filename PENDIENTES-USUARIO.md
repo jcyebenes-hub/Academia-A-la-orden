@@ -1,3 +1,13 @@
+## ✅ v392 — RECLAMO VERAZ: GRATIS · REGISTRO EN 1 MINUTO (29-dic)
+
+- Fuera «Sin registro · Sin tarjeta · Tarda 2 minutos» y variantes
+  de portada y páginas SEO por curso: ahora «Gratis · Registro en
+  1 minuto», porque sí pedimos registro para guardar el progreso.
+- Cazados restos en portada/app/SEO/legales: app y legales sin
+  ese reclamo; quedan solo menciones internas/históricas y de
+  marketing fuera de la web servida. Bot de Telegram igual:
+  gratis, registro en 1 minuto; preguntas tipo oficial originales.
+
 ## ☕ v391 — APOYA CÁLIDO + AIRE SIN ALARGAR (29-dic)
 
 - Cabecera Apoya y portada reescritas: tú eliges proyecto/niño,
