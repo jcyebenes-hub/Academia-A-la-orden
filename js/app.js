@@ -2,7 +2,7 @@
 (function () {
 "use strict";
 window.WEBURL = "https://micabo.es"; /* dirección oficial (28-dic-2026); alimenta pie de temario imprimible y documento PFU */
-window.APPV = "381" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
+window.APPV = "382" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
 const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -3674,8 +3674,7 @@ function vRincon() {
 function vPuerta() {
   const usadas = store.get("puertaUsadas", 0), quedan = Math.max(0, (window.PUERTA_LIMITE || 10) - usadas);
   view().innerHTML = '<div class="card" style="margin-top:16px"><h2>🎓 Tu cuenta gratuita, cuando quieras</h2>' +
-    '<p>Has probado MICABO sin registro. Con tu cuenta gratuita se guarda tu <b>progreso y tu racha</b>, repasas tus <b>fallos</b>, entras al <b>ranking</b>, haces <b>exámenes completos</b> con todo el banco y recibes <b>avisos</b> de tu convocatoria. Tu progreso de invitado se conserva al registrarte.</p>' +
-    '<p class="small muted">Sin tarjeta y sin datos de más. Las convocatorias y el asistente de solicitud siguen abiertos sin cuenta.</p>' +
+    '<p><b>Cuenta gratis</b> · tu progreso en todos tus dispositivos. MICABO: <b>0 €</b>, sin premium.</p>' +
     '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><a class="btn btn-green" href="#/cuenta">Continuar con Google o correo</a>' +
     (quedan > 0 ? '<a class="btn btn-ghost" href="#/entrenar">Seguir probando (' + quedan + ' preguntas)</a>' : '<a class="btn btn-ghost" href="#/convocatoria">Ver convocatorias</a>') + '</div></div>';
 }
