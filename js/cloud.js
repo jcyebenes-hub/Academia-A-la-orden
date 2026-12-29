@@ -16,6 +16,39 @@ function api(method, path, body) {
   });
 }
 
+
+/* v385 · Google solo en micabo.es: en la dirección antigua no se monta
+   el botón de Google (evita mensajes/pantallas con esa dirección);
+   se ofrece el paso a micabo.es#/cuenta y allí el flujo es el oficial.
+   Sin One Tap automático: solo botón, popup, sin auto-selección. */
+async function montaGoogle(box, btn, alEntrar, alError) {
+  try {
+    if (!C.cfg) C.cfg = await api("GET", "/api/config").catch(() => null);
+    const gcid = C.cfg && C.cfg.gcid;
+    if (!gcid || !box || !btn) return;
+    box.style.display = "block";
+    if (/\.onrender\.com$/i.test(location.hostname)) {
+      btn.innerHTML = '<a class="btn btn-gold btn-block" style="text-decoration:none" href="https://micabo.es/app.html#/cuenta">Continuar con Google en micabo.es</a>';
+      return;
+    }
+    if (!window.google || !window.google.accounts) {
+      if (!document.getElementById("gsiScript")) {
+        const s = document.createElement("script"); s.id = "gsiScript"; s.src = "https://accounts.google.com/gsi/client"; s.async = true; s.defer = true;
+        document.head.appendChild(s);
+      }
+      await new Promise(r => { const t0 = Date.now(); const ti = setInterval(() => { if ((window.google && window.google.accounts) || Date.now() - t0 > 4000) { clearInterval(ti); r(); } }, 150); });
+    }
+    if (window.google && window.google.accounts && document.body.contains(box) && !box.dataset.montado) {
+      box.dataset.montado = "1";
+      google.accounts.id.initialize({ client_id: gcid, ux_mode: "popup", auto_select: false, cancel_on_tap_outside: true, context: "signin", callback: async resp => {
+        try { const d = await api("POST", "/api/google", { credential: resp.credential }); alEntrar(d); }
+        catch (e) { if (alError) alError(e); }
+      }});
+      google.accounts.id.renderButton(btn, { theme: "outline", size: "large", shape: "pill", text: "continue_with", logo_alignment: "left", width: 300, locale: "es" });
+    }
+  } catch (e) {}
+}
+
 /* --- estado local (mismo store que app.js) --- */
 const mem = {};
 const store = {
@@ -117,6 +150,7 @@ function limpiarSesionLocal() {
     Object.keys(localStorage).filter(k => k.indexOf("galon_cursoPreguntado_") === 0).forEach(k => localStorage.removeItem(k));
   } catch (e) {}
   window.soyCafetero = false;
+  store.del("cabecera"); /* v385: sin rastro de nombre en cabecera tras salir */
   /* se conservan solo preferencias del dispositivo: tema oscuro, avisos vistos */
 }
 function prepararEstadoParaCuenta(user, esRegistro, adoptarLegado) {
@@ -168,7 +202,21 @@ async function beat() {
 setInterval(beat, 45000);
 window.cloudBeat = beat;
 
-/* --- chip de cuenta en la cabecera --- */
+/* --- chip de cuenta en la cabecera (v385) ---
+   Con cuenta o con XP/progreso local: avatar + nombre + Continuar,
+   NUNCA «Entrar / Registrarse». La pista local (galon_cabecera) la
+   lee también la portada, para que portada y app digan lo mismo en
+   el mismo dominio aunque /api/me tarde o la sesión sea de otro. */
+function progresoLocal() {
+  const st = store.get("state", {}) || {};
+  const xp = Math.max(0, Math.floor(Number(st.xp) || 0));
+  const nombre = String(st.name || "").trim();
+  const hay = xp > 0 || (Array.isArray(st.history) && st.history.length > 0) || (nombre && nombre !== "Recluta");
+  return { hay: hay, xp: xp, nombre: nombre && nombre !== "Recluta" ? nombre : "" };
+}
+function guardaPistaCabecera(nombre, xp, cuenta) {
+  store.set("cabecera", { name: String(nombre || "").trim().split(/\s+/)[0] || "", xp: xp || 0, cuenta: !!cuenta });
+}
 function paintChip() {
   let chip = $("#cloudChip");
   if (!chip) {
@@ -177,16 +225,29 @@ function paintChip() {
     const bar = document.querySelector(".app-top .wrap");
     if (bar) bar.appendChild(chip);
   }
-  if (C.user) {
-    chip.className = "xp-chip";
-    chip.textContent = "👤 " + C.user.name.split(" ")[0] + (C.user.plan !== "free" ? " · " + C.user.plan.toUpperCase() : "");
-    chip.onclick = e => { e.preventDefault(); abrirPerfil(); };   /* v75: tocar TU chip = perfil + ajustes */
+  const local = progresoLocal();
+  const pista = store.get("cabecera", null) || {};
+  const nombre = C.user ? String(C.user.name || "").trim().split(/\s+/)[0]
+    : (local.nombre || pista.name || "");
+  if (C.user || local.hay || pista.cuenta || pista.xp > 0) {
+    const visible = nombre || "Recluta";
+    chip.className = "xp-chip con-sesion";
+    chip.innerHTML = '<span class="chip-ava" aria-hidden="true"></span><span class="chip-nombre"></span><span class="chip-continuar">Continuar</span>';
+    chip.children[0].textContent = visible.charAt(0).toUpperCase();
+    chip.children[1].textContent = visible;
+    chip.setAttribute("aria-label", "Continuar como " + visible + (C.user ? " (tu cuenta)" : " (tu progreso en este dispositivo)"));
+    chip.title = "Continuar como " + visible;
+    guardaPistaCabecera(visible, Math.max(local.xp, pista.xp || 0), !!C.user || !!pista.cuenta);
+    chip.onclick = e => { e.preventDefault(); if (C.user) abrirPerfil(); else if (location.hash === "#/home") render(); else location.hash = "#/home"; };
   } else {
     chip.className = "auth-cta";
     chip.innerHTML = "🔑 <b>Entrar / Registrarse</b>";
+    chip.removeAttribute("title");
+    chip.setAttribute("aria-label", "Entrar o registrarse en MICABO");
     chip.onclick = e => { e.preventDefault(); if (location.hash === "#/cuenta") render(); else location.hash = "#/cuenta"; };
   }
 }
+window.paintCloudChip = paintChip;
 /* ventana de perfil: tocar tu usuario arriba = perfil + ajustes */
 window.estaDentro = function () { return !!C.user; }; /* portero: ¿hay sesión iniciada? */
 function nombreCurso(id) { return { cabo: "Ascenso a Cabo", cabo1: "Cabo 1º", perm: "Tropa Permanente" }[id] || id; }
@@ -294,28 +355,7 @@ function pedirReauth(alConfirmar, alCancelar) {
     api("POST", "/api/login", { email: C.user.email, password: $("#reauthPass").value })
       .then(d => trasLogin(d.user)).catch(e => err(e.message));
   };
-  (async () => { /* cuentas de Google: confirmar con Google, sin contraseña */
-    try {
-      if (!C.cfg) C.cfg = await api("GET", "/api/config").catch(() => null);
-      const gcid = C.cfg && C.cfg.gcid, box = $("#reauthGsiBox");
-      if (!gcid || !box) return;
-      box.style.display = "block";
-      if (!window.google || !window.google.accounts) {
-        if (!document.getElementById("gsiScript")) {
-          const sc = document.createElement("script"); sc.id = "gsiScript"; sc.src = "https://accounts.google.com/gsi/client"; sc.async = true; sc.defer = true;
-          document.head.appendChild(sc);
-        }
-        await new Promise(r => { const t0 = Date.now(); const t = setInterval(() => { if ((window.google && window.google.accounts) || Date.now() - t0 > 4000) { clearInterval(t); r(); } }, 150); });
-      }
-      if (window.google && window.google.accounts && document.body.contains(box)) {
-        google.accounts.id.initialize({ client_id: gcid, callback: async resp => {
-          try { const d = await api("POST", "/api/google", { credential: resp.credential }); trasLogin(d.user); }
-          catch (e) { err(e.message); }
-        }});
-        google.accounts.id.renderButton($("#reauthGsiBtn"), { theme: "outline", size: "large", shape: "pill", text: "continue_with", logo_alignment: "left", width: 300, locale: "es" });
-      }
-    } catch (e) {}
-  })();
+  montaGoogle($("#reauthGsiBox"), $("#reauthGsiBtn"), d => trasLogin(d.user), e => err(e.message));
 }
 function conReauth(accion) {
   return accion().catch(e => {
@@ -337,9 +377,10 @@ function continuarCursoCard() {
   const detalle = sig
     ? esc(curso) + " · Siguiente paso: Tema " + esc(sig.n) + " · " + esc(sig.titulo) + (seg.total ? " · " + seg.hechos + "/" + seg.total + " temas hechos" : "")
     : esc(curso) + " · Temario marcado completo: repasa tu seguimiento";
-  return '<a class="continuar-curso" href="' + href + '" aria-label="' + (conProgreso ? "Continuar donde lo dejé" : "Comenzar mi curso") + ': ' + detalle + '">' +
-    '<span class="continuar-curso-txt"><b>' + (conProgreso ? "▶ Continuar donde lo dejé" : "▶ Comenzar mi curso") + '</b><small>' + detalle + '</small></span>' +
-    '<span class="continuar-curso-go" aria-hidden="true">›</span></a>';
+  /* v385: mismo estilo que las tarjetas inferiores (PFU/Sincronización) */
+  return '<a class="card continuar-curso" href="' + href + '" style="margin-bottom:12px;border-color:var(--gold);text-decoration:none" aria-label="' + (conProgreso ? "Continuar donde lo dejé" : "Comenzar mi curso") + ': ' + detalle + '">' +
+    '<span class="topic-row"><span>▶ <b>' + (conProgreso ? "Continuar donde lo dejé" : "Comenzar mi curso") + '</b><br><span class="small muted">' + detalle + '</span></span>' +
+    '<span class="btn btn-gold btn-sm" aria-hidden="true" style="white-space:nowrap">' + (conProgreso ? "Continuar" : "Comenzar") + '</span></span></a>';
 }
 /* Tarjeta de pruebas físicas dentro del perfil: resumen y acceso directo */
 function pfuCard() {
@@ -403,31 +444,8 @@ window.vCuenta = async function () {
     };
     $("#formIn").onsubmit = ev => { ev.preventDefault(); api("POST", "/api/login", { email: $("#inEmail").value, password: $("#inPass").value }).then(d => entra(d.user, false)).catch(e => err(e.message)); };
     $("#formUp").onsubmit = ev => { ev.preventDefault(); const curso = (document.querySelector("input[name=upCurso]:checked") || {}).value || "cabo"; api("POST", "/api/register", { name: $("#upName").value, email: $("#upEmail").value, password: $("#upPass").value, curso: curso }).then(d => entra(d.user, true)).catch(e => err(e.message)); };
-    /* botón «Continuar con Google» (solo si el servidor tiene GOOGLE_CLIENT_ID) */
-    (async () => {
-      try {
-        if (!C.cfg) C.cfg = await api("GET", "/api/config").catch(() => null);
-        const gcid = C.cfg && C.cfg.gcid;
-        const box = $("#gsiBox");
-        if (!gcid || !box) return; /* sin Google activado: el bloque ni aparece */
-        box.style.display = "block";
-        if (!window.google || !window.google.accounts) {
-          if (!document.getElementById("gsiScript")) {
-            const s = document.createElement("script"); s.id = "gsiScript"; s.src = "https://accounts.google.com/gsi/client"; s.async = true; s.defer = true;
-            document.head.appendChild(s);
-          }
-          await new Promise(r => { const t0 = Date.now(); const t = setInterval(() => { if ((window.google && window.google.accounts) || Date.now() - t0 > 4000) { clearInterval(t); r(); } }, 150); });
-        }
-        if (window.google && window.google.accounts && !box.dataset.montado) {
-          box.dataset.montado = "1";
-          google.accounts.id.initialize({ client_id: gcid, callback: async resp => {
-            try { const d = await api("POST", "/api/google", { credential: resp.credential }); entra(d.user, false); if (d.reclamada) toast("🔒 Cuenta reclamada con tu Google: la contraseña anterior ya no vale"); }
-            catch (e) { err(e.message); }
-          }});
-          google.accounts.id.renderButton($("#gsiBtn"), { theme: "outline", size: "large", shape: "pill", text: "continue_with", logo_alignment: "left", width: 300, locale: "es" });
-        }
-      } catch (e) {}
-    })();
+    /* botón «Continuar con Google» (solo micabo.es; ver montaGoogle) */
+    montaGoogle($("#gsiBox"), $("#gsiBtn"), d => { entra(d.user, false); if (d.reclamada) toast("🔒 Cuenta reclamada con tu Google: la contraseña anterior ya no vale"); }, e => err(e.message));
     return;
   }
   // con sesión
@@ -479,4 +497,5 @@ window.GalonCloudInit = function () {
     C.user = d.user; paintChip(); aplicaCursoCuenta(d.user); window.cloudSync(false); beat(); if (d.user && !d.user.cursoElegido && !store.get("cursoPreguntado_" + d.user.id, 0)) setTimeout(() => onboardingCurso(d.user), 700);
   }).catch(() => { paintChip(); beat(); });
 };
+paintChip(); /* v385: pinta ya con la pista local, sin esperar a /api/me */
 })();
