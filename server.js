@@ -268,6 +268,48 @@ function rateLimit(req, bucket, max, windowMs) {
   e.n++;
   return e.n <= max;
 }
+
+/* ---------- vigilancia de errores fase 2 (v399, Ciberseguridad) ----------
+   Contador agregado SOLO en memoria del servidor: tipo de lista cerrada +
+   ruta normalizada (sin query ni ids) + hora. Sin IP (la IP solo vive en el
+   rate-limit en memoria, nunca se guarda aquí), sin UA, sin sesión/usuario,
+   sin mensajes crudos. Retención máx. 7 días; lectura solo tras admin
+   (GET /api/admin/errores). Aviso en log al superar 20/h del mismo tipo. */
+const ERRORES_TIPOS = new Set(["servidor_500", "cliente_js", "cliente_promesa", "cliente_recurso"]);
+const ERRORES = new Map(); /* "tipo|ruta|horaEpoch" -> n */
+const ERRORES_PRIMERA = {}; /* tipo -> ts primera vez desde arranque */
+function rutaNormalizada(r) {
+  let x = String(r || "/").split("?")[0].split("#")[0].toLowerCase();
+  if (!x.startsWith("/")) x = "/" + x;
+  x = x.split("/").map(seg => (/^[0-9]+$/.test(seg) || /^[a-f0-9]{8,}$/.test(seg) || seg.length > 40) ? ":id" : seg.replace(/[^a-z0-9._-]/g, "")).join("/");
+  x = x.replace(/\/{2,}/g, "/").slice(0, 80) || "/";
+  return x;
+}
+function cuentaError(tipo, ruta) {
+  if (!ERRORES_TIPOS.has(tipo)) return false;
+  const t = now(), hora = Math.floor(t / 3600e3);
+  const corte = hora - 7 * 24;
+  for (const k of ERRORES.keys()) if (Number(k.split("|")[2]) < corte) ERRORES.delete(k);
+  const key = tipo + "|" + rutaNormalizada(ruta) + "|" + hora;
+  const n = (ERRORES.get(key) || 0) + 1;
+  ERRORES.set(key, n);
+  if (!ERRORES_PRIMERA[tipo]) { ERRORES_PRIMERA[tipo] = t; log("vigilancia_error_tipo_nuevo", tipo, rutaNormalizada(ruta)); }
+  if (n === 21) log("⚠️ vigilancia_error_umbral", tipo, rutaNormalizada(ruta), ">20/h");
+  return true;
+}
+function erroresResumen() {
+  const t = now(), hora = Math.floor(t / 3600e3), corte = hora - 7 * 24;
+  const filas = [], porTipoHora = {};
+  for (const [k, n] of ERRORES) {
+    const [tipo, ruta, h] = k.split("|");
+    if (Number(h) < corte) continue;
+    filas.push({ tipo, ruta, hora: new Date(Number(h) * 3600e3).toISOString(), n });
+    const kh = tipo + "|" + h; porTipoHora[kh] = (porTipoHora[kh] || 0) + n;
+  }
+  filas.sort((a, b) => b.hora.localeCompare(a.hora) || b.n - a.n);
+  const alertas = Object.entries(porTipoHora).filter(([, n]) => n > 20).map(([k, n]) => ({ tipo: k.split("|")[0], hora: new Date(Number(k.split("|")[1]) * 3600e3).toISOString(), n, umbral: ">20/h" }));
+  return { retencionDias: 7, desdeArranque: true, primeraVez: ERRORES_PRIMERA, alertas, filas: filas.slice(0, 200) };
+}
 /* ---------- persistencia duradera para Render (disco efímero) ----------
    En el plan gratis de Render los ficheros se reinician en cada despliegue.
    Si defines GITHUB_TOKEN y GITHUB_REPO (repo PRIVADO), el servidor mantiene
@@ -1197,6 +1239,17 @@ const api = {
     if (!t) return send(res, 404, { error: "Partida no encontrada" });
     send(res, 200, trivialVista(t, quien));
   },
+  "POST /api/errores": (req, res, b) => {
+    if (!rateLimit(req, "errores-beacon", 20, 10 * 60e3)) return send(res, 429, { error: "Demasiados avisos" });
+    const tipo = String(b.tipo || "");
+    if (!ERRORES_TIPOS.has(tipo) || tipo === "servidor_500") return bad(res, "Tipo no válido");
+    cuentaError(tipo, b.ruta);
+    send(res, 200, { ok: true });
+  },
+  "GET /api/admin/errores": (req, res) => {
+    if (!adminOk(req)) return send(res, 403, { error: "No autorizado" });
+    send(res, 200, erroresResumen());
+  },
   "POST /api/admin/login": (req, res, b, u, q, ip) => {
     if (!rateLimit(req, "admin-login", 10, 10 * 60e3)) return send(res, 429, { error: "Demasiados intentos" });
     if (!ENV.ADMIN_TOKEN || !safeEq(String(b.token || ""), ENV.ADMIN_TOKEN)) { audit("admin_login_fail", ip, null); return send(res, 403, { error: "No autorizado" }); }
@@ -1306,12 +1359,12 @@ const server = http.createServer((req, res) => {
     if (!handler) return send(res, 404, { error: "Endpoint no encontrado: " + req.method + " " + pathname });
     if (req.method === "POST" && !/webhooks|verify/.test(pathname) && !sameOrigin(req)) return send(res, 403, { error: "Origen no permitido" });
     const WEBHOOKS = ["POST /api/webhooks/kofi"];
-    const PUBLIC = ["GET /api/health", "GET /api/config", "POST /api/register", "POST /api/login", "POST /api/logout", "POST /api/reset-request", "POST /api/reset-confirm", "GET /api/verify", "GET /api/ranking", "POST /api/beat", "POST /api/google", "POST /api/chat", "GET /api/online", "GET /api/apoyos", "POST /api/checkout", "GET /api/checkout/sid", "POST /api/checkout/confirm", "GET /api/admin/stats", "POST /api/admin/login", "POST /api/duelo/crear", "GET /api/duelo/mis", "POST /api/duelo/resultado", "GET /api/duelo/recientes", "POST /api/duelo/unir", "POST /api/duelo/azar", "POST /api/trivial/crear", "POST /api/trivial/unir", "POST /api/trivial/estado", "GET /api/trivial/ver"].concat(WEBHOOKS);
+    const PUBLIC = ["GET /api/health", "GET /api/config", "POST /api/register", "POST /api/login", "POST /api/logout", "POST /api/reset-request", "POST /api/reset-confirm", "GET /api/verify", "GET /api/ranking", "POST /api/beat", "POST /api/google", "POST /api/chat", "GET /api/online", "GET /api/apoyos", "POST /api/checkout", "GET /api/checkout/sid", "POST /api/checkout/confirm", "GET /api/admin/stats", "GET /api/admin/errores", "POST /api/errores", "POST /api/admin/login", "POST /api/duelo/crear", "GET /api/duelo/mis", "POST /api/duelo/resultado", "GET /api/duelo/recientes", "POST /api/duelo/unir", "POST /api/duelo/azar", "POST /api/trivial/crear", "POST /api/trivial/unir", "POST /api/trivial/estado", "GET /api/trivial/ver"].concat(WEBHOOKS);
     const u = userFromReq(req);
     if (!PUBLIC.includes(req.method + " " + pathname) && !u) return send(res, 401, { error: "Sesión no iniciada" });
     if (u && !/login|register|google|logout/.test(pathname)) rotarSesionSiToca(req, res);
     try { await handler(req, res, body, u, url.searchParams, ip, raw); }
-    catch (e) { console.error(e); send(res, 500, { error: "Error interno" }); }
+    catch (e) { cuentaError("servidor_500", pathname); console.error(e); send(res, 500, { error: "Error interno" }); }
   });
 });
 server.listen(ENV.PORT, "0.0.0.0", () => {
