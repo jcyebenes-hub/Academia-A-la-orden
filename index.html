@@ -116,7 +116,7 @@
 </script>
 <link rel="icon" type="image/png" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
-<link rel="stylesheet" href="css/style.css?v=188">
+<link rel="stylesheet" href="css/style.css?v=189">
 </head>
 <body>
 <div class="promo-bar">🎓 <b>Academia gratuita</b> para Cabo, Cabo 1º y Permanencia · +4.200 preguntas · sin tarjeta · <a href="app.html#/entrenar">Empieza hoy →</a></div>
@@ -369,11 +369,11 @@
     <div class="card price"><span class="badge">☕ Invítanos a un café</span><div class="amount">3 € <small>/cuando quieras</small></div>
       <ul class="list-clean"><li>✅ 100% voluntario y sin ventajas</li><li>✅ MICABO es gratis y lo seguirá siendo. Si te ha ayudado a estudiar, invítanos a un café: con 3 € por Bizum nos ayudas a pagar el dominio, el hosting y las herramientas que mantienen la academia en pie. Sin ventajas ni letra pequeña: solo nuestro agradecimiento y más horas de academia despierta.</li><li>✅ ¿Un café cada mes? Si prefieres, apóyanos cada mes con lo que quieras —3 €, 5 € o lo que te venga bien—. Es voluntario, sin permanencia y sin ventajas: solo la satisfacción de mantener gratis la academia de la tropa. Bizum no cobra solo cada mes: sin cobro automático.</li><li>☕ 0 de 14 cafés para cubrir el año</li><li>✅ Mantiene la web: dominio, servidor y mejoras</li><li>✅ Equipo (PC) para producir clases y vídeos</li><li>✅ Mañana: personal, instalaciones y local</li><li>✅ Lo que sobre, a donaciones</li><li>✅ Solo Bizum, directo y sin comisiones</li><li>🛒 Lista de equipo en Amazon: en preparación, enlace cuando esté verificado</li></ul>
       <details class="acc" style="margin:10px 0"><summary>¿En qué se gasta tu apoyo?</summary><div class="acc-body"><p class="small" style="margin:6px 0">Hoy: dominio micabo.es (5,95 €/año al renovar) y servidor, correo e IA en planes gratuitos. Con los primeros euros: tarjeta/eSIM del proyecto para WhatsApp sin usar un número personal, copias de seguridad, segundo dominio e impresión para OFAP. Si crece: hosting de pago para que la web no se duerma (~72 €/año), base de datos, correo profesional, suscripciones de IA y herramientas de edición/diseño solo si ahorran horas reales. Después: equipo de producción (PC, micrófono, iluminación, disco de copias), asociación, cuenta y gestoría cuando toque. A futuro, si hay ingresos recurrentes: personal, suministros y local. Cada gasto se activa solo con fondos previos y justificante en el libro; lo que sobre tras mantenimiento y reserva podrá donarse a niños hospitalizados sin recursos, publicando el justificante.</p></div></details>
-      <a class="btn btn-gold btn-block" id="donateBtn1" href="#" target="_blank" rel="noopener">Invitar a un café · 3 € por Bizum</a></div>
+      <button type="button" class="btn-bizum" id="donateBtn1" style="width:100%" aria-label="Invitar a un café · 3 € por Bizum"><img src="img/bizum-logo.png" alt=""><span>Invitar a un café · 3 € por Bizum</span></button></div>
     <div class="card price"><span class="badge">📊 COSTES TRANSPARENTES</span><div class="amount"><span id="raisedTxt">0 €</span> <small>de ~<span id="costTxt">40</span> €/año</small></div>
       <ul class="list-clean"><li>· Mantenimiento estimado: dominio ~6 € + SIM ~30 € + servidor hoy 0 €</li><li>· Recaudado neto hasta hoy: 0 € · actualizado 25-12-2026</li><li>· Si sobra, primero equipo (PC) para producir clases y vídeos</li><li>· Cuentas claras: lo que entra y lo que sale, sin ventajas por donar</li></ul>
       <div class="t-progress" style="margin:10px 0"><i id="donBar" style="width:0%"></i></div>
-      <a class="btn btn-ghost btn-block" id="donateBtn2" href="#" target="_blank" rel="noopener">Ayudar a cubrirlo</a></div>
+      <button type="button" class="btn btn-ghost btn-block" id="donateBtn2" style="min-height:56px">Ayudar a cubrirlo</button></div>
   </div>
   <div class="card" style="text-align:left;margin-top:14px"><b>🏥 Apoya a un niño</b><p class="small" style="margin:6px 0 0">Cuando el proyecto cubra su mantenimiento y tenga excedente, una parte se donará a apoyar a niños hospitalizados sin recursos. Juan elegirá el destino y publicaremos el justificante aquí. No recaudamos dinero para este fin: el apoyo al proyecto es lo que lo hace posible.</p></div>
   <p class="small muted" style="margin-top:14px">¿Y en el futuro? La idea es crecer con donaciones: primero mantener la web; después, empleados, suministros, instalaciones y un local donde estudiar. Lo que sobre irá a donaciones. Nunca habrá planes de pago ni nada tras un muro: gratis para siempre.</p>
@@ -423,7 +423,8 @@
 </div></footer>
 <script src="js/landing.js?v=348"></script>
 <script src="js/convocatorias.js?v=354"></script>
-<script src="js/landing-2.js?v=348"></script>
+<script src="js/donation.js"></script>
+<script src="js/landing-2.js?v=378"></script>
 
 <style>
 /* --- QR del pie: lleva al móvil --- */

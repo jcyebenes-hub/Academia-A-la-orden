@@ -2,7 +2,7 @@
 (function () {
 "use strict";
 window.WEBURL = "https://micabo.es"; /* dirección oficial (28-dic-2026); alimenta pie de temario imprimible y documento PFU */
-window.APPV = "377" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
+window.APPV = "378" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
 const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -2573,52 +2573,83 @@ function vConsulta() {
   $("#cRes").innerHTML = '<p class="small muted center">Escribe tu duda arriba 👆</p>';
 }
 
-/* ---- BIZUM: ventana con importe + guía paso a paso (v127). El número JAMÁS se pinta (v115): solo se copia.
-   Nota honesta: la petición que salta sola en el móvil es Bizum-comercio (contrato de pasarela + CIF);
-   entre particulares el envío se hace desde la app del propio banco. */
+/* ---- BIZUM fiel honesto (v378, Juan/Contable 29-dic): botón distintivo + modal MICABO.
+   El número JAMÁS se pinta (v115): solo se copia. Sin pedir el móvil del alumno:
+   la solicitud automática es Bizum comercio (contrato) y aún no la tenemos;
+   el alumno copia, pega en su banco y aprueba él el envío. */
+function bzFmt(n){ return (Math.round(n*100)/100).toString().replace(".", ","); }
 function abrirBizum(D0) {
   if (!D0.bizumRaw) { toast("Bizum no disponible ahora mismo · pídemelo por Telegram"); return; }
-  const old = $("#sheetBg"); if (old) old.remove();
+  const old = $("#bzBg"); if (old) old.remove();
+  const prev = document.activeElement;
   const bg = document.createElement("div");
-  bg.id = "sheetBg"; bg.className = "sheet-bg";
-  let n = 0;
-  const chipSt = "flex:1;min-width:72px;padding:12px 6px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-weight:700;font-size:1.05rem;cursor:pointer;font-family:inherit";
-  bg.innerHTML = '<div class="sheet" id="bzSheet"><h3>☕ Hacer un Bizum</h3>' +
-    '<p class="small muted" style="padding:0 18px 6px;margin:0">¿Con cuánto quieres colaborar?</p>' +
-    '<div style="display:flex;gap:8px;padding:4px 16px 2px">' +
-    [3, 5, 10].map(x => '<button class="bz-chip" data-n="' + x + '" style="' + chipSt + '">' + x + ' €</button>').join("") +
-    '<button class="bz-chip" data-n="otro" style="' + chipSt + '">Otro</button></div>' +
-    '<div id="bzOtro" style="display:none;padding:8px 16px 0"><input id="bzInp" type="number" min="1" max="500" step="0.5" inputmode="decimal" placeholder="Tu importe en €" style="width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;font-size:1rem;background:var(--card);color:var(--ink);font-family:inherit"></div>' +
-    '<div style="padding:10px 16px 4px"><button id="bzGo" class="btn btn-gold" style="width:100%" disabled>Elige un importe</button></div>' +
-    '<p class="small muted" style="padding:2px 18px 8px;margin:0">Que la petición salte sola en el móvil solo lo pueden hacer los comercios con contrato Bizum; entre particulares se envía desde tu app del banco: 30 segundos y sin comisiones.</p></div>';
+  bg.id = "bzBg"; bg.className = "bz-bg";
+  let n = 3;
+  bg.innerHTML = '<div class="bz-modal" id="bzSheet" role="dialog" aria-modal="true" aria-labelledby="bzTitle">' +
+    '<div class="bz-head"><img src="img/bizum-logo.png" alt="Bizum"><h3 id="bzTitle">☕ Invítanos a un café</h3>' +
+    '<button type="button" class="bz-x" id="bzX" aria-label="Cerrar">✕</button></div>' +
+    '<p class="bz-sub">Elige importe. MICABO es gratis para siempre: esto es voluntario y sin ventajas.</p>' +
+    '<div class="bz-chips" role="group" aria-label="Importe del café">' +
+    [3, 5, 10].map(x => '<button type="button" class="bz-chip" data-n="' + x + '" aria-pressed="' + (x === 3) + '">' + x + ' €</button>').join("") +
+    '<button type="button" class="bz-chip" data-n="otro" aria-pressed="false">Otra</button></div>' +
+    '<div id="bzOtro" style="display:none"><input id="bzInp" class="bz-otro" type="number" min="1" max="500" step="0.5" inputmode="decimal" placeholder="Tu importe en €" aria-label="Tu importe en euros"></div>' +
+    '<button type="button" id="bzGo" class="btn btn-gold bz-go">Continuar con 3 € →</button>' +
+    '<p class="bz-honesto"><b>Sin solicitud automática, todavía:</b> que te llegue la petición a tu móvil y solo tengas que aprobarla es Bizum comercio, con contrato de pasarela, y aún no lo tenemos. <b>No te pedimos tu número:</b> en el siguiente paso copias el nuestro, lo pegas en la app de tu banco y apruebas tú el envío. Nadie de MICABO te pedirá tu móvil ni tus claves.</p></div>';
   document.body.appendChild(bg);
-  bg.onclick = e => { if (e.target === bg) bg.remove(); };
-  const pinta = sel => { $$(".bz-chip").forEach(b => { const on = b === sel; b.style.borderColor = on ? "var(--gold)" : "var(--line)"; b.style.background = on ? "var(--card2)" : "var(--card)"; }); };
-  const listo = () => { const g = $("#bzGo"); g.disabled = !(n > 0); g.textContent = n > 0 ? "Continuar con " + n + " € →" : "Elige un importe"; };
+  const cerrar = () => { document.removeEventListener("keydown", key, true); bg.remove(); if (prev && prev.focus) prev.focus(); };
+  const key = e => {
+    if (e.key === "Escape") { e.preventDefault(); cerrar(); }
+    if (e.key === "Tab") { const f = bg.querySelectorAll("button,input,a[href]"); if (!f.length) return;
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); } }
+  };
+  document.addEventListener("keydown", key, true);
+  bg.onclick = e => { if (e.target === bg) cerrar(); };
+  $("#bzX").onclick = cerrar;
+  bg._bzCerrar = cerrar;
+  const listo = () => { const g = $("#bzGo"); g.disabled = !(n > 0); g.textContent = n > 0 ? "Continuar con " + bzFmt(n) + " € →" : "Elige un importe"; };
   $$(".bz-chip").forEach(b => b.onclick = () => {
-    pinta(b);
+    $$(".bz-chip").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
     if (b.getAttribute("data-n") === "otro") { $("#bzOtro").style.display = "block"; $("#bzInp").focus(); n = parseFloat($("#bzInp").value) || 0; }
     else { $("#bzOtro").style.display = "none"; n = parseFloat(b.getAttribute("data-n")); }
     listo();
   });
   const inp = $("#bzInp"); if (inp) inp.oninput = () => { n = Math.min(500, Math.max(0, parseFloat(inp.value) || 0)); listo(); };
   $("#bzGo").onclick = () => { if (!(n > 0)) return; paso2Bizum(n); };
+  const sel = bg.querySelector('.bz-chip[aria-pressed="true"]'); if (sel) sel.focus();
 }
 function paso2Bizum(n) {
   const D0 = window.GALON_DONATE || {};
-  const copiar = async (t, ok) => { try { await navigator.clipboard.writeText(t); toast(ok); } catch (e) { toast("No se pudo copiar 🙈 · pídemelo por Telegram"); } };
+  const bg = $("#bzBg"), sheet = $("#bzSheet");
+  const estado = t => { const e = $("#bzEstado"); if (e) e.textContent = t; };
+  const copiar = async (t, ok) => {
+    try { await navigator.clipboard.writeText(t); estado(ok); toast(ok); }
+    catch (e) { estado("No se pudo copiar 🙈 · escríbenos a academiamicabo@hotmail.com y te lo pasamos."); }
+  };
   const tg = D0.telegram || "https://t.me/galon_alertas";
-  $("#bzSheet").innerHTML = '<h3>☕ Tu Bizum de ' + n + ' €</h3>' +
-    '<p class="small muted" style="padding:0 18px 6px;margin:0">3 pasos y listo (el número va siempre oculto: se copia solo):</p>' +
-    '<div style="display:flex;flex-direction:column;gap:10px;padding:4px 16px 8px">' +
-    '<button id="bzCop" class="btn btn-gold" style="width:100%">📋 1 · Copiar el número de destino</button>' +
-    '<div class="card" style="padding:10px 12px"><b>2 · En tu app del banco</b>' +
-    '<p class="small" style="margin:6px 0 0">Bizum → Enviar dinero → pega el número copiado.<br>Importe: <b>' + n + ' €</b> <button id="bzImpC" class="btn btn-ghost btn-sm" style="padding:2px 8px">copiar</button> · Concepto: <b>Café MICABO</b> <button id="bzConC" class="btn btn-ghost btn-sm" style="padding:2px 8px">copiar</button></p></div>' +
-    '<a class="btn btn-ghost" style="width:100%" href="' + esc(tg) + '" target="_blank" rel="noopener">📨 3 · Justificante a Telegram → muro de apoyos</a>' +
-    '<p class="small muted" style="margin:0">¿Atasco? ✉️ academiamicabo@hotmail.com</p></div>';
-  $("#bzCop").onclick = () => copiar(D0.bizumRaw || "", "¡Gracias, compañero! El café ya está en camino ☕");
-  const ic = $("#bzImpC"); if (ic) ic.onclick = () => copiar(String(n), "💰 Importe " + n + " € copiado");
-  const cc = $("#bzConC"); if (cc) cc.onclick = () => copiar("Café MICABO", "¡Gracias, compañero! El café ya está en camino ☕");
+  sheet.innerHTML =
+    '<div class="bz-head"><img src="img/bizum-logo.png" alt="Bizum"><h3 id="bzTitle">☕ Tu café de ' + bzFmt(n) + ' €</h3>' +
+    '<button type="button" class="bz-x" id="bzX2" aria-label="Cerrar">✕</button></div>' +
+    '<p class="bz-sub">Tres pasos en tu banco. El número de destino va oculto: se copia solo, sin enseñarlo en pantalla.</p>' +
+    '<ol class="bz-pasos">' +
+    '<li><span class="bz-num">1</span><div class="bz-cuerpo"><b>Copia el número de destino</b>' +
+    '<button type="button" id="bzCop" class="bz-copy bz-copy-main">📋 Copiar el número</button></div></li>' +
+    '<li><span class="bz-num">2</span><div class="bz-cuerpo"><b>Abre la app de tu banco</b>' +
+    '<p>Bizum → <b>Enviar dinero</b> → pega el número copiado.<br>Importe: <b>' + bzFmt(n) + ' €</b> · Concepto: <b>Café MICABO</b></p>' +
+    '<button type="button" id="bzImpC" class="bz-copy">📋 Copiar importe</button> ' +
+    '<button type="button" id="bzConC" class="bz-copy">📋 Copiar concepto</button></div></li>' +
+    '<li><span class="bz-num">3</span><div class="bz-cuerpo"><b>Revisa y aprueba en tu banco</b>' +
+    '<p>Comprueba destinatario e importe y confirma tú el envío. Sin tu aprobación en tu banco no se mueve ni un euro.</p></div></li></ol>' +
+    '<p class="bz-estado" id="bzEstado" aria-live="polite"></p>' +
+    '<a class="btn btn-ghost bz-volver" href="' + esc(tg) + '" target="_blank" rel="noopener">📨 Enviar justificante por Telegram (opcional)</a>' +
+    '<button type="button" class="btn btn-ghost bz-volver" id="bzVolver">← Cambiar importe</button>';
+  $("#bzX2").onclick = () => bg._bzCerrar();
+  $("#bzVolver").onclick = () => abrirBizum(D0);
+  $("#bzCop").onclick = () => copiar(D0.bizumRaw || "", "✅ Número copiado. Ahora pégalo en tu banco: ¡gracias, compañero! ☕");
+  $("#bzImpC").onclick = () => copiar(String(n).replace(".", ","), "✅ Importe " + bzFmt(n) + " € copiado");
+  $("#bzConC").onclick = () => copiar("Café MICABO", "✅ Concepto «Café MICABO» copiado");
+  $("#bzCop").focus();
 }
 /* ---- APOYA: meta de la tropa + muro de apoyos (datos reales, sin contraprestación) ---- */
 async function vApoya() {
@@ -2637,7 +2668,7 @@ async function vApoya() {
     '<div class="t-progress" style="margin:8px 0" role="img" aria-label="Medidor de mantenimiento"><i style="width:' + pct + '%"></i></div>' +
     '<p class="small" style="margin:0"><b>' + (A.recaudado || 0) + " €</b> de ~" + metaAnual + " €/año · " + pct + '% · <b>' + (A.cafes || 0) + ' de 14 cafés</b> para cubrir el año · actualizado 25-12-2026</p>' +
     '<p class="small muted" style="margin:6px 0">Pulsa, elige cuánto quieres colaborar y te guiamos paso a paso. El número va siempre oculto: se copia solo.</p>' +
-    '<div class="t-nav" style="justify-content:center"><button class="btn" id="btnBizum" aria-label="Invitar a un café · 3 € por Bizum" style="display:inline-flex;align-items:center;justify-content:center;background:#fff;border:2px solid var(--line);border-radius:999px;padding:7px 16px;cursor:pointer;min-height:52px"><img src="img/bizum-logo.png" alt="" style="height:26px;width:auto;display:block"><span style="margin-left:10px;font-weight:800;color:#1d2a21">Invitar a un café · 3 € por Bizum</span></button></div>' +
+    '<div class="t-nav" style="justify-content:center"><button type="button" class="btn-bizum" id="btnBizum" aria-label="Invitar a un café · 3 € por Bizum"><img src="img/bizum-logo.png" alt=""><span>Invitar a un café · 3 € por Bizum</span></button></div>' +
     '<p class="small muted" style="margin:8px 0 0">🛒 Lista de equipo en Amazon: en preparación. Publicaremos aquí el enlace cuando esté verificado.</p>' +
     '<details class="acc" style="margin-top:10px"><summary>¿En qué se gasta tu apoyo?</summary><div class="acc-body"><p class="small" style="margin:6px 0">Hoy: dominio micabo.es (5,95 €/año al renovar) y servidor, correo e IA en planes gratuitos. Con los primeros euros: tarjeta/eSIM del proyecto para WhatsApp sin usar un número personal, copias de seguridad, segundo dominio e impresión para OFAP. Si crece: hosting de pago para que la web no se duerma (~72 €/año), base de datos, correo profesional, suscripciones de IA y herramientas de edición/diseño solo si ahorran horas reales. Después: equipo de producción (PC, micrófono, iluminación, disco de copias), asociación, cuenta y gestoría cuando toque. A futuro, si hay ingresos recurrentes: personal, suministros y local. Cada gasto se activa solo con fondos previos y justificante en el libro; lo que sobre tras mantenimiento y reserva podrá donarse a niños hospitalizados sin recursos, publicando el justificante.</p></div></details>' +
     '<p class="small muted" style="margin:6px 0 0">✉️ Dudas con tu apoyo: <a href="mailto:academiamicabo@hotmail.com">academiamicabo@hotmail.com</a></p></div>' +

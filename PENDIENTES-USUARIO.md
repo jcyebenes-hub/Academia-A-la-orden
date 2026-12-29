@@ -1,3 +1,17 @@
+## ☕ v378 — BIZUM FIEL HONESTO: MODAL MICABO (29-dic)
+
+- Apoya y portada: botón distintivo Bizum (logo, blanco, ≥56px,
+  claro/oscuro) que abre el mismo modal MICABO sin salir de la página.
+- Modal: importe 3/5/10/otra (3 preseleccionado), copiar número de
+  destino (oculto, jamás pintado), copiar importe y concepto
+  «Café MICABO», pasos en la app del banco y aprobación del alumno.
+- Texto honesto: sin solicitud automática todavía (eso es Bizum
+  comercio con contrato, estudio Contable 29-dic); no se pide el
+  móvil del alumno ni sus claves. Cierre ✕/Escape/fuera, foco
+  atrapado y devuelto, aria-pressed y estado de copiado en vivo.
+- Vía limpia futura: código Bizum ONG al constituir asociación;
+  Redsys solo con tienda/volumen. Nada contratado ni gastado.
+
 ## 🧭 v377 — PLAN Y ACCESOS SIN BOTONES MUERTOS (29-dic)
 
 - Plan de estudio y accesos de Más/Inicio con navegación explícita
