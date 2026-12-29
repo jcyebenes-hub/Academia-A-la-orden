@@ -1,3 +1,10 @@
+## 🔑 v382 — ENTRAR/REGISTRO CORTO Y RESULTÓN (29-dic)
+
+- Entrar/crear cuenta y puerta suave: «Cuenta gratis · tu progreso
+  en todos tus dispositivos. MICABO: 0 €, sin premium.»
+- Fuera el párrafo largo y los precios de academias de pago;
+  sin mención a competidores. Claro/oscuro, móvil.
+
 ## 🔑 v381 — ENTRAR SIN ICONO EN CABECERA DE PORTADA (29-dic)
 
 - «Entrar» limpio, solo texto, junto al menú/hamburguesa en micabo.es,

@@ -346,7 +346,7 @@ window.vCuenta = async function () {
   const view = $("#view");
   if (!C.user) {
     const logo = '<div class="auth-logo"><svg viewBox="0 0 48 48" width="52" height="52" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M24 3 41 9v13c0 10-7 17.5-17 23C14 39.5 7 32 7 22V9Z"/><path d="M24 13l2.7 5.6 6.3.9-4.5 4.3 1 6.2-5.5-3-5.5 3 1-6.2-4.5-4.3 6.3-.9Z"/></svg><b>MICABO</b></div>' +
-      '<p class="auth-sub">Tu academia a la orden · gratis y sin trampas</p>';
+      '<p class="auth-sub">Cuenta gratis · tu progreso en todos tus dispositivos</p>';
     const pin = (id, ico, ph, ac) => '<div class="inrow"><span class="in-ico">' + ico + '</span><input type="' + (ac.indexOf("password") >= 0 ? "password" : ac === "email" ? "email" : "text") + '" id="' + id + '" autocomplete="' + ac + '" placeholder="' + ph + '" required' + (ac === "new-password" ? ' minlength="8"' : "") + '>' + (ac.indexOf("password") >= 0 ? '<button type="button" class="eye" data-for="' + id + '" tabindex="-1">👁</button>' : "") + '</div>';
     view.innerHTML = '<div class="auth-hero"><div class="auth-card">' + logo +
       '<div class="t-nav auth-tabs" style="margin:16px 0 14px"><button class="btn btn-green" id="tabIn">🔑 Entrar</button><button class="btn btn-ghost" id="tabUp">✚ Crear cuenta</button></div>' +
@@ -358,7 +358,7 @@ window.vCuenta = async function () {
       '<label class="f">Tu nombre o alias</label>' + pin("upName", "🪖", "Cómo te verán en el ranking", "name") +
       '<label class="f" style="margin-top:10px">Email</label>' + pin("upEmail", "✉️", "tucorreo@ejemplo.es", "email") +
       '<label class="f" style="margin-top:10px">Contraseña (mín. 8)</label>' + pin("upPass", "🔐", "Mínimo 8 caracteres", "new-password") +
-      '<p class="small muted" style="margin:14px 0 6px"><b>¿Qué vas a estudiar?</b> <span class="muted">(podrás cambiarlo en tu perfil y te acompañará en cualquier dispositivo)</span></p>' +
+      '<p class="small muted" style="margin:14px 0 6px"><b>¿Qué vas a estudiar?</b> <span class="muted">(puedes cambiarlo luego)</span></p>' +
       '<div class="curso-cards">' +
         '<label class="up-curso sel"><input type="radio" name="upCurso" value="cabo" checked><span class="uc-ico">🎖️</span><span class="uc-txt"><b>Ascenso a Cabo</b><span class="small muted">Ejército de Tierra · oposición</span></span><span class="uc-check">✔</span></label>' +
         '<label class="up-curso"><input type="radio" name="upCurso" value="cabo1"><span class="uc-ico">⭐</span><span class="uc-txt"><b>Cabo 1º</b><span class="small muted">oposición + fase a distancia</span></span><span class="uc-check">✔</span></label>' +
@@ -367,8 +367,7 @@ window.vCuenta = async function () {
       '<button class="btn btn-gold btn-block auth-cta">🚀 Crear cuenta gratis</button></form>' +
       '<div id="gsiBox" style="display:none"><div class="auth-div"><span>o</span></div><div id="gsiBtn" class="gsi-btn"></div></div>' +
       '<p class="small muted center" id="cErr" style="color:#b3261e;display:none;margin-top:10px"></p>' +
-      '<p class="small muted center" style="margin-top:12px">Cuenta gratis: ranking global <b>real</b>, punto 🟢 en línea y tu progreso en todos tus dispositivos. Datos mínimos y cifrados.</p>' +
-      '<p class="small muted center" style="margin:8px 0 0">🎓 ' + ((window.__bancoCurado || 0) > 0 ? '<b>' + window.__bancoCurado.toLocaleString("es-ES") + '</b> preguntas auditadas · ' : "") + '3 cursos · exámenes oficiales · duelos 1vs1.<br>Academias de pago: 25-50 € por convocatoria (o 39 €/mes). MICABO: <b>0 €</b>, sin premium.</p></div></div>';
+      '<p class="small muted center" style="margin-top:12px"><b>Cuenta gratis</b> · tu progreso en todos tus dispositivos.<br>MICABO: <b>0 €</b>, sin premium.</p></div></div>';
     const err = m => { const e = $("#cErr"); e.textContent = m; e.style.display = "block"; };
     const tabs = [$("#tabIn"), $("#tabUp")], forms = [$("#formIn"), $("#formUp")];
     const marca = i => { tabs.forEach((t, j) => { t.className = "btn " + (j === i ? "btn-green" : "btn-ghost"); forms[j].style.display = j === i ? "block" : "none"; }); };
