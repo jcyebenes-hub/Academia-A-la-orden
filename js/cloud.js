@@ -48,11 +48,6 @@ window.mergeStates = function (local, remote) {
     out.tramita[k] = { checks: Object.assign({}, b.checks || {}, a.checks || {}), datos: datosLocales };
   }
   out.stars = Object.assign({}, remote.stars || {}, local.stars || {});
-  /* juegos/recompensas: lo local manda, pero no perder cobros ni récords remotos */
-  out.juegos = Object.assign({}, remote.juegos || {}, local.juegos || {});
-  out.juegos.duelosCobrados = Object.assign({}, (remote.juegos || {}).duelosCobrados || {}, (local.juegos || {}).duelosCobrados || {});
-  out.juegos.maratonBest = Math.max((remote.juegos || {}).maratonBest || 0, (local.juegos || {}).maratonBest || 0);
-  out.juegos.protectores = Math.max((remote.juegos || {}).protectores || 0, (local.juegos || {}).protectores || 0);
   out.notes = Object.assign({}, remote.notes || {});
   Object.keys(local.notes || {}).forEach(k => {
     const a = local.notes[k] || "", b = remote.notes[k] || "";
@@ -100,7 +95,7 @@ function limpiarDatosSolicitudLocal() {
    todo lo personal del dispositivo; el progreso de invitado solo se fusiona
    UNA vez, al registrarse, y no reaparece tras logout. */
 function estadoVacio(curso) {
-  return { course: ["cabo", "cabo1", "perm"].includes(curso) ? curso : "cabo", name: "Recluta", xp: 0, streak: 0, lastDay: null, fails: {}, history: [], seen: {}, blanks: {}, srs: {}, daily: {}, stars: {}, notes: {}, tramita: {}, donation: {}, mazos: [], juegos: {}, opts: { v78: 1 } };
+  return { course: ["cabo", "cabo1", "perm"].includes(curso) ? curso : "cabo", name: "Recluta", xp: 0, streak: 0, lastDay: null, fails: {}, history: [], seen: {}, blanks: {}, srs: {}, daily: {}, stars: {}, notes: {}, tramita: {}, donation: {}, mazos: [], opts: { v78: 1 } };
 }
 function aplicarEstadoLocal(nuevo) {
   const limpio = Object.assign(estadoVacio(nuevo && nuevo.course), nuevo || {});
@@ -263,8 +258,8 @@ window.abrirPerfil = function () {
   if (el("pfCuenta")) el("pfCuenta").onclick = () => ir("#/cuenta");
   if (el("pfAjustes")) el("pfAjustes").onclick = () => ir("#/ajustes");
   if (el("pfCurso")) el("pfCurso").onclick = () => { bg.remove(); if (typeof window.abrirCursos === "function") window.abrirCursos(false); };
-  if (el("pfSalir")) el("pfSalir").onclick = () => {
-    if (!confirm("¿Cerrar sesión? Tu progreso queda guardado en tu cuenta y se borra de este dispositivo.")) return;
+  if (el("pfSalir")) el("pfSalir").onclick = async () => {
+    if (!await micaboConfirm("¿Cerrar sesión? Tu progreso queda guardado en tu cuenta y se borra de este dispositivo.",{titulo:"Cerrar sesión",ok:"Cerrar sesión"})) return;
     bg.remove();
     cerrarSesion();
   };
@@ -440,16 +435,16 @@ window.vCuenta = async function () {
   $("#btnSync").onclick = () => window.cloudSync(true);
   $("#btnOculto").onclick = () => api("POST", "/api/privacidad-publica", { oculto: !C.user.ocultoPublico }).then(d => { C.user = d.user; toast(d.user.ocultoPublico ? "🙈 Nombre oculto en listas públicas" : "👀 Nombre visible en listas públicas"); window.vCuenta(); }).catch(e => toast("No se pudo cambiar: " + e.message));
   paintOnline();
-  $("#btnOut").onclick = () => { if (confirm("¿Cerrar sesión? Tu progreso queda guardado en tu cuenta y se borra de este dispositivo.")) cerrarSesion(); };
+  $("#btnOut").onclick = async () => { if (await micaboConfirm("¿Cerrar sesión? Tu progreso queda guardado en tu cuenta y se borra de este dispositivo.",{titulo:"Cerrar sesión",ok:"Cerrar sesión"})) cerrarSesion(); };
   $("#btnExport").onclick = () => conReauth(() => api("GET", "/api/privacy/export")).then(d => {
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([JSON.stringify(d, null, 2)], { type: "application/json" }));
     a.download = "galon-mis-datos.json"; a.click();
     toast("📦 Datos exportados (art. 20 RGPD)");
   }).catch(e => toast("No se pudo exportar: " + e.message));
-  $("#btnDelete").onclick = () => {
-    if (!confirm("Esto elimina tu cuenta, tu progreso en la nube y tus datos, sin posibilidad de recuperación. ¿Continuar?")) return;
-    if (!confirm("Última confirmación: ¿eliminar definitivamente tu cuenta?")) return;
+  $("#btnDelete").onclick = async () => {
+    if (!await micaboConfirm("Esto elimina tu cuenta, tu progreso en la nube y tus datos, sin posibilidad de recuperación. ¿Continuar?",{titulo:"Eliminar cuenta",ok:"Continuar",peligro:true})) return;
+    if (!await micaboConfirm("Última confirmación: ¿eliminar definitivamente tu cuenta?",{titulo:"Eliminar cuenta",ok:"Eliminar definitivamente",peligro:true})) return;
     conReauth(() => api("POST", "/api/privacy/delete")).then(() => { limpiarSesionLocal(); C.user = null; paintChip(); toast("Cuenta eliminada. Un saludo, y hasta pronto."); setTimeout(() => location.href = "/app.html", 1200); }).catch(e => toast("No se pudo eliminar: " + e.message));
   };
   api("GET", "/api/invoices").then(d => {

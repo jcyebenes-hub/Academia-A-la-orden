@@ -1,3 +1,16 @@
+## 🪟 v376 — MODAL PROPIO MICABO (29-dic)
+
+- Fuera confirm/alert nativos en toda la web (cerrar sesión, eliminar
+  cuenta, abandonar test, borrar datos/mazos/progreso, descargas del
+  asistente y panel de revisión): modal MICABO claro/oscuro, accesible
+  (role=alertdialog, foco atrapado, Escape cancela, botones ≥52px,
+  peligro en rojo y foco inicial en Cancelar).
+- Caza onrender.com visible: sin restos en HTML/JS/txt/xml servidos;
+  quedan solo notas internas/marketing histórico (no alumno).
+- Redirección onrender→micabo.es NO forzada: rompería respaldo,
+  sesiones/SW antiguos y health checks; documentado, micabo.es es la
+  canónica y onrender queda puerta trasera.
+
 ## 📌 v375 — CONTRASTE SEGUIMIENTO
 
 - Títulos de Mi seguimiento legibles en oscuro (verificación visual v373).

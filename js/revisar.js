@@ -56,7 +56,7 @@ function paint(){
 function act(a){
   if(a==="skip"){ state.i=(state.i+1)%state.list.length; paint(); return; }
   const x=state.list[state.i], c=$("#comment").value.trim();
-  if((a==="ko"||a==="fix") && c.length<3){ alert("Escribe un comentario (mín. 3 caracteres) para rechazar o marcar corrección."); return; }
+  if((a==="ko"||a==="fix") && c.length<3){ micaboAlert("Escribe un comentario (mín. 3 caracteres) para rechazar o marcar corrección."); return; }
   V[x.id]={v:a,c:c,t:Date.now()};
   save();
   state.i=(state.i+1)%state.list.length;
@@ -68,10 +68,10 @@ document.addEventListener("keydown",e=>{
   else if(e.key==="ArrowRight")act("skip");
 });
 ["fCourse","fState","fSearch"].forEach(id=>{ $("#"+id).oninput=applyFilters; $("#"+id).onchange=applyFilters; });
-$("#btnReset").onclick=()=>{ if(confirm("¿Borrar los veredictos guardados en este navegador?")){ localStorage.removeItem("galon_verdicts"); Object.keys(V).forEach(k=>delete V[k]); Object.assign(V,window.VERDICTS||{}); applyFilters(); } };
+$("#btnReset").onclick=async()=>{ if(await micaboConfirm("¿Borrar los veredictos guardados en este navegador?",{titulo:"Borrar veredictos",ok:"Borrar",peligro:true})){ localStorage.removeItem("galon_verdicts"); Object.keys(V).forEach(k=>delete V[k]); Object.assign(V,window.VERDICTS||{}); applyFilters(); } };
 $("#btnDupes").onclick=()=>fetch("data/generacion-informe.json").then(r=>r.json()).then(d=>{
-  alert("Informe de generación:\n\n· Hechos: "+d.hechos+"\n· Generadas: "+d.generadas+"\n· Banco total: "+d.total+"\n· Duplicados omitidos: "+d.duplicadosInternosOmitidos+"\n· Solapamientos con el artesanal: "+d.crucesConBancoExistente+"\n· Incidencias: "+(d.errores||[]).length);
-}).catch(()=>alert("No se pudo cargar data/generacion-informe.json"));
+  micaboAlert("Informe de generación:\n\n· Hechos: "+d.hechos+"\n· Generadas: "+d.generadas+"\n· Banco total: "+d.total+"\n· Duplicados omitidos: "+d.duplicadosInternosOmitidos+"\n· Solapamientos con el artesanal: "+d.crucesConBancoExistente+"\n· Incidencias: "+(d.errores||[]).length);
+}).catch(()=>micaboAlert("No se pudo cargar data/generacion-informe.json"));
 $("#export").onclick=()=>{
   const js="/* MICABO — Veredictos del panel de revisión experta (revisar.html)\n   Formato: { \"id_de_pregunta\": { v: \"ok\" | \"ko\" | \"fix\", c: \"comentario\", t: 1690000000000 } }\n   Las preguntas con v:\"ko\" NO se sirven en la app. Exportado: "+new Date().toISOString()+" */\nwindow.VERDICTS = "+JSON.stringify(V,null,1)+";\n";
   const a=document.createElement("a");
