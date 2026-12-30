@@ -1,3 +1,18 @@
+## 📝 v412 — BANCO bank284-299 + TEMAS FUSIONADOS (30-dic, Juan mínimo 100/tema)
+
+- 192 preguntas nuevas contrastadas (12 por banco, bank284-299):
+  Cabo 1º RROO, Código Penal Militar, NBQ, Técnicas de mando,
+  Organización, Seguridad, Constitución y Administración;
+  Permanencia Constitución, Derechos y deberes, Físicas y
+  Misiones; Cabo Primeros auxilios, Código Penal Militar,
+  Seguridad en las FAS y Régimen Disciplinario. Inventario:
+  4.445 preguntas (+4.400 en portada y páginas por curso).
+- Vista por temas de Cabo sin etiquetas residuales: Tiro y
+  Armamento cuentan en «Armamento y tiro»; NBQ, Escuadra y equipo
+  y Orden Cerrado cuentan en «Instrucción del combatiente»
+  (conteo, test por tema y maestría). Ya no sale ningún tema de
+  1 pregunta.
+
 ## 🧠 v411 — TRUCO PARA RECORDARLO (30-dic, Juan)
 
 - En Temario, la mnemotecnia ya no sale en un círculo/píldora

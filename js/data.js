@@ -10,10 +10,7 @@ const COURSES = {
         "Régimen Interior",
         "Seguridad en las FAS",
         "Formación Cívica y Humana"] },
-      { code: "C2", title: "Capítulo 2 · Instrucción Táctica y Técnica", weight: "~60% del examen", topics: ["Armamento", "Topografía", "Transmisiones", "NBQ", "Primeros auxilios", "Instrucción del combatiente",
-        "Tiro",
-        "Orden Cerrado",
-        "Escuadra y equipo"] }
+      { code: "C2", title: "Capítulo 2 · Instrucción Táctica y Técnica", weight: "~60% del examen", topics: ["Armamento y tiro", "Topografía", "Transmisiones", "Primeros auxilios", "Instrucción del combatiente"] }
     ],
     changelog: [{date:"06-jul-2026",ref:"BOD nº 129 · Res. 562/09759/26",text:"Ascendidos los APTOS del I/25. Próxima convocatoria I/26 esperada en otoño-2026."},
       { date: "2026-10", ref: "BOD nº 192 · Res. 551/14239/25", text: "Convocatoria I/25-I/26 revisada: formato 50+5 y penalización confirmados." },
