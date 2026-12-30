@@ -1514,3 +1514,22 @@ html.dark .seg-pill-hecho{color:#9fe0b4}
 .perfil-cerrar{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:var(--ink);font-size:1.05rem;cursor:pointer}
 .perfil-cerrar:focus-visible,.perfil-sheet .opt:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .app-top #cloudChip.solo-avatar:focus-visible,.l-entrar.solo-avatar:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+
+/* v407 esquemas organigramas */
+.esq-bloque{margin-bottom:14px}
+.esq-bloque h2{margin:0 0 12px;font-size:1.05rem;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.esq-grid{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:640px){.esq-grid{grid-template-columns:repeat(2,1fr)}}
+.esq-card{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+.esq-mini{display:block;background:#f7f3e7}
+.esq-mini img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:contain}
+.esq-mini:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+.esq-cuerpo{padding:12px 14px 14px}
+.esq-donde{color:var(--muted);font-weight:700;letter-spacing:.02em;text-transform:uppercase;font-size:.72rem}
+.esq-cuerpo h3{margin:4px 0 10px;font-size:1rem;line-height:1.35}
+.esq-acciones{display:flex;flex-wrap:wrap;gap:8px}
+.esq-btn{min-height:44px;display:inline-flex;align-items:center}
+.esq-btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.esq-extra-t{margin:22px 0 6px;font-size:1.05rem}
+
+.juegos-chips{display:flex;flex-wrap:wrap;gap:8px}.jchip{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--gold,#c9971f);color:inherit;text-decoration:none;font-weight:600}.jchip:focus-visible{outline:3px solid var(--gold,#c9971f);outline-offset:2px}
