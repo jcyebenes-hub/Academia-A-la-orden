@@ -1,3 +1,13 @@
+## 🎲 v406 — TRIVIAL: DADO ARRIBA, FICHA QUE CAMINA Y AVATARES (Juan 30-dic)
+
+- En partida, los puntos y el dado van ENCIMA de la leyenda de colores.
+- Al elegir casilla, la ficha se mueve casilla a casilla por el camino;
+  si fallas, vuelve caminando a su casilla.
+- Avatares de ficha elegibles en la intro del trivial, desbloqueables
+  por experiencia (mismos umbrales que los niveles): 🪖 Recluta 0 ·
+  🦊 300 · 🐺 700 · 🦅 1.200 · 🐻 2.000 · 🦁 3.000 · 🐉 4.500 ·
+  👑 6.500 · 🚀 9.000 · 🏆 12.000 XP. El mismo avatar sube la torre.
+
 ## 📋 v405 — CONVOCATORIAS: RESTAURADA ARMADA BOD 24-DIC (30-dic-2026)
 
 - Comprobación diaria Convocatorias 30-dic-2026: sin novedades oficiales

@@ -92,7 +92,7 @@
       z.deco.map(d => '<span class="to-deco" style="left:' + d[1] + ';bottom:' + d[2] + '">' + d[0] + "</span>").join("") +
       '<div class="to-etq">' + z.ico + " " + esc(z.n) + " · piso " + piso + "</div>" +
       (piso % 10 === 0 ? '<div class="to-jefe">👹 JEFE: ' + esc(z.jefe) + "</div>" : "") +
-      '<div class="to-sol" style="left:' + left + ";bottom:" + bottom + 'px">🪖</div></div>' +
+      '<div class="to-sol" style="left:' + left + ";bottom:" + bottom + 'px">' + ((window.AO_avatarFicha && window.AO_avatarFicha().e) || "🪖") + "</div></div>" +
       '<div class="to-barra"><i style="width:' + ((dentro + 1) * 10) + '%"></i></div>';
   }
   function hudHTML() {

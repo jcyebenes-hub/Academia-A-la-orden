@@ -161,6 +161,24 @@
 
   let G = null, SV = null;
 
+  /* Avatares de ficha (Juan 30-dic): se desbloquean con la experiencia (XP),
+     mismos umbrales que los niveles. El elegido vale para trivial y torre. */
+  const AVATARES = [
+    { e: "🪖", n: "Recluta", xp: 0 }, { e: "🦊", n: "Zorro", xp: 300 },
+    { e: "🐺", n: "Lobo", xp: 700 }, { e: "🦅", n: "Águila", xp: 1200 },
+    { e: "🐻", n: "Oso", xp: 2000 }, { e: "🦁", n: "León", xp: 3000 },
+    { e: "🐉", n: "Dragón", xp: 4500 }, { e: "👑", n: "Corona", xp: 6500 },
+    { e: "🚀", n: "Cohete", xp: 9000 }, { e: "🏆", n: "Leyenda", xp: 12000 }
+  ];
+  function avatarActual() {
+    const s = st(); if (!s) return AVATARES[0];
+    const elegido = ((s.juegos || {}).avatarFicha) || "🪖";
+    const av = AVATARES.find(a => a.e === elegido);
+    return av && (s.xp || 0) >= av.xp ? av : AVATARES[0];
+  }
+  window.AO_AVATARES = AVATARES;
+  window.AO_avatarFicha = avatarActual;
+
   /* FALLBACK AUTOSUFICIENTE: si el puente no da preguntas (app vieja, puente ausente…),
      el trivial lee los bancos crudos directamente (mismos filtros que el motor). */
   function bancoCrudo(curso) {
@@ -244,6 +262,37 @@
     }
     return out;
   }
+  function camino(desde, hasta) {
+    if (desde === hasta) return [desde];
+    const prev = {}, cola = [desde]; prev[desde] = null;
+    while (cola.length) {
+      const id = cola.shift();
+      for (const nb of NODES[id].adj) {
+        if (nb in prev) continue;
+        if (NODES[nb].hub && nb !== hasta) continue;
+        prev[nb] = id;
+        if (nb === hasta) { const ruta = [hasta]; let c = hasta; while (prev[c]) { c = prev[c]; ruta.unshift(c); } return ruta; }
+        cola.push(nb);
+      }
+    }
+    return [desde, hasta];
+  }
+  function animarFicha(ruta, alLlegar) {
+    const reducido = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const t = $("#tvTok");
+    if (!t || reducido || ruta.length < 2) { const N = NODES[ruta[ruta.length - 1]]; if (t && N) t.style.transform = "translate(" + N.x + "px," + N.y + "px)"; alLlegar && alLlegar(); return; }
+    let i = 1;
+    const paso = () => {
+      const N = NODES[ruta[i]];
+      t.style.transition = "transform .24s ease";
+      t.style.transform = "translate(" + N.x + "px," + N.y + "px)";
+      try { const A = AOg(); if (A.sfxStep) A.sfxStep(); } catch (e) {}
+      i++;
+      if (i < ruta.length) setTimeout(paso, 250);
+      else setTimeout(() => alLlegar && alLlegar(), 260);
+    };
+    paso();
+  }
   function elegirDest(id) {
     if (!G || G.fin || G.abierto || G.dado == null) return;
     if (!G.dests || G.dests.indexOf(id) < 0) return;
@@ -252,9 +301,10 @@
     G.destElegida = id;
     marcarDests(false);
     G.posPrev = G.pos;
-    G.pos = id;            /* la ficha avanza YA: si fallas, vuelve atrás */
-    moverToken();
-    preguntar(G.dado);
+    G.ruta = camino(G.pos, id);
+    G.pos = id;            /* la ficha avanza YA caminando: si fallas, vuelve atrás */
+    const lg = $("#tvLog"); if (lg) lg.innerHTML = avatarActual().e + " ¡En marcha…!";
+    animarFicha(G.ruta, () => preguntar(G.dado));
   }
 
   /* ---- preguntas ---- */
@@ -348,8 +398,9 @@
       if (N.hq && !G.wedges[N.cat]) { G.wedges[N.cat] = 1; G.puntos += 250; G.ultimoQuesito = N.cat; extra = "<br>🧩 <b>¡QUESITO! " + esc(CATS[N.cat].n) + " · +250 puntos</b>"; const A2 = AOg(); try { A2.confetti && A2.confetti(); A2.fanfare && A2.fanfare(); } catch (e) {} }
       if (N.hub) { pintaResultado(q, true, elegida, "", "🏆 Pregunta final", () => { cierraModal(); G.abierto = false; final(); }); refrescaHUD(); if (G.modo === "sala") informa(); return; }
     } else {
-      G.pos = G.posPrev != null ? G.posPrev : G.pos;   /* fallo: la ficha vuelve a su casilla */
-      moverToken();
+      G.pos = G.posPrev != null ? G.posPrev : G.pos;   /* fallo: la ficha vuelve caminando a su casilla */
+      if (G.ruta && G.ruta.length > 1) animarFicha(G.ruta.slice().reverse(), null);
+      else moverToken();
     }
     pintaResultado(q, ok, elegida, extra, ok ? "🎲 Tira de nuevo" : "➡️ Siguiente tirada", () => {
       cierraModal();
@@ -487,12 +538,13 @@
         cells +
         '<circle cx="220" cy="220" r="42" fill="#0a1226" stroke="rgba(217,182,78,.7)" stroke-width="2"/>' + wedges +
         '<text x="220" y="226" font-size="17" text-anchor="middle">🎖️</text>' +
-        '<g id="tvTok" style="transform:translate(' + tok.x + "px," + tok.y + 'px)"><circle r="9.5" fill="url(#tok)" stroke="#d9b64e" stroke-width="3"/></g>' +
+        '<g id="tvTok" style="transform:translate(' + tok.x + "px," + tok.y + 'px)"><circle r="13" fill="rgba(255,255,255,.92)" stroke="#d9b64e" stroke-width="3"/><text y="7" font-size="19" text-anchor="middle">' + avatarActual().e + "</text></g>" +
       "</svg>" +
-      '<div class="tv-hud"><div class="tv-chips" id="tvChips"></div><div class="tv-stats" id="tvStats"></div><div id="tvRival" class="tv-rival small muted"></div></div>' +
+      '<div class="tv-hud"><div class="tv-stats" id="tvStats"></div></div>' +
       '<div class="tv-log" id="tvLog">Pulsa el dado: saca un COLOR y <b>tú eliges</b> la casilla 🎯</div>' +
       '<button class="tv-dado listo" id="tvDado" aria-label="Tirar el dado"><span id="tvDadoF">🎲</span><small>TIRAR</small></button>' +
       '<button class="tv-sonido" id="tvSonido" aria-label="Activar o silenciar sonidos">' + ((st() && st().sound === false) ? "🔇 Sonido" : "🔊 Sonido") + "</button>" +
+      '<div class="tv-hud"><div class="tv-chips" id="tvChips"></div><div id="tvRival" class="tv-rival small muted"></div></div>' +
       "</div>";
     SV = $("#tvBoard");
     const d = $("#tvDado");
@@ -563,6 +615,13 @@
       "</div>" +
       '<p class="small muted center" style="margin:2px 0 12px">🔥 Encadena aciertos para multiplicar puntos · comodines ✂️ 50:50, 💡 pista y 🔄 otra pregunta, uno de cada por partida · 🔊 sonido opcional</p>' +
       '<div class="tleg" style="margin-bottom:12px">' + CATS.map(c => '<span class="tq" style="border-color:' + c.c + '">' + c.e + " " + esc(c.n) + "</span>").join("") + "</div>" +
+      '<div class="card" style="margin-bottom:12px"><h3 style="margin:0 0 4px">🪖 Tu ficha</h3>' +
+      '<p class="small muted" style="margin:0 0 10px">Elige avatar: los demás se desbloquean subiendo de nivel con tu experiencia. Tu XP: <b>' + ((st() && st().xp) || 0) + "</b></p>" +
+      '<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center">' +
+      AVATARES.map(a => {
+        const xp = (st() && st().xp) || 0, abierto = xp >= a.xp, elegido = avatarActual().e === a.e;
+        return '<button class="tv-avatar" data-av="' + a.e + '" data-xp="' + a.xp + '" data-n="' + esc(a.n) + '" title="' + esc(a.n) + (abierto ? "" : " · " + a.xp + " XP") + '" style="width:56px;height:56px;border-radius:16px;font-size:1.7rem;cursor:pointer;background:var(--card2,rgba(0,0,0,.05));border:3px solid ' + (elegido ? "#c9971f" : "transparent") + ";opacity:" + (abierto ? 1 : 0.38) + '">' + a.e + (abierto ? "" : '<span style="display:block;font-size:.55rem;font-weight:800">🔒 ' + a.xp + "</span>") + "</button>";
+      }).join("") + "</div></div>" +
       '<div class="grid2">' +
       '<div class="card"><h3>🎲 Solitario</h3><p>Partida libre contra el tablero. <b>Solo preguntas de tu curso</b>: nada de mezclas. Tu mejor marca se guarda.</p><button class="btn btn-green btn-block" id="tSolo">Jugar ya</button></div>' +
       '<div class="card"><h3>⚔️ Por código</h3><p>Mismo tablero y mismos dados para los dos. Gana quien acabe en menos tiradas.</p>' +
@@ -570,6 +629,14 @@
       '<input id="tCodIn" inputmode="text" autocapitalize="characters" placeholder="CÓDIGO" style="width:100%;margin-top:8px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-transform:uppercase;text-align:center;letter-spacing:.2em;font-weight:800">' +
       '<button class="btn btn-ghost btn-block" id="tUnir" style="margin-top:8px">Entrar con código</button></div>' +
       "</div>";
+    $$(".tv-avatar").forEach(b => b.onclick = () => {
+      const xp = (st() && st().xp) || 0, falta = parseInt(b.getAttribute("data-xp"), 10);
+      if (xp < falta) { toastT("🔒 " + b.getAttribute("data-n") + " se desbloquea con " + falta + " XP (tienes " + xp + ")"); return; }
+      const s2 = st(); s2.juegos = s2.juegos || {}; s2.juegos.avatarFicha = b.getAttribute("data-av");
+      const A = AOg(); if (A.save) A.save();
+      toastT(b.getAttribute("data-av") + " Ficha elegida: " + b.getAttribute("data-n"));
+      vTrivial();
+    });
     $("#tSolo").onclick = () => nuevaPartida("solo");
     $("#tCrear").onclick = async () => {
       try {
