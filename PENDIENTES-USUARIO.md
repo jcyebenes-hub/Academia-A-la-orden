@@ -1,3 +1,9 @@
+## 🙈 v409 — BOTÓN «OCULTARME» COMPACTO (30-dic, Juan)
+
+- En Mi cuenta → Nombre público, el botón «Ocultarme/Mostrarme»
+  sale más pequeño (40 px, texto .82rem) y ya no tapa el texto:
+  la explicación se adapta y se ve completa en móvil, claro/oscuro.
+
 ## 🔑 v408 — SESIÓN CLARA TRAS PUERTA SUAVE (30-dic, urgente Juan)
 
 - Cazado por Juan: con su cuenta parecía que tuviera que

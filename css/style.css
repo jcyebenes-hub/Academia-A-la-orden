@@ -1533,3 +1533,6 @@ html.dark .seg-pill-hecho{color:#9fe0b4}
 .esq-extra-t{margin:22px 0 6px;font-size:1.05rem}
 
 .juegos-chips{display:flex;flex-wrap:wrap;gap:8px}.jchip{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--gold,#c9971f);color:inherit;text-decoration:none;font-weight:600}.jchip:focus-visible{outline:3px solid var(--gold,#c9971f);outline-offset:2px}
+
+/* v409 botón Ocultarme compacto (Juan: más pequeño, sin tapar texto) */
+.nombre-publico-row{gap:12px}.nombre-publico-txt{flex:1 1 auto;min-width:0}.btn-oculto{flex:0 0 auto;min-height:40px;padding:6px 12px;font-size:.82rem;border-radius:10px;white-space:nowrap}.btn-oculto:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
