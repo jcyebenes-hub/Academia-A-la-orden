@@ -1,3 +1,12 @@
+## 📝 v416 — BANCO bank324-339 (30-dic, Juan mínimo 100/tema)
+
+- 192 preguntas contrastadas: Cabo 1º Tiro, El examen, Código Penal
+  Militar, Reales Ordenanzas, NBQ, Técnicas de mando y Régimen
+  Disciplinario; Permanencia Constitución, Derechos y deberes, Doctrina,
+  Igualdad, OTAN y Situaciones administrativas; Cabo Logística, OTAN y
+  Liderazgo (bank324-339).
+- Inventario: 4.925 preguntas (+4.900 en portada y páginas por curso).
+
 ## 📝 v415 — PRIMEROS AUXILIOS (CABO 1º) bank316-323 (30-dic, Juan mínimo 100/tema)
 
 - 96 preguntas contrastadas de «Primeros auxilios» (Cabo 1º,
