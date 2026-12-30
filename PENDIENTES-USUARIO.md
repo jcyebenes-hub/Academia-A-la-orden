@@ -1,3 +1,9 @@
+## 📝 v413 — FORMACIÓN CÍVICA bank300-307 (30-dic, Juan mínimo 100/tema)
+
+- 96 preguntas nuevas contrastadas de Formación Cívica y Humana
+  (Cabo, bank300-307): el tema pasa de 12 a 108 preguntas.
+- Inventario: 4.541 preguntas (+4.500 en portada y páginas por curso).
+
 ## 📝 v412 — BANCO bank284-299 + TEMAS FUSIONADOS (30-dic, Juan mínimo 100/tema)
 
 - 192 preguntas nuevas contrastadas (12 por banco, bank284-299):
