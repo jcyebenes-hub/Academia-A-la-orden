@@ -1,3 +1,15 @@
+## 🔑 v408 — SESIÓN CLARA TRAS PUERTA SUAVE (30-dic, urgente Juan)
+
+- Cazado por Juan: con su cuenta parecía que tuviera que
+  registrarse y sin entrar salía su avatar como si estuviera dentro.
+- Causa: la cabecera pintaba avatar por XP/progreso local de
+  invitado y la puerta decidía antes de que /api/me confirmara
+  la sesión.
+- Ahora: invitado ve «Entrar» sin avatar en portada y app;
+  registrado ve avatar/perfil sin que se le pida registro
+  (la puerta y Mi cuenta esperan a saber la sesión);
+  al cerrar sesión, fuera pista de cabecera.
+
 ## 🎮 v407 — DUELOS Y JUEGOS EN MÁS + PUERTA SUAVE + ESQUEMAS (30-dic)
 
 - Cazado por Juan: en Más no salían los juegos. Ahora «Duelos y

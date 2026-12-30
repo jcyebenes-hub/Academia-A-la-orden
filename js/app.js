@@ -2,7 +2,7 @@
 (function () {
 "use strict";
 window.WEBURL = "https://micabo.es"; /* dirección oficial (28-dic-2026); alimenta pie de temario imprimible y documento PFU */
-window.APPV = "407" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
+window.APPV = "408" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
 const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -3899,6 +3899,14 @@ function render() {
   try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {}
   document.body.dataset.ruta=h.split("/")[0]; $$("#tabbar a").forEach(a => a.classList.toggle("on", a.getAttribute("data-tab") === (TABS[h] || TABS[h.split("/")[0]] || "home")));
   window.scrollTo(0, 0);
+  /* v408: mientras /api/me no responde no se pide registro a un
+     registrado ni se abre la puerta a un invitado: espera breve. */
+  if (window.PUERTA_SUAVE && window.cloudSesionPendiente && window.cloudSesionPendiente()
+      && window.puertaDecision && window.puertaDecision(h, false, store.get("puertaUsadas", 0)) !== "libre") {
+    view().innerHTML = '<div class="card" style="margin-top:16px"><p>Comprobando tu sesión…</p></div>';
+    window.cloudSesionLista().then(() => render());
+    return;
+  }
   if (puertaBloquea(h)) { vPuerta(); return; }
   if (h === "home") vHome();
   else if (h.indexOf("entrenar/") === 0) vTrainSec(h.split("entrenar/")[1]);
