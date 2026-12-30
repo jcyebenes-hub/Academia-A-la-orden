@@ -967,7 +967,10 @@ h2.sec{font-size:clamp(1.7rem,4.5vw,2.4rem);letter-spacing:-.015em}
 /* ============ v320 · temario ameno + vídeos ============ */
 .lec-badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .lec-vid{background:linear-gradient(180deg,#eec25c,#c9971f);color:#231a05;font-weight:900;font-size:.78rem;padding:4px 10px;border-radius:99px;box-shadow:0 4px 12px rgba(201,151,31,.4);white-space:nowrap}
-.lec-mne{background:var(--card2);border:1px solid var(--line);color:var(--ink);font-size:.78rem;font-weight:700;padding:4px 10px;border-radius:99px}
+.lec-truco{display:block;flex:1 1 100%;background:var(--card2);border:1px solid var(--line);border-left:4px solid var(--gold);color:var(--ink);border-radius:12px;padding:10px 12px;text-align:left}
+.lec-truco b{display:block;color:var(--gold-d);font-size:.78rem;letter-spacing:.04em;text-transform:uppercase;margin-bottom:3px}
+html.dark .lec-truco b{color:var(--gold)}
+.lec-truco span{display:block;font-size:.88rem;font-weight:600;line-height:1.45;overflow-wrap:break-word}
 .lec-min{color:var(--muted);font-size:.78rem;font-weight:700;padding:4px 2px;white-space:nowrap}
 .lec-row{min-height:60px}
 .vid-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:22px}
