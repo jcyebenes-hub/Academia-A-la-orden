@@ -1,3 +1,15 @@
+## 🎮 v407 — DUELOS Y JUEGOS EN MÁS + PUERTA SUAVE + ESQUEMAS (30-dic)
+
+- Cazado por Juan: en Más no salían los juegos. Ahora «Duelos y
+  juegos» es el primer apartado de Más (trivial, torre, duelo,
+  maratón, relevo, flashcards), chips de un toque en Inicio y
+  flashcards también en Entrenar → Duelos y juegos.
+- Entra además lo preparado de noche sin publicar: puerta suave
+  activada (invitado: portada, convocatorias, clases muestra y
+  test de 10; ventana amable al terminar; con registro todo) y
+  Esquemas con los 82 organigramas por tema del curso elegido,
+  descarga individual por tema.
+
 ## 🎲 v406 — TRIVIAL: DADO ARRIBA, FICHA QUE CAMINA Y AVATARES (Juan 30-dic)
 
 - En partida, los puntos y el dado van ENCIMA de la leyenda de colores.

@@ -10,7 +10,7 @@
    (mergeStates en cloud.js). */
 (function (g) {
   "use strict";
-  var PUERTA_SUAVE = false; /* <-- INTERRUPTOR ÚNICO */
+  var PUERTA_SUAVE = true; /* <-- INTERRUPTOR ÚNICO */
   var LIMITE_PRUEBA = 10;
   var LIBRES = ["home", "convocatoria", "asistente", "tramita", "clases", "leccion", "cuenta", "apoya", "consulta", "mas", "ajustes", "results"];
   function decision(ruta, conCuenta, preguntasUsadas, activa) {
