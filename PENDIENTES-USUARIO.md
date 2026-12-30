@@ -1,3 +1,9 @@
+## 📝 v414 — EL EXAMEN (CABO) bank308-315 (30-dic, Juan mínimo 100/tema)
+
+- 96 preguntas originales tipo oficial contrastadas de «El examen»
+  (Cabo, bank308-315): el tema pasa de 5 a 101 preguntas.
+- Inventario: 4.637 preguntas (+4.600 en portada y páginas por curso).
+
 ## 📝 v413 — FORMACIÓN CÍVICA bank300-307 (30-dic, Juan mínimo 100/tema)
 
 - 96 preguntas nuevas contrastadas de Formación Cívica y Humana
