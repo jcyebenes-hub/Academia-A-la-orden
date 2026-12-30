@@ -2,7 +2,7 @@
 (function () {
 "use strict";
 window.WEBURL = "https://micabo.es"; /* dirección oficial (28-dic-2026); alimenta pie de temario imprimible y documento PFU */
-window.APPV = "410" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
+window.APPV = "411" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
 const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -951,7 +951,7 @@ function vTemarioOficial(courseId, spec) {
       const clase = (window.CLASES_TUTOR || {})[courseId + ":" + (b.key || b.n) + ":" + t.n];
       const badges = clase
         ? (clase.video ? '<span class="lec-vid">▶ Vídeo</span>' : "") +
-          (clase.mnemotecnia ? '<span class="lec-mne">🧠 ' + esc(String(clase.mnemotecnia).slice(0, 42)) + "</span>" : "") +
+          (clase.mnemotecnia ? '<span class="lec-truco"><b>🧠 Truco para recordarlo</b><span>' + esc(clase.mnemotecnia) + "</span></span>" : "") +
           (clase.minutos ? '<span class="lec-min">' + esc(clase.minutos) + " min</span>" : "")
         : "";
       return '<button class="lec-row" data-lec="' + courseId + ":" + (b.key || b.n) + ":" + t.n + '">' +
@@ -1149,7 +1149,7 @@ function claseTutorHtml(c, clave) {
         '<a class="btn btn-ghost btn-sm" style="min-height:44px;display:inline-flex;align-items:center" href="img/esquemas/esquema-' + esc(clave.replace(/:/g, "-")) + '.svg" target="_blank" rel="noopener" aria-label="Ver en grande el esquema de ' + esc(c.titulo) + '">🔍 Ver en grande</a></div></div>' : "") +
       '<h4 style="margin:12px 0 4px">Literal que hay que fijar</h4><p>' + esc(c.literal) +
       '<br><span class="small muted">Fuente: ' + esc(c.fuente) + "</span></p>" +
-      '<h4 style="margin:12px 0 4px">Mnemotecnia</h4><p>' + esc(c.mnemotecnia) + "</p>" +
+      '<h4 style="margin:12px 0 4px">🧠 Truco para recordarlo</h4><p>' + esc(c.mnemotecnia) + "</p>" +
       '<h4 style="margin:12px 0 4px">Trampa típica</h4><p>' + esc(c.trampa) + "</p>" +
       '<h4 style="margin:12px 0 4px">Recuperación activa</h4>' +
       '<p class="small muted">Responde en voz alta antes de abrir cada respuesta.</p>' + preg +

@@ -1,3 +1,10 @@
+## 🧠 v411 — TRUCO PARA RECORDARLO (30-dic, Juan)
+
+- En Temario, la mnemotecnia ya no sale en un círculo/píldora
+  cortada a 42 caracteres: tarjeta rectangular «Truco para
+  recordarlo» con el texto completo, legible en móvil claro/oscuro.
+- En la ficha de clase, el apartado también se llama así.
+
 ## 🙈 v410 — ALIAS EN LISTAS PÚBLICAS (30-dic, Juan)
 
 - Cazado por Juan: el ranking salía con el nombre completo.
