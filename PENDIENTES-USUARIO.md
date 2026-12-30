@@ -1,3 +1,20 @@
+## 📋 v405 — CONVOCATORIAS: RESTAURADA ARMADA BOD 24-DIC (30-dic-2026)
+
+- Comprobación diaria Convocatorias 30-dic-2026: sin novedades oficiales
+  nuevas (Cabo I/26 examen fecha/sede PENDIENTE en Rincón de Tropa;
+  Cabo 1º I/27 sin publicar; Permanencia ET PENDIENTE de contraste).
+- Detectada regresión: `js/convocatorias.js` en main había vuelto a la
+  revisión 23-dic-2026 y había perdido los seleccionados de la Armada
+  anunciados por ATME en el BOD del 24-dic-2026 (ya publicados en v340
+  y verificados en producción el 25-dic). Restaurados, marcados
+  PENDIENTE de contraste oficial, igual que EA (BOD 22-dic); revisión
+  actualizada a 30-dic-2026. `tools/bod-seed.js` y `js/bod-data.js` ya
+  contenían la alerta de Armada, sin cambios.
+- Versión v405 (APPV/caché 405). Sintaxis verificada con `node --check`
+  en los JS tocados y sustituciones contadas sobre main v404
+  (6762ec1). El fijado de Telegram se actualiza en la próxima pasada
+  de `tools/bod-check.js --post` en Render (agenda 00/06/12/18).
+
 ## 🗼 v404 — LA TORRE DE LA GUARDIA, JUEGO NUEVO (idea de Juan 30-dic)
 
 - Mini soldado que sube pisos sin fin acertando: 3 vidas, jefe cada 10
