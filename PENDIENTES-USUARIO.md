@@ -1,3 +1,9 @@
+## 📝 v415 — PRIMEROS AUXILIOS (CABO 1º) bank316-323 (30-dic, Juan mínimo 100/tema)
+
+- 96 preguntas contrastadas de «Primeros auxilios» (Cabo 1º,
+  bank316-323): el tema pasa de 18 a 114 preguntas.
+- Inventario: 4.733 preguntas (+4.700 en portada y páginas por curso).
+
 ## 📝 v414 — EL EXAMEN (CABO) bank308-315 (30-dic, Juan mínimo 100/tema)
 
 - 96 preguntas originales tipo oficial contrastadas de «El examen»
