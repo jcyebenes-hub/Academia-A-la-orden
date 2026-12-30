@@ -3,7 +3,11 @@
 "use strict";
 const $ = (s, el) => (el || document).querySelector(s);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const C = { user: null, lastSync: 0 };
+const C = { user: null, lastSync: 0, sesionLista: false };
+let sesionResolve; const sesionPromesa = new Promise(r => { sesionResolve = r; });
+function marcaSesionLista() { if (!C.sesionLista) { C.sesionLista = true; sesionResolve(C.user); } }
+window.cloudSesionPendiente = function () { return !C.sesionLista; };
+window.cloudSesionLista = function () { return sesionPromesa; };
 
 /* --- transporte --- */
 function api(method, path, body) {
@@ -170,7 +174,7 @@ async function cerrarSesion() {
   try { await window.cloudSync(true); } catch (e) {} /* primero guardar en su cuenta, luego borrar del móvil */
   try { await api("POST", "/api/logout"); } catch (e) {}
   limpiarSesionLocal();
-  C.user = null; C.lastSync = 0;
+  C.user = null; C.lastSync = 0; marcaSesionLista();
   paintChip();
   toast("Sesión cerrada. Tu progreso queda en tu cuenta.");
   if (location.hash !== "#/home") location.hash = "#/home"; else if (window.render) window.render();
@@ -233,9 +237,10 @@ function paintChip() {
   }
   const local = progresoLocal();
   const pista = store.get("cabecera", null) || {};
-  const nombre = C.user ? String(C.user.name || "").trim().split(/\s+/)[0]
-    : (local.nombre || pista.name || "");
-  if (C.user || local.hay || pista.cuenta || pista.xp > 0) {
+  const nombre = C.user ? String(C.user.name || "").trim().split(/\s+/)[0] : "";
+  /* v408: avatar SOLO con sesión confirmada. XP/progreso local de
+     invitado no es estar dentro: invitado ve «Entrar» limpio. */
+  if (C.user) {
     const visible = nombre || "Recluta";
     const ava = avatarCabecera(visible, pista);
     chip.className = "xp-chip con-sesion solo-avatar";
@@ -244,9 +249,10 @@ function paintChip() {
     chip.href = "#/perfil";
     chip.setAttribute("aria-label", "Tu perfil, " + visible + ". Abrir perfil y configuración" + (C.user ? "" : " (tu progreso en este dispositivo)"));
     chip.title = visible;
-    guardaPistaCabecera(visible, Math.max(local.xp, pista.xp || 0), !!C.user || !!pista.cuenta, ava);
+    guardaPistaCabecera(visible, Math.max(local.xp, pista.xp || 0), true, ava);
     chip.onclick = e => { e.preventDefault(); if (location.hash !== "#/perfil") history.replaceState(null, "", "#/perfil"); abrirPerfil(); };
   } else {
+    if (C.sesionLista) store.del("cabecera"); /* sin sesión confirmada: fuera pista vieja */
     chip.href = "#/cuenta";
     chip.className = "auth-cta";
     chip.innerHTML = "<b>Entrar</b>";
@@ -304,7 +310,7 @@ window.abrirPerfil = function () {
   const old = $("#sheetBg"); if (old) old.remove();
   const u = C.user;
   const local = progresoLocal();
-  const nombreVisible = (u && u.name) || local.nombre || (store.get("cabecera", {}) || {}).name || "Recluta";
+  const nombreVisible = (u && u.name) || "Invitado"; /* v408: sin sesión no se finge perfil */
   const inicial = avatarCabecera(nombreVisible, store.get("cabecera", null) || {});
   const fila = (ico, txt, sub, id) => '<button class="opt" id="' + id + '" style="text-align:left"><b style="margin-right:8px">' + ico + '</b><span style="flex:1"><b>' + txt + '</b>' + (sub ? '<br><span class="small muted">' + sub + '</span>' : "") + "</span><span style='color:var(--gold);font-weight:800'>›</span></button>";
   const bg = document.createElement("div");
@@ -418,6 +424,11 @@ function pfuCard() {
 }
 window.vCuenta = async function () {
   const view = $("#view");
+  if (!C.sesionLista) { /* v408: no pedir registro a quien ya tiene sesión */
+    view.innerHTML = '<div class="card" style="margin-top:16px"><p>Comprobando tu sesión…</p></div>';
+    sesionPromesa.then(() => { if (location.hash === "#/cuenta") window.vCuenta(); });
+    return;
+  }
   if (!C.user) {
     const logo = '<div class="auth-logo"><svg viewBox="0 0 48 48" width="52" height="52" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M24 3 41 9v13c0 10-7 17.5-17 23C14 39.5 7 32 7 22V9Z"/><path d="M24 13l2.7 5.6 6.3.9-4.5 4.3 1 6.2-5.5-3-5.5 3 1-6.2-4.5-4.3 6.3-.9Z"/></svg><b>MICABO</b></div>' +
       '<p class="auth-sub">Cuenta gratis · tu progreso en todos tus dispositivos</p>';
@@ -453,7 +464,7 @@ window.vCuenta = async function () {
     document.querySelectorAll(".up-curso input").forEach(r => r.addEventListener("change", () => document.querySelectorAll(".up-curso").forEach(l => l.classList.toggle("sel", l.querySelector("input").checked))));
     const entra = (user, esRegistro) => {
       prepararEstadoParaCuenta(user, esRegistro); /* antes de sincronizar: sin rastro de otra cuenta */
-      C.user = user; paintChip(); aplicaCursoCuenta(user);
+      C.user = user; marcaSesionLista(); paintChip(); aplicaCursoCuenta(user);
       try { window.cloudSync(true); } catch (e) {}
       if (!user.cursoElegido) { onboardingCurso(user); return; } /* registro nuevo correo/Google o existente sin elección */
       if (esRegistro) { if (location.hash !== "#/entrenar") location.hash = "#/entrenar"; }
@@ -511,8 +522,9 @@ window.GalonCloudInit = function () {
   api("GET", "/api/me").then(d => {
     if (d.user) prepararEstadoParaCuenta(d.user, false, true); /* sesión viva: estado legado se adopta; de otra cuenta, se limpia */
     else if (store.get("stateOwner", null) && store.get("stateOwner", null) !== "guest") limpiarSesionLocal(); /* sesión caducada: invitado sin rastro */
-    C.user = d.user; paintChip(); if (location.hash === "#/perfil") abrirPerfil(); aplicaCursoCuenta(d.user); window.cloudSync(false); beat(); if (d.user && !d.user.cursoElegido && !store.get("cursoPreguntado_" + d.user.id, 0)) setTimeout(() => onboardingCurso(d.user), 700);
-  }).catch(() => { paintChip(); beat(); });
+    C.user = d.user; marcaSesionLista(); paintChip(); if (location.hash === "#/perfil") abrirPerfil(); aplicaCursoCuenta(d.user); window.cloudSync(false); beat(); if (d.user && !d.user.cursoElegido && !store.get("cursoPreguntado_" + d.user.id, 0)) setTimeout(() => onboardingCurso(d.user), 700);
+    if (window.render) window.render(); /* v408: la puerta decide ya con sesión sabida */
+  }).catch(() => { marcaSesionLista(); paintChip(); beat(); if (window.render) window.render(); });
 };
 paintChip(); /* v385: pinta ya con la pista local, sin esperar a /api/me */
 })();

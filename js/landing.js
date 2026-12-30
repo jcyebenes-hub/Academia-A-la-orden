@@ -38,14 +38,13 @@ document.getElementById("year").textContent = new Date().getFullYear();
   }
   var st=lee("galon_state")||{}, pista=lee("galon_cabecera")||{};
   var xp=Math.max(0,Math.floor(Number(st.xp)||0));
-  var nombreLocal=String(st.name||"").trim();
-  var hayLocal=xp>0||(Array.isArray(st.history)&&st.history.length>0)||(nombreLocal&&nombreLocal!=="Recluta")||pista.cuenta||pista.xp>0;
-  if(hayLocal) pinta(nombreLocal&&nombreLocal!=="Recluta"?nombreLocal:pista.name,(st.juegos&&st.juegos.avatar)||pista.avatar);
+  /* v408: avatar SOLO si /api/me confirma sesión. Progreso/XP local
+     de invitado no pinta avatar: se queda «Entrar» limpio. */
   if(!window.fetch) return;
   fetch("/api/me",{credentials:"same-origin",headers:{"Accept":"application/json"}})
     .then(function(r){return r.ok?r.json():null;})
     .then(function(d){
-      var u=d&&d.user; if(!u||!u.name) return; /* sin sesión aquí: se queda lo local */
+      var u=d&&d.user; if(!u||!u.name){ try{ localStorage.removeItem("galon_cabecera"); }catch(e){} return; } /* invitado: Entrar, sin avatar */
       var ava=(st.juegos&&st.juegos.avatar)||pista.avatar||"";
       try{ localStorage.setItem("galon_cabecera",JSON.stringify({name:String(u.name).trim().split(/\s+/)[0],xp:xp,cuenta:true,avatar:ava})); }catch(e){}
       pinta(u.name,ava);
