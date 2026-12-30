@@ -86,8 +86,18 @@ function nuevoCodigo() {
 }
 /* identidad de partida: con sesión manda el nombre de la cuenta, no el que
    declare el cliente (M3); sin sesión sigue valiendo el nombre de invitado */
+/* alias público (Juan 30-dic): en ranking, fundadores, en línea y
+   partidas se ve el alias, NUNCA el nombre completo (Google lo trae
+   entero). Alias elegido por el alumno o, si no, su primer nombre. */
+function aliasPublico(u) {
+  const a = String((u && u.alias) || "").replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 24);
+  if (a) return a;
+  const n = String((u && u.name) || "").trim();
+  return (n.split(/\s+/)[0] || "Recluta").slice(0, 24);
+}
+function aliasDeNombre(nombre) { return (String(nombre || "").trim().split(/\s+/)[0] || "Recluta").slice(0, 24); }
 function jugadorNombre(u, raw) {
-  if (u && u.name) return String(u.name).trim().slice(0, 24);
+  if (u && u.name) return aliasPublico(u);
   return String(raw || "").trim().slice(0, 24) || "Anónimo";
 }
 function cursoValido(raw) { return ["cabo", "cabo1", "perm"].includes(raw) ? raw : "cabo"; }
@@ -239,7 +249,7 @@ function esQA(email, name) {
   return /(prueba|persistencia)/.test(nSin) || /(^|[^a-z])(test|qa)([^a-z]|$)/.test(n);
 }
 function publicUser(u) {
-  return { id: u.id, name: u.name, email: u.email, curso: ["cabo", "cabo1", "perm"].includes(u.curso) ? u.curso : "cabo", cursoElegido: !!u.cursoElegido, plan: "free", planLabel: "RECLUTA · gratis", planEnds: null, founder: !!u.founder && !esQA(u.email, u.name), ocultoPublico: !!u.ocultoPublico, supporter: isSupporter(u.email), emailVerified: !!u.emailVerified, createdAt: u.createdAt };
+  return { id: u.id, name: u.name, email: u.email, curso: ["cabo", "cabo1", "perm"].includes(u.curso) ? u.curso : "cabo", cursoElegido: !!u.cursoElegido, plan: "free", planLabel: "RECLUTA · gratis", planEnds: null, founder: !!u.founder && !esQA(u.email, u.name), ocultoPublico: !!u.ocultoPublico, alias: aliasPublico(u), supporter: isSupporter(u.email), emailVerified: !!u.emailVerified, createdAt: u.createdAt };
 }
 function activeSub(u) {
   if (!u.subscriptions || !u.subscriptions.length) return null;
@@ -949,7 +959,9 @@ const api = {
   },
   "POST /api/privacidad-publica": (req, res, b, u) => {
     if (!u) return send(res, 401, { error: "Sin sesión" });
-    users[u.id].ocultoPublico = !!(b && b.oculto); saveUsers();
+    if (b && typeof b.alias === "string") users[u.id].alias = b.alias.replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 24);
+    if (b && "oculto" in b) users[u.id].ocultoPublico = !!b.oculto;
+    saveUsers();
     send(res, 200, { ok: true, user: publicUser(users[u.id]) });
   },
   "POST /api/curso": (req, res, b, u) => {
@@ -1093,7 +1105,7 @@ const api = {
       if (esQA(users[k].email, users[k].name)) return;
       const st = jread(path.join(DATA, "progress", k + ".json"), null);
       const xp = Math.max(0, Math.min(1000000, Math.floor(Number(st && st.xp) || 0)));
-      if (xp > 0 && !users[k].ocultoPublico) rows.push({ name: users[k].name, xp, curso: users[k].curso || null });
+      if (xp > 0 && !users[k].ocultoPublico) rows.push({ name: aliasPublico(users[k]), xp, curso: users[k].curso || null });
     });
     rows.sort((a, b) => b.xp - a.xp);
     send(res, 200, { total: rows.length, users: rows.slice(0, 50) });
@@ -1103,7 +1115,7 @@ const api = {
     const anon = String((b || {}).anon || "").replace(/[^a-f0-9]/gi, "").slice(0, 32);
     const key = u ? "u:" + u.id : "a:" + anon;
     if (key.length < 4) return send(res, 400, { error: "falta identificador" });
-    PRESENCE.set(key, { name: u && !u.ocultoPublico && !esQA(u.email, u.name) ? u.name : null, curso: cursoValido((b || {}).curso), ts: now() });
+    PRESENCE.set(key, { name: u && !u.ocultoPublico && !esQA(u.email, u.name) ? aliasPublico(u) : null, curso: cursoValido((b || {}).curso), ts: now() });
     send(res, 200, presenceSnapshot());
   },
   "GET /api/online": (req, res) => send(res, 200, presenceSnapshot()),
@@ -1112,7 +1124,7 @@ const api = {
     const SUP = jread(path.join(DATA, "supporters.json"), {});
     let recaudado = 0, cafes = 0;
     for (const k of Object.keys(SUP)) { cafes++; recaudado += Number(SUP[k].n) || 0; }
-    const fundadores = Object.values(users).filter(x => x.founder && !esQA(x.email, x.name) && !x.ocultoPublico).map(x => x.name);
+    const fundadores = Object.values(users).filter(x => x.founder && !esQA(x.email, x.name) && !x.ocultoPublico).map(x => aliasPublico(x));
     send(res, 200, { recaudado, cafes, fundadores, fundadores_limite: FOUNDER_LIMIT });
   },
   "POST /api/duelo/crear": (req, res, b, u) => {
@@ -1213,7 +1225,7 @@ const api = {
     const datos = jread(path.join(DATA, "torre.json"), {});
     if (datos.semana !== sem) { datos.semana = sem; datos.rows = {}; }
     const prev = datos.rows[u.id];
-    if (!prev || piso > prev.piso || prev.curso !== curso) datos.rows[u.id] = { name: u.name, curso, piso: prev && prev.curso === curso ? Math.max(prev.piso, piso) : piso };
+    if (!prev || piso > prev.piso || prev.curso !== curso) datos.rows[u.id] = { name: aliasPublico(u), curso, piso: prev && prev.curso === curso ? Math.max(prev.piso, piso) : piso };
     try { fs.writeFileSync(path.join(DATA, "torre.json"), JSON.stringify(datos)); } catch (e) {}
     send(res, 200, { ok: true, semana: sem });
   },
@@ -1221,7 +1233,7 @@ const api = {
     const curso = cursoValido(q.get("curso"));
     const datos = jread(path.join(DATA, "torre.json"), {});
     const rows = datos.semana === semanaISO()
-      ? Object.values(datos.rows || {}).filter(r => r.curso === curso).sort((a, b2) => b2.piso - a.piso).slice(0, 20)
+      ? Object.values(datos.rows || {}).filter(r => r.curso === curso).map(r => ({ name: aliasDeNombre(r.name), curso: r.curso, piso: r.piso })).sort((a, b2) => b2.piso - a.piso).slice(0, 20)
       : [];
     send(res, 200, { semana: semanaISO(), curso, rows });
   },

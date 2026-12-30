@@ -1,3 +1,11 @@
+## 🙈 v410 — ALIAS EN LISTAS PÚBLICAS (30-dic, Juan)
+
+- Cazado por Juan: el ranking salía con el nombre completo.
+  Ahora ranking, fundadores, «en línea», torre y partidas
+  muestran el alias, nunca el nombre completo.
+- Alias por defecto: primer nombre. Editable en Mi cuenta →
+  Alias público (guardar alias), junto a Ocultarme/Mostrarme.
+
 ## 🙈 v409 — BOTÓN «OCULTARME» COMPACTO (30-dic, Juan)
 
 - En Mi cuenta → Nombre público, el botón «Ocultarme/Mostrarme»
