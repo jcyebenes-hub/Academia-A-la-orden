@@ -1,3 +1,18 @@
+## ▶️ v425 — PRIMER EMPEZAR GRATIS (31-dic, reverificación Alumnos de prueba v424)
+
+- Solo el primer «Empezar gratis» de la sesión saltaba las tarjetas
+  (caché/primera carga); al reintentar salían. Causa: al abrir el modal
+  la ruta se limpia a #/home y la recarga automática del service worker
+  nuevo aterrizaba en Inicio sin modal, sumado a la apertura diferida
+  60 ms en la primera carga.
+- Arreglo: apertura síncrona al entrar en #/empezar; la intención de
+  empezar queda pendiente en sessionStorage hasta cerrar o elegir
+  test/convocatoria, así una recarga de actualización reabre el modal
+  una vez y tras cerrar no reaparece solo; la recarga por versión nueva
+  se difiere mientras el modal Empezar está abierto, igual que en test.
+- QA: tools/qa-empezar-v425.js (primera carga, recarga SW, cerrar no
+  reaparece, segunda vuelta) + npm run check.
+
 ## 🧪 v424 — QA MENORES (31-dic, reverificación Alumnos de prueba v423)
 
 - «Siguiente» saltó una pregunta una vez: doble toque, o toque manual

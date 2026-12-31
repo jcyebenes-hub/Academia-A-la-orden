@@ -2,7 +2,7 @@
 (function () {
 "use strict";
 window.WEBURL = "https://micabo.es"; /* dirección oficial (28-dic-2026); alimenta pie de temario imprimible y documento PFU */
-window.APPV = "424" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
+window.APPV = "425" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
 const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -620,6 +620,20 @@ function cursoGuardado() {
   return !!(state.history && state.history.length) || !!(state.seguimiento && Object.keys(state.seguimiento).length);
 }
 let empezarNoReabrir = false; /* v424: cerrar/elegir no reabre la hoja sola */
+/* v425: primer «Empezar gratis» de la sesión saltaba las tarjetas.
+   Causa: al abrir el modal la ruta se limpia a #/home y, si justo
+   entonces el service worker nuevo toma el control, su recarga
+   automática aterriza en #/home sin modal (al reintentar ya no hay
+   actualización y salían). La intención de empezar queda pendiente
+   en sessionStorage hasta cerrar/elegir: una recarga de actualización
+   la reabre una vez; cerrar o elegir la borra y no reaparece sola. */
+function empezarPendiente(marca) {
+  try {
+    if (marca === undefined) return sessionStorage.getItem("galon_empezar_pendiente") === "1";
+    if (marca) sessionStorage.setItem("galon_empezar_pendiente", "1");
+    else sessionStorage.removeItem("galon_empezar_pendiente");
+  } catch (e) { return false; }
+}
 function empezarYa() {
   /* v424: «Empezar ya» SIEMPRE abre la ventana de tarjetas curso →
      test/convocatoria: invitado o registrado, con curso elegido o sin
@@ -628,7 +642,7 @@ function empezarYa() {
      agotar, entraba directo a Entrenar y las tarjetas no aparecían. */
   /* v424: entrar por #/empezar (portada) abre el modal una vez y limpia
      la ruta: recargar o volver atrás no lo reabre pese a «no preguntar» */
-  if (location.hash === "#/empezar") { try { history.replaceState(null, "", "#/home"); } catch (e) {} }
+  if (location.hash === "#/empezar") { empezarPendiente(true); try { history.replaceState(null, "", "#/home"); } catch (e) {} }
   const old = $("#empezarBg"); if (old) old.remove();
   const bg = document.createElement("div");
   bg.id = "empezarBg"; bg.className = "sheet-bg";
@@ -658,12 +672,13 @@ function empezarYa() {
       '<button type="button" class="empezar-curso" id="empezarTest"><span aria-hidden="true">📝</span><span><b>Hacer un test</b><small>' + (esInvitadoPuerta() ? (quedan > 0 ? "Prueba gratuita de " + quedan + " preguntas" : "Prueba agotada: cuenta gratis para seguir") : "Test rápido de 10 preguntas") + '</small></span><span aria-hidden="true">›</span></button>' +
       '<button type="button" class="empezar-curso" id="empezarConv"><span aria-hidden="true">📢</span><span><b>Ver la convocatoria</b><small>Estado, fecha clave y siguiente paso</small></span><span aria-hidden="true">›</span></button>' +
       '</div><button type="button" class="btn btn-ghost empezar-cerrar" id="empezarCambiar">← Cambiar de curso</button></div>';
-    $("#empezarTest").onclick = () => { bg.remove(); cambiaCurso(curso); if (esInvitadoPuerta()) startTest({ course: curso, filter: "all", n: Math.max(1, puertaQuedan(curso)), mode: "study", label: "Prueba gratuita" }); else startTest({ course: curso, filter: "all", n: 10, mode: "study", label: "Test rápido" }); };
-    $("#empezarConv").onclick = () => { bg.remove(); cambiaCurso(curso); irA("#/convocatoria/" + curso); }; /* exacto el curso marcado, las dos veces */
+    $("#empezarTest").onclick = () => { empezarPendiente(false); bg.remove(); cambiaCurso(curso); if (esInvitadoPuerta()) startTest({ course: curso, filter: "all", n: Math.max(1, puertaQuedan(curso)), mode: "study", label: "Prueba gratuita" }); else startTest({ course: curso, filter: "all", n: 10, mode: "study", label: "Test rápido" }); };
+    $("#empezarConv").onclick = () => { empezarPendiente(false); bg.remove(); cambiaCurso(curso); irA("#/convocatoria/" + curso); }; /* exacto el curso marcado, las dos veces */
     $("#empezarCambiar").onclick = paso1;
     const f = $("#empezarTest"); if (f) f.focus();
   };
   const cierra = () => {
+    empezarPendiente(false);
     bg.remove();
     /* v424: la hoja no reaparece sola al recargar/volver (no preguntar):
        se sale de #/empezar a Inicio ya refrescado con el curso elegido */
@@ -4236,7 +4251,8 @@ function render() {
     return;
   }
   if (puertaBloquea(h)) { vPuerta(); return; }
-  if (h === "empezar") { vHome(); if (!empezarNoReabrir) setTimeout(() => { if (location.hash === "#/empezar") empezarYa(); }, 60); } /* v424: modal al entrar explícito; no reaparece si ya saliste */
+  if (h === "empezar") { empezarPendiente(true); vHome(); if (!empezarNoReabrir && !$("#empezarBg")) empezarYa(); } /* v425: apertura síncrona en la primera carga, sin ventana de 60 ms que una recarga/hash en vuelo se coma */
+  else if (h === "home" && empezarPendiente() && !empezarNoReabrir && !$("#empezarBg")) { vHome(); empezarYa(); } /* v425: recarga del SW nuevo tras limpiar la ruta: el modal pendiente se reabre una vez */
   else if (h === "puerta") vPuerta();
   else if (h === "home") vHome();
   else if (h.indexOf("entrenar/") === 0) vTrainSec(h.split("entrenar/")[1]);
@@ -4353,11 +4369,11 @@ render(); /* v420: #/home directo nunca se queda en «Cargando tu academia» */
   const aplica = () => {
     if (pendiente) return; pendiente = true;
     const h = location.hash || "";
-    if (h.indexOf("#/test") === 0 || h.indexOf("#/results") === 0 || h.indexOf("#/duelo") === 0) {
+    if (h.indexOf("#/test") === 0 || h.indexOf("#/results") === 0 || h.indexOf("#/duelo") === 0 || h === "#/empezar" || document.querySelector("#empezarBg")) { /* v425: tampoco recargar con el modal Empezar abierto (primera carga) */
       try { toast("🔄 Versión nueva lista: se aplica al salir del test"); } catch (e) {}
       /* v423: no recargar al pasar test→resultados (lastResult vive en
          memoria y se perdía: la segunda vez parecía no funcionar) */
-      const espera = () => { const hh = location.hash || ""; if (hh.indexOf("#/test") === 0 || hh.indexOf("#/results") === 0 || hh.indexOf("#/duelo") === 0) { window.addEventListener("hashchange", espera, { once: true }); return; } location.reload(); };
+      const espera = () => { const hh = location.hash || ""; if (hh.indexOf("#/test") === 0 || hh.indexOf("#/results") === 0 || hh.indexOf("#/duelo") === 0 || hh === "#/empezar" || document.querySelector("#empezarBg")) { window.addEventListener("hashchange", espera, { once: true }); setTimeout(espera, 1500); return; } location.reload(); };
       window.addEventListener("hashchange", espera, { once: true });
     } else location.reload();
   };
