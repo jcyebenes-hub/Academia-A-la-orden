@@ -405,7 +405,13 @@ function aplicaCursoCuenta(user) {
   /* el curso de la CUENTA manda al entrar: así viaja entre dispositivos */
   if (user && user.cursoElegido && user.curso && window.AO && window.AO.stateRef) { /* sin elección explícita no se impone el provisional (Google nacía Cabo) */
     const sr = window.AO.stateRef();
-    if (sr.course !== user.curso) { if (window.AO.cambiaCurso) window.AO.cambiaCurso(user.curso); else { sr.course = user.curso; if (window.AO.save) window.AO.save(); } }
+    if (sr.course !== user.curso) {
+      if (window.AO.cambiaCurso) window.AO.cambiaCurso(user.curso); else { sr.course = user.curso; if (window.AO.save) window.AO.save(); }
+      /* v424: el curso de la cuenta (p. ej. Permanencia) refresca Inicio
+         al instante; antes se aplicaba tras pintar y se veía el anterior */
+      if (window.paintChipsSesion) { try { window.paintChipsSesion(); } catch (e) {} }
+      if (window.render && location.hash !== "#/test" && location.hash !== "#/results") { try { window.render(); } catch (e) {} }
+    }
   }
 }
 window.setCursoCuenta = function (curso) { /* al cambiar de curso con sesión, el servidor lo apunta en la cuenta */
@@ -434,7 +440,7 @@ function onboardingCurso(user, preselect) {
     if (window.AO && window.AO.cambiaCurso) window.AO.cambiaCurso(curso);
     else if (window.AO && window.AO.stateRef) { window.AO.stateRef().course = curso; if (window.AO.save) window.AO.save(); } /* aplica al instante */
     if (C.user) { C.user.curso = curso; C.user.cursoElegido = true; }
-    store.del("cursoPreguntado_" + user.id);
+    store.set("cursoPreguntado_" + user.id, 1); /* v424: elegido = no volver a preguntar en este dispositivo aunque el POST tarde/falle */
     window.setCursoCuenta(curso); /* guarda en cuenta con marca explícita */
     bg.remove();
     toast("🎓 Curso: " + nombreCurso(curso) + " · ¡a estudiar!");

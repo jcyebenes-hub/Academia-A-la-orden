@@ -30,16 +30,16 @@ assert.strictEqual(ok(5400), true, "tras la ventana, Siguiente normal");
 
 /* pie/vista sincronizados al elegir curso en Empezar ya / Seguir probando */
 assert.ok(app.includes('toast("Curso: " + COURSES[curso].name);'), "pie Curso al instante en paso2");
-const paso2 = app.slice(app.indexOf("const paso2 = curso =>"), app.indexOf("const paso2 = curso =>") + 700);
+const paso2 = app.slice(app.indexOf("const paso2 = curso =>"), app.indexOf("const paso2 = curso =>") + 900);
 assert.ok(paso2.includes("paintChips()"), "insignia de curso repintada en paso2");
-assert.ok(paso2.includes('location.hash !== "#/empezar"'), "vista de debajo repintada sin reabrir ventana");
+assert.ok(paso2.includes("empezarNoReabrir = true"), "vista de debajo repintada sin reabrir ventana");
 assert.ok(app.includes('window.APPV = "424"'), "APPV 424");
 /* Empezar ya: tarjetas siempre (invitado/registrado, curso elegido o
    no, prueba agotada o no, recarga/cambio, dos vueltas) */
 assert.ok(!app.includes('if (cursoGuardado() && !(esInvitadoPuerta() && puertaQuedan(state.course) === 0)) { irA("#/entrenar"); return; }'),
   "empezarYa ya no salta la ventana con curso guardado");
-assert.ok(app.includes('if (h === "empezar") { vHome(); setTimeout(empezarYa, 60); }'),
-  "ruta #/empezar abre tarjetas también recargando");
+assert.ok(app.includes('if (h === "empezar") { vHome(); if (!empezarNoReabrir)'),
+  "ruta #/empezar abre tarjetas al entrar explícito");
 assert.ok(app.includes("¿Qué vas a estudiar?") && app.includes("data-empezar-curso"), "paso1 tarjetas de curso");
 assert.ok(app.includes('id="empezarTest"') && app.includes('id="empezarConv"'), "paso2 test/convocatoria");
 assert.ok(app.includes("· tu curso"), "curso guardado marcado en su tarjeta");
@@ -60,4 +60,14 @@ assert.ok(app.includes('startTest({ course: curso, filter: "all", n: 10, mode: "
   "test registrado del curso elegido");
 assert.ok(app.includes('irA("#/convocatoria/" + curso)'), "convocatoria exacta del curso elegido");
 assert.ok(app.includes('$("#empezarCambiar").onclick = paso1;'), "cambiar vuelve a la ventana de cursos");
+/* portada/Permanencia/no reaparece */
+const index = fs.readFileSync("index.html", "utf8");
+assert.ok(index.includes('href="app.html#/empezar">Empieza hoy'), "promo portada al modal, no a Entrenar");
+assert.ok(index.includes('id="heroCta" href="app.html#/empezar"'), "Empezar gratis portada al modal");
+assert.ok(app.includes('history.replaceState(null, "", "#/home")'), "ruta limpia: recargar/volver no reabre la hoja");
+assert.ok(app.includes("empezarNoReabrir"), "guarda anti-reapertura");
+assert.ok(app.includes('if (location.hash === "#/empezar") empezarYa();'), "modal solo si sigues en la ruta explícita");
+const cloud = fs.readFileSync("js/cloud.js", "utf8");
+assert.ok(cloud.includes("refresca Inicio"), "curso cuenta Permanencia refresca inicio");
+assert.ok(cloud.includes('store.set("cursoPreguntado_" + user.id, 1); /* v424'), "onboarding elegido no reaparece");
 console.log("qa-menores-v424 OK");

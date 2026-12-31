@@ -17,6 +17,12 @@
   Inicio con sesión), curso guardado marcado «· tu curso», estado de
   la prueba por curso en cada tarjeta invitado, también recargando en
   #/empezar, cambiando de curso y las dos vueltas seguidas.
+- Portada: «Empezar gratis» y «Empieza hoy» abren el modal de dos
+  pasos (antes saltaban a Entrenar con curso guardado). Al abrirlo se
+  limpia la ruta #/empezar: recargar, volver atrás o cerrar no reabre
+  la hoja sola pese a «no preguntar»; solo se abre al tocar Empezar.
+  El curso de la cuenta (Permanencia) refresca Inicio al aplicarse, y
+  el onboarding de curso elegido no reaparece en este dispositivo.
 - QA: tools/qa-menores-v424.js + npm run check.
 
 ## 🚪 v423 — PUERTA SEGUNDA VEZ (31-dic, Juan: «funcionó la primera vez y ya no»)

@@ -619,12 +619,16 @@ function cursoGuardado() {
   if (u && u.cursoElegido) return true;
   return !!(state.history && state.history.length) || !!(state.seguimiento && Object.keys(state.seguimiento).length);
 }
+let empezarNoReabrir = false; /* v424: cerrar/elegir no reabre la hoja sola */
 function empezarYa() {
   /* v424: «Empezar ya» SIEMPRE abre la ventana de tarjetas curso →
      test/convocatoria: invitado o registrado, con curso elegido o sin
      él, prueba agotada o no, tras recargar o cambiar de curso, y las
      dos vueltas seguidas. Antes, con curso guardado y prueba sin
      agotar, entraba directo a Entrenar y las tarjetas no aparecían. */
+  /* v424: entrar por #/empezar (portada) abre el modal una vez y limpia
+     la ruta: recargar o volver atrás no lo reabre pese a «no preguntar» */
+  if (location.hash === "#/empezar") { try { history.replaceState(null, "", "#/home"); } catch (e) {} }
   const old = $("#empezarBg"); if (old) old.remove();
   const bg = document.createElement("div");
   bg.id = "empezarBg"; bg.className = "sheet-bg";
@@ -636,7 +640,7 @@ function empezarYa() {
         '<button type="button" class="empezar-curso" data-empezar-curso="' + id + '"><span aria-hidden="true">' + (CURSO_ICO[id] || "🎓") + '</span><span><b>' + nombres[id] + (cursoGuardado() && state.course === id ? " · tu curso" : "") + '</b><small>Simulacro: ' + formatoExamen(id) + (esInvitadoPuerta() ? (puertaQuedan(id) > 0 ? " · prueba: " + puertaQuedan(id) + " preguntas hoy" : " · prueba agotada hoy") : "") + '</small></span><span aria-hidden="true">›</span></button>').join("") +
       '</div><button type="button" class="btn btn-ghost empezar-cerrar" id="empezarCerrar">Ahora no</button></div>';
     $$("[data-empezar-curso]").forEach(b => b.onclick = () => paso2(b.getAttribute("data-empezar-curso")));
-    $("#empezarCerrar").onclick = () => bg.remove();
+    $("#empezarCerrar").onclick = cierra;
     const f = bg.querySelector("[data-empezar-curso]"); if (f) f.focus();
   };
   const paso2 = curso => {
@@ -646,7 +650,7 @@ function empezarYa() {
        navegar/recargar. Al instante: insignia, pie y vista al día. */
     try { paintChips(); } catch (e) {}
     toast("Curso: " + COURSES[curso].name);
-    if (location.hash !== "#/empezar" && location.hash !== "#/test") { try { render(); } catch (e) {} }
+    if (location.hash !== "#/test") { empezarNoReabrir = true; try { render(); } catch (e) {} empezarNoReabrir = false; } /* inicio al día (también Permanencia) sin reabrir la hoja */
     const quedan = puertaQuedan(curso);
     bg.innerHTML = '<div class="sheet empezar-sheet" role="dialog" aria-modal="true" aria-labelledby="empezarTit2"><h3 id="empezarTit2">' + nombres[curso] + ' · ¿por dónde empezamos?</h3>' +
       '<p class="small muted" style="padding:0 18px 8px;margin:0">Curso guardado. Simulacro tipo oficial: ' + formatoExamen(curso) + '.</p>' +
@@ -659,8 +663,15 @@ function empezarYa() {
     $("#empezarCambiar").onclick = paso1;
     const f = $("#empezarTest"); if (f) f.focus();
   };
-  bg.onclick = e => { if (e.target === bg) bg.remove(); };
-  bg.onkeydown = e => { if (e.key === "Escape") bg.remove(); };
+  const cierra = () => {
+    bg.remove();
+    /* v424: la hoja no reaparece sola al recargar/volver (no preguntar):
+       se sale de #/empezar a Inicio ya refrescado con el curso elegido */
+    if (location.hash === "#/empezar") { empezarNoReabrir = true; location.hash = "#/home"; setTimeout(() => { empezarNoReabrir = false; }, 400); }
+    else { try { render(); } catch (e) {} }
+  };
+  bg.onclick = e => { if (e.target === bg) cierra(); };
+  bg.onkeydown = e => { if (e.key === "Escape") cierra(); };
   document.body.appendChild(bg);
   paso1();
 }
@@ -4225,7 +4236,7 @@ function render() {
     return;
   }
   if (puertaBloquea(h)) { vPuerta(); return; }
-  if (h === "empezar") { vHome(); setTimeout(empezarYa, 60); } /* v424: tarjetas siempre, también recargando y con curso elegido */
+  if (h === "empezar") { vHome(); if (!empezarNoReabrir) setTimeout(() => { if (location.hash === "#/empezar") empezarYa(); }, 60); } /* v424: modal al entrar explícito; no reaparece si ya saliste */
   else if (h === "puerta") vPuerta();
   else if (h === "home") vHome();
   else if (h.indexOf("entrenar/") === 0) vTrainSec(h.split("entrenar/")[1]);
