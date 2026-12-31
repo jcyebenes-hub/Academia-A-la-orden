@@ -1,3 +1,42 @@
+## 🛡️ v420 — QA SESIÓN + ARRANQUE #/HOME (31-dic, auditorías Ciberseguridad/Alumnos)
+
+- Crítico arranque: recargar `#/home` se quedaba en «Cargando tu
+  academia» por recursión infinita paintChip↔paintChips (rompía app.js
+  antes de render) y `window.render` sin exponer. Cortada la recursión
+  (guarda de reentrada + chips directos), render expuesto y arranque
+  protegido: #/home directo pinta invitado y registrado.
+- Sesión: #/cuenta sin red ya no entra en bucle render+fetch (una sola
+  comprobación en vuelo); 401 = invitado confirmado con limpieza, 5xx/
+  sin red = «Sin conexión» sin borrar pista ni datos (app y portada);
+  401 en caliente limpia la sesión fantasma al instante.
+- Fusión completa local⇄nube: seguimiento por fecha, mazos por id, PFU,
+  juegos/misiones por curso, cardsDone, nombre (Recluta no pisa), opts/
+  donation/sound y campos futuros del servidor: el POST ya no borra nada.
+- Logout/cambio de cuenta/curso cierra test, resultados y juegos con
+  temporizadores; limpieza de solicitud y tokens duelo/trivial;
+  generación de sesión anti-resurrección en sync; reauth con otra cuenta
+  cambia por completo y no ejecuta la acción de la anterior.
+- `?curso=` solo manda como invitado/tras sesión; cambiaCurso central
+  avisa a la cuenta y para el temporizador en todos los selectores.
+- Servidor: familia de sesión (`fam` heredada al rotar); logout y nuevo
+  login matan toda la familia, incluida la gracia de 60 s. Registro con
+  curso elegido lo guarda como elección (no se vuelve a preguntar).
+- QA alumnos: «Seguir probando (10 preguntas)» abre el test y no se
+  corta; temario invitado con clases de muestra; formatos al cambiar
+  curso (Cabo 1º 50+5/60 min, Permanencia 100/120) en Entrenar y
+  Exámenes tipo oficial con selector; registro hereda el curso del
+  invitado (defecto Cabo); sin XP/misiones/fallos/seguimiento sin
+  sesión; ranking visible como invitado (solo alias); «Gratis ·
+  Registro en 1 minuto» en cuenta/home/más/puerta; FAB Dudas compacto
+  en móvil sin tapar selectores/convocatoria (claro/oscuro);
+  «exámenes oficiales» → «exámenes tipo oficial» en app y portada.
+- QA real ejecutando los JS servidos: `node tools/qa-sesion-v420.js`
+  (arranque #/home invitado+registrado, puerta 10, sin red, merge,
+  landing 401/5xx) verde; `npm run check` verde.
+- Pendiente servidor (documentado, sin tocar en este lote): hashes de
+  sesión en bundle de persistencia, saneamiento profundo POST progress
+  + updatedAt, tokens reset/verify hasheados, Google sub/JWKS refetch.
+
 ## 🔐 v419 — SESIÓN: UNA SOLA FUENTE DE VERDAD (31-dic, Juan)
 
 - Causa raíz: la cabecera pintaba «Entrar» antes de que /api/me

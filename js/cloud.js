@@ -3,7 +3,7 @@
 "use strict";
 const $ = (s, el) => (el || document).querySelector(s);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const C = { user: null, lastSync: 0, sesionLista: false, estado: "comprobando", comprobando: false, ultimaComprobacion: 0 };
+const C = { user: null, lastSync: 0, sesionLista: false, estado: "comprobando", comprobando: false, ultimaComprobacion: 0, gen: 0, comprobandoPromesa: null };
 let sesionResolve; const sesionPromesa = new Promise(r => { sesionResolve = r; });
 function marcaSesionLista() { if (!C.sesionLista) { C.sesionLista = true; sesionResolve(C.user); } }
 window.cloudSesionPendiente = function () { return !C.sesionLista; };
@@ -24,7 +24,10 @@ function api(method, path, body) {
   if (body !== undefined) { opt.headers["Content-Type"] = "application/json"; opt.body = JSON.stringify(body); }
   return fetch(path, opt).then(async r => {
     const d = await r.json().catch(() => ({}));
-    if (!r.ok) { const e = new Error(d.error || ("HTTP " + r.status)); e.code = d.code || null; e.status = r.status; throw e; }
+    if (!r.ok) { const e = new Error(d.error || ("HTTP " + r.status)); e.code = d.code || null; e.status = r.status;
+      /* v420: 401 en caliente = sesión fantasma: fuera datos de A ya (no en login/registro/me, que lo gestionan) */
+      if (r.status === 401 && C.user && !/\/api\/(login|register|google|me|logout)/.test(path)) sesionCaducada();
+      throw e; }
     return d;
   });
 }
@@ -72,31 +75,107 @@ const store = {
 
 /* --- fusión de estados (local + servidor) --- */
 window.mergeStates = function (local, remote) {
-  if (!remote) return JSON.parse(JSON.stringify(local));
-  const out = JSON.parse(JSON.stringify(local));
+  local = (local && typeof local === "object" && !Array.isArray(local)) ? local : {};
+  if (!remote || typeof remote !== "object" || Array.isArray(remote)) return JSON.parse(JSON.stringify(local));
+  const clona = o => JSON.parse(JSON.stringify(o == null ? {} : o));
+  const obj = o => (o && typeof o === "object" && !Array.isArray(o)) ? o : {};
+  /* v420: base = remoto entero (ningún campo del servidor se pierde en el
+     POST posterior) y encima se fusiona lo local campo a campo. */
+  const out = clona(remote);
+  Object.keys(local).forEach(k => { if (!(k in out)) out[k] = clona(local[k]); });
   out.xp = Math.max(local.xp || 0, remote.xp || 0);
   out.streak = Math.max(local.streak || 0, remote.streak || 0);
+  out.cardsDone = Math.max(local.cardsDone || 0, remote.cardsDone || 0);
   out.lastDay = (local.lastDay || "") >= (remote.lastDay || "") ? local.lastDay : remote.lastDay;
-  out.fails = Object.assign({}, remote.fails || {});
-  Object.keys(local.fails || {}).forEach(id => { out.fails[id] = Math.max(out.fails[id] || 0, local.fails[id] || 0); });
-  ["blanks", "srs", "seen"].forEach(k => { out[k] = Object.assign({}, remote[k] || {}, local[k] || {}); });
-  const seen = {}, all = (remote.history || []).concat(local.history || []);
-  out.history = all.filter(h => { const k = h.d + "|" + h.mode + "|" + h.n + "|" + h.score; if (seen[k]) return false; seen[k] = 1; return true; })
+  out.updatedAt = Math.max(local.updatedAt || 0, remote.updatedAt || 0);
+  /* nombre: si uno es el genérico Recluta, manda el de verdad */
+  const nomL = String(local.name || "").trim(), nomR = String(remote.name || "").trim();
+  out.name = (nomL && nomL !== "Recluta") ? nomL : (nomR || nomL || "Recluta");
+  if (["cabo", "cabo1", "perm"].includes(local.course) && (local.updatedAt || 0) >= (remote.updatedAt || 0)) out.course = local.course;
+  else if (["cabo", "cabo1", "perm"].includes(remote.course)) out.course = remote.course;
+  out.fails = Object.assign({}, obj(remote.fails));
+  Object.keys(obj(local.fails)).forEach(id => { out.fails[id] = Math.max(out.fails[id] || 0, local.fails[id] || 0); });
+  ["blanks", "srs", "seen", "stars", "ach"].forEach(k => { out[k] = Object.assign({}, obj(remote[k]), obj(local[k])); });
+  const seenH = {}, all = (Array.isArray(remote.history) ? remote.history : []).concat(Array.isArray(local.history) ? local.history : []);
+  out.history = all.filter(h => { if (!h || typeof h !== "object") return false; const k = h.d + "|" + h.mode + "|" + h.n + "|" + h.score + "|" + (h.course || ""); if (seenH[k]) return false; seenH[k] = 1; return true; })
     .sort((a, b) => a.d - b.d).slice(-60);
-  if ((local.ach || {}) && (remote.ach || {})) out.ach = Object.assign({}, remote.ach, local.ach);
-  else out.ach = Object.assign({}, (local.ach || {}), (remote.ach || {}));
-  out.tramita = Object.assign({}, remote.tramita || {}, local.tramita || {});
-  for (const k of new Set([].concat(Object.keys(remote.tramita || {}), Object.keys(local.tramita || {})))) {
-    const a = (local.tramita || {})[k] || {}, b = (remote.tramita || {})[k] || {};
-    const datosLocales = Object.assign({}, a.datos || {});
+  /* seguimiento por tema: gana la marca con fecha más reciente; a igual
+     fecha se unen los campos (hecho/clase/pdf/video no se pisan) */
+  out.seguimiento = {};
+  [obj(remote.seguimiento), obj(local.seguimiento)].forEach(src => Object.keys(src).forEach(k => {
+    const v = obj(src[k]), prev = out.seguimiento[k];
+    if (!prev) { out.seguimiento[k] = clona(v); return; }
+    const fV = String(v.fecha || ""), fP = String(prev.fecha || "");
+    out.seguimiento[k] = fV > fP ? clona(v) : fP > fV ? prev : Object.assign({}, prev, v);
+  }));
+  /* mazos propios por id: unión; a igual id, el de más tarjetas */
+  const mazos = {};
+  [].concat(Array.isArray(remote.mazos) ? remote.mazos : [], Array.isArray(local.mazos) ? local.mazos : []).forEach(m => {
+    if (!m || typeof m !== "object") return;
+    const id = String(m.id || m.name || JSON.stringify(m).slice(0, 60));
+    const prev = mazos[id];
+    if (!prev || (Array.isArray(m.cards) ? m.cards.length : 0) >= (Array.isArray(prev.cards) ? prev.cards.length : 0)) mazos[id] = clona(m);
+  });
+  out.mazos = Object.values(mazos);
+  /* PFU: datos del más reciente con historial; historial unido sin duplicar */
+  (function () {
+    const a = obj(local.pfu), b = obj(remote.pfu);
+    if (!Object.keys(a).length && !Object.keys(b).length) { delete out.pfu; return; }
+    const hist = [], vistos = {};
+    [].concat(Array.isArray(b.historial) ? b.historial : [], Array.isArray(a.historial) ? a.historial : []).forEach(h => {
+      const k = JSON.stringify(h); if (!vistos[k]) { vistos[k] = 1; hist.push(clona(h)); }
+    });
+    const base = (Array.isArray(a.historial) ? a.historial.length : 0) >= (Array.isArray(b.historial) ? b.historial.length : 0) ? a : b;
+    out.pfu = Object.assign({}, clona(b), clona(base), { marcas: Object.assign({}, obj(b.marcas), obj(a.marcas)), historial: hist });
+    if (!out.pfu.edad) out.pfu.edad = a.edad || b.edad || null;
+    if (!out.pfu.sexo) out.pfu.sexo = a.sexo || b.sexo || "";
+  })();
+  /* juegos: máximos y unión de subobjetos (caps/aciertos/duelos/semana) */
+  (function () {
+    const a = obj(local.juegos), b = obj(remote.juegos);
+    const j = Object.assign({}, clona(b), clona(a));
+    ["xpDia", "maratonBest", "protectores", "torreBest", "trivialBest"].forEach(k => { j[k] = Math.max(Number(a[k]) || 0, Number(b[k]) || 0); });
+    ["caps", "aciertosHoy", "duelosCobrados"].forEach(k => {
+      j[k] = Object.assign({}, obj(b[k]));
+      Object.keys(obj(a[k])).forEach(x => { j[k][x] = Math.max(Number(j[k][x]) || 0, Number(a[k][x]) || 0); });
+    });
+    /* semana/misiones por curso: contadores al máximo, cobradas unidas */
+    const semA = obj(a.semana), semB = obj(b.semana);
+    if (semA.id || semB.id) {
+      const id = semA.id === semB.id ? semA.id : ((local.updatedAt || 0) >= (remote.updatedAt || 0) ? (semA.id || semB.id) : (semB.id || semA.id));
+      const porCurso = {};
+      [semB, semA].forEach(sem => {
+        if (sem.id !== id) return;
+        Object.keys(obj(sem.porCurso)).forEach(curso => {
+          const src = obj(sem.porCurso[curso]), dst = porCurso[curso] || (porCurso[curso] = { contadores: {}, cobradas: {} });
+          Object.keys(obj(src.contadores)).forEach(k => { dst.contadores[k] = Math.max(dst.contadores[k] || 0, src.contadores[k] || 0); });
+          Object.assign(dst.cobradas, obj(src.cobradas));
+        });
+        /* legado sin curso */
+        if (sem.contadores || sem.cobradas) {
+          const dst = porCurso[out.course || "cabo"] || (porCurso[out.course || "cabo"] = { contadores: {}, cobradas: {} });
+          Object.keys(obj(sem.contadores)).forEach(k => { dst.contadores[k] = Math.max(dst.contadores[k] || 0, sem.contadores[k] || 0); });
+          Object.assign(dst.cobradas, obj(sem.cobradas));
+        }
+      });
+      j.semana = { id: id, porCurso: porCurso };
+    }
+    if (!j.avatar) j.avatar = a.avatar || b.avatar || undefined;
+    if (!j.temaVisual) j.temaVisual = a.temaVisual || b.temaVisual || undefined;
+    out.juegos = j;
+  })();
+  /* opts/donation/sound: preferencias unidas, lo local manda si existe */
+  out.opts = Object.assign({}, obj(remote.opts), obj(local.opts));
+  out.donation = Object.assign({}, obj(remote.donation), obj(local.donation));
+  out.sound = ("sound" in local) ? local.sound : remote.sound;
+  out.tramita = {};
+  for (const k of new Set([].concat(Object.keys(obj(remote.tramita)), Object.keys(obj(local.tramita))))) {
+    const a = obj(obj(local.tramita)[k]), b = obj(obj(remote.tramita)[k]);
+    const datosLocales = Object.assign({}, obj(a.datos));
     delete datosLocales.dni; delete datosLocales.email; delete datosLocales.telefono;
-    out.tramita[k] = { checks: Object.assign({}, b.checks || {}, a.checks || {}), datos: datosLocales };
+    out.tramita[k] = { checks: Object.assign({}, obj(b.checks), obj(a.checks)), datos: datosLocales };
   }
-  out.stars = Object.assign({}, remote.stars || {}, local.stars || {});
-  /* v417: memoria por curso también tras fusionar con la nube
-     (claves antiguas solo-id se migran al curso de su pregunta) */
   if (window.AO && window.AO.migraMemoria) window.AO.migraMemoria(out);
-  /* reto diario por curso: se conserva lo hecho en cada curso */
   (function () {
     const hoy = new Date().toDateString();
     const done = {};
@@ -107,9 +186,9 @@ window.mergeStates = function (local, remote) {
     });
     out.daily = { date: hoy, done };
   })();
-  out.notes = Object.assign({}, remote.notes || {});
-  Object.keys(local.notes || {}).forEach(k => {
-    const a = local.notes[k] || "", b = remote.notes[k] || "";
+  out.notes = Object.assign({}, obj(remote.notes));
+  Object.keys(obj(local.notes)).forEach(k => {
+    const a = String(local.notes[k] || ""), b = String(obj(remote.notes)[k] || "");
     out.notes[k] = a.length >= b.length ? a : b;
   });
   return out;
@@ -121,23 +200,27 @@ window.cloudSync = async function (manual) {
   if (!C.user || syncing) return;
   if (store.get("stateOwner", null) !== C.user.id) prepararEstadoParaCuenta(C.user, false); /* nunca fusionar estado de otra cuenta/invitado al reentrar */
   if (!manual && Date.now() - C.lastSync < 30000) return;
+  const gen = C.gen, uid = C.user.id; /* v420: si hay logout/cambio en vuelo, este sync muere sin resucitar a A */
+  const vigente = () => gen === C.gen && C.user && C.user.id === uid && store.get("stateOwner", null) === uid;
   syncing = true;
   try {
     const local = store.get("state", {});
     const r = await api("GET", "/api/progress");
+    if (!vigente()) return;
     if (r.supporter) window.soyCafetero = true; // ha apoyado: el aviso del café no se le muestra
     const merged = window.mergeStates(local, r.state);
     const paraServidor = JSON.parse(JSON.stringify(merged));
     Object.values(paraServidor.tramita || {}).forEach(tr => { if (tr) delete tr.datos; });
     delete paraServidor.solicitud; delete paraServidor.asistenteSolicitud;
     await api("POST", "/api/progress", { state: paraServidor });
+    if (!vigente()) return;
     aplicarEstadoLocal(merged); /* en memoria y en disco: al reentrar se ve lo de SU cuenta sin recargar */
     C.lastSync = Date.now();
     paintChip();
     if (window.render && manual) window.render();
     toast("☁️ Sincronizado · " + merged.xp + " XP en la nube");
   } catch (e) {
-    if (manual) toast("No se pudo sincronizar: " + e.message);
+    if (manual && gen === C.gen) toast("No se pudo sincronizar: " + e.message);
   } finally { syncing = false; }
 };
 function limpiarDatosSolicitudLocal() {
@@ -154,7 +237,7 @@ function limpiarDatosSolicitudLocal() {
    todo lo personal del dispositivo; el progreso de invitado solo se fusiona
    UNA vez, al registrarse, y no reaparece tras logout. */
 function estadoVacio(curso) {
-  return { course: ["cabo", "cabo1", "perm"].includes(curso) ? curso : "cabo", name: "Recluta", xp: 0, streak: 0, lastDay: null, fails: {}, history: [], seen: {}, blanks: {}, srs: {}, daily: {}, stars: {}, notes: {}, tramita: {}, donation: {}, mazos: [], opts: { v78: 1 } };
+  return { course: ["cabo", "cabo1", "perm"].includes(curso) ? curso : "cabo", name: "Recluta", xp: 0, streak: 0, lastDay: null, fails: {}, history: [], seen: {}, blanks: {}, srs: {}, daily: {}, stars: {}, notes: {}, tramita: {}, donation: {}, mazos: [], opts: { v78: 1 }, seguimiento: {}, juegos: {}, ach: {}, cardsDone: 0, pfu: null, sound: true };
 }
 function aplicarEstadoLocal(nuevo) {
   const limpio = Object.assign(estadoVacio(nuevo && nuevo.course), nuevo || {});
@@ -167,7 +250,10 @@ function aplicarEstadoLocal(nuevo) {
   store.set("state", limpio);
 }
 function limpiarSesionLocal() {
+  C.gen++; /* invalida syncs en vuelo de la cuenta anterior */
+  if (window.AO && window.AO.cierraSesionesJuego) window.AO.cierraSesionesJuego();
   limpiarDatosSolicitudLocal();
+  ["solicitud", "asistenteSolicitud", "duelo_toks", "trivial_toks", "retos_avisados"].forEach(k => store.del(k));
   aplicarEstadoLocal(estadoVacio("cabo")); /* XP, memoria/fallos, curso, notas, PFU, tramita… fuera */
   store.set("stateOwner", "guest");
   store.del("puertaUsadas");
@@ -183,16 +269,34 @@ function prepararEstadoParaCuenta(user, esRegistro, adoptarLegado) {
   if (!user) return;
   const owner = store.get("stateOwner", null);
   if (owner === user.id) return;
+  C.gen++; /* cambio de dueño: syncs de A en vuelo no resucitan ni suben a B */
+  if (window.AO && window.AO.cierraSesionesJuego) window.AO.cierraSesionesJuego();
   const cuentaNueva = user.createdAt && (Date.now() - new Date(user.createdAt).getTime() < 10 * 60 * 1000);
   if ((owner === "guest" || owner === null) && (esRegistro || cuentaNueva || adoptarLegado)) {
     store.set("stateOwner", user.id); /* invitado → registro: se fusiona esta única vez en cloudSync */
     return;
   }
-  /* otra cuenta, o invitado entrando en cuenta existente: nada de lo anterior entra */
-  aplicarEstadoLocal(estadoVacio(user.cursoElegido ? user.curso : "cabo"));
+  /* otra cuenta, o invitado entrando en cuenta existente: nada de lo anterior entra
+     (incl. galon_solicitud y tokens duelo/trivial de A) */
+  limpiarDatosSolicitudLocal();
+  ["solicitud", "asistenteSolicitud", "duelo_toks", "trivial_toks", "retos_avisados", "puertaUsadas"].forEach(k => store.del(k));
+  try { localStorage.removeItem("trivialBest"); } catch (e) {}
+  window.soyCafetero = false;
+  aplicarEstadoLocal(estadoVacio(user.cursoElegido ? user.curso : (["cabo", "cabo1", "perm"].includes(user.curso) ? user.curso : "cabo")));
   store.set("stateOwner", user.id);
 }
+/* v420 sesión fantasma (401 en caliente / caducada): invitado limpio ya,
+   sin pintar datos de A ni esperar a recargar. */
+function sesionCaducada() {
+  if (!C.user && C.estado === "invitado") return;
+  C.user = null; C.estado = "invitado"; C.lastSync = 0;
+  limpiarSesionLocal();
+  marcaSesionLista(); paintChip();
+  if (window.render) window.render();
+}
+window.cloudSesionCaducada = sesionCaducada;
 async function cerrarSesion() {
+  if (window.AO && window.AO.cierraSesionesJuego) window.AO.cierraSesionesJuego();
   try { await window.cloudSync(true); } catch (e) {} /* primero guardar en su cuenta, luego borrar del móvil */
   try { await api("POST", "/api/logout"); } catch (e) {}
   limpiarSesionLocal();
@@ -271,12 +375,13 @@ function paintChip() {
     chip.title = visible;
     if (C.user) guardaPistaCabecera(visible, Math.max(local.xp, pista.xp || 0), true, ava);
     chip.onclick = e => { e.preventDefault(); if (location.hash !== "#/perfil") history.replaceState(null, "", "#/perfil"); abrirPerfil(); };
-  } else if (C.estado === "comprobando") {
+  } else if (C.estado === "comprobando" || C.estado === "sin-conexion") {
+    /* neutro: ni Entrar ni avatar hasta saber; la pista NO se borra por un 5xx */
     chip.href = "#/cuenta"; chip.className = "auth-cta sesion-comprobando";
     chip.innerHTML = "<b aria-hidden=\"true\">…</b>";
     chip.removeAttribute("title");
-    chip.setAttribute("aria-label", "Comprobando tu sesión");
-    chip.onclick = e => e.preventDefault();
+    chip.setAttribute("aria-label", C.estado === "sin-conexion" ? "Sin conexión: no se pudo comprobar tu sesión" : "Comprobando tu sesión");
+    chip.onclick = e => { e.preventDefault(); if (location.hash === "#/cuenta") { if (window.render) window.render(); } else location.hash = "#/cuenta"; };
   } else {
     store.del("cabecera");
     chip.href = "#/cuenta"; chip.className = "auth-cta";
@@ -285,7 +390,12 @@ function paintChip() {
     chip.setAttribute("aria-label", "Entrar o registrarse en MICABO");
     chip.onclick = e => { e.preventDefault(); if (location.hash === "#/cuenta") render(); else location.hash = "#/cuenta"; };
   }
-  if (window.paintChipsSesion) window.paintChipsSesion();
+  /* v420: SIN llamar a paintChipsSesion (recursión paintChip↔paintChips que
+     rompía el arranque). XP/racha se pintan aquí directos, misma regla. */
+  const st = store.get("state", {}) || {};
+  const sc = $("#streakChip"), xc = $("#xpChip");
+  if (sc) { sc.style.display = dentro ? "" : "none"; sc.textContent = "🔥 " + (Number(st.streak) || 0) + " días"; }
+  if (xc) { xc.style.display = dentro ? "" : "none"; xc.textContent = (Number(st.xp) || 0) + " XP"; }
 }
 window.paintCloudChip = paintChip;
 /* ventana de perfil: tocar tu usuario arriba = perfil + ajustes */
@@ -299,12 +409,14 @@ function aplicaCursoCuenta(user) {
   }
 }
 window.setCursoCuenta = function (curso) { /* al cambiar de curso con sesión, el servidor lo apunta en la cuenta */
-  api("POST", "/api/curso", { curso: curso }).then(d => { if (d.user) { C.user = d.user; C.estado = "dentro"; paintChip(); } }).catch(() => {}); if (C.user) { C.user.curso = curso; C.user.cursoElegido = true; }
+  if (!C.user) return; /* invitado: el curso vive solo en el dispositivo */
+  C.user.curso = curso; C.user.cursoElegido = true;
+  api("POST", "/api/curso", { curso: curso }).then(d => { if (d.user && C.user && d.user.id === C.user.id) { C.user = d.user; C.estado = "dentro"; paintChip(); } }).catch(() => {});
 };
 
 /* --- onboarding de curso (v344): tras registro correo/Google y una vez
    a cuentas existentes sin elección explícita (cursoElegido) --- */
-function onboardingCurso(user) {
+function onboardingCurso(user, preselect) {
   if (!user || user.cursoElegido) return false;
   const old = $("#sheetBg"); if (old) old.remove();
   const ops = [["cabo","🪖","Ascenso a Cabo","Ejército de Tierra · oposición"],["cabo1","⭐","Cabo 1º","oposición + fase a distancia"],["perm","🛡️","Permanente","FAS · 100 preguntas"]];
@@ -314,7 +426,7 @@ function onboardingCurso(user) {
     '<h3 style="padding:18px 18px 4px;margin:0">¿Qué curso quieres estudiar?</h3>' +
     '<p class="small muted" style="padding:0 18px 10px;margin:0">Queda guardado en tu cuenta y lo recordaremos al entrar. Podrás cambiarlo en tu perfil.</p>' +
     '<div style="display:flex;flex-direction:column;gap:10px;padding:4px 16px 8px">' +
-    ops.map(o => '<button type="button" class="opt" data-onb-curso="' + o[0] + '" style="text-align:left;min-height:60px' + (user.curso === o[0] ? ";border:3px solid var(--gold);background:#fbf1d0;color:#1c241e" : "") + '"><b style="margin-right:8px">' + o[1] + '</b><span style="flex:1"><b>' + o[2] + '</b><br><span class="small muted">' + o[3] + '</span></span><span style="color:var(--gold);font-weight:800">›</span></button>').join("") +
+    ops.map(o => '<button type="button" class="opt" data-onb-curso="' + o[0] + '" style="text-align:left;min-height:60px' + ((preselect || user.curso) === o[0] ? ";border:3px solid var(--gold);background:#fbf1d0;color:#1c241e" : "") + '"><b style="margin-right:8px">' + o[1] + '</b><span style="flex:1"><b>' + o[2] + '</b><br><span class="small muted">' + o[3] + '</span></span><span style="color:var(--gold);font-weight:800">›</span></button>').join("") +
     '</div><button type="button" id="onbLuego" class="btn btn-ghost btn-sm" style="margin:4px 16px 14px;width:calc(100% - 32px)">Ahora no</button></div>';
   document.body.appendChild(bg);
   bg.querySelectorAll("[data-onb-curso]").forEach(b => b.onclick = () => {
@@ -396,7 +508,18 @@ function pedirReauth(alConfirmar, alCancelar) {
   const err = m => { const e = $("#reauthErr"); e.textContent = m; e.style.display = "block"; };
   const trasLogin = user => {
     if (!user) return err("No se pudo confirmar");
-    if (C.user && user.id !== C.user.id) return err("Esa es otra cuenta: confirma con la tuya");
+    if (C.user && user.id !== C.user.id) {
+      /* v420: la cookie ya es de B. Cambio COMPLETO a B (fuera estado/sesiones
+         de A) y la acción sensible de A NO se ejecuta sobre B. */
+      bg.remove();
+      prepararEstadoParaCuenta(user, false);
+      C.user = user; C.estado = "dentro"; C.lastSync = 0; marcaSesionLista(); paintChip(); aplicaCursoCuenta(user);
+      toast("Has entrado con otra cuenta: sesión cambiada por completo");
+      try { window.cloudSync(true); } catch (e) {}
+      if (window.render) window.render();
+      alCancelar(new Error("cuenta cambiada: vuelve a pedir la acción con tu cuenta"));
+      return;
+    }
     bg.remove(); C.user = user; C.estado = "dentro"; paintChip(); alConfirmar();
   };
   $("#reauthCancel").onclick = () => { bg.remove(); alCancelar(new Error("confirmación cancelada")); };
@@ -451,16 +574,26 @@ function pfuCard() {
 }
 window.vCuenta = async function () {
   const view = $("#view");
-  if (!C.user && C.estado !== "invitado") { /* v419: nunca pedir registro a quien está dentro */
-    view.innerHTML = '<div class="card" style="margin-top:16px"><p>Comprobando tu sesión…</p></div>';
-    if (window.cloudComprobarSesion) window.cloudComprobarSesion(true);
-    sesionPromesa.then(() => { if (location.hash === "#/cuenta") window.vCuenta(); });
+  if (!C.user && C.estado === "sin-conexion") { /* v420: error ≠ invitado, sin bucle render+fetch */
+    view.innerHTML = '<div class="card" style="margin-top:16px"><h2>Sin conexión</h2><p class="small muted">No se pudo comprobar tu sesión. No te pedimos registro ni borramos nada: reintenta cuando vuelva la red.</p><button class="btn btn-green" id="cuentaReintenta">Reintentar</button></div>';
+    const b = $("#cuentaReintenta"); if (b) b.onclick = () => { comprobarSesion(true); };
+    return;
+  }
+  if (!C.user && C.estado !== "invitado") { /* comprobando: esperar UNA vez, sin disparar fetch en bucle */
+    view.innerHTML = '<div class="card" style="margin-top:16px" id="cuentaComprobando"><p>Comprobando tu sesión…</p></div>';
+    sesionPromesa.then(() => {
+      /* comprobarSesion ya re-renderiza al resolver; solo si esta tarjeta
+         sigue en pantalla (nadie pintó encima) pintamos nosotros. */
+      if (location.hash === "#/cuenta" && document.getElementById("cuentaComprobando")) window.vCuenta();
+    });
     return;
   }
   if (!C.user) {
     const logo = '<div class="auth-logo"><svg viewBox="0 0 48 48" width="52" height="52" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M24 3 41 9v13c0 10-7 17.5-17 23C14 39.5 7 32 7 22V9Z"/><path d="M24 13l2.7 5.6 6.3.9-4.5 4.3 1 6.2-5.5-3-5.5 3 1-6.2-4.5-4.3 6.3-.9Z"/></svg><b>MICABO</b></div>' +
-      '<p class="auth-sub">Cuenta gratis · tu progreso en todos tus dispositivos</p>';
+      '<p class="auth-sub">Gratis · Registro en 1 minuto · tu progreso en todos tus dispositivos</p>';
     const pin = (id, ico, ph, ac) => '<div class="inrow"><span class="in-ico">' + ico + '</span><input type="' + (ac.indexOf("password") >= 0 ? "password" : ac === "email" ? "email" : "text") + '" id="' + id + '" autocomplete="' + ac + '" placeholder="' + ph + '" required' + (ac === "new-password" ? ' minlength="8"' : "") + '>' + (ac.indexOf("password") >= 0 ? '<button type="button" class="eye" data-for="' + id + '" tabindex="-1">👁</button>' : "") + '</div>';
+    const cursoInvitado = (window.AO && window.AO.stateRef && ["cabo", "cabo1", "perm"].includes(window.AO.stateRef().course)) ? window.AO.stateRef().course : "cabo";
+    const tarjetaCurso = (id, ico, tit, sub) => '<label class="up-curso' + (cursoInvitado === id ? " sel" : "") + '"><input type="radio" name="upCurso" value="' + id + '"' + (cursoInvitado === id ? " checked" : "") + '><span class="uc-ico">' + ico + '</span><span class="uc-txt"><b>' + tit + '</b><span class="small muted">' + sub + '</span></span><span class="uc-check">✔</span></label>';
     view.innerHTML = '<div class="auth-hero"><div class="auth-card">' + logo +
       '<div class="t-nav auth-tabs" style="margin:16px 0 14px"><button class="btn btn-green" id="tabIn">🔑 Entrar</button><button class="btn btn-ghost" id="tabUp">✚ Crear cuenta</button></div>' +
       '<form id="formIn" class="auth-form">' +
@@ -473,14 +606,14 @@ window.vCuenta = async function () {
       '<label class="f" style="margin-top:10px">Contraseña (mín. 8)</label>' + pin("upPass", "🔐", "Mínimo 8 caracteres", "new-password") +
       '<p class="small muted" style="margin:14px 0 6px"><b>¿Qué vas a estudiar?</b> <span class="muted">(puedes cambiarlo luego)</span></p>' +
       '<div class="curso-cards">' +
-        '<label class="up-curso sel"><input type="radio" name="upCurso" value="cabo" checked><span class="uc-ico">🎖️</span><span class="uc-txt"><b>Ascenso a Cabo</b><span class="small muted">Ejército de Tierra · oposición</span></span><span class="uc-check">✔</span></label>' +
-        '<label class="up-curso"><input type="radio" name="upCurso" value="cabo1"><span class="uc-ico">⭐</span><span class="uc-txt"><b>Cabo 1º</b><span class="small muted">oposición + fase a distancia</span></span><span class="uc-check">✔</span></label>' +
-        '<label class="up-curso"><input type="radio" name="upCurso" value="perm"><span class="uc-ico">🛡️</span><span class="uc-txt"><b>Permanente</b><span class="small muted">FAS · 100 preguntas</span></span><span class="uc-check">✔</span></label>' +
+        tarjetaCurso("cabo", "🎖️", "Ascenso a Cabo", "Ejército de Tierra · oposición") +
+        tarjetaCurso("cabo1", "⭐", "Cabo 1º", "oposición + fase a distancia") +
+        tarjetaCurso("perm", "🛡️", "Permanente", "FAS · 100 preguntas") +
       '</div>' +
       '<button class="btn btn-gold btn-block auth-cta">🚀 Crear cuenta gratis</button></form>' +
       '<div id="gsiBox" style="display:none"><div class="auth-div"><span>o</span></div><div id="gsiBtn" class="gsi-btn"></div></div>' +
       '<p class="small muted center" id="cErr" style="color:#b3261e;display:none;margin-top:10px"></p>' +
-      '<p class="small muted center" style="margin-top:12px"><b>Cuenta gratis</b> · tu progreso en todos tus dispositivos.<br>MICABO: <b>0 €</b>, sin premium.</p></div></div>';
+      '<p class="small muted center" style="margin-top:12px"><b>Gratis · Registro en 1 minuto</b> · tu progreso en todos tus dispositivos.<br>MICABO: <b>0 €</b>, sin premium.</p></div></div>';
     const err = m => { const e = $("#cErr"); e.textContent = m; e.style.display = "block"; };
     const tabs = [$("#tabIn"), $("#tabUp")], forms = [$("#formIn"), $("#formUp")];
     const marca = i => { tabs.forEach((t, j) => { t.className = "btn " + (j === i ? "btn-green" : "btn-ghost"); forms[j].style.display = j === i ? "block" : "none"; }); };
@@ -494,7 +627,7 @@ window.vCuenta = async function () {
       prepararEstadoParaCuenta(user, esRegistro); /* antes de sincronizar: sin rastro de otra cuenta */
       C.user = user; C.estado = "dentro"; marcaSesionLista(); paintChip(); aplicaCursoCuenta(user);
       try { window.cloudSync(true); } catch (e) {}
-      if (!user.cursoElegido) { onboardingCurso(user); return; } /* registro nuevo correo/Google o existente sin elección */
+      if (!user.cursoElegido) { onboardingCurso(user, (window.AO && window.AO.stateRef) ? window.AO.stateRef().course : user.curso); return; } /* registro nuevo correo/Google o existente sin elección */
       if (esRegistro) { if (location.hash !== "#/entrenar") location.hash = "#/entrenar"; }
       else { try { window.vCuenta(); } catch (e) {} } /* al reentrar recuerda: no se vuelve a preguntar */
     };
@@ -550,36 +683,48 @@ window.vCuenta = async function () {
 /* --- arranque y revalidación (v419) --- */
 function comprobarSesion(forzar, intento) {
   intento = intento || 0;
-  if (C.comprobando && !forzar) return sesionPromesa;
-  if (!forzar && C.sesionLista && Date.now() - C.ultimaComprobacion < 60000) return sesionPromesa;
+  if (C.comprobando && C.comprobandoPromesa) return C.comprobandoPromesa; /* una sola en vuelo: nada de bucles */
+  if (!forzar && C.sesionLista && Date.now() - C.ultimaComprobacion < 60000) return Promise.resolve(C.user);
   C.comprobando = true;
-  return api("GET", "/api/me").then(d => {
-    C.comprobando = false; C.ultimaComprobacion = Date.now();
+  const promesa = api("GET", "/api/me").then(d => {
+    C.comprobando = false; C.comprobandoPromesa = null; C.ultimaComprobacion = Date.now();
     if (d.user) {
       prepararEstadoParaCuenta(d.user, false, true);
       C.user = d.user; C.estado = "dentro";
     } else {
       const owner = store.get("stateOwner", null), pista = store.get("cabecera", null) || {};
-      if ((owner && owner !== "guest") || pista.cuenta) limpiarSesionLocal(); /* caducada/salida en otra pestaña: invitado sin rastro */
+      if ((owner && owner !== "guest") || pista.cuenta) limpiarSesionLocal();
       C.user = null; C.estado = "invitado";
     }
     marcaSesionLista(); paintChip();
     if (location.hash === "#/perfil" && C.user) abrirPerfil();
     aplicaCursoCuenta(C.user);
-    if (C.user) { window.cloudSync(false); if (!C.user.cursoElegido && !store.get("cursoPreguntado_" + C.user.id, 0)) setTimeout(() => onboardingCurso(C.user), 700); }
+    if (C.user) { window.cloudSync(false); if (!C.user.cursoElegido && !store.get("cursoPreguntado_" + C.user.id, 0)) setTimeout(() => onboardingCurso(C.user, (window.AO && window.AO.stateRef) ? window.AO.stateRef().course : C.user.curso), 700); }
     beat();
     if (window.render) window.render();
     return C.user;
-  }).catch(() => {
-    if (intento < 2) return new Promise(r => setTimeout(() => { C.comprobando = false; r(comprobarSesion(true, intento + 1)); }, intento ? 2500 : 900));
-    C.comprobando = false; C.ultimaComprobacion = Date.now();
-    /* Sin red no se inventa un logout: con pista confirmada se sigue
-       dentro (avatar+datos coherentes); sin pista, invitado coherente. */
-    C.estado = window.cloudDentroVisible() ? "sin-conexion" : "invitado";
+  }).catch(e => {
+    C.comprobando = false; C.comprobandoPromesa = null;
+    if (e && e.status === 401) {
+      /* invitado CONFIRMADO (o sesión caducada): limpieza completa, sin reintentos */
+      C.ultimaComprobacion = Date.now();
+      const owner = store.get("stateOwner", null), pista = store.get("cabecera", null) || {};
+      if (C.user || (owner && owner !== "guest") || pista.cuenta) limpiarSesionLocal();
+      C.user = null; C.estado = "invitado";
+      marcaSesionLista(); paintChip(); beat();
+      if (window.render) window.render();
+      return null;
+    }
+    /* 5xx / sin red: NO es un logout. Pista y datos se quedan; estado sin-conexion. */
+    if (intento < 2) { C.comprobando = true; const espera = new Promise(r => setTimeout(() => { C.comprobando = false; C.comprobandoPromesa = null; r(comprobarSesion(true, intento + 1)); }, intento ? 2500 : 900)); C.comprobandoPromesa = espera; return espera; }
+    C.ultimaComprobacion = Date.now();
+    C.estado = "sin-conexion";
     marcaSesionLista(); paintChip(); beat();
     if (window.render) window.render();
     return C.user;
   });
+  C.comprobandoPromesa = promesa;
+  return promesa;
 }
 window.cloudComprobarSesion = comprobarSesion;
 window.GalonCloudInit = function () { comprobarSesion(true); };
