@@ -1,3 +1,31 @@
+## 🧠 v418 — TRUCO SOLO EN VENTANA EMERGENTE (31-dic, Juan)
+
+- En temarios el truco ya no sale incrustado en la fila (salía
+  desastroso): botón píldora «🧠 Truco para recordarlo» que abre el
+  modal propio MICABO legible (cierra con «Cerrar», Escape o tocando
+  fuera; devuelve el foco al botón). Fila del temario reestructurada
+  sin botones anidados: tocar el tema sigue abriendo su ficha.
+- Revisado donde más salía: ficha de clase del Tutor y panel de
+  corrección del test/revisión/relevo/maratón, mismo botón + modal
+  (en corrección compacta de acierto sigue sin salir, como antes).
+- Claro/oscuro con variables del tema, botón ≥44 px, foco visible,
+  modal con altura máxima y scroll en móvil para trucos largos.
+- Incluye v417 (Tu memoria solo de tu curso) preparada sin publicar.
+- Preparada de noche; publicar en lote agrupado desde las 09:00
+  (rama agente/truco-modal), renumerando si main avanza.
+
+## 🧠 v417 — TU MEMORIA SOLO DE TU CURSO (31-dic, Juan)
+
+- Al cambiar de curso, Tu memoria/SRS/reto/misiones/juegos ya no
+  mezclan fallos de otros cursos: fallos, repaso espaciado, vistas,
+  blancos y estrellas se guardan por curso (clave curso:id, con
+  migración de lo antiguo sin borrar nada).
+- Misiones semanales y reto diario cuentan por curso; cambiar de
+  curso cierra test/SRS/flashcards/duelo/maratón/relevo/torre/trivial
+  en curso del anterior.
+- Preparada de noche; publicar en lote agrupado desde las 09:00
+  (rama agente/memoria-curso), renumerando si main avanza.
+
 ## 📝 v416 — BANCO bank324-339 (30-dic, Juan mínimo 100/tema)
 
 - 192 preguntas contrastadas: Cabo 1º Tiro, El examen, Código Penal

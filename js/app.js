@@ -2,7 +2,7 @@
 (function () {
 "use strict";
 window.WEBURL = "https://micabo.es"; /* dirección oficial (28-dic-2026); alimenta pie de temario imprimible y documento PFU */
-window.APPV = "416" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
+window.APPV = "418" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
 const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -95,10 +95,43 @@ function semanaId() {
   const lunes = new Date(d.getFullYear(), d.getMonth(), d.getDate() - dia);
   return lunes.toDateString();
 }
-function sumaSemana(clave, n) {
+/* v417: misiones y reto diario POR CURSO. Antes los contadores eran
+   compartidos: limpiar fallos de Cabo sumaba en la misión de Cabo 1º y
+   el reto hecho en un curso bloqueaba el de los demás. Los datos de
+   cada curso se conservan por separado; lo antiguo sin curso se asigna
+   al curso seleccionado al migrar. */
+function semanaCurso(course) {
   const j = juegosState();
-  if (!j.semana || j.semana.id !== semanaId()) j.semana = { id: semanaId(), contadores: {}, cobradas: {} };
-  j.semana.contadores[clave] = (j.semana.contadores[clave] || 0) + (n || 1);
+  if (!j.semana || j.semana.id !== semanaId()) j.semana = { id: semanaId(), porCurso: {} };
+  if (!j.semana.porCurso || typeof j.semana.porCurso !== "object") {
+    j.semana.porCurso = {};
+    if (j.semana.contadores || j.semana.cobradas)
+      j.semana.porCurso[state.course] = { contadores: j.semana.contadores || {}, cobradas: j.semana.cobradas || {} };
+    delete j.semana.contadores; delete j.semana.cobradas;
+  }
+  const c = ["cabo", "cabo1", "perm"].includes(course) ? course : state.course;
+  if (!j.semana.porCurso[c]) j.semana.porCurso[c] = { contadores: {}, cobradas: {} };
+  return j.semana.porCurso[c];
+}
+function sumaSemana(clave, n, course) {
+  const sc = semanaCurso(course);
+  sc.contadores[clave] = (sc.contadores[clave] || 0) + (n || 1);
+}
+function retoHecho(course) {
+  const d = state.daily || {};
+  if (d.date !== new Date().toDateString()) return false;
+  if (d.done && typeof d.done === "object") return !!d.done[course || state.course];
+  return !!d.done && (d.course ? d.course === (course || state.course) : true);
+}
+function marcaRetoHecho(course) {
+  const hoy = new Date().toDateString();
+  const prev = {};
+  if (state.daily && state.daily.date === hoy) {
+    if (state.daily.done && typeof state.daily.done === "object") Object.assign(prev, state.daily.done);
+    else if (state.daily.done) prev[state.daily.course || state.course] = true; /* legado sin curso */
+  }
+  prev[course] = true;
+  state.daily = { date: hoy, done: prev };
 }
 const MISIONES = [
   { id: "fallos15", ico: "🧠", t: "Limpia 15 fallos vivos", clave: "fallosLimpiados", meta: 15 },
@@ -111,21 +144,20 @@ const MISIONES = [
   { id: "trivial1", ico: "🎡", t: "Gana 1 partida de trivial", clave: "trivial", meta: 1 }
 ];
 function misionesSemana() {
-  const j = juegosState();
-  if (!j.semana || j.semana.id !== semanaId()) j.semana = { id: semanaId(), contadores: {}, cobradas: {} };
+  const sc = semanaCurso(state.course);
   let h = 2166136261; const clave = semanaId() + "|" + state.course;
   for (let i = 0; i < clave.length; i++) h = Math.imul(h ^ clave.charCodeAt(i), 16777619);
   const orden = MISIONES.slice().sort((a, b) => ((h ^ a.id.length * 31) % 97) - ((h ^ b.id.length * 31) % 97));
   return orden.slice(0, 3).map(m => Object.assign({}, m, {
-    prog: Math.min(m.meta, j.semana.contadores[m.clave] || 0),
-    cobrada: !!j.semana.cobradas[m.id]
+    prog: Math.min(m.meta, sc.contadores[m.clave] || 0),
+    cobrada: !!sc.cobradas[m.id]
   }));
 }
 function revisaMisiones() {
-  const j = juegosState();
+  const sc = semanaCurso(state.course);
   misionesSemana().forEach(m => {
     if (m.prog >= m.meta && !m.cobrada) {
-      j.semana.cobradas[m.id] = 1;
+      sc.cobradas[m.id] = 1;
       const xp = awardXP(50);
       unlock("mision1");
       toast("🏅 ¡Misión semanal cumplida: " + m.t + "! +" + xp + " XP");
@@ -136,7 +168,7 @@ function revisaMisiones() {
 function irMision(id) {
   const ir = h => { if (location.hash === h) render(); else location.hash = h; };
   if (id === "fallos15") {
-    const vivos = bank(state.course).filter(q => (state.fails[q.id] || 0) > 0).length;
+    const vivos = fallosVivos(state.course).length;
     if (vivos) startTest({ course: state.course, filter: "fallos", n: 999, mode: "study", label: "Repaso de fallos · Tu memoria" });
     else { toast("Aún sin fallos vivos: haz un test y los que falles entrarán en Tu memoria"); ir("#/entrenar/memoria"); }
   }
@@ -151,6 +183,24 @@ function irMision(id) {
 document.addEventListener("click", e => {
   const b = e.target.closest ? e.target.closest("[data-mision-ir]") : null;
   if (b) irMision(b.getAttribute("data-mision-ir"));
+});
+/* v418 (Juan 31-dic): el truco ya no va incrustado en temario/clase/test
+   (salía desastroso ocupando la fila). Botón compacto que abre el modal
+   propio MICABO (js/modal.js: cierra con botón, Escape o fuera, devuelve
+   el foco). Delegación global: sirve en temario, ficha y corrección. */
+function trucoBtnHtml(texto, contexto) {
+  if (!texto) return "";
+  return '<button type="button" class="truco-btn" data-truco="' + esc(texto) +
+    '" data-truco-ctx="' + esc(contexto || "") + '" aria-haspopup="dialog" aria-label="Ver el truco para recordarlo' +
+    (contexto ? " de " + esc(contexto) : "") + '">🧠 Truco para recordarlo</button>';
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest ? e.target.closest("[data-truco]") : null;
+  if (!b) return;
+  e.preventDefault(); e.stopPropagation();
+  const ctx = b.getAttribute("data-truco-ctx");
+  const msg = (ctx ? ctx + "\n\n" : "") + b.getAttribute("data-truco");
+  if (window.micaboModal) window.micaboModal(msg, { titulo: "🧠 Truco para recordarlo", soloOk: true, ok: "Cerrar" });
 });
 function misionesHtml() {
   revisaMisiones();
@@ -177,7 +227,7 @@ function maestriaTema(t) {
   let ok = 0, n = 0;
   const alias = temasDe(state.course, t);
   state.history.forEach(h => { if (h.course === state.course && h.byTopic) alias.forEach(a => { if (h.byTopic[a]) { ok += h.byTopic[a].ok; n += h.byTopic[a].n; } }); });
-  const fallos = bank(state.course).filter(q => alias.indexOf(q.t) >= 0 && (state.fails[q.id] || 0) > 0).length;
+  const fallos = bank(state.course).filter(q => alias.indexOf(q.t) >= 0 && (memVal(state.fails, q) || 0) > 0).length;
   const acc = n ? Math.round(100 * ok / n) : null;
   const estrellas = n >= 20 && acc >= 90 && !fallos ? 3 : n >= 20 && acc >= 80 ? 2 : n >= 5 ? 1 : 0;
   return { t, n, acc, fallos, estrellas };
@@ -249,17 +299,18 @@ function registraRespuesta(q, ok, opts) {
   opts = opts || {};
   if (!q || !q.id) return 0;
   const j = juegosState();
-  state.seen[q.id] = 1;
+  state.seen[memClave(q)] = 1;
   let xp;
   if (ok) {
-    const recuperada = (state.fails[q.id] || 0) > 0;
-    if (recuperada) { delete state.fails[q.id]; sumaSemana("fallosLimpiados"); }
-    if (opts.capKey === "tarjetas") sumaSemana("tarjetas");
+    const recuperada = (memVal(state.fails, q) || 0) > 0;
+    if (recuperada) { delete state.fails[memClave(q)]; delete state.fails[q.id]; sumaSemana("fallosLimpiados", 1, q.c); }
+    if (opts.capKey === "tarjetas") sumaSemana("tarjetas", 1, q.c);
     xp = opts.xpOk != null ? opts.xpOk : recuperada ? 8 : j.aciertosHoy[q.id] ? 1 : 5;
     j.aciertosHoy[q.id] = 1;
   } else {
-    state.fails[q.id] = (state.fails[q.id] || 0) + 1;
-    if (!state.srs[q.id]) state.srs[q.id] = { b: 0, due: Date.now() };
+    state.fails[memClave(q)] = (memVal(state.fails, q) || 0) + 1;
+    delete state.fails[q.id];
+    if (!memVal(state.srs, q)) state.srs[memClave(q)] = { b: 0, due: Date.now() };
     xp = opts.xpKo != null ? opts.xpKo : 1;
   }
   const ganado = awardXP(xp, opts.capKey, opts.capMax);
@@ -297,6 +348,50 @@ const BANK = (function(){ const _s = new Set(), _o = []; BANK_ALL.forEach(q => {
 window.__bancoCurado = BANK.length; /* cifra REAL, la usan las pantallas de acceso y el marketing */
 BANK.forEach(q => { if (q.x) q.x = String(q.x).replace(/^Respuesta:\s*[a-dA-D][.)]\s*/, "").replace(/^Literal:\s*/, ""); }); /* prefijos redundantes fuera */
 const byId = {}; BANK.forEach(q => byId[q.id] = q);
+/* v417 · TU MEMORIA POR CURSO: fallos/SRS/vistas/blancos/estrellas se
+   guardan con clave "curso:id". Antes la clave era solo el id y los
+   contadores compartidos mezclaban cursos al cambiar. Lo guardado por
+   versiones anteriores (solo id) se migra al curso de esa pregunta;
+   nada se borra: cada curso conserva su memoria por separado. */
+function memClave(q) { return q.c + ":" + q.id; }
+function memVal(map, q) {
+  if (!map || !q) return undefined;
+  const k = memClave(q);
+  if (map[k] !== undefined) return map[k];
+  return (byId[q.id] && byId[q.id].c === q.c) ? map[q.id] : undefined;
+}
+function migraMemoria(st) {
+  if (!st || typeof st !== "object") return st;
+  ["fails", "srs", "seen", "blanks", "stars"].forEach(campo => {
+    const map = st[campo];
+    if (!map || typeof map !== "object" || Array.isArray(map)) { st[campo] = {}; return; }
+    Object.keys(map).forEach(k => {
+      if (k.indexOf(":") >= 0) return; /* ya es curso:id */
+      const q = byId[k];
+      if (!q) return; /* id ya no está en el banco: se conserva, no cuenta en ningún curso */
+      const nk = memClave(q);
+      if (map[nk] === undefined) map[nk] = map[k];
+      else if (campo === "fails") map[nk] = Math.max(map[nk] || 0, map[k] || 0);
+      delete map[k];
+    });
+  });
+  return st;
+}
+migraMemoria(state);
+function fallosVivos(course) { return bank(course).filter(q => (memVal(state.fails, q) || 0) > 0); }
+function srsDeCurso(course) { return bank(course).filter(q => memVal(state.srs, q)); }
+/* Cambiar de curso cierra las sesiones en curso del anterior: si no,
+   un test/SRS/juego empezado en Cabo seguía vivo en Cabo 1º y sus
+   fallos e historial se apuntaban mezclados. */
+function cambiaCurso(c) {
+  if (!["cabo", "cabo1", "perm"].includes(c) || c === state.course) return false;
+  state.course = c;
+  S = null; SR = null; FC = null; D = null; M = null; R = null;
+  if (window.__torreReset) window.__torreReset();
+  if (window.__trivialReset) window.__trivialReset();
+  save();
+  return true;
+}
 
 /* Baraja las opciones de cada pregunta UNA vez por carga de la app: así la correcta
    no cae siempre en la misma posición (los bancos antiguos la ponían en "A" el 40%
@@ -327,9 +422,9 @@ function startTest(cfg) {
     if (cfg.filter === "temas") pool = pool.filter(q => (cfg.topics || []).indexOf(q.t) >= 0);
     if (cfg.filter === "bloque") pool = pool.filter(q => q.b === cfg.block);
     if (cfg.filter === "ids") { const ids = cfg.ids || []; pool = pool.filter(q => ids.indexOf(q.id) >= 0); }
-    if (cfg.filter === "fallos") pool = pool.filter(q => (state.fails[q.id] || 0) > 0);
-    if (cfg.filter === "blancos") pool = pool.filter(q => state.blanks[q.id] === 1);
-    if (cfg.filter === "nuevos") pool = pool.filter(q => !state.seen[q.id]);
+    if (cfg.filter === "fallos") pool = pool.filter(q => (memVal(state.fails, q) || 0) > 0);
+    if (cfg.filter === "blancos") pool = pool.filter(q => memVal(state.blanks, q) === 1);
+    if (cfg.filter === "nuevos") pool = pool.filter(q => !memVal(state.seen, q));
     if (cfg.diff) pool = pool.filter(q => q.d === cfg.diff);
     pool = shuffle(pool);
     let n = cfg.n || pool.length;
@@ -339,8 +434,8 @@ function startTest(cfg) {
     if (cfg.mode === "study" && (cfg.filter === "all" || cfg.filter === "tema" || cfg.filter === "bloque") && n >= 6) {
       const k = Math.min(3, Math.ceil(n * 0.3));
       const enLista = id => list.some(q => q.id === id);
-      const falladas = pool.filter(q => (state.fails[q.id] || 0) > 0 && !enLista(q.id))
-        .sort((a, b) => (state.fails[b.id] || 0) - (state.fails[a.id] || 0)).slice(0, k);
+      const falladas = pool.filter(q => (memVal(state.fails, q) || 0) > 0 && !enLista(q.id))
+        .sort((a, b) => (memVal(state.fails, b) || 0) - (memVal(state.fails, a) || 0)).slice(0, k);
       if (falladas.length) {
         list = shuffle(list.filter(q => falladas.indexOf(q) < 0).concat(falladas)).slice(0, n);
         refuerzos = list.filter(q => falladas.indexOf(q) >= 0).length;
@@ -372,7 +467,7 @@ function bindCourses(alEntrar) {
   $$("[data-cursos]").forEach(b => b.onclick = () => abrirCursos(false));
   $$("[data-course]").forEach(b => b.onclick = () => {
     /* v334 QA: cambiar de curso como invitado no exige cuenta. */
-    state.course = b.getAttribute("data-course"); save();
+    cambiaCurso(b.getAttribute("data-course"));
     if (typeof window.estaDentro === "function" && window.estaDentro() && typeof window.setCursoCuenta === "function") window.setCursoCuenta(state.course); /* el cambio viaja a la cuenta */
     const sh = $("#sheetBg"); if (sh) sh.remove();
     if (alEntrar) { location.hash = "#/entrenar"; toast("Curso: " + COURSES[state.course].name); }
@@ -446,7 +541,7 @@ function vHome() {
   const c = COURSES[state.course];
   const hist = state.history.filter(h => h.course === state.course).slice(-5);
   const acc = hist.length ? Math.round(hist.reduce((s, h) => s + h.acc, 0) / hist.length) : null;
-  const fails = Object.keys(state.fails).filter(id => (state.fails[id] || 0) > 0 && byId[id] && byId[id].c === state.course).length;
+  const fails = fallosVivos(state.course).length;
   const weak = weakTopics(state.course).slice(0, 3);
   view().innerHTML =
     '<div class="view-head"><h1>' + esc((juegosState().avatar || "🪖")) + " ¡A sus órdenes, " + esc(state.name) + '!</h1></div>' +
@@ -469,7 +564,7 @@ function vHome() {
       '<h3>' + esc(c.tagline) + '</h3><p>' + esc(c.exam.formula) + ' · Nota máxima ' + c.exam.max + ' · Corte: ' + esc(c.cutoff) + '</p>' +
       '<button class="btn btn-green btn-block" id="goStudy">Empezar a entrenar →</button></div>' +
     '<div class="card" style="margin-bottom:12px"><div class="topic-row"><span>📚 <b>' + BANK.length.toLocaleString("es-ES") + ' preguntas auditadas</b> · 3 cursos · exámenes oficiales · duelos 1vs1<span class="small muted"><br>el banco crece cada semana — y sigue sin costar un euro</span></span></div></div>' +
-    '<div class="card" style="margin-bottom:12px"><div class="topic-row"><span>🎯 <b>Reto diario</b> · 10 preguntas · +50 XP<br><span class="small muted">' + (state.daily.date === new Date().toDateString() && state.daily.done ? "Completado hoy ✔ · vuelve mañana para mantener la racha" : "Disponible ahora: se recalcula cada día") + '</span></span><a class="btn btn-gold btn-sm" href="#/diario">' + (state.daily.date === new Date().toDateString() && state.daily.done ? "Hecho ✔" : "Jugar") + '</a></div></div>' +
+    '<div class="card" style="margin-bottom:12px"><div class="topic-row"><span>🎯 <b>Reto diario</b> · 10 preguntas · +50 XP<br><span class="small muted">' + (retoHecho(state.course) ? "Completado hoy ✔ · vuelve mañana para mantener la racha" : "Disponible ahora: se recalcula cada día") + '</span></span><a class="btn btn-gold btn-sm" href="#/diario">' + (retoHecho(state.course) ? "Hecho ✔" : "Jugar") + '</a></div></div>' +
     '<div class="card" style="margin-bottom:12px"><h3 style="margin:0 0 8px">🎮 Duelos y juegos</h3><div class="juegos-chips">' +
       [["#/trivial","🎡 Trivial"],["#/torre","🗼 Torre"],["#/duelo","⚔️ Duelo"],["#/maraton","🏃 Maratón"],["#/relevo","🛡️ Relevo"],["#/cards","🃏 Flashcards"]].map(j => '<a class="jchip" href="' + j[0] + '">' + j[1] + '</a>').join("") +
     '</div></div>' +
@@ -517,7 +612,7 @@ function weakTopics(course) {
 function trainDefs() {
   const c = COURSES[state.course];
   const n = bank(state.course).length;
-  const fails = Object.keys(state.fails).filter(id => (state.fails[id] || 0) > 0 && byId[id] && byId[id].c === state.course).length;
+  const fails = fallosVivos(state.course).length;
   const simN = Math.min(c.exam.questions, n);
   const ir = h => () => { location.hash = h; };
 
@@ -554,8 +649,8 @@ function trainDefs() {
       ]
     },
     {
-      k: "memoria", ico: "🧠", t: "Tu memoria",
-      sub: "Lo que fallas vuelve hasta que lo dominas",
+      k: "memoria", ico: "🧠", t: "Tu memoria · " + c.badge,
+      sub: "Solo fallos de este curso: lo que fallas vuelve hasta que lo dominas",
       aviso: fails > 0 ? fails : 0,
       modos: [
         { ico: "🧠", t: "Fallos" + (fails ? " (" + fails + ")" : ""), sub: fails ? "los que se te resisten" : "aún no tienes fallos",
@@ -675,7 +770,7 @@ function vPick(kind) {
   });
 }
 function vFallos() {
-  const list = Object.keys(state.fails).filter(id => (state.fails[id] || 0) > 0 && byId[id] && byId[id].c === state.course);
+  const list = fallosVivos(state.course);
   if (!list.length) { view().innerHTML = '<div class="view-head"><a class="back" href="#/home">←</a><h1>Repaso de fallos</h1></div><div class="card center"><h3>Sin fallos pendientes 🎉</h3><p>Haz un test y aquí aparecerán tus errores para repasarlos.</p><a class="btn btn-green" href="#/entrenar">Ir a entrenar</a></div>'; return; }
   startTest({ course: state.course, filter: "fallos", n: 999, mode: "study", label: "Repaso de fallos" });
 }
@@ -705,7 +800,7 @@ function vTest() {
     q.o.map((op, i) => '<button class="opt" data-o="' + i + '"><b>' + "ABCD"[i] + ".</b> " + esc(op) + "</button>").join("") +
     "</div><div id=\"explain\"></div></div>" +
     '<div class="t-nav"><button class="btn btn-ghost" id="bPrev">← Anterior</button>' +
-    '<button class="btn btn-ghost" id="bFlag">🚩 Marcar</button><button class="btn btn-ghost" id="bStar">' + (state.stars[q.id] ? "★ Guardada" : "☆ Guardar") + '</button>' + (S.study ? '<button class="btn btn-ghost" id="bSpeak" title="Escuchar la pregunta">🔊</button>' : "") +
+    '<button class="btn btn-ghost" id="bFlag">🚩 Marcar</button><button class="btn btn-ghost" id="bStar">' + (memVal(state.stars, q) ? "★ Guardada" : "☆ Guardar") + '</button>' + (S.study ? '<button class="btn btn-ghost" id="bSpeak" title="Escuchar la pregunta">🔊</button>' : "") +
     (S.idx < total - 1 ? '<button class="btn btn-green" id="bNext">Siguiente →</button>' : '<button class="btn btn-gold" id="bFinish">Finalizar 🏁</button>') + "</div>" +
     "</div></div>";
   $("#quitTest").onclick = async e => { e.preventDefault(); if (!await micaboConfirm("¿Abandonar el test? No se guardará el resultado.",{titulo:"Abandonar test",ok:"Abandonar",peligro:true})) return; stopTimer(); if (S && S.autoT) clearTimeout(S.autoT); S = null; location.hash = "#/entrenar"; };
@@ -724,7 +819,7 @@ function vTest() {
   const bn = $("#bNext"); if (bn) bn.onclick = () => { if (S.autoT) { clearTimeout(S.autoT); S.autoT = null; } S.idx++; vTest(); };
   const bf = $("#bFinish"); if (bf) bf.onclick = finishTest;
   $("#bFlag").onclick = () => { S.flagged[q.id] = !S.flagged[q.id]; toast(S.flagged[q.id] ? "Pregunta marcada 🚩" : "Marca quitada"); vTest(); };
-  $("#bStar").onclick = () => { if (state.stars[q.id]) delete state.stars[q.id]; else state.stars[q.id] = 1; save(); toast(state.stars[q.id] ? "⭐ Guardada en Mi rincón" : "Estrella quitada"); vTest(); };
+  $("#bStar").onclick = () => { if (memVal(state.stars, q)) { delete state.stars[memClave(q)]; delete state.stars[q.id]; } else state.stars[memClave(q)] = 1; save(); toast(memVal(state.stars, q) ? "⭐ Guardada en Mi rincón" : "Estrella quitada"); vTest(); };
   const bs = $("#bSpeak"); if (bs) bs.onclick = () => {
     try {
       speechSynthesis.cancel();
@@ -750,7 +845,7 @@ function panelCorreccion(q, ans, compacto) {
     (good ? "¡Correcta!" : sin ? "Sin responder" : "No es esa") + '</span></div>' +
     (compacto ? "" : '<p><b>Respuesta correcta: ' + "ABCD"[q.a] + ".</b> " + esc(q.o[q.a]) + "</p>") +
     (!compacto && q.x ? "<p>" + esc(q.x) + "</p>" : "") +
-    (!compacto && truco ? "<p>🧠 <b>Truco:</b> " + esc(truco) + "</p>" : "") +
+    (!compacto && truco ? '<p class="truco-linea">' + trucoBtnHtml(truco, q.t) + "</p>" : "") +
     '<span class="corr-ref">📖 ' + esc(q.r || "") + " · " + esc(q.t || "") + " · " + diffLabel(q.d) + "</span></div>";
 }
 function paintOpts() {
@@ -792,7 +887,7 @@ function paintNav() {
 }
 function answer(q, i) {
   if ((S.study || S.check) && S.locked[q.id]) return;
-  state.seen[q.id] = 1;
+  state.seen[memClave(q)] = 1;
   S.ans[q.id] = i;
   if (S.study || S.check) S.locked[q.id] = true;
   paintOpts();
@@ -826,7 +921,7 @@ function finishTest() {
     const ok = a === q.a;
     if (a === null) BL++; else if (ok) RA++; else RE++;
     [[byTopic, q.t], [byBlock, q.b], [byDiff, q.d]].forEach(([o, k]) => { o[k] = o[k] || { ok: 0, n: 0 }; o[k].n++; if (ok) o[k].ok++; });
-    if (a === null) state.blanks[q.id] = 1;
+    if (a === null) state.blanks[memClave(q)] = 1;
     S.registradas = S.registradas || {};
     if (a !== null && !S.registradas[q.id]) { S.registradas[q.id] = 1; S.xpSesion = (S.xpSesion || 0) + registraRespuesta(q, ok); }
   });
@@ -838,8 +933,8 @@ function finishTest() {
   marcaDia();
   state.history.push({ d: Date.now(), course: S.cfg.course, mode: S.cfg.label, n: S.list.length, acc, score, RA, RE, BL, byTopic, byDiff });
   if (state.history.length > 60) state.history = state.history.slice(-60);
-  if (S.cfg.daily) { state.daily = { date: new Date().toDateString(), done: true }; xp += awardXP(30, "retoDiario", 30); sumaSemana("retos"); }
-  if (S.list.length >= 25 && acc >= 80) sumaSemana("tests80");
+  if (S.cfg.daily) { marcaRetoHecho(S.cfg.course); xp += awardXP(30, "retoDiario:" + S.cfg.course, 30); sumaSemana("retos", 1, S.cfg.course); }
+  if (S.list.length >= 25 && acc >= 80) sumaSemana("tests80", 1, S.cfg.course);
   save();
   checkAch();
   if (window.cloudSync) { try { window.cloudSync(false); } catch (e) {} }
@@ -965,16 +1060,20 @@ function vTemarioOficial(courseId, spec) {
       const clase = (window.CLASES_TUTOR || {})[courseId + ":" + (b.key || b.n) + ":" + t.n];
       const badges = clase
         ? (clase.video ? '<span class="lec-vid">▶ Vídeo</span>' : "") +
-          (clase.mnemotecnia ? '<span class="lec-truco"><b>🧠 Truco para recordarlo</b><span>' + esc(clase.mnemotecnia) + "</span></span>" : "") +
           (clase.minutos ? '<span class="lec-min">' + esc(clase.minutos) + " min</span>" : "")
         : "";
-      return '<button class="lec-row" data-lec="' + courseId + ":" + (b.key || b.n) + ":" + t.n + '">' +
+      /* v418: fila = botón principal a la ficha + botón truco aparte
+         (nada de botones anidados ni tarjeta incrustada en la fila) */
+      return '<div class="lec-row lec-row-tema">' +
+        '<button type="button" class="lec-main" data-lec="' + courseId + ":" + (b.key || b.n) + ":" + t.n + '">' +
         '<span class="lec-n">' + t.n + "</span>" +
         '<span class="lec-t"><b>' + esc(t.titulo) + "</b>" + autor +
         (badges ? '<span class="lec-badges">' + badges + "</span>" : "") + "</span>" +
         (hayTags(courseId) ? '<span class="lec-preg">' + nPreg + " preg.</span>" : "") + listo +
         '<span class="seg-estado" title="Mi seguimiento">' + segIcono(courseId + ":" + (b.key || b.n) + ":" + t.n) + segMini(courseId + ":" + (b.key || b.n) + ":" + t.n) + '</span>' +
-        '<span class="lec-go" aria-hidden="true">›</span></button>';
+        '<span class="lec-go" aria-hidden="true">›</span></button>' +
+        (clase && clase.mnemotecnia ? trucoBtnHtml(clase.mnemotecnia, t.titulo) : "") +
+        "</div>";
     }).join("");
     return '<div class="card lec-block"><div class="lec-cap"><span class="lec-rom">' +
       (ROMANOS[b.n] || b.n) + '</span><span class="lec-cap-t">' + esc(b.titulo) + "</span></div>" + temas + "</div>";
@@ -1163,7 +1262,7 @@ function claseTutorHtml(c, clave) {
         '<a class="btn btn-ghost btn-sm" style="min-height:44px;display:inline-flex;align-items:center" href="img/esquemas/esquema-' + esc(clave.replace(/:/g, "-")) + '.svg" target="_blank" rel="noopener" aria-label="Ver en grande el esquema de ' + esc(c.titulo) + '">🔍 Ver en grande</a></div></div>' : "") +
       '<h4 style="margin:12px 0 4px">Literal que hay que fijar</h4><p>' + esc(c.literal) +
       '<br><span class="small muted">Fuente: ' + esc(c.fuente) + "</span></p>" +
-      '<h4 style="margin:12px 0 4px">🧠 Truco para recordarlo</h4><p>' + esc(c.mnemotecnia) + "</p>" +
+      (c.mnemotecnia ? '<p class="truco-linea" style="margin:14px 0 4px">' + trucoBtnHtml(c.mnemotecnia, c.titulo) + "</p>" : "") +
       '<h4 style="margin:12px 0 4px">Trampa típica</h4><p>' + esc(c.trampa) + "</p>" +
       '<h4 style="margin:12px 0 4px">Recuperación activa</h4>' +
       '<p class="small muted">Responde en voz alta antes de abrir cada respuesta.</p>' + preg +
@@ -1702,9 +1801,9 @@ function vCards() {
   if (FC && FC.tab === "mios") return vMazos();
   if (!FC || FC.course !== state.course) {
     const todo = bank(state.course);
-    const prio = shuffle(todo.filter(q => (state.fails[q.id] || 0) > 0))
-      .concat(shuffle(todo.filter(q => !(state.fails[q.id] > 0) && !state.seen[q.id])))
-      .concat(shuffle(todo.filter(q => !(state.fails[q.id] > 0) && state.seen[q.id])));
+    const prio = shuffle(todo.filter(q => (memVal(state.fails, q) || 0) > 0))
+      .concat(shuffle(todo.filter(q => !(memVal(state.fails, q) > 0) && !memVal(state.seen, q))))
+      .concat(shuffle(todo.filter(q => !(memVal(state.fails, q) > 0) && memVal(state.seen, q))));
     FC = { course: state.course, deck: prio.slice(0, 20), i: 0, good: 0, bad: 0, flip: false, tab: "banco" };
   }
   const deck = FC.deck, q = deck[FC.i];
@@ -2316,15 +2415,15 @@ let R = null;
 function relevoPregunta(tema, usadas) {
   const pool = bank(state.course).filter(q => q.t === tema && !usadas[q.id]);
   if (!pool.length) return null;
-  const due = pool.filter(q => state.srs[q.id] && state.srs[q.id].due <= Date.now());
-  const fallos = pool.filter(q => (state.fails[q.id] || 0) > 0);
-  const nuevas = pool.filter(q => !state.seen[q.id]);
+  const due = pool.filter(q => { const r = memVal(state.srs, q); return r && r.due <= Date.now(); });
+  const fallos = pool.filter(q => (memVal(state.fails, q) || 0) > 0);
+  const nuevas = pool.filter(q => !memVal(state.seen, q));
   const fuente = fallos.length ? fallos : due.length ? due : nuevas.length ? nuevas : pool;
   return fuente[Math.floor(Math.random() * fuente.length)];
 }
 function nuevoRelevo() {
   const temas = {};
-  bank(state.course).forEach(q => { temas[q.t] = temas[q.t] || { t: q.t, n: 0, fallos: 0 }; temas[q.t].n++; if ((state.fails[q.id] || 0) > 0) temas[q.t].fallos++; });
+  bank(state.course).forEach(q => { temas[q.t] = temas[q.t] || { t: q.t, n: 0, fallos: 0 }; temas[q.t].n++; if ((memVal(state.fails, q) || 0) > 0) temas[q.t].fallos++; });
   const debil = weakTopics(state.course);
   const orden = Object.values(temas).filter(x => x.n >= 4)
     .sort((a, b) => (b.fallos - a.fallos) || ((debil.find(w => w.t === a.t) || { acc: 100 }).acc - (debil.find(w => w.t === b.t) || { acc: 100 }).acc));
@@ -2437,7 +2536,7 @@ function introJuego(o) {
     '<p class="small muted" style="margin:0">🏆 ' + esc(o.recompensa) + "</p></div>";
 }
 function vDiario() {
-  const done = state.daily.date === new Date().toDateString() && state.daily.done;
+  const done = retoHecho(state.course);
   if (done) {
     view().innerHTML = '<div class="view-head"><a class="back" href="#/entrenar">←</a><h1>Reto diario 🎯</h1></div><div class="score-hero"><div class="num">✔</div><div><b>¡Reto de hoy completado!</b></div><div class="small" style="margin-top:8px;opacity:.85">Vuelve mañana para mantener tu racha. Racha actual: ' + state.streak + ' días 🔥</div></div><div class="t-nav" style="justify-content:center"><a class="btn btn-green" href="#/entrenar">Seguir entrenando</a></div>';
     return;
@@ -2468,7 +2567,7 @@ function vDiario() {
     if (ix < 0) ix = 0;
     lista.push(pool.splice(ix, 1)[0]);
   }
-  const fallos = shuffle(bank(state.course).filter(q => (state.fails[q.id] || 0) > 0 && !lista.some(x => x.id === q.id))).slice(0, 2);
+  const fallos = shuffle(fallosVivos(state.course).filter(q => !lista.some(x => x.id === q.id))).slice(0, 2);
   fallos.forEach((q, i) => { lista[lista.length - 1 - i] = q; });
   startTest({ course: state.course, fixed: lista, mode: "study", label: "Reto diario", daily: true });
 }
@@ -2502,12 +2601,12 @@ function vCustom() {
 let SR = null;
 function srsDue(course) {
   const now = Date.now();
-  return bank(course).filter(q => state.srs[q.id] && state.srs[q.id].due <= now);
+  return bank(course).filter(q => { const r = memVal(state.srs, q); return r && r.due <= now; });
 }
 function vSRS() {
   const due = srsDue(state.course);
-  const inBox = Object.keys(state.srs).filter(id => byId[id] && byId[id].c === state.course).length;
-  const failsN = Object.keys(state.fails).filter(id => (state.fails[id] || 0) > 0 && byId[id] && byId[id].c === state.course);
+  const inBox = srsDeCurso(state.course).length;
+  const failsN = fallosVivos(state.course);
   if (!SR) {
     view().innerHTML = '<div class="view-head"><a class="back" href="#/entrenar">←</a><h1>Repaso espaciado 🧬</h1></div>' +
       '<div class="card" style="margin-bottom:12px"><p>El método de los que aprueban (Anki/Leitner): cada pregunta que dominas vuelve más tarde; la que fallas vuelve hoy. Cajas de 1 → 2 → 4 → 8 → 16 días.</p>' +
@@ -2515,9 +2614,9 @@ function vSRS() {
       (due.length ? '<button class="btn btn-green btn-block" id="srsGo">Repasar las ' + Math.min(due.length, 20) + ' de hoy</button>' : '<p class="small muted">Nada pendiente hoy. Las preguntas entran aquí cuando las fallas o las añades tú.</p>') +
       (failsN.length ? '<button class="btn btn-ghost btn-block" id="srsSeed" style="margin-top:10px">Volcar mis ' + failsN.length + ' fallos al repaso espaciado</button>' : "") + '</div>';
     const g = $("#srsGo");
-    if (g) g.onclick = () => { SR = { ids: shuffle(due).slice(0, 20), i: 0, flip: false }; vSRS(); };
+    if (g) g.onclick = () => { SR = { ids: shuffle(due).slice(0, 20).map(q => q.id), course: state.course, i: 0, flip: false }; vSRS(); };
     const s = $("#srsSeed");
-    if (s) s.onclick = () => { const now = Date.now(); failsN.forEach(id => { state.srs[id] = { b: 0, due: now }; }); save(); toast("Fallos añadidos al repaso 🧬"); vSRS(); };
+    if (s) s.onclick = () => { const now = Date.now(); failsN.forEach(q => { state.srs[memClave(q)] = { b: 0, due: now }; }); save(); toast("Fallos añadidos al repaso 🧬"); vSRS(); };
     return;
   }
   if (SR.i >= SR.ids.length) {
@@ -2536,12 +2635,12 @@ function vSRS() {
   $("#srsQuit").onclick = () => { SR = null; };
   if (SR.flip) {
     $("#srGood").onclick = () => {
-      const cur = state.srs[q.id] || { b: 0, due: 0 };
+      const cur = memVal(state.srs, q) || { b: 0, due: 0 };
       cur.b = Math.min(4, cur.b + 1);
       cur.due = Date.now() + Math.pow(2, cur.b) * 864e5;
-      state.srs[q.id] = cur; registraRespuesta(q, true, { xpOk: 3, capKey: "tarjetas", capMax: 30 }); state.srs[q.id] = cur; save(); SR.i++; SR.flip = false; vSRS();
+      state.srs[memClave(q)] = cur; registraRespuesta(q, true, { xpOk: 3, capKey: "tarjetas", capMax: 30 }); state.srs[memClave(q)] = cur; save(); SR.i++; SR.flip = false; vSRS();
     };
-    $("#srBad").onclick = () => { registraRespuesta(q, false, { xpKo: 0 }); state.srs[q.id] = { b: 0, due: Date.now() + 3600e3 }; save(); SR.i++; SR.flip = false; vSRS(); };
+    $("#srBad").onclick = () => { registraRespuesta(q, false, { xpKo: 0 }); state.srs[memClave(q)] = { b: 0, due: Date.now() + 3600e3 }; save(); SR.i++; SR.flip = false; vSRS(); };
   } else $("#srFlip").onclick = () => { SR.flip = true; vSRS(); };
 }
 
@@ -2656,8 +2755,7 @@ function vEsquemas() {
     (blocks ? '<h2 class="esq-extra-t">Extra · Resumen por bloque en texto y audio</h2>' +
       '<p class="small muted">Lo esencial de cada bloque, con la normativa vigente (sept-2026). Escucha cada resumen en guardias o marchas, o descárgalo por separado en texto o PDF.</p>' + blocks : "");
   document.querySelectorAll("[data-esq-curso]").forEach(b => b.onclick = () => {
-    const c = b.getAttribute("data-esq-curso");
-    if (c !== state.course) { state.course = c; save(); }
+    cambiaCurso(b.getAttribute("data-esq-curso"));
     vEsquemas();
   });
   $$("[data-txt]").forEach(btn => btn.onclick = () => {
@@ -3821,7 +3919,7 @@ function vRincon() {
   const c = COURSES[state.course];
   const lvl = level();
   const weak = weakTopics(state.course).slice(0, 3);
-  const ids = Object.keys(state.stars).filter(id => state.stars[id] && byId[id] && byId[id].c === state.course);
+  const ids = bank(state.course).filter(q => memVal(state.stars, q)).map(q => q.id);
   const nota = (state.notes[state.course] || "");
   view().innerHTML =
     '<div class="view-head"><a class="back" href="#/mas">←</a><h1>Mi rincón 📌</h1></div>' +
@@ -3902,8 +4000,7 @@ function vSeguimiento() {
     (seg.siguiente ? '<a class="btn btn-gold btn-block seg-continuar" href="#/leccion/' + seg.siguiente.clave + '">▶ Siguiente paso · Tema ' + seg.siguiente.n + ' · ' + esc(seg.siguiente.titulo) + '</a>' : '<p class="seg-completo">🏁 Temario marcado completo. Buen trabajo, compañero.</p>') + '</div>' +
     '<p class="seg-leyenda"><span>✅ Hecho</span><span>◐ En curso</span><span>○ Pendiente</span><span>✓ en Clase/PDF/Vídeo = ya dado</span></p>' + bloques;
   document.querySelectorAll("[data-seg-curso]").forEach(b => b.onclick = () => {
-    const c = b.getAttribute("data-seg-curso");
-    if (c !== state.course) { state.course = c; save(); }
+    cambiaCurso(b.getAttribute("data-seg-curso"));
     vSeguimiento();
   });
 }
@@ -4019,7 +4116,7 @@ function render() {
   setTimeout(mira, 4000);
   setInterval(mira, 20000);
 })();
-window.AO = { bank, stateRef: () => state, toast, save, byId, COURSES, view, render, awardXP, registraRespuesta, marcaDia, sfxGood, sfxBad, unlock, sumaSemana, segResumen, confetti, fanfare };
+window.AO = { bank, stateRef: () => state, toast, save, byId, COURSES, view, render, awardXP, registraRespuesta, marcaDia, sfxGood, sfxBad, unlock, sumaSemana, segResumen, confetti, fanfare, cambiaCurso, migraMemoria, memClave, memVal, fallosVivos };
 window.abrirCursos = abrirCursos; /* el selector de cursos lo usan módulos externos (perfil, login) */ /* puente para módulos externos (trivial) */
 window.addEventListener("hashchange", render);
 paintChips();

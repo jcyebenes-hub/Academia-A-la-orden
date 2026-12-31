@@ -967,10 +967,22 @@ h2.sec{font-size:clamp(1.7rem,4.5vw,2.4rem);letter-spacing:-.015em}
 /* ============ v320 · temario ameno + vídeos ============ */
 .lec-badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .lec-vid{background:linear-gradient(180deg,#eec25c,#c9971f);color:#231a05;font-weight:900;font-size:.78rem;padding:4px 10px;border-radius:99px;box-shadow:0 4px 12px rgba(201,151,31,.4);white-space:nowrap}
-.lec-truco{display:block;flex:1 1 100%;background:var(--card2);border:1px solid var(--line);border-left:4px solid var(--gold);color:var(--ink);border-radius:12px;padding:10px 12px;text-align:left}
-.lec-truco b{display:block;color:var(--gold-d);font-size:.78rem;letter-spacing:.04em;text-transform:uppercase;margin-bottom:3px}
-html.dark .lec-truco b{color:var(--gold)}
-.lec-truco span{display:block;font-size:.88rem;font-weight:600;line-height:1.45;overflow-wrap:break-word}
+/* v418 (Juan 31-dic): truco solo en ventana emergente al pinchar.
+   Fuera la tarjeta incrustada en la fila; botón píldora compacto. */
+.truco-btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 14px;
+  background:var(--card2);border:1px solid var(--gold);border-radius:99px;color:var(--ink);
+  font:inherit;font-size:.85rem;font-weight:800;cursor:pointer;text-align:left}
+.truco-btn:hover{border-color:var(--gold-d);background:rgba(201,151,31,.14)}
+html.dark .truco-btn:hover{border-color:var(--gold)}
+.truco-btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.truco-linea{margin:10px 0 2px}
+.lec-row-tema{display:block;padding:0;cursor:default}
+.lec-main{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:transparent;
+  border:0;padding:13px 12px 6px;cursor:pointer;color:inherit;font:inherit;min-height:60px}
+.lec-main:hover,.lec-main:focus-visible{background:rgba(20,61,38,.05)}
+.lec-row-tema:not(:has(.truco-btn)) .lec-main{padding-bottom:13px}
+.lec-row-tema .truco-btn{margin:2px 12px 12px 50px}
+@media (max-width:480px){.lec-row-tema .truco-btn{margin-left:12px}}
 .lec-min{color:var(--muted);font-size:.78rem;font-weight:700;padding:4px 2px;white-space:nowrap}
 .lec-row{min-height:60px}
 .vid-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:22px}
@@ -1250,9 +1262,9 @@ html.dark .seg-card h3,html.dark .seg-resumen h3{color:#f2ead2}
 
 /* v376 modal propio MICABO claro/oscuro accesible */
 .micabo-modal-bg{position:fixed;inset:0;z-index:9999;background:rgba(10,25,16,.62);display:flex;align-items:center;justify-content:center;padding:18px}
-.micabo-modal{background:#fffaf0;color:#1d2a21;border:2px solid #c9971f;border-radius:18px;max-width:440px;width:100%;padding:22px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.micabo-modal{background:#fffaf0;color:#1d2a21;border:2px solid #c9971f;border-radius:18px;max-width:440px;width:100%;max-height:calc(100dvh - 36px);overflow:auto;padding:22px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
 .micabo-modal h3{margin:0 0 10px;color:#143d26}
-.micabo-modal p{line-height:1.55;margin:0 0 18px;overflow-wrap:anywhere}
+.micabo-modal p{line-height:1.6;font-size:1rem;margin:0 0 18px;overflow-wrap:anywhere}
 .micabo-modal-btns{display:flex;gap:10px;flex-wrap:wrap}
 .micabo-modal-btns .btn{flex:1;min-height:52px}
 .btn-danger{background:#b3261e!important;color:#fff!important;border-color:#b3261e!important}

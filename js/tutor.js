@@ -135,9 +135,11 @@ window.GalonTutor = {
     n = n || 20;
     const st = readState();
     const pool = BANK.filter(q => q.c === course);
-    const fallos = pool.filter(q => (st.fails || {})[q.id] > 0);
-    const vistos = st.seen || {};
-    const nuevos = pool.filter(q => !vistos[q.id] && !(st.fails || {})[q.id]);
+    /* v417: memoria por curso (clave curso:id); el legado solo-id solo
+       cuenta si la pregunta es de este curso (pool ya viene filtrado) */
+    const mem = (map, q) => { const m = map || {}; const k = q.c + ":" + q.id; return m[k] !== undefined ? m[k] : m[q.id]; };
+    const fallos = pool.filter(q => mem(st.fails, q) > 0);
+    const nuevos = pool.filter(q => !mem(st.seen, q) && !mem(st.fails, q));
     /* precisión por tema (historial) */
     const per = {};
     (st.history || []).forEach(h => {
@@ -145,7 +147,7 @@ window.GalonTutor = {
       Object.keys(h.byTopic).forEach(t => { per[t] = per[t] || { ok: 0, n: 0 }; per[t].ok += h.byTopic[t].ok; per[t].n += h.byTopic[t].n; });
     });
     const debiles = Object.keys(per).filter(t => per[t].n >= 3 && per[t].ok / per[t].n < 0.8);
-    const deTema = pool.filter(q => debiles.indexOf(q.t) >= 0 && !(st.fails || {})[q.id]);
+    const deTema = pool.filter(q => debiles.indexOf(q.t) >= 0 && !mem(st.fails, q));
     const pick = (arr, k) => { const c = arr.slice(); const out = []; while (out.length < k && c.length) out.push(c.splice(Math.floor(Math.random() * c.length), 1)[0]); return out; };
     let ids = pick(fallos, Math.ceil(n * 0.5)).map(q => q.id);
     ids = ids.concat(pick(deTema.filter(q => ids.indexOf(q.id) < 0), Math.ceil(n * 0.25)).map(q => q.id));

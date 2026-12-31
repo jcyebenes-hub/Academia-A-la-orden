@@ -71,7 +71,6 @@ window.mergeStates = function (local, remote) {
   out.fails = Object.assign({}, remote.fails || {});
   Object.keys(local.fails || {}).forEach(id => { out.fails[id] = Math.max(out.fails[id] || 0, local.fails[id] || 0); });
   ["blanks", "srs", "seen"].forEach(k => { out[k] = Object.assign({}, remote[k] || {}, local[k] || {}); });
-  if ((remote.daily || {}).done && remote.daily.date === new Date().toDateString()) out.daily = remote.daily;
   const seen = {}, all = (remote.history || []).concat(local.history || []);
   out.history = all.filter(h => { const k = h.d + "|" + h.mode + "|" + h.n + "|" + h.score; if (seen[k]) return false; seen[k] = 1; return true; })
     .sort((a, b) => a.d - b.d).slice(-60);
@@ -85,6 +84,20 @@ window.mergeStates = function (local, remote) {
     out.tramita[k] = { checks: Object.assign({}, b.checks || {}, a.checks || {}), datos: datosLocales };
   }
   out.stars = Object.assign({}, remote.stars || {}, local.stars || {});
+  /* v417: memoria por curso también tras fusionar con la nube
+     (claves antiguas solo-id se migran al curso de su pregunta) */
+  if (window.AO && window.AO.migraMemoria) window.AO.migraMemoria(out);
+  /* reto diario por curso: se conserva lo hecho en cada curso */
+  (function () {
+    const hoy = new Date().toDateString();
+    const done = {};
+    [remote.daily, local.daily].forEach(d => {
+      if (!d || d.date !== hoy) return;
+      if (d.done && typeof d.done === "object") Object.assign(done, d.done);
+      else if (d.done) done[d.course || out.course || "cabo"] = true;
+    });
+    out.daily = { date: hoy, done };
+  })();
   out.notes = Object.assign({}, remote.notes || {});
   Object.keys(local.notes || {}).forEach(k => {
     const a = local.notes[k] || "", b = remote.notes[k] || "";
@@ -269,7 +282,7 @@ function aplicaCursoCuenta(user) {
   /* el curso de la CUENTA manda al entrar: así viaja entre dispositivos */
   if (user && user.cursoElegido && user.curso && window.AO && window.AO.stateRef) { /* sin elección explícita no se impone el provisional (Google nacía Cabo) */
     const sr = window.AO.stateRef();
-    if (sr.course !== user.curso) { sr.course = user.curso; if (window.AO.save) window.AO.save(); }
+    if (sr.course !== user.curso) { if (window.AO.cambiaCurso) window.AO.cambiaCurso(user.curso); else { sr.course = user.curso; if (window.AO.save) window.AO.save(); } }
   }
 }
 window.setCursoCuenta = function (curso) { /* al cambiar de curso con sesión, el servidor lo apunta en la cuenta */
@@ -293,7 +306,8 @@ function onboardingCurso(user) {
   document.body.appendChild(bg);
   bg.querySelectorAll("[data-onb-curso]").forEach(b => b.onclick = () => {
     const curso = b.getAttribute("data-onb-curso");
-    if (window.AO && window.AO.stateRef) { window.AO.stateRef().course = curso; if (window.AO.save) window.AO.save(); } /* aplica al instante */
+    if (window.AO && window.AO.cambiaCurso) window.AO.cambiaCurso(curso);
+    else if (window.AO && window.AO.stateRef) { window.AO.stateRef().course = curso; if (window.AO.save) window.AO.save(); } /* aplica al instante */
     if (C.user) { C.user.curso = curso; C.user.cursoElegido = true; }
     store.del("cursoPreguntado_" + user.id);
     window.setCursoCuenta(curso); /* guarda en cuenta con marca explícita */
