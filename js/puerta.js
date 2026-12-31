@@ -12,13 +12,13 @@
   "use strict";
   var PUERTA_SUAVE = true; /* <-- INTERRUPTOR ÚNICO */
   var LIMITE_PRUEBA = 10;
-  var LIBRES = ["home", "convocatoria", "asistente", "tramita", "temario", "clases", "leccion", "ranking", "cuenta", "apoya", "consulta", "mas", "ajustes", "results"];
+  var LIBRES = ["home", "convocatoria", "asistente", "tramita", "temario", "clases", "leccion", "ranking", "cuenta", "apoya", "consulta", "mas", "ajustes", "results", "puerta", "entrenar", "empezar"]; /* v421: Entrenar se ve como invitado (banner prueba + formato simulacro); los modos se cortan al arrancar */
   function decision(ruta, conCuenta, preguntasUsadas, activa) {
     if (activa === undefined) activa = PUERTA_SUAVE;
     if (!activa || conCuenta) return "libre";
     var base = String(ruta || "home").split("/")[0];
     if (LIBRES.indexOf(base) >= 0) return "libre";
-    if (base === "test" || base === "entrenar") return (preguntasUsadas || 0) < LIMITE_PRUEBA ? "prueba" : "puerta";
+    if (base === "test") return (preguntasUsadas || 0) < LIMITE_PRUEBA ? "prueba" : "puerta";
     return "puerta";
   }
   g.PUERTA_SUAVE = PUERTA_SUAVE;

@@ -2,7 +2,7 @@
 (function () {
 "use strict";
 window.WEBURL = "https://micabo.es"; /* dirección oficial (28-dic-2026); alimenta pie de temario imprimible y documento PFU */
-window.APPV = "420" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
+window.APPV = "421" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
 const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -454,6 +454,8 @@ function diffLabel(d) { return d === "F" ? "Fácil" : d === "M" ? "Media" : "Dif
 let S = null; // {cfg, list, idx, ans:{}, flagged:{}, study, timerOn, remaining, timerId, locked:{}}
 let lastResult = null;
 
+function puertaQuedan() { return Math.max(0, (window.PUERTA_LIMITE || 10) - store.get("puertaUsadas", 0)); }
+function esInvitadoPuerta() { return !!(window.PUERTA_SUAVE && !(window.cloudUser && window.cloudUser())); }
 function startTest(cfg) {
   let list, capped = false, refuerzos = 0;
   if (cfg.fixed) list = cfg.fixed.slice();
@@ -484,8 +486,10 @@ function startTest(cfg) {
     }
   }
   if (!list.length) { toast("No hay preguntas disponibles para ese filtro"); return; }
-  if (window.PUERTA_SUAVE && !(window.cloudUser && window.cloudUser())) { list = list.slice(0, Math.max(0, (window.PUERTA_LIMITE || 10) - store.get("puertaUsadas", 0))); if (!list.length) { location.hash = "#/entrenar"; return; } store.set("puertaUsadas", store.get("puertaUsadas", 0) + list.length); }
-  S = { cfg, list, idx: 0, ans: {}, flagged: {}, locked: {}, study: cfg.mode === "study", check: cfg.mode !== "study" && !cfg.simulacro && !cfg.perQ && state.opts.inmediata !== false, remaining: cfg.minutes ? cfg.minutes * 60 : null, timerId: null, capped };
+  /* v421: la prueba se cuenta al RESPONDER, no al abrir (abandonar no quema
+     las 10 y el botón no promete lo que ya no queda). Sin quedan: puerta. */
+  if (esInvitadoPuerta()) { list = list.slice(0, puertaQuedan()); if (!list.length) { if (location.hash === "#/puerta") render(); else location.hash = "#/puerta"; return; } }
+  S = { cfg, list, puerta: esInvitadoPuerta(), idx: 0, ans: {}, flagged: {}, locked: {}, study: cfg.mode === "study", check: cfg.mode !== "study" && !cfg.simulacro && !cfg.perQ && state.opts.inmediata !== false, remaining: cfg.minutes ? cfg.minutes * 60 : null, timerId: null, capped };
   list.forEach(q => S.ans[q.id] = null);
   if (refuerzos) { S.reinforced = refuerzos; toast("🔁 Este test incluye " + refuerzos + " refuerzos de tus fallos"); }
   location.hash = "#/test";
@@ -576,22 +580,69 @@ function bindCarrusel(el, dots) {
   window.addEventListener("resize", () => { if (!raf) raf = requestAnimationFrame(paint); });
 }
 
+/* ---- EMPEZAR YA (v421): sin curso guardado pregunta; con curso, directo ---- */
+function cursoGuardado() {
+  if (store.get("cursoElegidoLocal", 0)) return true;
+  if (state.opts && state.opts.recordarCurso) return true;
+  const u = window.cloudUser && window.cloudUser();
+  if (u && u.cursoElegido) return true;
+  return !!(state.history && state.history.length) || !!(state.seguimiento && Object.keys(state.seguimiento).length);
+}
+function empezarYa() {
+  if (cursoGuardado()) { location.hash = "#/entrenar"; return; }
+  const old = $("#empezarBg"); if (old) old.remove();
+  const bg = document.createElement("div");
+  bg.id = "empezarBg"; bg.className = "sheet-bg";
+  const nombres = { cabo: "Ascenso a Cabo", cabo1: "Cabo 1º", perm: "Permanencia" };
+  const paso1 = () => {
+    bg.innerHTML = '<div class="sheet empezar-sheet" role="dialog" aria-modal="true" aria-labelledby="empezarTit"><h3 id="empezarTit">¿Qué vas a estudiar?</h3>' +
+      '<p class="small muted" style="padding:0 18px 8px;margin:0">Elige tu curso. Queda guardado y no te lo volvemos a preguntar; podrás cambiarlo cuando quieras desde la píldora de curso.</p>' +
+      '<div class="empezar-lista">' + ["cabo", "cabo1", "perm"].map(id =>
+        '<button type="button" class="empezar-curso" data-empezar-curso="' + id + '"><span aria-hidden="true">' + (CURSO_ICO[id] || "🎓") + '</span><span><b>' + nombres[id] + '</b><small>Simulacro: ' + formatoExamen(id) + '</small></span><span aria-hidden="true">›</span></button>').join("") +
+      '</div><button type="button" class="btn btn-ghost empezar-cerrar" id="empezarCerrar">Ahora no</button></div>';
+    $$("[data-empezar-curso]").forEach(b => b.onclick = () => paso2(b.getAttribute("data-empezar-curso")));
+    $("#empezarCerrar").onclick = () => bg.remove();
+    const f = bg.querySelector("[data-empezar-curso]"); if (f) f.focus();
+  };
+  const paso2 = curso => {
+    cambiaCurso(curso); store.set("cursoElegidoLocal", 1); save();
+    const quedan = puertaQuedan();
+    bg.innerHTML = '<div class="sheet empezar-sheet" role="dialog" aria-modal="true" aria-labelledby="empezarTit2"><h3 id="empezarTit2">' + nombres[curso] + ' · ¿por dónde empezamos?</h3>' +
+      '<p class="small muted" style="padding:0 18px 8px;margin:0">Curso guardado. Simulacro tipo oficial: ' + formatoExamen(curso) + '.</p>' +
+      '<div class="empezar-lista">' +
+      '<button type="button" class="empezar-curso" id="empezarTest"><span aria-hidden="true">📝</span><span><b>Hacer un test</b><small>' + (esInvitadoPuerta() ? (quedan > 0 ? "Prueba gratuita de " + quedan + " preguntas" : "Prueba agotada: cuenta gratis para seguir") : "Test rápido de 10 preguntas") + '</small></span><span aria-hidden="true">›</span></button>' +
+      '<button type="button" class="empezar-curso" id="empezarConv"><span aria-hidden="true">📢</span><span><b>Ver la convocatoria</b><small>Estado, fecha clave y siguiente paso</small></span><span aria-hidden="true">›</span></button>' +
+      '</div><button type="button" class="btn btn-ghost empezar-cerrar" id="empezarCambiar">← Cambiar de curso</button></div>';
+    $("#empezarTest").onclick = () => { bg.remove(); if (esInvitadoPuerta()) startTest({ course: curso, filter: "all", n: Math.max(1, quedan), mode: "study", label: "Prueba gratuita" }); else startTest({ course: curso, filter: "all", n: 10, mode: "study", label: "Test rápido" }); };
+    $("#empezarConv").onclick = () => { bg.remove(); location.hash = "#/convocatoria"; };
+    $("#empezarCambiar").onclick = paso1;
+    const f = $("#empezarTest"); if (f) f.focus();
+  };
+  bg.onclick = e => { if (e.target === bg) bg.remove(); };
+  bg.onkeydown = e => { if (e.key === "Escape") bg.remove(); };
+  document.body.appendChild(bg);
+  paso1();
+}
+window.empezarYa = empezarYa;
+
 /* ---- INICIO ---- */
 function vHome() {
   const c = COURSES[state.course];
   if (!dentroVisible()) { /* invitado: genérico, sin datos personales */
     const cvG = (window.GALON_CONVOS && window.GALON_CONVOS.cursos || []).find(x => x.id === state.course);
+    const quedanG = puertaQuedan();
     view().innerHTML =
       '<div class="view-head"><h1>🪖 ¡A sus órdenes, Recluta!</h1></div>' +
-      '<div class="card" style="margin-bottom:12px;border-left:5px solid var(--gold)"><b>Prueba MICABO gratis</b><p class="small muted" style="margin:4px 0 10px">Portada, convocatorias, temario con clases de muestra y un test corto de 10 preguntas. Gratis · Registro en 1 minuto para guardar tu progreso.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-green" id="goPrueba10">Seguir probando (10 preguntas)</button><a class="btn btn-ghost" href="#/temario">Clases de muestra</a><a class="btn btn-ghost" href="#/ranking">Ranking</a><a class="btn btn-gold" href="#/cuenta">Crear cuenta gratis</a></div></div>' +
+      '<div class="card" style="margin-bottom:12px;border-left:5px solid var(--gold)"><b>Prueba MICABO gratis</b><p class="small muted" style="margin:4px 0 10px">Portada, convocatorias, temario con clases de muestra y un test corto de prueba. Gratis · Registro en 1 minuto para guardar tu progreso.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-gold" id="goEmpezarYa">▶ Empezar ya</button>' + (quedanG > 0 ? '<button class="btn btn-green" id="goPrueba10">Seguir probando (' + quedanG + ' preguntas)</button>' : '<span class="small muted">Prueba agotada: crea tu cuenta gratis para seguir.</span>') + '<a class="btn btn-ghost" href="#/temario">Clases de muestra</a><a class="btn btn-ghost" href="#/ranking">Ranking</a><a class="btn btn-gold" href="#/cuenta">Crear cuenta gratis</a></div></div>' +
       (cvG ? '<a class="card" href="#/convocatoria" style="display:block;margin:0 0 12px;text-decoration:none;color:inherit;border-left:5px solid var(--gold)"><b>📢 Convocatoria · ' + esc(cvG.nombre) + '</b><p class="small muted" style="margin:4px 0">' + esc(cvG.badge) + ' · ' + esc(cvG.resumen) + '</p><b>Ver mi convocatoria →</b></a>' : "") +
       courseCards() +
-      '<div class="card" style="margin-bottom:12px"><span class="badge badge-gold">Examen ' + esc(c.badge) + '</span><h3>' + esc(c.tagline) + '</h3><p>' + esc(c.exam.formula) + ' · Nota máxima ' + c.exam.max + ' · Corte: ' + esc(c.cutoff) + '</p><button class="btn btn-green btn-block" id="goStudy">Empezar a entrenar →</button></div>' +
+      '<div class="card" style="margin-bottom:12px"><span class="badge badge-gold">Examen ' + esc(c.badge) + '</span><h3>' + esc(c.tagline) + '</h3><p>Simulacro tipo oficial: <b>' + formatoExamen(state.course) + '</b> · ' + esc(c.exam.formula) + ' · Nota máxima ' + c.exam.max + ' · Corte: ' + esc(c.cutoff) + '</p><button class="btn btn-green btn-block" id="goStudy">Empezar a entrenar →</button></div>' +
       '<div class="card" style="margin-bottom:12px"><div class="topic-row"><span>📚 <b>' + BANK.length.toLocaleString("es-ES") + ' preguntas auditadas</b> · 3 cursos · exámenes tipo oficial · duelos 1vs1<span class="small muted"><br>el banco crece cada semana — y sigue sin costar un euro</span></span></div></div>';
     bindCourses();
     $$("#view a[href^='#/']").forEach(a=>a.onclick=e=>{e.preventDefault();irA(a.getAttribute("href"));});
     const gsG = $("#goStudy"); if (gsG) gsG.onclick = () => abrirCursos(true);
-    const gp = $("#goPrueba10"); if (gp) gp.onclick = () => startTest({ course: state.course, filter: "all", n: 10, mode: "study", label: "Prueba gratuita · 10 preguntas" });
+    const ge = $("#goEmpezarYa"); if (ge) ge.onclick = empezarYa;
+    const gp = $("#goPrueba10"); if (gp) gp.onclick = () => startTest({ course: state.course, filter: "all", n: quedanG, mode: "study", label: "Prueba gratuita · " + quedanG + " preguntas" });
     return;
   }
   const hist = state.history.filter(h => h.course === state.course).slice(-5);
@@ -669,6 +720,7 @@ function trainDefs() {
   const n = bank(state.course).length;
   const fails = dentroVisible() ? fallosVivos(state.course).length : 0; /* invitado: sin fallos/XP personales */
   const simN = Math.min(c.exam.questions, n);
+  const invitado = esInvitadoPuerta();
   const ir = h => () => { location.hash = h; };
 
   const secciones = [
@@ -676,11 +728,11 @@ function trainDefs() {
       k: "examen", ico: "🎖️", t: "Simulacro y examen",
       sub: "Ponte a prueba como el día real",
       modos: [
-        { ico: "🎖️", t: "Simulacro tipo oficial", sub: formatoExamen(state.course), hero: true, go: "EMPEZAR ▶",
-          act: () => startTest({ course: state.course, filter: "all", n: c.exam.questions, mode: "exam", minutes: c.exam.minutes, label: "Simulacro tipo oficial", simulacro: true }) },
-        { ico: "⏱️", t: "Modo examen", sub: "25 preguntas a ciegas",
-          act: () => startTest({ course: state.course, filter: "all", n: 25, mode: "exam", minutes: 30, label: "Modo examen" }) },
-        { ico: "📜", t: "Exámenes tipo oficial", sub: "formato, tiempo y corrección oficiales", act: ir("#/exams") }
+        { ico: "🎖️", t: "Simulacro tipo oficial", sub: formatoExamen(state.course) + (invitado ? " · con cuenta gratis" : ""), hero: true, go: invitado ? "VER FORMATO ▶" : "EMPEZAR ▶",
+          act: invitado ? ir("#/puerta") : () => startTest({ course: state.course, filter: "all", n: c.exam.questions, mode: "exam", minutes: c.exam.minutes, label: "Simulacro tipo oficial", simulacro: true }) },
+        { ico: "⏱️", t: "Modo examen", sub: "25 preguntas a ciegas" + (invitado ? " · con cuenta gratis" : ""),
+          act: invitado ? ir("#/puerta") : () => startTest({ course: state.course, filter: "all", n: 25, mode: "exam", minutes: 30, label: "Modo examen" }) },
+        { ico: "📜", t: "Exámenes tipo oficial", sub: formatoExamen(state.course) + " · formato, tiempo y corrección", act: invitado ? ir("#/puerta") : ir("#/exams") }
       ]
     },
     state.course === "cabo1" ? {
@@ -766,12 +818,15 @@ function vTrain() {
       '<span class="ap-go" aria-hidden="true">›</span>' +
     "</button>").join("");
 
+  const quedanT = puertaQuedan();
+  const bannerPrueba = esInvitadoPuerta() ? '<div class="card" style="margin:0 0 12px;border-left:5px solid var(--gold)"><b>Prueba gratuita</b><p class="small muted" style="margin:4px 0 10px">' + (quedanT > 0 ? "Te quedan " + quedanT + " preguntas de prueba. El simulacro tipo oficial (" + formatoExamen(state.course) + ") se abre con cuenta gratis." : "Prueba agotada. El simulacro tipo oficial (" + formatoExamen(state.course) + ") se abre con cuenta gratis, registro en 1 minuto.") + '</p><div style="display:flex;gap:8px;flex-wrap:wrap">' + (quedanT > 0 ? '<button class="btn btn-green" id="goPruebaEntrenar">Seguir probando (' + quedanT + ' preguntas)</button>' : "") + '<a class="btn btn-gold" href="#/cuenta">Crear cuenta gratis</a></div></div>' : "";
   view().innerHTML =
-    '<div class="view-head"><h1>Entrenar</h1><p class="small muted" style="margin:2px 0 0">' + esc(COURSES[state.course].name) + " · examen " + formatoExamen(state.course) + " · elige un apartado</p></div>" + courseCards() +
+    '<div class="view-head"><h1>Entrenar</h1><p class="small muted" style="margin:2px 0 0">' + esc(COURSES[state.course].name) + " · examen " + formatoExamen(state.course) + " · elige un apartado</p></div>" + bannerPrueba + courseCards() +
     '<div class="ap-list">' + filas + "</div>" +
     '<p class="small muted center" style="margin-top:14px">Banco auditado: ' + n + " preguntas verificadas contra la normativa vigente de este curso.</p>";
 
   bindCourses();
+  const gpe = $("#goPruebaEntrenar"); if (gpe) gpe.onclick = () => startTest({ course: state.course, filter: "all", n: quedanT, mode: "study", label: "Prueba gratuita · " + quedanT + " preguntas" });
   $$("[data-ap]").forEach(b => b.onclick = () => location.hash = "#/entrenar/" + b.getAttribute("data-ap"));
 }
 
@@ -943,6 +998,7 @@ function paintNav() {
 }
 function answer(q, i) {
   if ((S.study || S.check) && S.locked[q.id]) return;
+  if (S.puerta && S.ans[q.id] === null) store.set("puertaUsadas", Math.min(window.PUERTA_LIMITE || 10, store.get("puertaUsadas", 0) + 1));
   state.seen[memClave(q)] = 1;
   S.ans[q.id] = i;
   if (S.study || S.check) S.locked[q.id] = true;
@@ -4025,9 +4081,10 @@ function vRincon() {
 }
 
 function vPuerta() {
-  const usadas = store.get("puertaUsadas", 0), quedan = Math.max(0, (window.PUERTA_LIMITE || 10) - usadas);
+  const quedan = puertaQuedan(), cP = COURSES[state.course];
   view().innerHTML = '<div class="card" style="margin-top:16px"><h2>🎓 Tu cuenta gratuita, cuando quieras</h2>' +
     '<p><b>Gratis · Registro en 1 minuto</b> · tu progreso en todos tus dispositivos. MICABO: <b>0 €</b>, sin premium.</p>' +
+    '<p>🎖️ <b>Simulacro tipo oficial · ' + esc(cP.name) + ':</b> ' + formatoExamen(state.course) + ' · ' + esc(cP.exam.formula) + '. Se abre entero con tu cuenta gratuita; sin cuenta tienes la prueba corta.</p>' +
     '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><a class="btn btn-green" href="#/cuenta">Continuar con Google o correo</a>' +
     (quedan > 0 ? '<button class="btn btn-ghost" id="puertaProbar">Seguir probando (' + quedan + ' preguntas)</button>' : '<a class="btn btn-ghost" href="#/convocatoria">Ver convocatorias</a>') +
     '<a class="btn btn-ghost" href="#/temario">Clases de muestra</a><a class="btn btn-ghost" href="#/ranking">Ranking</a></div></div>';
@@ -4099,7 +4156,9 @@ function render() {
     return;
   }
   if (puertaBloquea(h)) { vPuerta(); return; }
-  if (h === "home") vHome();
+  if (h === "empezar") { if (cursoGuardado()) { location.hash = "#/entrenar"; return; } vHome(); setTimeout(empezarYa, 60); }
+  else if (h === "puerta") vPuerta();
+  else if (h === "home") vHome();
   else if (h.indexOf("entrenar/") === 0) vTrainSec(h.split("entrenar/")[1]);
   else if (h === "entrenar") vTrain();
   else if (h === "tema") vPick("tema");

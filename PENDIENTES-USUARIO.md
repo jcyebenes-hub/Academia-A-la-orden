@@ -1,3 +1,20 @@
+## 🚪 v421 — QA PUERTA SUAVE (31-dic, reverificación Alumnos de prueba)
+
+- «Seguir probando» abre el test directo: la prueba de 10 se cuenta al
+  RESPONDER, no al abrir (abandonar ya no quema las preguntas y el botón
+  de Inicio/Entrenar dice las que quedan de verdad; agotada, no promete).
+- En Tests/Entrenar el invitado ve banner de prueba con botón directo y
+  formato del simulacro; Entrenar ya no se corta entero tras la puerta.
+- Simulacro invitado: formato visible antes de la cuenta (Cabo 50+5/70,
+  Cabo 1º 50+5/60, Permanencia 100/120) en Inicio, Entrenar y ventana
+  de cuenta (#/puerta); el simulacro entero sigue con cuenta gratis.
+- FAB Dudas no tapa: hoja de selector de curso por encima del FAB y
+  hueco a la derecha en radios de Crear cuenta y píldora de curso.
+- «Empezar ya» (portada e Inicio): sin curso guardado abre ventana
+  «¿Qué vas a estudiar?» Cabo/Cabo 1º/Permanencia → test o convocatoria;
+  con curso guardado no pregunta y entra directo; cambiar accesible.
+- QA: tools/qa-puerta-v421.js verde + npm run check.
+
 ## 🛡️ v420 — QA SESIÓN + ARRANQUE #/HOME (31-dic, auditorías Ciberseguridad/Alumnos)
 
 - Crítico arranque: recargar `#/home` se quedaba en «Cargando tu

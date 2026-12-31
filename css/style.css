@@ -1565,3 +1565,21 @@ html.dark .sesion-comprobando{background:var(--card2);color:var(--muted);border-
   body[data-ruta="convocatoria"] #view,body[data-ruta="cuenta"] #view{padding-bottom:190px}
   .conv-sel,.seg-selector{margin-right:64px}
 }
+
+/* v421 · FAB Dudas no tapa selector de curso ni radios de Crear cuenta:
+   la hoja de cursos va por encima del FAB y en móvil el contenido con
+   marca a la derecha deja hueco al avatar compacto. Claro/oscuro. */
+.sheet-bg{z-index:1300}
+@media(max-width:560px){
+  .course-pill{max-width:calc(100% - 64px)}
+  body[data-ruta="cuenta"] .curso-cards{margin-right:64px}
+  body[data-ruta="cuenta"] .up-curso{padding-right:12px}
+}
+
+/* v421 · ventana Empezar ya ¿Qué vas a estudiar? */
+.empezar-lista{display:flex;flex-direction:column;gap:10px;padding:4px 16px 8px}
+.empezar-curso{display:flex;align-items:center;gap:12px;min-height:60px;text-align:left;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:12px 14px;cursor:pointer;font-family:var(--font);font-size:1rem}
+.empezar-curso span:nth-child(2){display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.empezar-curso small{color:var(--muted)}
+.empezar-curso:focus-visible,.empezar-cerrar:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.empezar-cerrar{margin:6px 16px 10px;min-height:48px}
