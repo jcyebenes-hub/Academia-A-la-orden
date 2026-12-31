@@ -12,7 +12,7 @@
   "use strict";
   var PUERTA_SUAVE = true; /* <-- INTERRUPTOR ÚNICO */
   var LIMITE_PRUEBA = 10;
-  var LIBRES = ["home", "convocatoria", "asistente", "tramita", "clases", "leccion", "cuenta", "apoya", "consulta", "mas", "ajustes", "results"];
+  var LIBRES = ["home", "convocatoria", "asistente", "tramita", "temario", "clases", "leccion", "ranking", "cuenta", "apoya", "consulta", "mas", "ajustes", "results"];
   function decision(ruta, conCuenta, preguntasUsadas, activa) {
     if (activa === undefined) activa = PUERTA_SUAVE;
     if (!activa || conCuenta) return "libre";

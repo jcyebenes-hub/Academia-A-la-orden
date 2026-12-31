@@ -57,13 +57,17 @@ document.getElementById("year").textContent = new Date().getFullYear();
   if(hero0&&!hero0.dataset.txt){ hero0.dataset.txt=hero0.textContent; hero0.dataset.href=hero0.getAttribute("href"); if(pista.cuenta){ hero0.textContent="🎖️ Continuar en la app"; hero0.href="app.html#/home"; } }
   if(!window.fetch){ if(!pista.cuenta) invitado(); return; }
   fetch("/api/me",{credentials:"same-origin",headers:{"Accept":"application/json"}})
-    .then(function(r){return r.ok?r.json():null;})
+    .then(function(r){
+      if(r.status===401) return {user:null}; /* invitado confirmado */
+      if(!r.ok) throw new Error("HTTP "+r.status); /* 5xx: error, NO invitado: no borrar pista */
+      return r.json();
+    })
     .then(function(d){
       var u=d&&d.user; if(!u||!u.name){ invitado(); return; }
       var ava=(st.juegos&&st.juegos.avatar)||pista.avatar||"";
       try{ localStorage.setItem("galon_cabecera",JSON.stringify({name:String(u.name).trim().split(/\s+/)[0],xp:xp,cuenta:true,avatar:ava})); }catch(e){}
       pinta(u.name,ava);
-    }).catch(function(){ if(!pista.cuenta) invitado(); });
+    }).catch(function(){ /* sin red/5xx: con pista se queda el avatar; sin pista, neutro … (no se inventa invitado ni se borra nada) */ });
 })();
 
 /* v388 · miniaturas YouTube portada: maxres -> hq -> degradado */

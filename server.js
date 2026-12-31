@@ -186,11 +186,20 @@ function makeToken() { return crypto.randomBytes(24).toString("hex"); }
    reautenticación de exportar/borrar sigue exigiendo login reciente. */
 const SESION_ABS_MS = 30 * 864e5, SESION_IDLE_MS = 14 * 864e5, SESION_ROTAR_MS = 24 * 3600e3;
 const hashSesion = tok => crypto.createHash("sha256").update("micabo-sesion-v1." + tok).digest("hex");
+function mataFamiliaSesion(s) {
+  /* v420: la rotación crea familia (fam heredada); logout/login mata TODA
+     la familia, no solo el token presentado (gracia de 60 s incluida). */
+  if (!s) return;
+  const fam = s.sesion && s.sesion.fam;
+  Object.keys(tokens).forEach(k => {
+    if (k === s.clave || (fam && tokens[k].fam === fam)) delete tokens[k];
+  });
+}
 function nuevaSesion(uidv, req) {
-  /* anti-fijación: si el navegador traía una sesión, muere al autenticarse */
-  if (req) { const prev = sesionFromReq(req); if (prev) delete tokens[prev.clave]; }
+  /* anti-fijación: si el navegador traía una sesión, muere su familia al autenticarse */
+  if (req) { const prev = sesionFromReq(req); if (prev) mataFamiliaSesion(prev); }
   const tok = makeToken();
-  tokens[hashSesion(tok)] = { uid: uidv, created: now(), authAt: now(), issuedAt: now(), lastSeen: now() };
+  tokens[hashSesion(tok)] = { uid: uidv, fam: makeToken(), created: now(), authAt: now(), issuedAt: now(), lastSeen: now() };
   const mias = Object.keys(tokens).filter(k => tokens[k].uid === uidv).sort((a, b) => tokens[a].created - tokens[b].created);
   while (mias.length > 10) delete tokens[mias.shift()];
   saveTokens();
@@ -216,12 +225,13 @@ function rotarSesionSiToca(req, res) {
   const s = sesionFromReq(req);
   if (!s || !s.rotar) return;
   const tok = makeToken();
-  tokens[hashSesion(tok)] = Object.assign({}, s.sesion, { issuedAt: now(), lastSeen: now() });
+  const fam = s.sesion.fam || makeToken(); /* legado sin fam: nace familia al rotar */
+  tokens[hashSesion(tok)] = Object.assign({}, s.sesion, { fam, issuedAt: now(), lastSeen: now() });
   delete tokens[hashSesion(tok)].graceUntil;
   /* gracia de 60 s para peticiones paralelas ya en vuelo con la cookie
      anterior (móvil: sync+latido+me a la vez); después muere */
   if (s.clave !== hashSesion(s.tok)) delete tokens[s.clave]; /* legado en claro: fuera ya */
-  tokens[hashSesion(s.tok)] = Object.assign({}, s.sesion, { graceUntil: now() + 60e3 });
+  tokens[hashSesion(s.tok)] = Object.assign({}, s.sesion, { fam, graceUntil: now() + 60e3 });
   saveTokens();
   setCookie(req, res, tok);
 }
@@ -696,7 +706,7 @@ const api = {
        (emailVerifiedReal:false lo marca: si luego entra con Google, esa
        entrada reclama la cuenta y rota la contraseña). */
     const verificado = !ENV.RESEND_API_KEY;
-    users[id] = { id, name, email, curso, cursoElegido: false, salt, passHash: hashPass(pass, salt), founder: SEG.fundadorElegible({ esQA: esQA(email, name), founders, limite: FOUNDER_LIMIT, verificacionPendiente: !!ENV.RESEND_API_KEY, emailVerified: verificado }), createdAt: now(), subscriptions: [], emailVerified: verificado, emailVerifiedReal: false, verifyToken: vtok, verifyUntil: now() + 48 * 3600e3 };
+    users[id] = { id, name, email, curso, cursoElegido: ["cabo", "cabo1", "perm"].includes(b.curso), salt, passHash: hashPass(pass, salt), founder: SEG.fundadorElegible({ esQA: esQA(email, name), founders, limite: FOUNDER_LIMIT, verificacionPendiente: !!ENV.RESEND_API_KEY, emailVerified: verificado }), createdAt: now(), subscriptions: [], emailVerified: verificado, emailVerifiedReal: false, verifyToken: vtok, verifyUntil: now() + 48 * 3600e3 };
     saveUsers();
     const tok = nuevaSesion(id, req);
     setCookie(req, res, tok);
@@ -973,7 +983,7 @@ const api = {
   },
   "POST /api/logout": (req, res) => {
     const s = sesionFromReq(req);
-    if (s) { delete tokens[s.clave]; saveTokens(); }
+    if (s) { mataFamiliaSesion(s); saveTokens(); }
     res.setHeader("Set-Cookie", "galon_token=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0" + (isHttps(req) ? "; Secure" : ""));
     send(res, 200, { ok: true });
   },

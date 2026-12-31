@@ -2,7 +2,7 @@
 (function () {
 "use strict";
 window.WEBURL = "https://micabo.es"; /* dirección oficial (28-dic-2026); alimenta pie de temario imprimible y documento PFU */
-window.APPV = "419" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
+window.APPV = "420" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
 const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -16,7 +16,7 @@ const store = {
 };
 
 /* ---- estado ---- */
-let state = Object.assign({ course: "cabo", name: "Recluta", xp: 0, streak: 0, lastDay: null, fails: {}, history: [], seen: {}, blanks: {}, srs: {}, daily: {}, stars: {}, notes: {}, tramita: {}, donation: {}, mazos: [], seguimiento: {} }, store.get("state", {}));
+let state = Object.assign({ course: "cabo", name: "Recluta", xp: 0, streak: 0, lastDay: null, fails: {}, history: [], seen: {}, blanks: {}, srs: {}, daily: {}, stars: {}, notes: {}, tramita: {}, donation: {}, mazos: [], seguimiento: {}, juegos: {}, ach: {}, cardsDone: 0, opts: { v78: 1 }, sound: true }, store.get("state", {}));
 /* saneamiento: el estado puede venir de sync o de otro usuario del navegador;
    nunca confiar en tipos (XSS almacenado vía campos "numéricos") */
 if (!["cabo", "cabo1", "perm"].includes(state.course)) state.course = "cabo";
@@ -26,8 +26,9 @@ if (!Array.isArray(state.history)) state.history = [];
 if (!Array.isArray(state.mazos)) state.mazos = [];
 if (!state.seguimiento || typeof state.seguimiento !== "object" || Array.isArray(state.seguimiento)) state.seguimiento = {};
 /* v373 seguimiento por alumno: estado por tema/clase, solo suyo, sincroniza con su cuenta */
-function segDe(clave) { const s = state.seguimiento[clave]; return (s && typeof s === "object") ? s : {}; }
+function segDe(clave) { if (!state.seguimiento || typeof state.seguimiento !== "object" || Array.isArray(state.seguimiento)) state.seguimiento = {}; const s = state.seguimiento[clave]; return (s && typeof s === "object") ? s : {}; }
 function segMarca(clave, campo, valor) {
+  if (!state.seguimiento || typeof state.seguimiento !== "object") state.seguimiento = {};
   const s = Object.assign({}, segDe(clave));
   if (valor === null) delete s[campo]; else s[campo] = valor;
   s.fecha = new Date().toISOString().slice(0, 10);
@@ -46,6 +47,7 @@ function segResumen(courseId) {
   return { total, hechos, enCurso, pct: total ? Math.round(hechos / total * 100) : 0, siguiente };
 }
 function segCardHtml(clave, titulo) {
+  if (!dentroVisible()) return '<div class="card" style="margin-top:14px;border-left:5px solid var(--gold)"><b>📌 Tu seguimiento, con cuenta</b><p class="small muted" style="margin:4px 0 10px">Gratis · Registro en 1 minuto: marca temas hechos y guarda tu progreso.</p><a class="btn btn-gold btn-sm" href="#/cuenta">Crear cuenta gratis</a></div>';
   const s = segDe(clave);
   const btn = (campo, valor, etiqueta) => '<button type="button" class="btn btn-sm ' + ((campo === "estado" ? s.estado === valor : !!s[campo]) ? "btn-green" : "btn-ghost") + '" data-seg="' + campo + ':' + valor + '">' + etiqueta + '</button>';
   return '<div class="card seg-card" style="margin-top:14px"><h3 style="margin-top:0">📌 Mi seguimiento</h3>' +
@@ -324,7 +326,11 @@ function registraRespuesta(q, ok, opts) {
    racha/misiones personales en ninguna superficie. */
 function dentroVisible() { return !!(window.cloudDentroVisible && window.cloudDentroVisible()); }
 function sesionComprobando() { return !!(window.cloudSesionEstado && window.cloudSesionEstado() === "comprobando" && !dentroVisible()); }
+let pintandoChips = false;
 function paintChips() {
+  if (pintandoChips) return; /* v420: guarda anti-recursión */
+  pintandoChips = true;
+  try {
   const c = COURSES[state.course];
   $("#courseBadge").textContent = c.badge;
   const dentro = dentroVisible();
@@ -332,6 +338,7 @@ function paintChips() {
   if (sc) { sc.style.display = dentro ? "" : "none"; sc.textContent = "🔥 " + state.streak + " días"; }
   if (xc) { xc.style.display = dentro ? "" : "none"; xc.textContent = state.xp + " XP · Nv " + level(); }
   if (window.paintCloudChip) window.paintCloudChip();
+  } finally { pintandoChips = false; }
 }
 window.paintChipsSesion = paintChips;
 let toastT = null;
@@ -342,11 +349,20 @@ try { const tv = (store.get("state", {}).juegos || {}).temaVisual; if (tv) docum
 /* migración v78: la elección recordada antigua se libera UNA vez (todos vuelven a que se les pregunte tras actualizar) */
 (function () { const o = state.opts || (state.opts = {}); if (!o.v78) { delete o.recordarCurso; o.v78 = 1; save(); } })();
 
-/* v285: curso por enlace — app.html?curso=cabo1  → entra directamente en ese curso */
+/* v420: ?curso= solo manda como invitado confirmado o tras resolver la
+   sesión sin cuenta; con cuenta manda el curso de la cuenta (antes el
+   enlace pisaba el curso antes de /api/me y luego rebotaba). */
 (function () {
   try {
     const q = new URLSearchParams(location.search).get("curso");
-    if (q && ["cabo", "cabo1", "perm"].includes(q) && state.course !== q) { state.course = q; save(); }
+    if (!q || !["cabo", "cabo1", "perm"].includes(q)) return;
+    const aplica = () => {
+      const conCuenta = !!(window.cloudUser && window.cloudUser());
+      if (!conCuenta && state.course !== q) cambiaCurso(q);
+    };
+    if (window.cloudSesionPendiente && window.cloudSesionPendiente()) {
+      if (window.cloudSesionLista) window.cloudSesionLista().then(aplica);
+    } else aplica();
   } catch (e) {}
 })();
 
@@ -392,14 +408,30 @@ function srsDeCurso(course) { return bank(course).filter(q => memVal(state.srs, 
 /* Cambiar de curso cierra las sesiones en curso del anterior: si no,
    un test/SRS/juego empezado en Cabo seguía vivo en Cabo 1º y sus
    fallos e historial se apuntaban mezclados. */
-function cambiaCurso(c) {
-  if (!["cabo", "cabo1", "perm"].includes(c) || c === state.course) return false;
-  state.course = c;
-  S = null; SR = null; FC = null; D = null; M = null; R = null;
+/* v420: cerrar TODAS las sesiones en memoria (test/resultados/juegos con
+   temporizadores) al salir, cambiar de dueño o de curso: nadie hereda
+   el test ni el XP a medias de otro. */
+function cierraSesionesJuego() {
+  try { stopTimer(); } catch (e) {}
+  try { if (S && S.autoT) clearTimeout(S.autoT); } catch (e) {}
+  S = null; lastResult = null; SR = null; FC = null; MFS = null; D = null; M = null; R = null;
   if (window.__torreReset) window.__torreReset();
   if (window.__trivialReset) window.__trivialReset();
+  try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {}
+}
+function cambiaCurso(c) {
+  if (!["cabo", "cabo1", "perm"].includes(c) || c === state.course) return false;
+  cierraSesionesJuego(); /* incluye stopTimer: nada de reloj doble */
+  state.course = c;
   save();
+  /* central: todo selector (seguimiento/esquemas/perfil/home) avisa a la cuenta */
+  if (window.estaDentro && window.estaDentro() && window.setCursoCuenta) window.setCursoCuenta(c);
   return true;
+}
+function formatoExamen(curso) {
+  const c = COURSES[curso || state.course];
+  if (!c) return "";
+  return c.exam.questions + (c.exam.reserve ? "+" + c.exam.reserve : "") + " preguntas · " + c.exam.minutes + " min";
 }
 
 /* Baraja las opciones de cada pregunta UNA vez por carga de la app: así la correcta
@@ -476,8 +508,7 @@ function bindCourses(alEntrar) {
   $$("[data-cursos]").forEach(b => b.onclick = () => abrirCursos(false));
   $$("[data-course]").forEach(b => b.onclick = () => {
     /* v334 QA: cambiar de curso como invitado no exige cuenta. */
-    cambiaCurso(b.getAttribute("data-course"));
-    if (typeof window.estaDentro === "function" && window.estaDentro() && typeof window.setCursoCuenta === "function") window.setCursoCuenta(state.course); /* el cambio viaja a la cuenta */
+    cambiaCurso(b.getAttribute("data-course")); /* central: avisa a la cuenta si hay sesión */
     const sh = $("#sheetBg"); if (sh) sh.remove();
     if (alEntrar) { location.hash = "#/entrenar"; toast("Curso: " + COURSES[state.course].name); }
     else { render(); toast("Curso: " + COURSES[state.course].name); }
@@ -495,7 +526,7 @@ function abrirCursos(alEntrar) {
     return '<button class="cslide' + (yo ? " on" : "") + '" data-course="' + c.id + '" style="flex:0 0 auto;max-width:none;width:auto;min-height:0;padding:14px 14px 12px">' +
       '<span class="big">' + (CURSO_ICO[c.id] || "🎓") + '</span><b>' + esc(c.name) + '</b>' +
       '<span class="sub">' + esc(c.tagline) + '</span>' +
-      '<span class="meta">' + n + ' preguntas verificadas · ' + ses(c.id) + ' sesiones tuyas</span>' +
+      '<span class="meta">' + n + ' preguntas verificadas' + (dentroVisible() ? ' · ' + ses(c.id) + ' sesiones tuyas' : '') + '</span>' +
       '<span class="go">' + go + "</span></button>";
   }).join("");
   const bg = document.createElement("div");
@@ -552,14 +583,15 @@ function vHome() {
     const cvG = (window.GALON_CONVOS && window.GALON_CONVOS.cursos || []).find(x => x.id === state.course);
     view().innerHTML =
       '<div class="view-head"><h1>🪖 ¡A sus órdenes, Recluta!</h1></div>' +
-      '<div class="card" style="margin-bottom:12px;border-left:5px solid var(--gold)"><b>Prueba MICABO gratis</b><p class="small muted" style="margin:4px 0 10px">Portada, convocatorias, clases de muestra y un test corto de 10 preguntas. Tu progreso se guarda con cuenta gratis, registro en 1 minuto.</p><a class="btn btn-gold" href="#/cuenta">Crear cuenta gratis</a></div>' +
+      '<div class="card" style="margin-bottom:12px;border-left:5px solid var(--gold)"><b>Prueba MICABO gratis</b><p class="small muted" style="margin:4px 0 10px">Portada, convocatorias, temario con clases de muestra y un test corto de 10 preguntas. Gratis · Registro en 1 minuto para guardar tu progreso.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-green" id="goPrueba10">Seguir probando (10 preguntas)</button><a class="btn btn-ghost" href="#/temario">Clases de muestra</a><a class="btn btn-ghost" href="#/ranking">Ranking</a><a class="btn btn-gold" href="#/cuenta">Crear cuenta gratis</a></div></div>' +
       (cvG ? '<a class="card" href="#/convocatoria" style="display:block;margin:0 0 12px;text-decoration:none;color:inherit;border-left:5px solid var(--gold)"><b>📢 Convocatoria · ' + esc(cvG.nombre) + '</b><p class="small muted" style="margin:4px 0">' + esc(cvG.badge) + ' · ' + esc(cvG.resumen) + '</p><b>Ver mi convocatoria →</b></a>' : "") +
       courseCards() +
       '<div class="card" style="margin-bottom:12px"><span class="badge badge-gold">Examen ' + esc(c.badge) + '</span><h3>' + esc(c.tagline) + '</h3><p>' + esc(c.exam.formula) + ' · Nota máxima ' + c.exam.max + ' · Corte: ' + esc(c.cutoff) + '</p><button class="btn btn-green btn-block" id="goStudy">Empezar a entrenar →</button></div>' +
-      '<div class="card" style="margin-bottom:12px"><div class="topic-row"><span>📚 <b>' + BANK.length.toLocaleString("es-ES") + ' preguntas auditadas</b> · 3 cursos · exámenes oficiales · duelos 1vs1<span class="small muted"><br>el banco crece cada semana — y sigue sin costar un euro</span></span></div></div>';
+      '<div class="card" style="margin-bottom:12px"><div class="topic-row"><span>📚 <b>' + BANK.length.toLocaleString("es-ES") + ' preguntas auditadas</b> · 3 cursos · exámenes tipo oficial · duelos 1vs1<span class="small muted"><br>el banco crece cada semana — y sigue sin costar un euro</span></span></div></div>';
     bindCourses();
     $$("#view a[href^='#/']").forEach(a=>a.onclick=e=>{e.preventDefault();irA(a.getAttribute("href"));});
     const gsG = $("#goStudy"); if (gsG) gsG.onclick = () => abrirCursos(true);
+    const gp = $("#goPrueba10"); if (gp) gp.onclick = () => startTest({ course: state.course, filter: "all", n: 10, mode: "study", label: "Prueba gratuita · 10 preguntas" });
     return;
   }
   const hist = state.history.filter(h => h.course === state.course).slice(-5);
@@ -586,7 +618,7 @@ function vHome() {
     '<div class="card" style="margin-bottom:12px"><span class="badge badge-gold">Examen ' + esc(c.badge) + '</span>' +
       '<h3>' + esc(c.tagline) + '</h3><p>' + esc(c.exam.formula) + ' · Nota máxima ' + c.exam.max + ' · Corte: ' + esc(c.cutoff) + '</p>' +
       '<button class="btn btn-green btn-block" id="goStudy">Empezar a entrenar →</button></div>' +
-    '<div class="card" style="margin-bottom:12px"><div class="topic-row"><span>📚 <b>' + BANK.length.toLocaleString("es-ES") + ' preguntas auditadas</b> · 3 cursos · exámenes oficiales · duelos 1vs1<span class="small muted"><br>el banco crece cada semana — y sigue sin costar un euro</span></span></div></div>' +
+    '<div class="card" style="margin-bottom:12px"><div class="topic-row"><span>📚 <b>' + BANK.length.toLocaleString("es-ES") + ' preguntas auditadas</b> · 3 cursos · exámenes tipo oficial · duelos 1vs1<span class="small muted"><br>el banco crece cada semana — y sigue sin costar un euro</span></span></div></div>' +
     '<div class="card" style="margin-bottom:12px"><div class="topic-row"><span>🎯 <b>Reto diario</b> · 10 preguntas · +50 XP<br><span class="small muted">' + (retoHecho(state.course) ? "Completado hoy ✔ · vuelve mañana para mantener la racha" : "Disponible ahora: se recalcula cada día") + '</span></span><a class="btn btn-gold btn-sm" href="#/diario">' + (retoHecho(state.course) ? "Hecho ✔" : "Jugar") + '</a></div></div>' +
     '<div class="card" style="margin-bottom:12px"><h3 style="margin:0 0 8px">🎮 Duelos y juegos</h3><div class="juegos-chips">' +
       [["#/trivial","🎡 Trivial"],["#/torre","🗼 Torre"],["#/duelo","⚔️ Duelo"],["#/maraton","🏃 Maratón"],["#/relevo","🛡️ Relevo"],["#/cards","🃏 Flashcards"]].map(j => '<a class="jchip" href="' + j[0] + '">' + j[1] + '</a>').join("") +
@@ -605,7 +637,7 @@ function vHome() {
   TICKS.push({ i: "📚", h: "#/biblio", t: "<b>Biblioteca</b>: 17 cuadernos PDF gratis, uno por tema" });
   TICKS.push({ i: "📖", h: "#/temario", t: "<b>Temario por bloques</b>: leer, dossier imprimible y test de cada bloque" });
   TICKS.push({ i: "⚔️", h: "#/duelo", t: "<b>Duelos 1vs1</b>: reta a un compañero con código de WhatsApp" });
-  TICKS.push({ i: "📜", h: "#/exams", t: "<b>Exámenes oficiales</b> históricos para practicar" });
+  TICKS.push({ i: "📜", h: "#/exams", t: "<b>Exámenes tipo oficial</b> para practicar como el día real" });
   TICKS.push({ i: "☕", h: "#/apoya", t: "<b>Meta de la tropa</b>: el dominio del año, entre todos" });
   const nt = $("#newsTick");
   if (nt && TICKS.length) {
@@ -635,7 +667,7 @@ function weakTopics(course) {
 function trainDefs() {
   const c = COURSES[state.course];
   const n = bank(state.course).length;
-  const fails = fallosVivos(state.course).length;
+  const fails = dentroVisible() ? fallosVivos(state.course).length : 0; /* invitado: sin fallos/XP personales */
   const simN = Math.min(c.exam.questions, n);
   const ir = h => () => { location.hash = h; };
 
@@ -644,8 +676,8 @@ function trainDefs() {
       k: "examen", ico: "🎖️", t: "Simulacro y examen",
       sub: "Ponte a prueba como el día real",
       modos: [
-        { ico: "🎖️", t: "Simulacro oficial", sub: simN + " preguntas · " + c.exam.minutes + " min", hero: true, go: "EMPEZAR ▶",
-          act: () => startTest({ course: state.course, filter: "all", n: c.exam.questions, mode: "exam", minutes: c.exam.minutes, label: "Simulacro oficial", simulacro: true }) },
+        { ico: "🎖️", t: "Simulacro tipo oficial", sub: formatoExamen(state.course), hero: true, go: "EMPEZAR ▶",
+          act: () => startTest({ course: state.course, filter: "all", n: c.exam.questions, mode: "exam", minutes: c.exam.minutes, label: "Simulacro tipo oficial", simulacro: true }) },
         { ico: "⏱️", t: "Modo examen", sub: "25 preguntas a ciegas",
           act: () => startTest({ course: state.course, filter: "all", n: 25, mode: "exam", minutes: 30, label: "Modo examen" }) },
         { ico: "📜", t: "Exámenes tipo oficial", sub: "formato, tiempo y corrección oficiales", act: ir("#/exams") }
@@ -735,10 +767,11 @@ function vTrain() {
     "</button>").join("");
 
   view().innerHTML =
-    '<div class="view-head"><h1>Entrenar</h1><p class="small muted" style="margin:2px 0 0">' + esc(COURSES[state.course].name) + " · elige un apartado</p></div>" +
+    '<div class="view-head"><h1>Entrenar</h1><p class="small muted" style="margin:2px 0 0">' + esc(COURSES[state.course].name) + " · examen " + formatoExamen(state.course) + " · elige un apartado</p></div>" + courseCards() +
     '<div class="ap-list">' + filas + "</div>" +
     '<p class="small muted center" style="margin-top:14px">Banco auditado: ' + n + " preguntas verificadas contra la normativa vigente de este curso.</p>";
 
+  bindCourses();
   $$("[data-ap]").forEach(b => b.onclick = () => location.hash = "#/entrenar/" + b.getAttribute("data-ap"));
 }
 
@@ -974,7 +1007,7 @@ function vResults() {
     '<div class="score-hero"><span class="badge" style="background:rgba(255,255,255,.15);color:#ffe9a8">' + esc(r.label) + " · " + esc(c.badge) + '</span>' +
     '<div class="num">' + r.score + '<small style="font-size:1.1rem">/' + r.max + "</small></div>" +
     "<div><b>" + verdict + "</b></div>" +
-    '<div class="small" style="margin-top:8px;opacity:.85">✅ ' + r.RA + " · ❌ " + r.RE + " · ⚪ " + r.BL + " · Precisión " + r.acc + "% · +" + r.xp + " XP</div>" +
+    '<div class="small" style="margin-top:8px;opacity:.85">✅ ' + r.RA + " · ❌ " + r.RE + " · ⚪ " + r.BL + " · Precisión " + r.acc + "%" + (dentroVisible() ? " · +" + r.xp + " XP" : "") + "</div>" +
     '<div class="small" style="opacity:.7">' + esc(r.formula) + "</div></div>" +
     (r.RE > 0 ? '<div class="card" style="margin:12px 0"><b>🔁 Bucle de memoria activado</b><p class="small muted">Las ' + r.RE + ' falladas han entrado en tu repaso: volverán a salir en tus próximos tests y en el repaso espaciado 🧬 hasta que las domines (acierta una para liberarla).' + (r.refuerzos ? ' Este test ya traía ' + r.refuerzos + ' refuerzos de fallos anteriores.' : '') + '</p></div>' : '') +
     '<div class="t-nav" style="margin:0 0 14px"><a class="btn btn-green" href="#/entrenar">Otro test</a><button class="btn btn-gold" id="shareResultBtn">Compartir 📣</button><a class="btn btn-ghost" href="#/stats">Estadísticas</a></div>' +
@@ -1093,7 +1126,7 @@ function vTemarioOficial(courseId, spec) {
         '<span class="lec-t"><b>' + esc(t.titulo) + "</b>" + autor +
         (badges ? '<span class="lec-badges">' + badges + "</span>" : "") + "</span>" +
         (hayTags(courseId) ? '<span class="lec-preg">' + nPreg + " preg.</span>" : "") + listo +
-        '<span class="seg-estado" title="Mi seguimiento">' + segIcono(courseId + ":" + (b.key || b.n) + ":" + t.n) + segMini(courseId + ":" + (b.key || b.n) + ":" + t.n) + '</span>' +
+        (dentroVisible() ? '<span class="seg-estado" title="Mi seguimiento">' + segIcono(courseId + ":" + (b.key || b.n) + ":" + t.n) + segMini(courseId + ":" + (b.key || b.n) + ":" + t.n) + '</span>' : '') +
         '<span class="lec-go" aria-hidden="true">›</span></button>' +
         (clase && clase.mnemotecnia ? trucoBtnHtml(clase.mnemotecnia, t.titulo) : "") +
         "</div>";
@@ -1116,19 +1149,28 @@ function vTemarioOficial(courseId, spec) {
     cuerpo = spec.bloques.map(pintaBloque).join("");
   }
 
-  const nClases = Object.keys(window.CLASES_TUTOR || {}).filter(k => k.split(":")[0] === courseId).length;
+  const clavesClases = Object.keys(window.CLASES_TUTOR || {}).filter(k => k.split(":")[0] === courseId);
+  const nClases = clavesClases.length;
   const seg = segResumen(courseId);
+  const muestraHtml = dentroVisible() ? "" : (function () {
+    const filas = clavesClases.slice(0, 3).map(k => {
+      const c = window.CLASES_TUTOR[k];
+      return '<a class="lec-row" href="#/leccion/' + esc(k) + '" style="text-decoration:none;color:inherit"><span class="lec-n">🎓</span><span class="lec-t"><b>' + esc(c.titulo) + '</b><small>Clase de muestra · ' + esc(c.minutos) + ' min</small></span><span class="lec-go" aria-hidden="true">›</span></a>';
+    }).join("");
+    return '<div class="card" style="margin-bottom:12px;border-left:5px solid var(--gold)"><b>🎓 Clases de muestra</b><p class="small muted" style="margin:4px 0 8px">Sin cuenta puedes abrir estas clases y el temario. Gratis · Registro en 1 minuto para todo.</p>' + filas + '<a class="btn btn-ghost btn-sm" href="#/clases" style="margin-top:8px">Ver todas las clases</a></div>';
+  })();
   view().innerHTML = '<div class="view-head"><h1>Temario</h1>' +
     '<p class="small muted" style="margin:2px 0 0">' + esc(nombre) + " · " + spec.bloques.length +
     " bloques · " + nTemas + " temas</p></div>" +
+    muestraHtml +
     '<a class="lec-acc" href="#/clases" style="margin-bottom:12px"><span class="lec-ico">🎓</span><b>Clases del tutor</b><small>' +
     (nClases ? nClases + (nClases === 1 ? " clase" : " clases") + " de este curso · buscar y filtrar" : "Buscar clases de los tres cursos") +
     '</small></a>' +
-    '<div class="card seg-resumen"><div class="seg-barra" role="progressbar" aria-valuenow="' + seg.pct + '" aria-valuemin="0" aria-valuemax="100"><span style="width:' + seg.pct + '%"></span></div>' +
+    (dentroVisible() ? '<div class="card seg-resumen"><div class="seg-barra" role="progressbar" aria-valuenow="' + seg.pct + '" aria-valuemin="0" aria-valuemax="100"><span style="width:' + seg.pct + '%"></span></div>' +
     '<p style="margin:8px 0 0"><b>' + seg.hechos + " de " + seg.total + " temas hechos (" + seg.pct + "%)</b>" +
     (seg.enCurso ? " · " + seg.enCurso + " en curso" : "") + '</p>' +
     (seg.siguiente ? '<p class="small muted" style="margin:4px 0 0">Siguiente paso: <a href="#/leccion/' + seg.siguiente.clave + '">Tema ' + seg.siguiente.n + " · " + esc(seg.siguiente.titulo) + '</a></p>' : '<p class="small muted" style="margin:4px 0 0">Temario completo. A repasar y a por el examen. 🎖️</p>') +
-    '<p class="small muted" style="margin:4px 0 0"><a href="#/seguimiento">Ver mi seguimiento completo</a></p></div>' + cuerpo;
+    '<p class="small muted" style="margin:4px 0 0"><a href="#/seguimiento">Ver mi seguimiento completo</a></p></div>' : '') + cuerpo;
 
   $$("[data-lec]").forEach(b => b.onclick = () => {
     location.hash = "#/leccion/" + b.getAttribute("data-lec");
@@ -1243,7 +1285,7 @@ function vClases() {
           '<span class="lec-t"><b>' + esc(c.titulo) + '</b>' +
           '<small>' + (p[1] === "repaso" ? "Repaso intensivo " + esc(p[2]) : "Bloque " + esc(p[1]) + " · Tema " + esc(p[2])) + ' · ' + esc(c.minutos) + ' min</small></span>' +
           (ytId(c.video) ? '<span class="lec-vid">▶ Vídeo</span>' : '') +
-          '<span class="seg-estado">' + segIcono(k) + segMini(k) + '</span>' +
+          (dentroVisible() ? '<span class="seg-estado">' + segIcono(k) + segMini(k) + '</span>' : '') +
           '<span class="lec-go" aria-hidden="true">›</span></button>';
       }).join("");
       return '<div class="card lec-block"><div class="lec-cap"><span class="lec-cap-t">' +
@@ -1754,7 +1796,7 @@ function vRanking() {
   const tu = cu ? cu.name : state.name + " (sin cuenta)";
   view().innerHTML = '<div class="view-head"><a class="back" href="#/mas">←</a><h1>Ranking global 🏆</h1></div>' +
     '<p class="small muted" id="rankNote">Datos 100% reales: XP sincronizado de las cuentas de MICABO. Cargando…</p><div id="rankGlobal"></div>' +
-    (cu ? '<div class="card" style="margin-top:14px"><h3>📊 Tu XP</h3><div class="rank-row me"><span class="rank-pos">·</span><span><b>' + esc(tu) + '</b></span><span class="rank-xp">' + state.xp + ' XP</span></div><p class="small muted">Con cuenta: tu XP aparece en el ranking global al sincronizar.</p></div>' : '<div class="card" style="margin-top:14px"><p class="small muted"><a href="#/cuenta">Crea tu cuenta gratis</a> para entrar en el ranking global real y lucir el punto 🟢 en línea.</p></div>');
+    (cu ? '<div class="card" style="margin-top:14px"><h3>📊 Tu XP</h3><div class="rank-row me"><span class="rank-pos">·</span><span><b>' + esc(tu) + '</b></span><span class="rank-xp">' + state.xp + ' XP</span></div><p class="small muted">Con cuenta: tu XP aparece en el ranking global al sincronizar.</p></div>' : '<div class="card" style="margin-top:14px"><p class="small muted">Estás viendo el ranking como invitado (solo alias, nunca nombres completos). <a href="#/cuenta">Gratis · Registro en 1 minuto</a> para entrar en el ranking global real.</p></div>');
   if (window.fetch) fetch("/api/ranking").then(r => r.ok ? r.json() : null).catch(() => null).then(api => {
     const box = $("#rankGlobal");
     if (!box) return;
@@ -1983,8 +2025,8 @@ function vExams() {
     perm: "100 preguntas · 120 min · 4 opciones<br>P = Aciertos − Errores / 3 (los blancos no penalizan)"
   };
   const MIN = { cabo: 70, cabo1: 60, perm: 120 };
-  view().innerHTML = '<div class="view-head"><a class="back" href="#/entrenar">←</a><h1>Exámenes tipo oficial 📜</h1></div>' +
-    '<div class="card" style="margin-bottom:12px;border-color:var(--gold)"><span class="badge badge-gold">' + esc(COURSES[state.course].name) + '</span>' +
+  view().innerHTML = '<div class="view-head"><a class="back" href="#/entrenar">←</a><h1>Exámenes tipo oficial 📜</h1></div>' + courseCards() +
+    '<div class="card" style="margin-bottom:12px;border-color:var(--gold)"><span class="badge badge-gold">' + esc(COURSES[state.course].name) + ' · ' + formatoExamen(state.course) + '</span>' +
     '<p class="small">Exámenes tipo oficial: preguntas originales de MICABO con el formato, tiempo y corrección de la convocatoria oficial. No son los exámenes reales de años anteriores ni tienen aval oficial; sirven para entrenar como el día del examen. Contenido según normativa vigente a 28-12-2026.</p>' +
     '<p class="small"><b>Examen tipo oficial 1</b> · ' + qs.length + ' preguntas equilibradas por temas y dificultad, sin repetir.<br>' + (FMT[state.course] || "") + '</p>' +
     (qs.length ? '<button class="btn btn-green btn-block" id="exTipo1">Empezar examen tipo oficial 1 (' + MIN[state.course] + ' min)</button>' : '<p class="small muted">Selección en preparación.</p>') + '</div>' +
@@ -1993,6 +2035,7 @@ function vExams() {
       : '');
   const b1 = $("#exTipo1");
   if (b1) b1.onclick = () => startTest({ course: state.course, fixed: qs.slice(), mode: "exam", minutes: MIN[state.course], label: "Examen tipo oficial 1", simulacro: true });
+  bindCourses();
   $$("[data-ex]").forEach(b => b.onclick = () => {
     const e = exs.find(x => x.id === b.getAttribute("data-ex"));
     startTest({ course: e.course, fixed: e.qs.map(q => Object.assign({}, q)), mode: "exam", minutes: Math.max(10, e.qs.length * 2), label: e.label, simulacro: true });
@@ -3061,7 +3104,7 @@ function vMas() {
       ["#/plan", "📅", "Plan de estudio", "6 semanas a tu ritmo"]
     ]},
     { t: "Estudiar", sub: "Repasar sin hacer un test entero", ico: "📚", modos: [
-      ["#/exams", "📜", "Exámenes oficiales", "Históricos + convocatorias"],
+      ["#/exams", "📜", "Exámenes tipo oficial", "Tipo oficial + convocatorias"],
       ["#/esquemas", "🗂️", "Esquemas", "Organigramas por tema"],
       ["#/normas", "⚖️", "Normativa vigente", "Actualizada a sept-2026"]
     ]},
@@ -3080,9 +3123,10 @@ function vMas() {
       ["#/ajustes", "⚙️", "Ajustes", "Perfil, modo oscuro, reset"]
     ]}
   ];
-  const grupos = dentroVisible() ? G : G.filter(g => ["Duelos y juegos", "Estudiar", "Herramientas", "Biblioteca y ayuda"].includes(g.t));
+  const grupos = dentroVisible() ? G : G.filter(g => ["Duelos y juegos", "Estudiar", "Herramientas", "Biblioteca y ayuda"].includes(g.t))
+    .concat([{ t: "Ranking", sub: "La liga real de MICABO, visible sin cuenta", ico: "🏆", modos: [["#/ranking", "🏆", "Ranking", "Alias y XP de las cuentas"]] }]);
   view().innerHTML = '<div class="view-head"><h1>Más</h1></div>' +
-    (dentroVisible() ? "" : '<div class="card" style="margin-bottom:12px;border-left:5px solid var(--gold)"><b>👤 Cuenta gratis</b><p class="small muted" style="margin:4px 0 10px">Registro en 1 minuto: progreso, misiones, ranking y seguimiento en todos tus dispositivos.</p><a class="btn btn-gold" href="#/cuenta">Entrar o crear cuenta</a></div>') +
+    (dentroVisible() ? "" : '<div class="card" style="margin-bottom:12px;border-left:5px solid var(--gold)"><b>👤 Cuenta gratis</b><p class="small muted" style="margin:4px 0 10px">Gratis · Registro en 1 minuto: progreso, misiones, ranking y seguimiento en todos tus dispositivos.</p><a class="btn btn-gold" href="#/cuenta">Entrar o crear cuenta</a></div>') +
     grupos.map(g =>
       '<section class="mas-group">' +
         '<div class="mas-h"><span class="mas-ico">' + g.ico + '</span>' +
@@ -3983,12 +4027,18 @@ function vRincon() {
 function vPuerta() {
   const usadas = store.get("puertaUsadas", 0), quedan = Math.max(0, (window.PUERTA_LIMITE || 10) - usadas);
   view().innerHTML = '<div class="card" style="margin-top:16px"><h2>🎓 Tu cuenta gratuita, cuando quieras</h2>' +
-    '<p><b>Cuenta gratis</b> · tu progreso en todos tus dispositivos. MICABO: <b>0 €</b>, sin premium.</p>' +
+    '<p><b>Gratis · Registro en 1 minuto</b> · tu progreso en todos tus dispositivos. MICABO: <b>0 €</b>, sin premium.</p>' +
     '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><a class="btn btn-green" href="#/cuenta">Continuar con Google o correo</a>' +
-    (quedan > 0 ? '<a class="btn btn-ghost" href="#/entrenar">Seguir probando (' + quedan + ' preguntas)</a>' : '<a class="btn btn-ghost" href="#/convocatoria">Ver convocatorias</a>') + '</div></div>';
+    (quedan > 0 ? '<button class="btn btn-ghost" id="puertaProbar">Seguir probando (' + quedan + ' preguntas)</button>' : '<a class="btn btn-ghost" href="#/convocatoria">Ver convocatorias</a>') +
+    '<a class="btn btn-ghost" href="#/temario">Clases de muestra</a><a class="btn btn-ghost" href="#/ranking">Ranking</a></div></div>';
+  const bp = $("#puertaProbar");
+  if (bp) bp.onclick = () => startTest({ course: state.course, filter: "all", n: quedan, mode: "study", label: "Prueba gratuita" });
 }
 function puertaBloquea(h) {
   if (!window.PUERTA_SUAVE || !window.puertaDecision) return false;
+  if ((h === "test" || h === "results") && (S || lastResult)) return false; /* la prueba de 10 no se corta al abrirla */
+  const est = window.cloudSesionEstado ? window.cloudSesionEstado() : "";
+  if (est === "comprobando" || est === "sin-conexion") return false; /* sin saber, no se castiga como invitado */
   const conCuenta = dentroVisible();
   return window.puertaDecision(h, conCuenta, store.get("puertaUsadas", 0)) === "puerta";
 }
@@ -4110,7 +4160,7 @@ function render() {
   try { avisados = JSON.parse(localStorage.getItem("galon_retos_avisados") || "{}"); } catch (e) {}
   async function mira() {
     try {
-      if (!window.fetch || document.querySelector(".reto-bg")) return;
+      if (!window.fetch || !dentroVisible() || document.querySelector(".reto-bg")) return; /* invitado no hereda retos de A */
       const r = await fetch("/api/duelo/mis?u=" + encodeURIComponent(state.name || ""));
       const d = await r.json();
       const reto = (d.duelos || []).find(x => x.reto && !x.retoAceptado && x.estado === "pendiente" &&
@@ -4146,12 +4196,13 @@ function render() {
   setTimeout(mira, 4000);
   setInterval(mira, 20000);
 })();
-window.AO = { bank, stateRef: () => state, toast, save, byId, COURSES, view, render, awardXP, registraRespuesta, marcaDia, sfxGood, sfxBad, unlock, sumaSemana, segResumen, confetti, fanfare, cambiaCurso, migraMemoria, memClave, memVal, fallosVivos };
+window.AO = { bank, stateRef: () => state, toast, save, byId, COURSES, view, render, awardXP, registraRespuesta, marcaDia, sfxGood, sfxBad, unlock, sumaSemana, segResumen, confetti, fanfare, cambiaCurso, cierraSesionesJuego, formatoExamen, migraMemoria, memClave, memVal, fallosVivos };
+window.render = render; /* v420: cloud.js re-renderiza tras /api/me; sin esto la vista quedaba en «Comprobando/Cargando» */
 window.abrirCursos = abrirCursos; /* el selector de cursos lo usan módulos externos (perfil, login) */ /* puente para módulos externos (trivial) */
 window.addEventListener("hashchange", render);
-paintChips();
-if (window.GalonCloudInit) window.GalonCloudInit();
-render();
+try { paintChips(); } catch (e) {}
+if (window.GalonCloudInit) { try { window.GalonCloudInit(); } catch (e) {} }
+render(); /* v420: #/home directo nunca se queda en «Cargando tu academia» */
 })();
 
 /* ===== AUTO-ACTUALIZACIÓN: adiós al "ábrela dos veces" =====
