@@ -23,10 +23,14 @@ let resto = 0;
 for (const ch of reord) resto = (resto * (ch >= "A" ? 100 : 10) + (ch >= "A" ? ch.charCodeAt(0) - 55 : +ch)) % 97;
 assert.strictEqual(resto, 1, "IBAN mod-97");
 const app = fs.readFileSync(__dirname + "/../js/app.js", "utf8");
-for (const s of ["sepaQr", "sepaCopIban", "sepaCopCon", "Copiar IBAN", "Copiar concepto",
+for (const s of ["sepaQr", "sepaCopIban", "Copiar IBAN", "btnSepa", "abrirSepa",
+  "Apoya MICABO", "apoya-opciones", "¿En qué se gasta tu apoyo?",
   "transferencia SEPA", "sin ventajas", 'window.APPV = "431"'])
   assert(app.includes(s), "app.js: " + s);
-assert(app.indexOf("btnBizum") < app.indexOf("sepaQr"), "Bizum primero, SEPA junto sin taparlo");
+assert(app.indexOf("btnBizum") < app.indexOf("btnSepa"), "Bizum y SEPA como opciones");
+assert(!app.includes("Copiar importe") && !app.includes("Copiar concepto"), "modales sin copiar importe/concepto");
+const landing = fs.readFileSync(__dirname + "/../js/landing-2.js", "utf8");
+assert(!landing.includes("Copiar importe") && !landing.includes("Copiar concepto"), "landing sin copiar importe/concepto");
 const html = fs.readFileSync(__dirname + "/../app.html", "utf8");
 assert(html.includes("js/qr-sepa.js?v=431"), "app.html carga qr-sepa");
 assert(html.indexOf("qr-sepa.js") < html.indexOf("js/app.js"), "qr-sepa antes que app.js");

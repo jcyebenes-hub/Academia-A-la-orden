@@ -64,9 +64,7 @@
       '<li><span class="bz-num">1</span><div class="bz-cuerpo"><b>Copia el número de destino</b>' +
       '<button type="button" id="bzCop" class="bz-copy bz-copy-main">📋 Copiar el número</button></div></li>' +
       '<li><span class="bz-num">2</span><div class="bz-cuerpo"><b>Abre la app de tu banco</b>' +
-      '<p>Bizum → <b>Enviar dinero</b> → pega el número copiado.<br>Importe: <b>' + fmt(n) + ' €</b> · Concepto: <b>Café MICABO</b></p>' +
-      '<button type="button" id="bzImpC" class="bz-copy">📋 Copiar importe</button> ' +
-      '<button type="button" id="bzConC" class="bz-copy">📋 Copiar concepto</button></div></li>' +
+      '<p>Bizum → <b>Enviar dinero</b> → pega el número copiado y escribe importe <b>' + fmt(n) + ' €</b> y concepto <b>Café MICABO</b></p></div></li>' +
       '<li><span class="bz-num">3</span><div class="bz-cuerpo"><b>Revisa y aprueba en tu banco</b>' +
       '<p>Comprueba destinatario e importe y confirma tú el envío. Sin tu aprobación en tu banco no se mueve ni un euro.</p></div></li></ol>' +
       '<p class="bz-estado" id="bzEstado" aria-live="polite"></p>' +
@@ -75,8 +73,6 @@
     document.getElementById("bzX2").onclick = cerrar;
     document.getElementById("bzVolver").onclick = abrirBizum;
     document.getElementById("bzCop").onclick = function(){ copiar(D.bizumRaw || "", "✅ Número copiado. Ahora pégalo en tu banco: ¡gracias, compañero! ☕"); };
-    document.getElementById("bzImpC").onclick = function(){ copiar(String(n).replace(".", ","), "✅ Importe " + fmt(n) + " € copiado"); };
-    document.getElementById("bzConC").onclick = function(){ copiar("Café MICABO", "✅ Concepto «Café MICABO» copiado"); };
     document.getElementById("bzCop").focus();
   }
   ["donateBtn1","donateBtn2"].forEach(function(id){
