@@ -2,7 +2,7 @@
 (function () {
 "use strict";
 window.WEBURL = "https://micabo.es"; /* dirección oficial (28-dic-2026); alimenta pie de temario imprimible y documento PFU */
-window.APPV = "423" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
+window.APPV = "424" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
 const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -620,19 +620,20 @@ function cursoGuardado() {
   return !!(state.history && state.history.length) || !!(state.seguimiento && Object.keys(state.seguimiento).length);
 }
 function empezarYa() {
-  /* v423 segunda vez: con curso guardado entra directo, salvo invitado con
-     la prueba de ese curso agotada: entonces reabre la ventana para probar
-     otro curso (10 frescas), ver convocatoria o crear cuenta, sin callejón. */
-  if (cursoGuardado() && !(esInvitadoPuerta() && puertaQuedan(state.course) === 0)) { irA("#/entrenar"); return; }
+  /* v424: «Empezar ya» SIEMPRE abre la ventana de tarjetas curso →
+     test/convocatoria: invitado o registrado, con curso elegido o sin
+     él, prueba agotada o no, tras recargar o cambiar de curso, y las
+     dos vueltas seguidas. Antes, con curso guardado y prueba sin
+     agotar, entraba directo a Entrenar y las tarjetas no aparecían. */
   const old = $("#empezarBg"); if (old) old.remove();
   const bg = document.createElement("div");
   bg.id = "empezarBg"; bg.className = "sheet-bg";
   const nombres = { cabo: "Ascenso a Cabo", cabo1: "Cabo 1º", perm: "Permanencia" };
   const paso1 = () => {
     bg.innerHTML = '<div class="sheet empezar-sheet" role="dialog" aria-modal="true" aria-labelledby="empezarTit"><h3 id="empezarTit">¿Qué vas a estudiar?</h3>' +
-      '<p class="small muted" style="padding:0 18px 8px;margin:0">Elige tu curso. Queda guardado y no te lo volvemos a preguntar; podrás cambiarlo cuando quieras desde la píldora de curso.</p>' +
+      '<p class="small muted" style="padding:0 18px 8px;margin:0">Elige tu curso y luego test o convocatoria. Queda guardado; podrás cambiarlo cuando quieras.</p>' +
       '<div class="empezar-lista">' + ["cabo", "cabo1", "perm"].map(id =>
-        '<button type="button" class="empezar-curso" data-empezar-curso="' + id + '"><span aria-hidden="true">' + (CURSO_ICO[id] || "🎓") + '</span><span><b>' + nombres[id] + '</b><small>Simulacro: ' + formatoExamen(id) + '</small></span><span aria-hidden="true">›</span></button>').join("") +
+        '<button type="button" class="empezar-curso" data-empezar-curso="' + id + '"><span aria-hidden="true">' + (CURSO_ICO[id] || "🎓") + '</span><span><b>' + nombres[id] + (cursoGuardado() && state.course === id ? " · tu curso" : "") + '</b><small>Simulacro: ' + formatoExamen(id) + (esInvitadoPuerta() ? (puertaQuedan(id) > 0 ? " · prueba: " + puertaQuedan(id) + " preguntas hoy" : " · prueba agotada hoy") : "") + '</small></span><span aria-hidden="true">›</span></button>').join("") +
       '</div><button type="button" class="btn btn-ghost empezar-cerrar" id="empezarCerrar">Ahora no</button></div>';
     $$("[data-empezar-curso]").forEach(b => b.onclick = () => paso2(b.getAttribute("data-empezar-curso")));
     $("#empezarCerrar").onclick = () => bg.remove();
@@ -640,6 +641,12 @@ function empezarYa() {
   };
   const paso2 = curso => {
     cambiaCurso(curso); store.set("cursoElegidoLocal", 1); save();
+    /* v424 QA: el pie «Curso:» y la vista de debajo quedaban desfasados
+       (curso anterior) al elegir Cabo desde «Seguir probando» hasta
+       navegar/recargar. Al instante: insignia, pie y vista al día. */
+    try { paintChips(); } catch (e) {}
+    toast("Curso: " + COURSES[curso].name);
+    if (location.hash !== "#/empezar" && location.hash !== "#/test") { try { render(); } catch (e) {} }
     const quedan = puertaQuedan(curso);
     bg.innerHTML = '<div class="sheet empezar-sheet" role="dialog" aria-modal="true" aria-labelledby="empezarTit2"><h3 id="empezarTit2">' + nombres[curso] + ' · ¿por dónde empezamos?</h3>' +
       '<p class="small muted" style="padding:0 18px 8px;margin:0">Curso guardado. Simulacro tipo oficial: ' + formatoExamen(curso) + '.</p>' +
@@ -702,7 +709,7 @@ function vHome() {
     '</div>' +
     '<div class="card" style="margin-bottom:12px"><span class="badge badge-gold">Examen ' + esc(c.badge) + '</span>' +
       '<h3>' + esc(c.tagline) + '</h3><p>' + esc(c.exam.formula) + ' · Nota máxima ' + c.exam.max + ' · Corte: ' + esc(c.cutoff) + '</p>' +
-      '<button class="btn btn-green btn-block" id="goStudy">Empezar a entrenar →</button></div>' +
+      '<button class="btn btn-gold btn-block" id="goEmpezarYa" style="margin-bottom:8px">▶ Empezar ya</button><button class="btn btn-green btn-block" id="goStudy">Empezar a entrenar →</button></div>' +
     '<div class="card" style="margin-bottom:12px"><div class="topic-row"><span>📚 <b>' + BANK.length.toLocaleString("es-ES") + ' preguntas auditadas</b> · 3 cursos · exámenes tipo oficial · duelos 1vs1<span class="small muted"><br>el banco crece cada semana — y sigue sin costar un euro</span></span></div></div>' +
     '<div class="card" style="margin-bottom:12px"><div class="topic-row"><span>🎯 <b>Reto diario</b> · 10 preguntas · +50 XP<br><span class="small muted">' + (retoHecho(state.course) ? "Completado hoy ✔ · vuelve mañana para mantener la racha" : "Disponible ahora: se recalcula cada día") + '</span></span><a class="btn btn-gold btn-sm" href="#/diario">' + (retoHecho(state.course) ? "Hecho ✔" : "Jugar") + '</a></div></div>' +
     '<div class="card" style="margin-bottom:12px"><h3 style="margin:0 0 8px">🎮 Duelos y juegos</h3><div class="juegos-chips">' +
@@ -715,6 +722,7 @@ function vHome() {
   bindCourses();
   $$("#view a[href^='#/']").forEach(a=>a.onclick=e=>{e.preventDefault();irA(a.getAttribute("href"));});
   const gs = $("#goStudy"); if (gs) gs.onclick = () => abrirCursos(true);
+  const ge2 = $("#goEmpezarYa"); if (ge2) ge2.onclick = empezarYa; /* v424: tarjetas también registrado */
   /* Novedades rotativas: convocatorias + noticias de la app (pasan solas, se tocan y entran) */
   const cvN = (window.GALON_CONVOS && window.GALON_CONVOS.cursos || []).find(x => x.id === state.course);
   const TICKS = [];
@@ -921,6 +929,13 @@ function vFallos() {
 }
 
 /* ---- TEST ---- */
+/* v424 QA: «Siguiente» saltó una pregunta una vez. Causa: doble toque o
+   toque manual justo cuando el avance automático (acierto) ya había
+   repintado: el segundo toque cae sobre el botón NUEVO, en el mismo
+   sitio, y avanza otra vez. Guarda de 300 ms entre navegaciones del
+   test (también la marca el avance automático) para que un toque
+   pensado para la pregunta anterior no se coma la siguiente. */
+function navTestOk() { const ahora = Date.now(); if (S.navT && ahora - S.navT < 300) return false; S.navT = ahora; return true; }
 function vTest() {
   if (!S) { location.hash = "#/entrenar"; return; }
   if (S.autoT) { clearTimeout(S.autoT); S.autoT = null; }
@@ -954,14 +969,14 @@ function vTest() {
       S.qLeft--;
       const qt = $("#qTimer");
       if (qt) { qt.textContent = S.qLeft + "s"; if (S.qLeft <= 5) qt.classList.add("low"); }
-      if (S.qLeft <= 0) { clearInterval(S.perQId); S.perQId = null; toast("¡Tiempo por pregunta agotado!"); if (S.idx < S.list.length - 1) { S.idx++; vTest(); } else finishTest(); }
+      if (S.qLeft <= 0) { clearInterval(S.perQId); S.perQId = null; toast("¡Tiempo por pregunta agotado!"); if (S.idx < S.list.length - 1) { S.navT = Date.now(); S.idx++; vTest(); } else finishTest(); }
     }, 1000);
   }
   paintOpts();
   paintNav();
   $$("#opts .opt").forEach(b => b.onclick = () => answer(q, parseInt(b.getAttribute("data-o"), 10)));
-  $("#bPrev").onclick = () => { if (S.idx > 0) { S.idx--; vTest(); } };
-  const bn = $("#bNext"); if (bn) bn.onclick = () => { if (S.autoT) { clearTimeout(S.autoT); S.autoT = null; } S.idx++; vTest(); };
+  $("#bPrev").onclick = () => { if (S.idx > 0 && navTestOk()) { S.idx--; vTest(); } };
+  const bn = $("#bNext"); if (bn) bn.onclick = () => { if (!navTestOk()) return; if (S.autoT) { clearTimeout(S.autoT); S.autoT = null; } S.idx++; vTest(); };
   const bf = $("#bFinish"); if (bf) bf.onclick = finishTest;
   $("#bFlag").onclick = () => { S.flagged[q.id] = !S.flagged[q.id]; toast(S.flagged[q.id] ? "Pregunta marcada 🚩" : "Marca quitada"); vTest(); };
   $("#bStar").onclick = () => { if (memVal(state.stars, q)) { delete state.stars[memClave(q)]; delete state.stars[q.id]; } else state.stars[memClave(q)] = 1; save(); toast(memVal(state.stars, q) ? "⭐ Guardada en Mi rincón" : "Estrella quitada"); vTest(); };
@@ -972,7 +987,7 @@ function vTest() {
       u.lang = "es-ES"; u.rate = 1; speechSynthesis.speak(u);
     } catch (e) { toast("Audio no disponible en este dispositivo"); }
   };
-  $$(".qnav .qn").forEach(b => b.onclick = () => { S.idx = parseInt(b.getAttribute("data-i"), 10); vTest(); });
+  $$(".qnav .qn").forEach(b => b.onclick = () => { const i = parseInt(b.getAttribute("data-i"), 10); if (i === S.idx || !navTestOk()) return; S.idx = i; vTest(); });
   if (S.remaining !== null && !S.timerId) {
     S.timerId = setInterval(() => {
       S.remaining--;
@@ -1050,7 +1065,7 @@ function answer(q, i) {
       $("#explain").innerHTML = panelCorreccion(q, i, true);
       const qid = q.id;
       S.autoT = setTimeout(() => {
-        if (S && S.list[S.idx] && S.list[S.idx].id === qid && S.ans[qid] !== null) { S.idx++; vTest(); }
+        if (S && S.list[S.idx] && S.list[S.idx].id === qid && S.ans[qid] !== null) { S.navT = Date.now(); S.idx++; vTest(); } /* v424: marca la guarda, un toque en vuelo no salta la nueva */
       }, q.x ? 2600 : 1300); /* si hay explicación, tiempo de leerla (Siguiente la salta) */
     }
   }
@@ -4210,7 +4225,7 @@ function render() {
     return;
   }
   if (puertaBloquea(h)) { vPuerta(); return; }
-  if (h === "empezar") { if (cursoGuardado() && !(esInvitadoPuerta() && puertaQuedan(state.course) === 0)) { irA("#/entrenar"); return; } vHome(); setTimeout(empezarYa, 60); }
+  if (h === "empezar") { vHome(); setTimeout(empezarYa, 60); } /* v424: tarjetas siempre, también recargando y con curso elegido */
   else if (h === "puerta") vPuerta();
   else if (h === "home") vHome();
   else if (h.indexOf("entrenar/") === 0) vTrainSec(h.split("entrenar/")[1]);

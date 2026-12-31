@@ -1,3 +1,24 @@
+## 🧪 v424 — QA MENORES (31-dic, reverificación Alumnos de prueba v423)
+
+- «Siguiente» saltó una pregunta una vez: doble toque, o toque manual
+  justo cuando el avance automático al acertar ya había repintado, caía
+  sobre el botón nuevo en el mismo sitio y avanzaba otra vez. Guarda de
+  300 ms entre navegaciones del test (Siguiente/Anterior/números), que
+  también marcan el avance automático y el tiempo por pregunta: un
+  toque pensado para la pregunta anterior no se come la siguiente.
+- Pie «Curso:» desfasado al elegir Cabo desde «Seguir probando»: al
+  elegir curso en la ventana de Empezar ya se sincronizan al instante
+  insignia de cabecera, pie «Curso: …» y la vista de debajo (sin
+  reabrir la ventana si se está en #/empezar), sin esperar a navegar
+  ni recargar.
+- «Empezar ya» no mostraba las tarjetas con curso elegido y prueba sin
+  agotar (entraba directo a Entrenar): ahora SIEMPRE abre la ventana
+  curso → test/convocatoria, invitado o registrado (botón también en
+  Inicio con sesión), curso guardado marcado «· tu curso», estado de
+  la prueba por curso en cada tarjeta invitado, también recargando en
+  #/empezar, cambiando de curso y las dos vueltas seguidas.
+- QA: tools/qa-menores-v424.js + npm run check.
+
 ## 🚪 v423 — PUERTA SEGUNDA VEZ (31-dic, Juan: «funcionó la primera vez y ya no»)
 
 - Causa raíz: el contador de la prueba de invitado era GLOBAL: responder

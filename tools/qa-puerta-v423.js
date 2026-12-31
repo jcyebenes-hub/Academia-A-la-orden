@@ -25,7 +25,7 @@ assert.ok(!app.includes('store.set("puertaUsadas", Math.min'), "sin contador glo
 assert.ok(app.includes('return est === "invitado"'), "solo invitado confirmado es puerta");
 assert.ok(app.includes("cloudSesionLista().then(() => startTest(cfg))"), "startTest espera sesión");
 assert.ok(app.includes('irA("#/test")'), "mismo hash repinta test");
-assert.ok(app.includes("puertaQuedan(state.course) === 0"), "empezar agotado reabre ventana");
+assert.ok(app.includes("SIEMPRE abre la ventana de tarjetas"), "v424: empezar abre ventana siempre, agotado o no");
 assert.ok(app.includes("const espera = () =>"), "SW espera fuera de resultados");
 const cloud = fs.readFileSync("js/cloud.js", "utf8");
 assert.ok(cloud.includes("puertaUsadas_perm"), "logout limpia contadores por curso");
