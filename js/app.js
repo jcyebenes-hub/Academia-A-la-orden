@@ -3352,15 +3352,15 @@ function vMas() {
         '</div>' +
       '</section>').join("") +
     '<div class="card" style="margin-top:12px"><h3>📡 Alertas BOD</h3><div id="bodList" class="small"></div></div>' +
-    '<div class="card center" style="margin-top:12px"><h3>☕ MICABO es gratis… y lo será</h3><p>Si la app te ayuda a conseguir el galón, invita a un café: paga el servidor y las mejoras. Sin ventajas por donar: solo fundadores de por vida.</p><a class="btn btn-gold" id="donateApp" href="index.html#precios">Apoyar el proyecto ☕</a><p class="small muted" style="margin-top:8px" id="donateInfo"></p></div>';
+    '<div class="card center" style="margin-top:12px"><h3>☕ MICABO es gratis… y lo será</h3><p>Si la app te ayuda a conseguir el galón, invita a un café: paga el servidor y las mejoras. Sin ventajas por donar: solo fundadores de por vida.</p><a class="btn btn-gold" id="donateApp" href="#/apoya">☕ Invitar a un café · 3 € por Bizum</a><p class="small muted" style="margin-top:8px" id="donateInfo"></p></div>';
   const D0 = window.GALON_DONATE;
   if (D0) {
     const info = $("#donateInfo");
     if (info) info.textContent = "Recaudado neto: " + (D0.raisedNet || 0) + " € de ~" + (D0.annualGoal || 40) + " €/año · actualizado 25-12-2026 · solo Bizum";
+    /* v430: Bizum ya funciona en Apoya; fuera el «Cafetera en
+       instalación» que contradecía la ventana de café. */
     const da = $("#donateApp");
-    const url = ""; /* solo Bizum */
-    if (url) { da.setAttribute("href", url); da.setAttribute("target", "_blank"); da.setAttribute("rel", "noopener"); da.textContent = "☕ Invitar a un café"; }
-    else { da.textContent = "☕ Cafetera en instalación · únete al canal mientras tanto"; if (D0.telegram) { da.setAttribute("href", D0.telegram); da.setAttribute("target", "_blank"); da.setAttribute("rel", "noopener"); } }
+    if (da) { da.setAttribute("href", "#/apoya"); da.removeAttribute("target"); da.removeAttribute("rel"); da.textContent = "☕ Invitar a un café · 3 € por Bizum"; }
   }
   $$("[data-ir]").forEach(a=>a.onclick=e=>{e.preventDefault();irA(a.getAttribute("data-ir"));});
   renderBOD();

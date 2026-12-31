@@ -17,6 +17,10 @@
   chat/lección: solo la prueba marcada de Empezar ya. Registrado:
   todo abierto como antes; sesión comprobándose espera sin
   destello muestra/entero.
+- Temario completo, tramita/asistente, Consulta (ruta y FAB
+  Dudas del Sargento), Ranking y Alertas BOD (en Más) bloqueados
+  al invitado; Apoya abierto. Fuera el «Cafetera en instalación»
+  de Más, que contradecía el café Bizum ya activo en Apoya.
 - QA: tools/qa-puerta-menu-v430.js (2 vueltas, todas las rutas,
   invitado/registrado) + npm run check.
 

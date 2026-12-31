@@ -50,4 +50,11 @@ assert.ok(app.includes('"temario", "clases", "leccion"'), "espera sesión en rut
 const index = fs.readFileSync("index.html", "utf8");
 assert.ok(index.includes('href="app.html#/apoya"'), "apoya en menú portada");
 assert.ok(index.includes('href="app.html#/convocatoria"'), "convocatorias en menú portada");
+/* seguimiento: temario completo/tramita/consulta/ranking/alertas */
+for (const r of ["tramita", "tramita/cabo", "asistente/perm", "consulta", "ranking", "mas", "stats"])
+  assert.strictEqual(decision(r, false, 0), "puerta", r + " bloqueada invitado (Alertas BOD vive en Más)");
+const chat = fs.readFileSync("js/chat.js", "utf8");
+assert.ok(chat.includes("chatInvitado()") && chat.includes('location.hash = "#/puerta"'), "Dudas/Consulta FAB tras registro");
+assert.ok(!app.includes("Cafetera en instalación"), "sin cafetera inconsistente con Bizum");
+assert.ok(app.includes("Invitar a un café · 3 € por Bizum"), "café Bizum coherente en Más/Apoya");
 console.log("qa-puerta-menu-v430 OK (2 vueltas, " + TODAS.length + " rutas)");
