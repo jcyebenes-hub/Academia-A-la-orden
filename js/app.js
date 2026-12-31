@@ -2,7 +2,7 @@
 (function () {
 "use strict";
 window.WEBURL = "https://micabo.es"; /* dirección oficial (28-dic-2026); alimenta pie de temario imprimible y documento PFU */
-window.APPV = "418" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
+window.APPV = "419" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
 const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -318,13 +318,22 @@ function registraRespuesta(q, ok, opts) {
   return ganado;
 }
 
+/* v419 · sesión: misma verdad en cabecera, Inicio, Más y perfil.
+   dentroVisible = cuenta confirmada o pista de sesión confirmada
+   mientras /api/me revalida. Invitado confirmado: sin nombre/XP/
+   racha/misiones personales en ninguna superficie. */
+function dentroVisible() { return !!(window.cloudDentroVisible && window.cloudDentroVisible()); }
+function sesionComprobando() { return !!(window.cloudSesionEstado && window.cloudSesionEstado() === "comprobando" && !dentroVisible()); }
 function paintChips() {
   const c = COURSES[state.course];
   $("#courseBadge").textContent = c.badge;
-  $("#streakChip").textContent = "🔥 " + state.streak + " días";
-  $("#xpChip").textContent = state.xp + " XP · Nv " + level();
-  if (window.paintCloudChip) window.paintCloudChip(); /* v385: con XP, cabecera Continuar */
+  const dentro = dentroVisible();
+  const sc = $("#streakChip"), xc = $("#xpChip");
+  if (sc) { sc.style.display = dentro ? "" : "none"; sc.textContent = "🔥 " + state.streak + " días"; }
+  if (xc) { xc.style.display = dentro ? "" : "none"; xc.textContent = state.xp + " XP · Nv " + level(); }
+  if (window.paintCloudChip) window.paintCloudChip();
 }
+window.paintChipsSesion = paintChips;
 let toastT = null;
 function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 2600); }
 
@@ -539,6 +548,20 @@ function bindCarrusel(el, dots) {
 /* ---- INICIO ---- */
 function vHome() {
   const c = COURSES[state.course];
+  if (!dentroVisible()) { /* invitado: genérico, sin datos personales */
+    const cvG = (window.GALON_CONVOS && window.GALON_CONVOS.cursos || []).find(x => x.id === state.course);
+    view().innerHTML =
+      '<div class="view-head"><h1>🪖 ¡A sus órdenes, Recluta!</h1></div>' +
+      '<div class="card" style="margin-bottom:12px;border-left:5px solid var(--gold)"><b>Prueba MICABO gratis</b><p class="small muted" style="margin:4px 0 10px">Portada, convocatorias, clases de muestra y un test corto de 10 preguntas. Tu progreso se guarda con cuenta gratis, registro en 1 minuto.</p><a class="btn btn-gold" href="#/cuenta">Crear cuenta gratis</a></div>' +
+      (cvG ? '<a class="card" href="#/convocatoria" style="display:block;margin:0 0 12px;text-decoration:none;color:inherit;border-left:5px solid var(--gold)"><b>📢 Convocatoria · ' + esc(cvG.nombre) + '</b><p class="small muted" style="margin:4px 0">' + esc(cvG.badge) + ' · ' + esc(cvG.resumen) + '</p><b>Ver mi convocatoria →</b></a>' : "") +
+      courseCards() +
+      '<div class="card" style="margin-bottom:12px"><span class="badge badge-gold">Examen ' + esc(c.badge) + '</span><h3>' + esc(c.tagline) + '</h3><p>' + esc(c.exam.formula) + ' · Nota máxima ' + c.exam.max + ' · Corte: ' + esc(c.cutoff) + '</p><button class="btn btn-green btn-block" id="goStudy">Empezar a entrenar →</button></div>' +
+      '<div class="card" style="margin-bottom:12px"><div class="topic-row"><span>📚 <b>' + BANK.length.toLocaleString("es-ES") + ' preguntas auditadas</b> · 3 cursos · exámenes oficiales · duelos 1vs1<span class="small muted"><br>el banco crece cada semana — y sigue sin costar un euro</span></span></div></div>';
+    bindCourses();
+    $$("#view a[href^='#/']").forEach(a=>a.onclick=e=>{e.preventDefault();irA(a.getAttribute("href"));});
+    const gsG = $("#goStudy"); if (gsG) gsG.onclick = () => abrirCursos(true);
+    return;
+  }
   const hist = state.history.filter(h => h.course === state.course).slice(-5);
   const acc = hist.length ? Math.round(hist.reduce((s, h) => s + h.acc, 0) / hist.length) : null;
   const fails = fallosVivos(state.course).length;
@@ -1731,9 +1754,7 @@ function vRanking() {
   const tu = cu ? cu.name : state.name + " (sin cuenta)";
   view().innerHTML = '<div class="view-head"><a class="back" href="#/mas">←</a><h1>Ranking global 🏆</h1></div>' +
     '<p class="small muted" id="rankNote">Datos 100% reales: XP sincronizado de las cuentas de MICABO. Cargando…</p><div id="rankGlobal"></div>' +
-    '<div class="card" style="margin-top:14px"><h3>📊 Tu XP local</h3>' +
-    '<div class="rank-row me"><span class="rank-pos">·</span><span><b>' + esc(tu) + "</b>" + (cu ? "" : ' <span class="small muted">solo en este dispositivo</span>') + '</span><span class="rank-xp">' + state.xp + " XP</span></div>" +
-    (cu ? '<p class="small muted">Con cuenta: tu XP aparece en el ranking global al sincronizar.</p>' : '<p class="small muted"><a href="#/cuenta">Crea tu cuenta gratis</a> para entrar en el ranking global real y lucir el punto 🟢 en línea.</p>') + "</div>";
+    (cu ? '<div class="card" style="margin-top:14px"><h3>📊 Tu XP</h3><div class="rank-row me"><span class="rank-pos">·</span><span><b>' + esc(tu) + '</b></span><span class="rank-xp">' + state.xp + ' XP</span></div><p class="small muted">Con cuenta: tu XP aparece en el ranking global al sincronizar.</p></div>' : '<div class="card" style="margin-top:14px"><p class="small muted"><a href="#/cuenta">Crea tu cuenta gratis</a> para entrar en el ranking global real y lucir el punto 🟢 en línea.</p></div>');
   if (window.fetch) fetch("/api/ranking").then(r => r.ok ? r.json() : null).catch(() => null).then(api => {
     const box = $("#rankGlobal");
     if (!box) return;
@@ -3059,8 +3080,10 @@ function vMas() {
       ["#/ajustes", "⚙️", "Ajustes", "Perfil, modo oscuro, reset"]
     ]}
   ];
+  const grupos = dentroVisible() ? G : G.filter(g => ["Duelos y juegos", "Estudiar", "Herramientas", "Biblioteca y ayuda"].includes(g.t));
   view().innerHTML = '<div class="view-head"><h1>Más</h1></div>' +
-    G.map(g =>
+    (dentroVisible() ? "" : '<div class="card" style="margin-bottom:12px;border-left:5px solid var(--gold)"><b>👤 Cuenta gratis</b><p class="small muted" style="margin:4px 0 10px">Registro en 1 minuto: progreso, misiones, ranking y seguimiento en todos tus dispositivos.</p><a class="btn btn-gold" href="#/cuenta">Entrar o crear cuenta</a></div>') +
+    grupos.map(g =>
       '<section class="mas-group">' +
         '<div class="mas-h"><span class="mas-ico">' + g.ico + '</span>' +
           '<div><b>' + g.t + '</b><small>' + g.sub + '</small></div></div>' +
@@ -3106,7 +3129,7 @@ function renderBOD() {
 }
 function vAjustes() {
   view().innerHTML = '<div class="view-head"><a class="back" href="#/mas">←</a><h1>Ajustes</h1></div><div class="card">' +
-    '<label class="f">Tu nombre o alias</label><input type="text" id="setName" value="' + esc(state.name) + '" maxlength="24">' +
+    '<label class="f">Tu nombre o alias</label><input type="text" id="setName" value="' + esc(dentroVisible() ? state.name : "") + '" placeholder="Recluta" maxlength="24">' +
     '<div class="switch-row"><span><b>🌙 Modo oscuro</b></span><button class="btn btn-ghost btn-sm" id="setDark">' + (document.documentElement.classList.contains("dark") ? "Desactivar" : "Activar") + "</button></div>" +
     '<div class="switch-row"><span><b>🔊 Efectos de sonido</b></span><button class="btn btn-ghost btn-sm" id="setSound">' + (state.sound === false ? "Activar" : "Desactivar") + "</button></div>" +
     '<div class="switch-row"><span><b>✅ Corrección instantánea (estilo academia)</b><br><span class="small muted">En los tests: al contestar se corrige al momento (verde/rojo, explicación y tarjetas pintadas), como en la academia de tu amigo. Los SIMULACROS mantienen el modo examen real.</span></span><button class="btn btn-ghost btn-sm" id="setIns">' + (state.opts && state.opts.inmediata === false ? "Activar" : "Desactivar") + "</button></div>" +
@@ -3966,7 +3989,7 @@ function vPuerta() {
 }
 function puertaBloquea(h) {
   if (!window.PUERTA_SUAVE || !window.puertaDecision) return false;
-  const conCuenta = !!(window.cloudUser && window.cloudUser());
+  const conCuenta = dentroVisible();
   return window.puertaDecision(h, conCuenta, store.get("puertaUsadas", 0)) === "puerta";
 }
 function vSeguimiento() {
@@ -4010,9 +4033,16 @@ function render() {
   try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {}
   document.body.dataset.ruta=h.split("/")[0]; $$("#tabbar a").forEach(a => a.classList.toggle("on", a.getAttribute("data-tab") === (TABS[h] || TABS[h.split("/")[0]] || "home")));
   window.scrollTo(0, 0);
-  /* v408: mientras /api/me no responde no se pide registro a un
-     registrado ni se abre la puerta a un invitado: espera breve. */
-  if (window.PUERTA_SUAVE && window.cloudSesionPendiente && window.cloudSesionPendiente()
+  /* v419: mientras /api/me no responde y no hay pista confirmada,
+     las superficies personales esperan neutras (ni Entrar con datos
+     dentro, ni avatar de invitado). Lo libre de invitado no espera. */
+  const PERSONALES = ["home", "mas", "perfil", "cuenta", "stats", "seguimiento", "logros", "rincon", "plan", "ranking"];
+  if (sesionComprobando() && PERSONALES.includes(h.split("/")[0])) {
+    view().innerHTML = '<div class="card" style="margin-top:16px"><p>Comprobando tu sesión…</p></div>';
+    window.cloudSesionLista().then(() => render());
+    return;
+  }
+  if (window.PUERTA_SUAVE && window.cloudSesionPendiente && window.cloudSesionPendiente() && !dentroVisible()
       && window.puertaDecision && window.puertaDecision(h, false, store.get("puertaUsadas", 0)) !== "libre") {
     view().innerHTML = '<div class="card" style="margin-top:16px"><p>Comprobando tu sesión…</p></div>';
     window.cloudSesionLista().then(() => render());

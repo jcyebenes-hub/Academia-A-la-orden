@@ -3,11 +3,20 @@
 "use strict";
 const $ = (s, el) => (el || document).querySelector(s);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const C = { user: null, lastSync: 0, sesionLista: false };
+const C = { user: null, lastSync: 0, sesionLista: false, estado: "comprobando", comprobando: false, ultimaComprobacion: 0 };
 let sesionResolve; const sesionPromesa = new Promise(r => { sesionResolve = r; });
 function marcaSesionLista() { if (!C.sesionLista) { C.sesionLista = true; sesionResolve(C.user); } }
 window.cloudSesionPendiente = function () { return !C.sesionLista; };
 window.cloudSesionLista = function () { return sesionPromesa; };
+/* v419 · UNA sola fuente de verdad de sesión. /api/me manda; la pista
+   galon_cabecera solo existe tras una sesión confirmada y permite pintar
+   avatar al instante al recargar/volver (nunca «Entrar» + datos dentro).
+   Sin pista y sin respuesta: estado neutro «comprobando». */
+window.cloudSesionEstado = function () { return C.estado; };
+window.cloudDentroVisible = function () {
+  if (C.user) return true;
+  try { const p = JSON.parse(localStorage.getItem("galon_cabecera") || "null"); return !!(p && p.cuenta && C.estado !== "invitado"); } catch (e) { return false; }
+};
 
 /* --- transporte --- */
 function api(method, path, body) {
@@ -187,7 +196,7 @@ async function cerrarSesion() {
   try { await window.cloudSync(true); } catch (e) {} /* primero guardar en su cuenta, luego borrar del móvil */
   try { await api("POST", "/api/logout"); } catch (e) {}
   limpiarSesionLocal();
-  C.user = null; C.lastSync = 0; marcaSesionLista();
+  C.user = null; C.estado = "invitado"; C.lastSync = 0; marcaSesionLista();
   paintChip();
   toast("Sesión cerrada. Tu progreso queda en tu cuenta.");
   if (location.hash !== "#/home") location.hash = "#/home"; else if (window.render) window.render();
@@ -250,29 +259,33 @@ function paintChip() {
   }
   const local = progresoLocal();
   const pista = store.get("cabecera", null) || {};
-  const nombre = C.user ? String(C.user.name || "").trim().split(/\s+/)[0] : "";
-  /* v408: avatar SOLO con sesión confirmada. XP/progreso local de
-     invitado no es estar dentro: invitado ve «Entrar» limpio. */
-  if (C.user) {
-    const visible = nombre || "Recluta";
+  const dentro = !!C.user || (!!pista.cuenta && C.estado !== "invitado");
+  if (dentro) {
+    const visible = (C.user ? String(C.user.name || "").trim().split(/\s+/)[0] : String(pista.name || "").trim()) || "Recluta";
     const ava = avatarCabecera(visible, pista);
     chip.className = "xp-chip con-sesion solo-avatar";
     chip.innerHTML = '<span class="chip-ava" aria-hidden="true"></span>';
     chip.children[0].textContent = ava;
     chip.href = "#/perfil";
-    chip.setAttribute("aria-label", "Tu perfil, " + visible + ". Abrir perfil y configuración" + (C.user ? "" : " (tu progreso en este dispositivo)"));
+    chip.setAttribute("aria-label", "Tu perfil, " + visible + ". Abrir perfil y configuración");
     chip.title = visible;
-    guardaPistaCabecera(visible, Math.max(local.xp, pista.xp || 0), true, ava);
+    if (C.user) guardaPistaCabecera(visible, Math.max(local.xp, pista.xp || 0), true, ava);
     chip.onclick = e => { e.preventDefault(); if (location.hash !== "#/perfil") history.replaceState(null, "", "#/perfil"); abrirPerfil(); };
+  } else if (C.estado === "comprobando") {
+    chip.href = "#/cuenta"; chip.className = "auth-cta sesion-comprobando";
+    chip.innerHTML = "<b aria-hidden=\"true\">…</b>";
+    chip.removeAttribute("title");
+    chip.setAttribute("aria-label", "Comprobando tu sesión");
+    chip.onclick = e => e.preventDefault();
   } else {
-    if (C.sesionLista) store.del("cabecera"); /* sin sesión confirmada: fuera pista vieja */
-    chip.href = "#/cuenta";
-    chip.className = "auth-cta";
+    store.del("cabecera");
+    chip.href = "#/cuenta"; chip.className = "auth-cta";
     chip.innerHTML = "<b>Entrar</b>";
     chip.removeAttribute("title");
     chip.setAttribute("aria-label", "Entrar o registrarse en MICABO");
     chip.onclick = e => { e.preventDefault(); if (location.hash === "#/cuenta") render(); else location.hash = "#/cuenta"; };
   }
+  if (window.paintChipsSesion) window.paintChipsSesion();
 }
 window.paintCloudChip = paintChip;
 /* ventana de perfil: tocar tu usuario arriba = perfil + ajustes */
@@ -286,7 +299,7 @@ function aplicaCursoCuenta(user) {
   }
 }
 window.setCursoCuenta = function (curso) { /* al cambiar de curso con sesión, el servidor lo apunta en la cuenta */
-  api("POST", "/api/curso", { curso: curso }).then(d => { if (d.user) { C.user = d.user; paintChip(); } }).catch(() => {}); if (C.user) { C.user.curso = curso; C.user.cursoElegido = true; }
+  api("POST", "/api/curso", { curso: curso }).then(d => { if (d.user) { C.user = d.user; C.estado = "dentro"; paintChip(); } }).catch(() => {}); if (C.user) { C.user.curso = curso; C.user.cursoElegido = true; }
 };
 
 /* --- onboarding de curso (v344): tras registro correo/Google y una vez
@@ -324,7 +337,7 @@ window.abrirPerfil = function () {
   const old = $("#sheetBg"); if (old) old.remove();
   const u = C.user;
   const local = progresoLocal();
-  const nombreVisible = (u && u.name) || "Invitado"; /* v408: sin sesión no se finge perfil */
+  const pistaPerfil = store.get("cabecera", null) || {}; const dentroVisible = !!u || (!!pistaPerfil.cuenta && C.estado !== "invitado"); const nombreVisible = (u && u.name) || (dentroVisible ? (pistaPerfil.name || "Recluta") : "Invitado");
   const inicial = avatarCabecera(nombreVisible, store.get("cabecera", null) || {});
   const fila = (ico, txt, sub, id) => '<button class="opt" id="' + id + '" style="text-align:left"><b style="margin-right:8px">' + ico + '</b><span style="flex:1"><b>' + txt + '</b>' + (sub ? '<br><span class="small muted">' + sub + '</span>' : "") + "</span><span style='color:var(--gold);font-weight:800'>›</span></button>";
   const bg = document.createElement("div");
@@ -333,11 +346,11 @@ window.abrirPerfil = function () {
     '<div style="display:flex;align-items:center;gap:12px;padding:14px 18px 6px">' +
       '<div style="width:52px;height:52px;border-radius:50%;background:var(--gold);color:#101830;font-weight:900;font-size:1.5rem;display:flex;align-items:center;justify-content:center">' + inicial + "</div>" +
       '<div style="flex:1;min-width:0"><b style="font-size:1.05rem">' + esc(nombreVisible) + "</b>" +
-      '<div class="small muted">' + (u ? (u.plan === "free" ? "Plan Recluta · gratis" + (u.founder ? " · 🏅 fundador" : "") : esc(u.planLabel)) : "Toca entrar para sincronizar tu progreso") + "</div></div>" +
+      '<div class="small muted">' + (u ? (u.plan === "free" ? "Plan Recluta · gratis" + (u.founder ? " · 🏅 fundador" : "") : esc(u.planLabel)) : dentroVisible ? "Comprobando tu sesión…" : "Toca entrar para sincronizar tu progreso") + "</div></div>" +
       '<div style="text-align:right"><b>' + (typeof state !== "undefined" ? state.xp : 0) + ' XP</b><div class="small muted">Nv ' + (typeof level === "function" ? level() : 1) + "</div></div>" +
     "</div>" +
     '<div style="display:flex;flex-direction:column;gap:8px;padding:8px 16px 18px">' +
-      (u ? fila("👤", "Mi perfil", "Datos de la cuenta, facturas y salir", "pfCuenta") : fila("🔑", "Entrar o crear cuenta", "Gratis: ranking real y sync", "pfCuenta")) +
+      (dentroVisible ? fila("👤", "Mi perfil", "Datos de la cuenta, facturas y salir", "pfCuenta") : fila("🔑", "Entrar o crear cuenta", "Gratis: ranking real y sync", "pfCuenta")) +
       fila("⚙️", "Ajustes y avatar", "Avatar, modo oscuro, sonido…", "pfAjustes") +
       (typeof COURSES !== "undefined" ? fila("🎓", "Cambiar de curso", "Cabo · Cabo 1º · Permanente", "pfCurso") : "") +
       (u ? fila("🚪", "Cerrar sesión", "", "pfSalir") : "") +
@@ -384,7 +397,7 @@ function pedirReauth(alConfirmar, alCancelar) {
   const trasLogin = user => {
     if (!user) return err("No se pudo confirmar");
     if (C.user && user.id !== C.user.id) return err("Esa es otra cuenta: confirma con la tuya");
-    bg.remove(); C.user = user; paintChip(); alConfirmar();
+    bg.remove(); C.user = user; C.estado = "dentro"; paintChip(); alConfirmar();
   };
   $("#reauthCancel").onclick = () => { bg.remove(); alCancelar(new Error("confirmación cancelada")); };
   $("#reauthBtn").onclick = () => {
@@ -438,8 +451,9 @@ function pfuCard() {
 }
 window.vCuenta = async function () {
   const view = $("#view");
-  if (!C.sesionLista) { /* v408: no pedir registro a quien ya tiene sesión */
+  if (!C.user && C.estado !== "invitado") { /* v419: nunca pedir registro a quien está dentro */
     view.innerHTML = '<div class="card" style="margin-top:16px"><p>Comprobando tu sesión…</p></div>';
+    if (window.cloudComprobarSesion) window.cloudComprobarSesion(true);
     sesionPromesa.then(() => { if (location.hash === "#/cuenta") window.vCuenta(); });
     return;
   }
@@ -478,7 +492,7 @@ window.vCuenta = async function () {
     document.querySelectorAll(".up-curso input").forEach(r => r.addEventListener("change", () => document.querySelectorAll(".up-curso").forEach(l => l.classList.toggle("sel", l.querySelector("input").checked))));
     const entra = (user, esRegistro) => {
       prepararEstadoParaCuenta(user, esRegistro); /* antes de sincronizar: sin rastro de otra cuenta */
-      C.user = user; marcaSesionLista(); paintChip(); aplicaCursoCuenta(user);
+      C.user = user; C.estado = "dentro"; marcaSesionLista(); paintChip(); aplicaCursoCuenta(user);
       try { window.cloudSync(true); } catch (e) {}
       if (!user.cursoElegido) { onboardingCurso(user); return; } /* registro nuevo correo/Google o existente sin elección */
       if (esRegistro) { if (location.hash !== "#/entrenar") location.hash = "#/entrenar"; }
@@ -510,8 +524,8 @@ window.vCuenta = async function () {
     '<button class="btn btn-ghost btn-block" id="btnOut" style="margin-top:8px">Cerrar sesión</button>' +
     '<p class="small muted center" style="margin-top:10px">RGPD: puedes pedir la eliminación de tu cuenta escribiendo a privacidad@galon.app</p></div>';
   $("#btnSync").onclick = () => window.cloudSync(true);
-  $("#btnOculto").onclick = () => api("POST", "/api/privacidad-publica", { oculto: !C.user.ocultoPublico }).then(d => { C.user = d.user; toast(d.user.ocultoPublico ? "🙈 Alias oculto en listas públicas" : "👀 Alias visible en listas públicas"); window.vCuenta(); }).catch(e => toast("No se pudo cambiar: " + e.message));
-  $("#btnAlias").onclick = () => api("POST", "/api/privacidad-publica", { alias: $("#inpAlias").value }).then(d => { C.user = d.user; toast("Alias guardado: " + d.user.alias); window.vCuenta(); }).catch(e => toast("No se pudo guardar: " + e.message));
+  $("#btnOculto").onclick = () => api("POST", "/api/privacidad-publica", { oculto: !C.user.ocultoPublico }).then(d => { C.user = d.user; C.estado = "dentro"; toast(d.user.ocultoPublico ? "🙈 Alias oculto en listas públicas" : "👀 Alias visible en listas públicas"); window.vCuenta(); }).catch(e => toast("No se pudo cambiar: " + e.message));
+  $("#btnAlias").onclick = () => api("POST", "/api/privacidad-publica", { alias: $("#inpAlias").value }).then(d => { C.user = d.user; C.estado = "dentro"; toast("Alias guardado: " + d.user.alias); window.vCuenta(); }).catch(e => toast("No se pudo guardar: " + e.message));
   paintOnline();
   $("#btnOut").onclick = async () => { if (await micaboConfirm("¿Cerrar sesión? Tu progreso queda guardado en tu cuenta y se borra de este dispositivo.",{titulo:"Cerrar sesión",ok:"Cerrar sesión"})) cerrarSesion(); };
   $("#btnExport").onclick = () => conReauth(() => api("GET", "/api/privacy/export")).then(d => {
@@ -523,7 +537,7 @@ window.vCuenta = async function () {
   $("#btnDelete").onclick = async () => {
     if (!await micaboConfirm("Esto elimina tu cuenta, tu progreso en la nube y tus datos, sin posibilidad de recuperación. ¿Continuar?",{titulo:"Eliminar cuenta",ok:"Continuar",peligro:true})) return;
     if (!await micaboConfirm("Última confirmación: ¿eliminar definitivamente tu cuenta?",{titulo:"Eliminar cuenta",ok:"Eliminar definitivamente",peligro:true})) return;
-    conReauth(() => api("POST", "/api/privacy/delete")).then(() => { limpiarSesionLocal(); C.user = null; paintChip(); toast("Cuenta eliminada. Un saludo, y hasta pronto."); setTimeout(() => location.href = "/app.html", 1200); }).catch(e => toast("No se pudo eliminar: " + e.message));
+    conReauth(() => api("POST", "/api/privacy/delete")).then(() => { limpiarSesionLocal(); C.user = null; C.estado = "invitado"; marcaSesionLista(); paintChip(); toast("Cuenta eliminada. Un saludo, y hasta pronto."); setTimeout(() => location.href = "/app.html", 1200); }).catch(e => toast("No se pudo eliminar: " + e.message));
   };
   api("GET", "/api/invoices").then(d => {
     const box = $("#invBox");
@@ -533,14 +547,47 @@ window.vCuenta = async function () {
   }).catch(() => {});
 };
 
-/* --- arranque --- */
-window.GalonCloudInit = function () {
-  api("GET", "/api/me").then(d => {
-    if (d.user) prepararEstadoParaCuenta(d.user, false, true); /* sesión viva: estado legado se adopta; de otra cuenta, se limpia */
-    else if (store.get("stateOwner", null) && store.get("stateOwner", null) !== "guest") limpiarSesionLocal(); /* sesión caducada: invitado sin rastro */
-    C.user = d.user; marcaSesionLista(); paintChip(); if (location.hash === "#/perfil") abrirPerfil(); aplicaCursoCuenta(d.user); window.cloudSync(false); beat(); if (d.user && !d.user.cursoElegido && !store.get("cursoPreguntado_" + d.user.id, 0)) setTimeout(() => onboardingCurso(d.user), 700);
-    if (window.render) window.render(); /* v408: la puerta decide ya con sesión sabida */
-  }).catch(() => { marcaSesionLista(); paintChip(); beat(); if (window.render) window.render(); });
-};
-paintChip(); /* v385: pinta ya con la pista local, sin esperar a /api/me */
+/* --- arranque y revalidación (v419) --- */
+function comprobarSesion(forzar, intento) {
+  intento = intento || 0;
+  if (C.comprobando && !forzar) return sesionPromesa;
+  if (!forzar && C.sesionLista && Date.now() - C.ultimaComprobacion < 60000) return sesionPromesa;
+  C.comprobando = true;
+  return api("GET", "/api/me").then(d => {
+    C.comprobando = false; C.ultimaComprobacion = Date.now();
+    if (d.user) {
+      prepararEstadoParaCuenta(d.user, false, true);
+      C.user = d.user; C.estado = "dentro";
+    } else {
+      const owner = store.get("stateOwner", null), pista = store.get("cabecera", null) || {};
+      if ((owner && owner !== "guest") || pista.cuenta) limpiarSesionLocal(); /* caducada/salida en otra pestaña: invitado sin rastro */
+      C.user = null; C.estado = "invitado";
+    }
+    marcaSesionLista(); paintChip();
+    if (location.hash === "#/perfil" && C.user) abrirPerfil();
+    aplicaCursoCuenta(C.user);
+    if (C.user) { window.cloudSync(false); if (!C.user.cursoElegido && !store.get("cursoPreguntado_" + C.user.id, 0)) setTimeout(() => onboardingCurso(C.user), 700); }
+    beat();
+    if (window.render) window.render();
+    return C.user;
+  }).catch(() => {
+    if (intento < 2) return new Promise(r => setTimeout(() => { C.comprobando = false; r(comprobarSesion(true, intento + 1)); }, intento ? 2500 : 900));
+    C.comprobando = false; C.ultimaComprobacion = Date.now();
+    /* Sin red no se inventa un logout: con pista confirmada se sigue
+       dentro (avatar+datos coherentes); sin pista, invitado coherente. */
+    C.estado = window.cloudDentroVisible() ? "sin-conexion" : "invitado";
+    marcaSesionLista(); paintChip(); beat();
+    if (window.render) window.render();
+    return C.user;
+  });
+}
+window.cloudComprobarSesion = comprobarSesion;
+window.GalonCloudInit = function () { comprobarSesion(true); };
+window.addEventListener("pageshow", () => comprobarSesion(false));
+window.addEventListener("online", () => comprobarSesion(true));
+document.addEventListener("visibilitychange", () => { if (!document.hidden) comprobarSesion(false); });
+window.addEventListener("storage", e => {
+  if (e.key === "galon_cabecera" || e.key === "galon_stateOwner") { paintChip(); comprobarSesion(true); }
+});
+paintChip(); /* avatar al instante si la pista confirma sesión; neutro si no se sabe; Entrar solo invitado */
 })();
