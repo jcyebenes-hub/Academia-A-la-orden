@@ -2,7 +2,7 @@
 (function () {
 "use strict";
 window.WEBURL = "https://micabo.es"; /* dirección oficial (28-dic-2026); alimenta pie de temario imprimible y documento PFU */
-window.APPV = "431" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
+window.APPV = "432" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
 const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -3206,58 +3206,8 @@ function paso2Bizum(n) {
   $("#bzCop").onclick = () => copiar(D0.bizumRaw || "", "✅ Número copiado. Ahora pégalo en tu banco: ¡gracias, compañero! ☕");
   $("#bzCop").focus();
 }
-/* ---- APOYA simple (v431, Juan): cabecera, frase, medidor, Bizum/SEPA
-   en modales y gastos en desplegable. Sin copiar importe ni concepto:
-   se escriben en el banco o van dentro del QR. ---- */
-function abrirSepa() {
-  const Q = window.MICABO_QR_SEPA;
-  if (!Q) { toast("Transferencia no disponible ahora mismo"); return; }
-  const old = $("#bzBg"); if (old) old.remove();
-  const prev = document.activeElement;
-  const bg = document.createElement("div");
-  bg.id = "bzBg"; bg.className = "bz-bg";
-  let n = 3;
-  bg.innerHTML = '<div class="bz-modal" id="bzSheet" role="dialog" aria-modal="true" aria-labelledby="bzTitle">' +
-    '<div class="bz-head"><h3 id="bzTitle">🏦 Transferencia SEPA</h3>' +
-    '<button type="button" class="bz-x" id="bzX" aria-label="Cerrar">✕</button></div>' +
-    '<p class="bz-sub">Elige importe y escanea el QR con la app de tu banco: lleva beneficiario, IBAN, importe y concepto ya rellenos. Voluntario y sin ventajas: revisa y aprueba tú el envío.</p>' +
-    '<div class="bz-chips" role="group" aria-label="Importe de la transferencia">' +
-    [3, 5, 10].map(x => '<button type="button" class="bz-chip sepa-chip" data-n="' + x + '" aria-pressed="' + (x === 3) + '">' + x + ' €</button>').join("") +
-    '<button type="button" class="bz-chip sepa-chip" data-n="otro" aria-pressed="false">Otra</button></div>' +
-    '<div id="sepaOtro" style="display:none"><input id="sepaInp" class="bz-otro" type="number" min="1" max="500" step="0.5" inputmode="decimal" placeholder="Tu importe en €" aria-label="Tu importe en euros"></div>' +
-    '<div class="sepa-qr" id="sepaQr"></div>' +
-    '<p class="small center" style="margin:6px 0">Beneficiario: <b>Juan Carlos Yebenes Avila</b><br>IBAN: <b class="sepa-iban">ES55 2080 3826 3330 4008 3857</b><br>Concepto: <b>Café MICABO</b></p>' +
-    '<button type="button" class="bz-copy bz-copy-main" id="sepaCopIban">📋 Copiar IBAN</button>' +
-    '<p class="bz-estado center" id="sepaEstado" aria-live="polite"></p></div>';
-  document.body.appendChild(bg);
-  const cerrar = () => { document.removeEventListener("keydown", key, true); bg.remove(); if (prev && prev.focus) prev.focus(); };
-  const key = e => {
-    if (e.key === "Escape") { e.preventDefault(); cerrar(); }
-    if (e.key === "Tab") { const f = bg.querySelectorAll("button,input,a[href]"); if (!f.length) return;
-      const first = f[0], last = f[f.length - 1];
-      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); } }
-  };
-  document.addEventListener("keydown", key, true);
-  bg.onclick = e => { if (e.target === bg) cerrar(); };
-  $("#bzX").onclick = cerrar;
-  bg._bzCerrar = cerrar;
-  const pinta = () => { $("#sepaQr").innerHTML = n > 0 ? Q.svg(n, 232) :
-    '<p class="small muted center">Elige un importe para ver el QR.</p>'; };
-  $$(".sepa-chip").forEach(b => b.onclick = () => {
-    $$(".sepa-chip").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
-    if (b.getAttribute("data-n") === "otro") { $("#sepaOtro").style.display = "block"; $("#sepaInp").focus(); n = parseFloat($("#sepaInp").value) || 0; }
-    else { $("#sepaOtro").style.display = "none"; n = parseFloat(b.getAttribute("data-n")); }
-    pinta();
-  });
-  const inp = $("#sepaInp"); if (inp) inp.oninput = () => { n = Math.min(500, Math.max(0, parseFloat(inp.value) || 0)); pinta(); };
-  $("#sepaCopIban").onclick = async () => {
-    try { await navigator.clipboard.writeText(Q.iban); $("#sepaEstado").textContent = "✅ IBAN copiado. Pégalo en tu banco: ¡gracias, compañero! ☕"; }
-    catch (e) { $("#sepaEstado").textContent = "No se pudo copiar 🙈 · copia el IBAN de arriba a mano."; }
-  };
-  pinta();
-  const sel = bg.querySelector('.sepa-chip[aria-pressed="true"]'); if (sel) sel.focus();
-}
+/* ---- APOYA simple (v432, Juan): cabecera, frase, medidor y Bizum
+   en modal; gastos en desplegable. Sin copiar importe ni concepto. ---- */
 async function vApoya() {
   view().innerHTML = '<div class="view-head"><a class="back" href="#/mas">←</a><h1>Apoya MICABO ☕</h1></div>' +
     '<p class="apoya-intro">MICABO es <b>gratis para toda la tropa</b> y lo seguirá siendo. Si te ayuda a estudiar, invítanos a un café: <b>voluntario y sin ventajas</b>, solo nuestro agradecimiento.</p>' +
@@ -3274,9 +3224,8 @@ async function vApoya() {
     '<p class="small center" style="margin:6px 0 14px"><b>' + (A.recaudado || 0) + " €</b> de ~" + metaAnual + " €/año · " + pct + '% · <b>' + (A.cafes || 0) + ' de 14 cafés</b> para cubrir el año</p>' +
     '<div class="apoya-opciones">' +
     '<button type="button" class="btn-bizum apoya-op" id="btnBizum" aria-label="Invitar a un café por Bizum"><img src="img/bizum-logo.png" alt=""><span>Bizum</span></button>' +
-    '<button type="button" class="btn-bizum apoya-op" id="btnSepa" aria-label="Apoyar por transferencia SEPA con QR"><span>🏦 Transferencia SEPA</span></button>' +
     '</div>' +
-    '<p class="small muted center" style="margin:10px 0 0">Elige cómo: te guiamos en una ventana, sin salir de aquí.</p></div>' +
+    '<p class="small muted center" style="margin:10px 0 0">Te guiamos en una ventana, sin salir de aquí.</p></div>' +
     '<details class="acc apoya-gastos"><summary>¿En qué se gasta tu apoyo?</summary><div class="acc-body">' +
     '<ul class="list-clean" style="font-size:.95rem">' +
     '<li>Dominio micabo.es · Strato <span style="float:right"><b>~6 €/año</b></span></li>' +
@@ -3295,7 +3244,6 @@ async function vApoya() {
     (!ya ? '<div class="t-nav" style="justify-content:center"><button class="btn btn-ghost btn-sm" id="apoyaYa">🫡 Ya colaboro (callar avisos)</button></div>' : '<p class="small muted center">🫡 Marcado como colaborador: los avisos quedan callados.</p>');
   const yb = $("#apoyaYa"); if (yb) yb.onclick = () => { state.donation = state.donation || {}; state.donation.off = Date.now(); save(); toast("🫡 ¡Gracias de corazón!"); vApoya(); };
   const bb = $("#btnBizum"); if (bb) bb.onclick = () => abrirBizum(D0);
-  const sb = $("#btnSepa"); if (sb) sb.onclick = () => abrirSepa();
 }
 
 /* ---- BIBLIOTECA: cuadernos MICABO propios (PDF) + fuentes oficiales gratuitas ---- */
@@ -3395,7 +3343,7 @@ function vMas() {
   const D0 = window.GALON_DONATE;
   if (D0) {
     const info = $("#donateInfo");
-    if (info) info.textContent = "Recaudado neto: " + (D0.raisedNet || 0) + " € de ~" + (D0.annualGoal || 40) + " €/año · actualizado 25-12-2026 · Bizum o transferencia SEPA";
+    if (info) info.textContent = "Recaudado neto: " + (D0.raisedNet || 0) + " € de ~" + (D0.annualGoal || 40) + " €/año · actualizado 25-12-2026 · Bizum";
     /* v430: Bizum ya funciona en Apoya; fuera el «Cafetera en
        instalación» que contradecía la ventana de café. */
     const da = $("#donateApp");
@@ -3466,7 +3414,7 @@ const TABS = { home: "home", entrenar: "entrenar", test: "entrenar", results: "e
    - Solo si hay URL de donación REAL y el usuario no ha apoyado (flag del servidor o su palabra).
    - Nunca antes de 3 sesiones (primero damos, luego pedimos).
    - Máx. 1 vez cada 7 días; "ya colaboro" lo calla 90; nunca interrumpe un test. */
-function donaURL() { return "#/apoya"; } /* Bizum + QR SEPA en Apoya (Contable 31-12) */
+function donaURL() { return "#/apoya"; } /* Bizum en Apoya */
 function donaPuede() {
   if (!donaURL()) return false;
   if (window.soyCafetero) return false;
