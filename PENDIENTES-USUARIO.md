@@ -1,3 +1,21 @@
+## 🧪 v426 — IDS ÚNICOS + PV138 + ETIQUETAS (31-dic, batería 50/curso)
+
+- IDs duplicados c1e001-c1e012 (bank26 y bank325, preguntas distintas):
+  los de bank325 renombrados a c1e301-c1e312 para que memoria/SRS/fallos
+  no se mezclen. Causa de que el check no lo cazara: los bancos en
+  formato JSON ("id":) eran invisibles para su regex (detectaba 3.499
+  de 4.848 preguntas); regex corregida en tools/check.js.
+- pv138 (Permanencia, RJSP) tenía dos opciones idénticas: la repetida
+  pasa a trampa de fecha intercambiada («Ley 39/2015, de 26 de octubre
+  — procedimiento administrativo común»); correcta única Ley 40/2015
+  RJSP. Corpus del Sargento regenerado.
+- Etiquetas residuales fusionadas en su tema mayor también en
+  Permanencia (DyD→Derechos y deberes, RJSP→PAC, Seguridad en las
+  FAS→Seguridad Nacional, Primeros auxilios→Físicas,
+  Transmisiones→Doctrina); Cabo ya fusionaba Tiro/NBQ en la vista.
+- QA: tools/qa-ids-v426.js (ids únicos, pv138, malformadas, fusión)
+  + npm run check.
+
 ## ▶️ v425 — PRIMER EMPEZAR GRATIS (31-dic, reverificación Alumnos de prueba v424)
 
 - Solo el primer «Empezar gratis» de la sesión saltaba las tarjetas

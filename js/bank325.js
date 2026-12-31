@@ -1,4 +1,4 @@
-/* bank325 · CABO 1º B1: EL EXAMEN · 12 preguntas (c1e001-c1e012)
+/* bank325 · CABO 1º B1: EL EXAMEN · 12 preguntas (c1e301-c1e312)
    FUENTE: Resolución 551/04582/26, I/26 Curso de Actualización para el
    Ascenso a Cabo Primero del ET (BOD núm. 62, 31-03-2026), apdo. 3.1.3
    (teoria-txt/Cabo 1º__Convocatoria cb1 2026.txt). Preguntas originales
@@ -7,7 +7,7 @@
 "use strict";
 window.QUESTIONS325 = [
  {
-  c: "cabo1", b: "B1", t: "El examen", d: "F", id: "c1e001",
+  c: "cabo1", b: "B1", t: "El examen", d: "F", id: "c1e301",
   q: "Según la convocatoria I/26 de ascenso a Cabo Primero, el examen de la fase de oposición consistirá en…",
   o: [
    "una prueba tipo test de 50 preguntas, con 5 de reserva, cuatro alternativas y una sola correcta.",
@@ -20,7 +20,7 @@ window.QUESTIONS325 = [
   r: "Convocatoria Cabo 1º I/26 · apdo. 3.1.3.3 (formato)"
  },
  {
-  c: "cabo1", b: "B1", t: "El examen", d: "F", id: "c1e002",
+  c: "cabo1", b: "B1", t: "El examen", d: "F", id: "c1e302",
   q: "Las preguntas del examen de oposición a Cabo Primero I/26 se repartirán entre los temarios de…",
   o: [
    "25 preguntas de Formación Militar y 25 preguntas del temario de Formación Sociocultural.",
@@ -33,7 +33,7 @@ window.QUESTIONS325 = [
   r: "Convocatoria Cabo 1º I/26 · apdo. 3.1.3.3 (reparto por temarios)"
  },
  {
-  c: "cabo1", b: "B1", t: "El examen", d: "F", id: "c1e003",
+  c: "cabo1", b: "B1", t: "El examen", d: "F", id: "c1e303",
   q: "¿Qué duración tendrá el examen de la fase de oposición a Cabo Primero de la convocatoria I/26?",
   o: [
    "60 minutos, igual que el examen posterior del Módulo de Formación Común del curso de actualización.",
@@ -46,7 +46,7 @@ window.QUESTIONS325 = [
   r: "Convocatoria Cabo 1º I/26 · apdo. 3.1.3.3 (duración)"
  },
  {
-  c: "cabo1", b: "B1", t: "El examen", d: "F", id: "c1e004",
+  c: "cabo1", b: "B1", t: "El examen", d: "F", id: "c1e304",
   q: "El día del examen de oposición a Cabo Primero I/26, los opositores deberán presentarse en la sede asignada…",
   o: [
    "al menos media hora antes, para que el Tribunal adopte las medidas de control que garanticen el inicio.",
@@ -59,7 +59,7 @@ window.QUESTIONS325 = [
   r: "Convocatoria Cabo 1º I/26 · apdo. 3.1.3.2 (presentación en sede)"
  },
  {
-  c: "cabo1", b: "B1", t: "El examen", d: "M", id: "c1e005",
+  c: "cabo1", b: "B1", t: "El examen", d: "M", id: "c1e305",
   q: "Para realizar el examen de oposición a Cabo Primero I/26, los opositores se presentarán con…",
   o: [
    "bolígrafo de color negro o azul no borrable ni de tinta de gel, y DNI o documentación oficial de identidad.",
@@ -72,7 +72,7 @@ window.QUESTIONS325 = [
   r: "Convocatoria Cabo 1º I/26 · apdo. 3.1.3.3 (material e identidad)"
  },
  {
-  c: "cabo1", b: "B1", t: "El examen", d: "M", id: "c1e006",
+  c: "cabo1", b: "B1", t: "El examen", d: "M", id: "c1e306",
   q: "Si un opositor a Cabo Primero I/26 entra en el aula de examen con un teléfono móvil o un reloj inteligente…",
   o: [
    "se le retirará el dispositivo hasta el final de la prueba y podrá seguir examinándose con normalidad.",
@@ -85,7 +85,7 @@ window.QUESTIONS325 = [
   r: "Convocatoria Cabo 1º I/26 · apdo. 3.1.3.3 (dispositivos electrónicos)"
  },
  {
-  c: "cabo1", b: "B1", t: "El examen", d: "M", id: "c1e007",
+  c: "cabo1", b: "B1", t: "El examen", d: "M", id: "c1e307",
   q: "En el examen de oposición a Cabo Primero I/26, las preguntas de reserva serán valoradas…",
   o: [
    "siempre, sumándose a las 50 preguntas ordinarias cuando el opositor las haya contestado todas ellas.",
@@ -98,7 +98,7 @@ window.QUESTIONS325 = [
   r: "Convocatoria Cabo 1º I/26 · apdo. 3.1.3.3 (valoración de la reserva)"
  },
  {
-  c: "cabo1", b: "B1", t: "El examen", d: "M", id: "c1e008",
+  c: "cabo1", b: "B1", t: "El examen", d: "M", id: "c1e308",
   q: "Un opositor a Cabo Primero I/26 acierta 38 respuestas y falla 8. Aplicando la fórmula de corrección, su nota será…",
   o: [
    "7,60 puntos, porque los errores no penalizan cuando se superan las 35 respuestas acertadas en el examen.",
@@ -111,7 +111,7 @@ window.QUESTIONS325 = [
   r: "Convocatoria Cabo 1º I/26 · apdo. 3.1.3.3 (fórmula de corrección)"
  },
  {
-  c: "cabo1", b: "B1", t: "El examen", d: "M", id: "c1e009",
+  c: "cabo1", b: "B1", t: "El examen", d: "M", id: "c1e309",
   q: "Para superar el examen de oposición a Cabo Primero I/26 será necesario obtener una nota igual o superior a la nota de corte, siendo esta…",
   o: [
    "la menor de estas dos: 5 puntos o la media aritmética menos una desviación típica de los presentados.",
@@ -124,7 +124,7 @@ window.QUESTIONS325 = [
   r: "Convocatoria Cabo 1º I/26 · apdo. 3.1.3.3 (nota de corte)"
  },
  {
-  c: "cabo1", b: "B1", t: "El examen", d: "M", id: "c1e010",
+  c: "cabo1", b: "B1", t: "El examen", d: "M", id: "c1e310",
   q: "Publicadas las preguntas del examen a Cabo Primero I/26 con su plantilla de corrección, el plazo para alegar a las preguntas será de…",
   o: [
    "tres días naturales, contados a partir del siguiente al de publicación de las preguntas y la plantilla.",
@@ -137,7 +137,7 @@ window.QUESTIONS325 = [
   r: "Convocatoria Cabo 1º I/26 · apdo. 3.1.3.3 (alegaciones a preguntas)"
  },
  {
-  c: "cabo1", b: "B1", t: "El examen", d: "D", id: "c1e011",
+  c: "cabo1", b: "B1", t: "El examen", d: "D", id: "c1e311",
   q: "Las alegaciones a la corrección del examen a Cabo Primero I/26, tras los resultados provisionales, deberán…",
   o: [
    "presentarse de palabra ante el Tribunal de Examen de la sede el mismo día de la publicación de las notas.",
@@ -150,7 +150,7 @@ window.QUESTIONS325 = [
   r: "Convocatoria Cabo 1º I/26 · apdo. 3.1.3.3 (alegaciones a la corrección)"
  },
  {
-  c: "cabo1", b: "B1", t: "El examen", d: "D", id: "c1e012",
+  c: "cabo1", b: "B1", t: "El examen", d: "D", id: "c1e312",
   q: "Si la media de las calificaciones del examen a Cabo Primero I/26 es 6,40 y la desviación típica es 1,10, la nota de corte será…",
   o: [
    "6,40 puntos, porque la nota de corte coincide siempre con la media aritmética de los presentados.",
@@ -165,29 +165,29 @@ window.QUESTIONS325 = [
 ];
 /* Contraste id → fuente → literal (teoria-txt/Cabo 1º__Convocatoria cb1
    2026.txt, Resolución 551/04582/26, BOD núm. 62 de 31-03-2026):
-   c1e001 apdo. 3.1.3.3 «prueba tipo test de 50 preguntas, con 5 preguntas
+   c1e301 apdo. 3.1.3.3 «prueba tipo test de 50 preguntas, con 5 preguntas
      de reserva, con cuatro alternativas de respuesta posible y una sola
      correcta»
-   c1e002 apdo. 3.1.3.3 «35 preguntas del temario de Formación Militar y
+   c1e302 apdo. 3.1.3.3 «35 preguntas del temario de Formación Militar y
      15 preguntas del temario de Formación Sociocultural»
-   c1e003 apdo. 3.1.3.3 «Tendrá una duración de 70 minutos» (los 60 min
+   c1e303 apdo. 3.1.3.3 «Tendrá una duración de 70 minutos» (los 60 min
      son del Módulo de Formación Común, apdo. 3.2.2.1)
-   c1e004 apdo. 3.1.3.2 «presentarse una hora antes en la sede asignada»
-   c1e005 apdo. 3.1.3.3 «bolígrafo de color negro o azul no borrable ni
+   c1e304 apdo. 3.1.3.2 «presentarse una hora antes en la sede asignada»
+   c1e305 apdo. 3.1.3.3 «bolígrafo de color negro o azul no borrable ni
      de tinta de gel, y DNI o cualquier documentación oficial»
-   c1e006 apdo. 3.1.3.3 «prohibida la entrada en el aula de examen con
+   c1e306 apdo. 3.1.3.3 «prohibida la entrada en el aula de examen con
      cualquier tipo de dispositivo electrónico […] retirada del examen y
      […] eliminación del proceso selectivo, careciendo de calificación»
-   c1e007 apdo. 3.1.3.3 «valoradas en el caso de que el Tribunal Eventual
+   c1e307 apdo. 3.1.3.3 «valoradas en el caso de que el Tribunal Eventual
      anule alguna de las anteriores y siguiendo el orden establecido»
-   c1e008 apdo. 3.1.3.3 «NO = (0,2 x RA) – (0,05 x RE)» (cálculo propio)
-   c1e009 apdo. 3.1.3.3 «la menor de las dos siguientes: 5 puntos o la
+   c1e308 apdo. 3.1.3.3 «NO = (0,2 x RA) – (0,05 x RE)» (cálculo propio)
+   c1e309 apdo. 3.1.3.3 «la menor de las dos siguientes: 5 puntos o la
      media aritmética menos una desviación típica»
-   c1e010 apdo. 3.1.3.3 «plazo de tres días hábiles […] alegaciones a las
+   c1e310 apdo. 3.1.3.3 «plazo de tres días hábiles […] alegaciones a las
      preguntas del examen»
-   c1e011 apdo. 3.1.3.3 «deberán ser motivadas e ir acompañadas de la
+   c1e311 apdo. 3.1.3.3 «deberán ser motivadas e ir acompañadas de la
      copia de la hoja de respuestas en poder del interesado escaneada»
-   c1e012 apdo. 3.1.3.3 nota de corte (cálculo propio con la regla literal)
+   c1e312 apdo. 3.1.3.3 nota de corte (cálculo propio con la regla literal)
    Descartados: nombres del Tribunal Eventual (dato coyuntural),
    reproducción del cuadernillo y copiar/hablar (quedan para otro lote),
    examen del Módulo de Formación Común (60 min, ya en coe007-coe036).
