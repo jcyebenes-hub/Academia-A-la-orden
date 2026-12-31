@@ -2,7 +2,7 @@
 (function () {
 "use strict";
 window.WEBURL = "https://micabo.es"; /* dirección oficial (28-dic-2026); alimenta pie de temario imprimible y documento PFU */
-window.APPV = "430" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
+window.APPV = "431" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
 const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -3232,6 +3232,16 @@ async function vApoya() {
     '<p class="small muted" style="margin:8px 0 0">🛒 Lista de equipo en Amazon: en preparación. Publicaremos aquí el enlace cuando esté verificado.</p>' +
     '<details class="acc" style="margin-top:10px"><summary>¿En qué se gasta tu apoyo?</summary><div class="acc-body"><p class="small" style="margin:6px 0">Hoy: dominio micabo.es (5,95 €/año al renovar) y servidor, correo e IA en planes gratuitos. Con los primeros euros: tarjeta/eSIM del proyecto para WhatsApp sin usar un número personal, copias de seguridad, segundo dominio e impresión para OFAP. Si crece: hosting de pago para que la web no se duerma (~72 €/año), base de datos, correo profesional, suscripciones de IA y herramientas de edición/diseño solo si ahorran horas reales. Después: equipo de producción (PC, micrófono, iluminación, disco de copias), asociación, cuenta y gestoría cuando toque. A futuro, si hay ingresos recurrentes: personal, suministros y local. Cada gasto se activa solo con fondos previos y justificante en el libro; lo que sobre tras mantenimiento y reserva podrá donarse a niños hospitalizados sin recursos, publicando el justificante.</p></div></details>' +
     '<p class="small muted" style="margin:6px 0 0">✉️ Dudas con tu apoyo: <a href="mailto:academiamicabo@hotmail.com">academiamicabo@hotmail.com</a></p></div>' +
+    '<div class="card apoya-card" style="margin-bottom:12px"><b>🏦 O por transferencia SEPA</b>' +
+    '<p class="small" style="margin:6px 0">Si prefieres transferencia, elige importe y escanea el QR con la app de tu banco: lleva beneficiario, IBAN, importe y concepto ya rellenos. Transferencia voluntaria, sin ventajas: revisa los datos y aprueba tú el envío en tu banco.</p>' +
+    '<div class="bz-chips" role="group" aria-label="Importe de la transferencia">' +
+    [3, 5, 10].map(x => '<button type="button" class="bz-chip sepa-chip" data-n="' + x + '" aria-pressed="' + (x === 3) + '">' + x + ' €</button>').join("") +
+    '<button type="button" class="bz-chip sepa-chip" data-n="otro" aria-pressed="false">Otra</button></div>' +
+    '<div id="sepaOtro" style="display:none"><input id="sepaInp" class="bz-otro" type="number" min="1" max="500" step="0.5" inputmode="decimal" placeholder="Tu importe en €" aria-label="Tu importe en euros"></div>' +
+    '<div class="sepa-qr" id="sepaQr"></div>' +
+    '<p class="small center" style="margin:6px 0">Beneficiario: <b>Juan Carlos Yebenes Avila</b><br>IBAN: <b class="sepa-iban">ES55 2080 3826 3330 4008 3857</b><br>Concepto: <b>Café MICABO</b></p>' +
+    '<div class="t-nav" style="justify-content:center;flex-wrap:wrap;gap:8px"><button type="button" class="bz-copy" id="sepaCopIban">📋 Copiar IBAN</button><button type="button" class="bz-copy" id="sepaCopCon">📋 Copiar concepto</button></div>' +
+    '<p class="bz-estado center" id="sepaEstado" aria-live="polite"></p></div>' +
     '<div class="card apoya-card" style="margin-bottom:12px"><b>¿Un café cada mes?</b>' +
     '<p class="small" style="margin:6px 0">Si prefieres, apóyanos cada mes con lo que quieras —3 €, 5 € o lo que te venga bien—. Es voluntario, sin permanencia y sin ventajas: solo la satisfacción de mantener gratis la academia de la tropa.</p>' +
     '<p class="small muted" style="margin:6px 0 0">Bizum no cobra solo cada mes: por ahora el café mensual lo envías tú cuando quieras, sin cobro automático.</p></div>' +
@@ -3257,6 +3267,27 @@ async function vApoya() {
     (!ya ? '<div class="t-nav" style="justify-content:center"><button class="btn btn-ghost btn-sm" id="apoyaYa">🫡 Ya colaboro (callar avisos)</button></div>' : '<p class="small muted center">🫡 Marcado como colaborador: los avisos quedan callados.</p>');
   const yb = $("#apoyaYa"); if (yb) yb.onclick = () => { state.donation = state.donation || {}; state.donation.off = Date.now(); save(); toast("🫡 ¡Gracias de corazón!"); vApoya(); };
   const bb = $("#btnBizum"); if (bb) bb.onclick = () => abrirBizum(D0);
+  /* QR SEPA (v431): se regenera al cambiar importe, en el navegador. */
+  const Q = window.MICABO_QR_SEPA;
+  if (Q && $("#sepaQr")) {
+    let sn = 3;
+    const pinta = () => { $("#sepaQr").innerHTML = sn > 0 ? Q.svg(sn, 232) :
+      '<p class="small muted center">Elige un importe para ver el QR.</p>'; };
+    $$(".sepa-chip").forEach(b => b.onclick = () => {
+      $$(".sepa-chip").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+      if (b.getAttribute("data-n") === "otro") { $("#sepaOtro").style.display = "block"; $("#sepaInp").focus(); sn = parseFloat($("#sepaInp").value) || 0; }
+      else { $("#sepaOtro").style.display = "none"; sn = parseFloat(b.getAttribute("data-n")); }
+      pinta();
+    });
+    const sinp = $("#sepaInp"); if (sinp) sinp.oninput = () => { sn = Math.min(500, Math.max(0, parseFloat(sinp.value) || 0)); pinta(); };
+    const copia = async (t, ok) => {
+      try { await navigator.clipboard.writeText(t); $("#sepaEstado").textContent = ok; toast(ok); }
+      catch (e) { $("#sepaEstado").textContent = "No se pudo copiar 🙈 · copia el dato de arriba a mano."; }
+    };
+    $("#sepaCopIban").onclick = () => copia(Q.iban, "✅ IBAN copiado. Pégalo en tu banco: ¡gracias, compañero! ☕");
+    $("#sepaCopCon").onclick = () => copia(Q.concepto, "✅ Concepto «Café MICABO» copiado");
+    pinta();
+  }
 }
 
 /* ---- BIBLIOTECA: cuadernos MICABO propios (PDF) + fuentes oficiales gratuitas ---- */
@@ -3356,7 +3387,7 @@ function vMas() {
   const D0 = window.GALON_DONATE;
   if (D0) {
     const info = $("#donateInfo");
-    if (info) info.textContent = "Recaudado neto: " + (D0.raisedNet || 0) + " € de ~" + (D0.annualGoal || 40) + " €/año · actualizado 25-12-2026 · solo Bizum";
+    if (info) info.textContent = "Recaudado neto: " + (D0.raisedNet || 0) + " € de ~" + (D0.annualGoal || 40) + " €/año · actualizado 25-12-2026 · Bizum o transferencia SEPA";
     /* v430: Bizum ya funciona en Apoya; fuera el «Cafetera en
        instalación» que contradecía la ventana de café. */
     const da = $("#donateApp");
@@ -3427,7 +3458,7 @@ const TABS = { home: "home", entrenar: "entrenar", test: "entrenar", results: "e
    - Solo si hay URL de donación REAL y el usuario no ha apoyado (flag del servidor o su palabra).
    - Nunca antes de 3 sesiones (primero damos, luego pedimos).
    - Máx. 1 vez cada 7 días; "ya colaboro" lo calla 90; nunca interrumpe un test. */
-function donaURL() { return "#/apoya"; } /* solo Bizum anunciado (Contable 25-12) */
+function donaURL() { return "#/apoya"; } /* Bizum + QR SEPA en Apoya (Contable 31-12) */
 function donaPuede() {
   if (!donaURL()) return false;
   if (window.soyCafetero) return false;

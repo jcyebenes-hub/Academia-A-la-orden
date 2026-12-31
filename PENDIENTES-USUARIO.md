@@ -1,3 +1,20 @@
+## 📅 v431 — QR SEPA EN APOYA, JUNTO AL BIZUM (31-dic, Juan/Contable)
+
+- Juan confirmó publicar su cuenta personal para donaciones MICABO:
+  beneficiario «Juan Carlos Yebenes Avila», IBAN
+  ES55 2080 3826 3330 4008 3857 (mod-97 verificado).
+- En Apoya, tras la tarjeta del café Bizum (sin taparlo): tarjeta
+  «O por transferencia SEPA» con selector 3/5/10/otra cantidad,
+  QR EPC/SEPA generado en el navegador (js/qr-sepa.js, código
+  propio sin dependencias) con beneficiario, IBAN, importe y
+  concepto «Café MICABO» ya rellenos, botones «Copiar IBAN» y
+  «Copiar concepto» y texto honesto: transferencia voluntaria,
+  sin ventajas, el alumno revisa y aprueba en su banco.
+- Mismo medidor/libro que el Bizum; donation.js y datos de pago
+  Bizum sin tocar. Fuera el «solo Bizum» de portada y Más.
+- QA: tools/qa-qr-sepa-v431.js + decodificación independiente
+  (jsQR) de 3/5/10/7,50/500 € al payload EPC exacto + check.
+
 ## 📅 v430 — PUERTA SUAVE EN TODO EL MENÚ (31-dic, orden Juan)
 
 - Juan, con captura del menú: sin registrar se podía entrar a

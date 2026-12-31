@@ -1279,6 +1279,10 @@ html.dark .micabo-modal .btn-ghost{background:#243528;color:#f2ead2;border-color
 .btn-bizum:hover{border-color:var(--green,#1f5c38)}
 .btn-bizum:focus-visible,.bz-chip:focus-visible,.bz-x:focus-visible,.bz-copy:focus-visible{outline:3px solid var(--gold,#c9971f);outline-offset:2px}
 html.dark .btn-bizum{background:#fff;color:#1d2a21}
+/* v431 · QR SEPA en Apoya: blanco siempre para que escanee también en oscuro */
+.sepa-qr{display:flex;justify-content:center;margin:10px 0}
+.sepa-qr svg{background:#fff;border:2px solid var(--line);border-radius:16px;padding:8px;max-width:100%;height:auto}
+.sepa-iban{letter-spacing:.02em;overflow-wrap:anywhere}
 .bz-bg{position:fixed;inset:0;z-index:9998;background:rgba(10,25,16,.62);display:flex;align-items:flex-end;justify-content:center}
 .bz-modal{background:var(--bg);color:var(--ink);width:100%;max-width:520px;max-height:92vh;overflow-y:auto;overscroll-behavior:contain;border-radius:20px 20px 0 0;border-top:4px solid var(--gold,#c9971f);padding:18px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.30)}
 @media(min-width:640px){.bz-bg{align-items:center;padding:18px}.bz-modal{border-radius:20px;border:2px solid var(--gold,#c9971f)}}
