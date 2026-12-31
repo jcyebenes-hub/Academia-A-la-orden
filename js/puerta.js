@@ -12,7 +12,7 @@
   "use strict";
   var PUERTA_SUAVE = true; /* <-- INTERRUPTOR ÚNICO */
   var LIMITE_PRUEBA = 10;
-  var LIBRES = ["home", "convocatoria", "asistente", "tramita", "temario", "clases", "leccion", "ranking", "cuenta", "apoya", "consulta", "mas", "ajustes", "results", "puerta", "entrenar"]; /* v421: Entrenar se ve como invitado (banner prueba + formato simulacro); los modos se cortan al arrancar */
+  var LIBRES = ["home", "convocatoria", "asistente", "tramita", "temario", "clases", "leccion", "ranking", "cuenta", "apoya", "consulta", "mas", "ajustes", "results", "puerta", "entrenar", "empezar"]; /* v421: Entrenar se ve como invitado (banner prueba + formato simulacro); los modos se cortan al arrancar */
   function decision(ruta, conCuenta, preguntasUsadas, activa) {
     if (activa === undefined) activa = PUERTA_SUAVE;
     if (!activa || conCuenta) return "libre";

@@ -18,4 +18,7 @@ assert.ok(app.includes('h === "puerta") vPuerta()'), "ruta puerta");
 const css = fs.readFileSync("css/style.css", "utf8");
 assert.ok(css.includes(".sheet-bg{z-index:1300}"), "hoja cursos sobre FAB");
 assert.ok(css.includes('body[data-ruta="cuenta"] .curso-cards{margin-right:64px}'), "radios sin FAB encima");
+assert.strictEqual(decision("empezar", false, 10), "libre");
+assert.ok(app.includes("¿Qué vas a estudiar?") && app.includes("cursoGuardado()"), "empezar ya pregunta solo sin curso");
+assert.ok(app.includes("empezarTest") && app.includes("empezarConv") && app.includes("empezarCambiar"), "elección test/convocatoria y cambiar");
 console.log("qa-puerta-v421 OK");

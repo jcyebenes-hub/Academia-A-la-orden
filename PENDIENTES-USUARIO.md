@@ -10,6 +10,9 @@
   de cuenta (#/puerta); el simulacro entero sigue con cuenta gratis.
 - FAB Dudas no tapa: hoja de selector de curso por encima del FAB y
   hueco a la derecha en radios de Crear cuenta y píldora de curso.
+- «Empezar ya» (portada e Inicio): sin curso guardado abre ventana
+  «¿Qué vas a estudiar?» Cabo/Cabo 1º/Permanencia → test o convocatoria;
+  con curso guardado no pregunta y entra directo; cambiar accesible.
 - QA: tools/qa-puerta-v421.js verde + npm run check.
 
 ## 🛡️ v420 — QA SESIÓN + ARRANQUE #/HOME (31-dic, auditorías Ciberseguridad/Alumnos)

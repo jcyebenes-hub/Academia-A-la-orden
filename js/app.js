@@ -580,6 +580,51 @@ function bindCarrusel(el, dots) {
   window.addEventListener("resize", () => { if (!raf) raf = requestAnimationFrame(paint); });
 }
 
+/* ---- EMPEZAR YA (v421): sin curso guardado pregunta; con curso, directo ---- */
+function cursoGuardado() {
+  if (store.get("cursoElegidoLocal", 0)) return true;
+  if (state.opts && state.opts.recordarCurso) return true;
+  const u = window.cloudUser && window.cloudUser();
+  if (u && u.cursoElegido) return true;
+  return !!(state.history && state.history.length) || !!(state.seguimiento && Object.keys(state.seguimiento).length);
+}
+function empezarYa() {
+  if (cursoGuardado()) { location.hash = "#/entrenar"; return; }
+  const old = $("#empezarBg"); if (old) old.remove();
+  const bg = document.createElement("div");
+  bg.id = "empezarBg"; bg.className = "sheet-bg";
+  const nombres = { cabo: "Ascenso a Cabo", cabo1: "Cabo 1º", perm: "Permanencia" };
+  const paso1 = () => {
+    bg.innerHTML = '<div class="sheet empezar-sheet" role="dialog" aria-modal="true" aria-labelledby="empezarTit"><h3 id="empezarTit">¿Qué vas a estudiar?</h3>' +
+      '<p class="small muted" style="padding:0 18px 8px;margin:0">Elige tu curso. Queda guardado y no te lo volvemos a preguntar; podrás cambiarlo cuando quieras desde la píldora de curso.</p>' +
+      '<div class="empezar-lista">' + ["cabo", "cabo1", "perm"].map(id =>
+        '<button type="button" class="empezar-curso" data-empezar-curso="' + id + '"><span aria-hidden="true">' + (CURSO_ICO[id] || "🎓") + '</span><span><b>' + nombres[id] + '</b><small>Simulacro: ' + formatoExamen(id) + '</small></span><span aria-hidden="true">›</span></button>').join("") +
+      '</div><button type="button" class="btn btn-ghost empezar-cerrar" id="empezarCerrar">Ahora no</button></div>';
+    $$("[data-empezar-curso]").forEach(b => b.onclick = () => paso2(b.getAttribute("data-empezar-curso")));
+    $("#empezarCerrar").onclick = () => bg.remove();
+    const f = bg.querySelector("[data-empezar-curso]"); if (f) f.focus();
+  };
+  const paso2 = curso => {
+    cambiaCurso(curso); store.set("cursoElegidoLocal", 1); save();
+    const quedan = puertaQuedan();
+    bg.innerHTML = '<div class="sheet empezar-sheet" role="dialog" aria-modal="true" aria-labelledby="empezarTit2"><h3 id="empezarTit2">' + nombres[curso] + ' · ¿por dónde empezamos?</h3>' +
+      '<p class="small muted" style="padding:0 18px 8px;margin:0">Curso guardado. Simulacro tipo oficial: ' + formatoExamen(curso) + '.</p>' +
+      '<div class="empezar-lista">' +
+      '<button type="button" class="empezar-curso" id="empezarTest"><span aria-hidden="true">📝</span><span><b>Hacer un test</b><small>' + (esInvitadoPuerta() ? (quedan > 0 ? "Prueba gratuita de " + quedan + " preguntas" : "Prueba agotada: cuenta gratis para seguir") : "Test rápido de 10 preguntas") + '</small></span><span aria-hidden="true">›</span></button>' +
+      '<button type="button" class="empezar-curso" id="empezarConv"><span aria-hidden="true">📢</span><span><b>Ver la convocatoria</b><small>Estado, fecha clave y siguiente paso</small></span><span aria-hidden="true">›</span></button>' +
+      '</div><button type="button" class="btn btn-ghost empezar-cerrar" id="empezarCambiar">← Cambiar de curso</button></div>';
+    $("#empezarTest").onclick = () => { bg.remove(); if (esInvitadoPuerta()) startTest({ course: curso, filter: "all", n: Math.max(1, quedan), mode: "study", label: "Prueba gratuita" }); else startTest({ course: curso, filter: "all", n: 10, mode: "study", label: "Test rápido" }); };
+    $("#empezarConv").onclick = () => { bg.remove(); location.hash = "#/convocatoria"; };
+    $("#empezarCambiar").onclick = paso1;
+    const f = $("#empezarTest"); if (f) f.focus();
+  };
+  bg.onclick = e => { if (e.target === bg) bg.remove(); };
+  bg.onkeydown = e => { if (e.key === "Escape") bg.remove(); };
+  document.body.appendChild(bg);
+  paso1();
+}
+window.empezarYa = empezarYa;
+
 /* ---- INICIO ---- */
 function vHome() {
   const c = COURSES[state.course];
@@ -588,7 +633,7 @@ function vHome() {
     const quedanG = puertaQuedan();
     view().innerHTML =
       '<div class="view-head"><h1>🪖 ¡A sus órdenes, Recluta!</h1></div>' +
-      '<div class="card" style="margin-bottom:12px;border-left:5px solid var(--gold)"><b>Prueba MICABO gratis</b><p class="small muted" style="margin:4px 0 10px">Portada, convocatorias, temario con clases de muestra y un test corto de prueba. Gratis · Registro en 1 minuto para guardar tu progreso.</p><div style="display:flex;gap:8px;flex-wrap:wrap">' + (quedanG > 0 ? '<button class="btn btn-green" id="goPrueba10">Seguir probando (' + quedanG + ' preguntas)</button>' : '<span class="small muted">Prueba agotada: crea tu cuenta gratis para seguir.</span>') + '<a class="btn btn-ghost" href="#/temario">Clases de muestra</a><a class="btn btn-ghost" href="#/ranking">Ranking</a><a class="btn btn-gold" href="#/cuenta">Crear cuenta gratis</a></div></div>' +
+      '<div class="card" style="margin-bottom:12px;border-left:5px solid var(--gold)"><b>Prueba MICABO gratis</b><p class="small muted" style="margin:4px 0 10px">Portada, convocatorias, temario con clases de muestra y un test corto de prueba. Gratis · Registro en 1 minuto para guardar tu progreso.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-gold" id="goEmpezarYa">▶ Empezar ya</button>' + (quedanG > 0 ? '<button class="btn btn-green" id="goPrueba10">Seguir probando (' + quedanG + ' preguntas)</button>' : '<span class="small muted">Prueba agotada: crea tu cuenta gratis para seguir.</span>') + '<a class="btn btn-ghost" href="#/temario">Clases de muestra</a><a class="btn btn-ghost" href="#/ranking">Ranking</a><a class="btn btn-gold" href="#/cuenta">Crear cuenta gratis</a></div></div>' +
       (cvG ? '<a class="card" href="#/convocatoria" style="display:block;margin:0 0 12px;text-decoration:none;color:inherit;border-left:5px solid var(--gold)"><b>📢 Convocatoria · ' + esc(cvG.nombre) + '</b><p class="small muted" style="margin:4px 0">' + esc(cvG.badge) + ' · ' + esc(cvG.resumen) + '</p><b>Ver mi convocatoria →</b></a>' : "") +
       courseCards() +
       '<div class="card" style="margin-bottom:12px"><span class="badge badge-gold">Examen ' + esc(c.badge) + '</span><h3>' + esc(c.tagline) + '</h3><p>Simulacro tipo oficial: <b>' + formatoExamen(state.course) + '</b> · ' + esc(c.exam.formula) + ' · Nota máxima ' + c.exam.max + ' · Corte: ' + esc(c.cutoff) + '</p><button class="btn btn-green btn-block" id="goStudy">Empezar a entrenar →</button></div>' +
@@ -596,6 +641,7 @@ function vHome() {
     bindCourses();
     $$("#view a[href^='#/']").forEach(a=>a.onclick=e=>{e.preventDefault();irA(a.getAttribute("href"));});
     const gsG = $("#goStudy"); if (gsG) gsG.onclick = () => abrirCursos(true);
+    const ge = $("#goEmpezarYa"); if (ge) ge.onclick = empezarYa;
     const gp = $("#goPrueba10"); if (gp) gp.onclick = () => startTest({ course: state.course, filter: "all", n: quedanG, mode: "study", label: "Prueba gratuita · " + quedanG + " preguntas" });
     return;
   }
@@ -4110,7 +4156,8 @@ function render() {
     return;
   }
   if (puertaBloquea(h)) { vPuerta(); return; }
-  if (h === "puerta") vPuerta();
+  if (h === "empezar") { if (cursoGuardado()) { location.hash = "#/entrenar"; return; } vHome(); setTimeout(empezarYa, 60); }
+  else if (h === "puerta") vPuerta();
   else if (h === "home") vHome();
   else if (h.indexOf("entrenar/") === 0) vTrainSec(h.split("entrenar/")[1]);
   else if (h === "entrenar") vTrain();
