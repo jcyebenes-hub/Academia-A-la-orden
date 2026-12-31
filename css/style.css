@@ -1279,10 +1279,6 @@ html.dark .micabo-modal .btn-ghost{background:#243528;color:#f2ead2;border-color
 .btn-bizum:hover{border-color:var(--green,#1f5c38)}
 .btn-bizum:focus-visible,.bz-chip:focus-visible,.bz-x:focus-visible,.bz-copy:focus-visible{outline:3px solid var(--gold,#c9971f);outline-offset:2px}
 html.dark .btn-bizum{background:#fff;color:#1d2a21}
-/* v431 · QR SEPA en Apoya: blanco siempre para que escanee también en oscuro */
-.sepa-qr{display:flex;justify-content:center;margin:10px 0}
-.sepa-qr svg{background:#fff;border:2px solid var(--line);border-radius:16px;padding:8px;max-width:100%;height:auto}
-.sepa-iban{letter-spacing:.02em;overflow-wrap:anywhere}
 /* v431 · Apoya simple: dos opciones grandes y desplegables */
 .apoya-opciones{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .apoya-op{width:100%;min-height:64px;border-radius:16px;font-size:1.02rem}
