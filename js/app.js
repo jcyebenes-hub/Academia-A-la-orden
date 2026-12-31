@@ -2,7 +2,7 @@
 (function () {
 "use strict";
 window.WEBURL = "https://micabo.es"; /* dirección oficial (28-dic-2026); alimenta pie de temario imprimible y documento PFU */
-window.APPV = "428" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
+window.APPV = "429" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
 const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -4419,27 +4419,38 @@ render(); /* v420: #/home directo nunca se queda en «Cargando tu academia» */
     };
     const qaAviso = new URLSearchParams(location.search).get("qa") === "aviso";
     /* v428 (captura Juan 31-dic): el aviso NUNCA encima de un test, un
-       duelo o el modal Empezar, ni tras navegar. Antes se programaba a
-       los 1200 ms con el curso leído al cargar y aterrizaba sobre la
-       Prueba gratuita de otro curso si el alumno entraba rápido por
-       Empezar ya → Cabo → test. Ahora: solo se programa entrando en
-       Inicio, cualquier navegación o interacción antes de disparar lo
-       cancela en esta sesión, y al disparar se rechequea ruta, modal
-       abierto y curso ACTUAL en ese momento. Si ya visible el alumno
-       navega, se retira sin marcar visto. */
+       duelo o el modal Empezar, ni tras navegar: solo en Inicio, con
+       ruta/modal/curso ACTUAL rechequeados al mostrar.
+       v429 (reverificación QA): dos menores de v428. (1) Con el aviso
+       ya visible, al abrir Empezar asomaba una franja tras la hoja
+       (z90 bajo el fondo translúcido z1300): ahora un observador lo
+       retira en el acto en cuanto se abre cualquier hoja/modal, sin
+       marcar visto. (2) En Inicio recargado no salía: v428 lo
+       cancelaba con CUALQUIER pointerdown/keydown y, si al disparar
+       había modal o la sesión seguía comprobando, no reintentaba
+       nunca en esa sesión. Ahora tocar/deslizar en Inicio no lo
+       cancela, con modal abierto o sesión comprobando REINTENTA
+       (espera de sesión con tope: pasado, manda el curso local
+       visible), y al volver a Inicio se reprograma. Así en sesión
+       nueva quedándose en Inicio sale una vez por curso no visto;
+       si consta visto (Entendido/Ver), no sale, como debe. */
     const enInicio = () => { const h = location.hash || ""; return h === "" || h === "#/home"; };
-    if (!enInicio()) return;
-    let cancelado = false;
-    const cancela = () => { cancelado = true; };
-    window.addEventListener("hashchange", cancela, { once: true });
-    document.addEventListener("pointerdown", cancela, { once: true, capture: true });
-    document.addEventListener("keydown", cancela, { once: true, capture: true });
+    const modalAbierto = () => !!document.querySelector(".sheet-bg, .micabo-modal-bg, .bz-bg, [aria-modal='true']");
+    let temporizador = null, mostrado = false, esperaSesionDesde = 0, observador = null;
+    const programa = (ms) => { clearTimeout(temporizador); temporizador = setTimeout(intenta, ms == null ? 1200 : ms); };
     const intenta = () => {
-      if (cancelado || !enInicio()) return;
+      if (mostrado || !enInicio()) return;
+      if (document.getElementById("convoAviso")) { mostrado = true; return; }
+      /* modal/hoja abierta: no encima ni asomando tras ella; se
+         reintenta al cerrarse, no se pierde en esta sesión */
+      if (modalAbierto()) { programa(700); return; }
       /* si la sesión aún se comprueba, el curso puede cambiar al
-         resolver /api/me: esperar y rechequear todo entonces */
-      if (typeof sesionComprobando === "function" && sesionComprobando() && window.cloudSesionLista) { window.cloudSesionLista().then(() => setTimeout(intenta, 300)); return; }
-      if (document.getElementById("convoAviso") || document.querySelector(".sheet-bg, [role='dialog'], [role='alertdialog']")) return;
+         resolver /api/me: esperar y rechequear todo entonces, pero
+         con tope para que una /api/me lenta no lo suprima */
+      if (typeof sesionComprobando === "function" && sesionComprobando() && window.cloudSesionLista) {
+        if (!esperaSesionDesde) esperaSesionDesde = Date.now();
+        if (Date.now() - esperaSesionDesde < 4000) { window.cloudSesionLista().then(() => programa(300)); programa(600); return; }
+      }
       const cursoActual = (window.AO && window.AO.stateRef && window.AO.stateRef().course) || "cabo";
       const a = AVISOS[cursoActual] || AVISOS.cabo;
       if (!qaAviso && Date.now() > Date.parse(a.cad + "T23:59:59")) return;
@@ -4459,15 +4470,34 @@ render(); /* v420: #/home directo nunca se queda en «Cargando tu academia» */
         '<a class="btn btn-ghost btn-sm" href="' + a.tg + '" target="_blank" rel="noopener">' + a.tgTxt + '</a>' +
         '<button class="btn btn-ghost btn-sm" id="convoOk">Entendido</button></div>';
       document.body.appendChild(d);
-      /* v428: si navega con el aviso visible (p. ej. Empezar → test),
-         se retira al instante y no le sigue encima; sin marcar visto,
-         podrá salir en Inicio en otra sesión. */
-      const retira = () => { window.removeEventListener("hashchange", retira); d.remove(); };
-      window.addEventListener("hashchange", retira);
-      const cerrar = () => { window.removeEventListener("hashchange", retira); if (!qaAviso) { try { vistos[cursoActual] = clave; delete vistos._legado; localStorage.setItem("galon_convoAviso", JSON.stringify(vistos)); } catch (e) {} } d.remove(); };
+      mostrado = true;
+      /* v429: si se abre una hoja/modal con el aviso visible (p. ej.
+         Empezar ya), se retira en el acto para que ni asome tras el
+         fondo translúcido; sin marcar visto y reprogramado: saldrá
+         en Inicio al cerrarse la hoja si sigue ahí, o en otra
+         sesión. Navegar fuera de Inicio lo retira igual (abajo). */
+      if (window.MutationObserver) {
+        observador = new MutationObserver(() => {
+          if (!document.body.contains(d)) { observador.disconnect(); observador = null; return; }
+          if (modalAbierto()) { observador.disconnect(); observador = null; d.remove(); mostrado = false; if (enInicio()) programa(900); }
+        });
+        observador.observe(document.body, { childList: true, subtree: true });
+      }
+      const cerrar = () => { if (observador) { observador.disconnect(); observador = null; } if (!qaAviso) { try { vistos[cursoActual] = clave; delete vistos._legado; localStorage.setItem("galon_convoAviso", JSON.stringify(vistos)); } catch (e) {} } d.remove(); };
       d.querySelector("#convoOk").onclick = cerrar;
       d.querySelector("#convoVer").onclick = cerrar;
     };
-    setTimeout(intenta, 1200);
+    /* v429: fuera de Inicio no hay aviso (temporizador cortado y
+       visible retirado sin marcar visto); al volver a Inicio se
+       reprograma, para que una navegación previa no lo suprima en
+       sesiones donde debe salir una vez. */
+    window.addEventListener("hashchange", () => {
+      if (!enInicio()) {
+        clearTimeout(temporizador);
+        const d = document.getElementById("convoAviso");
+        if (d) { if (observador) { observador.disconnect(); observador = null; } d.remove(); mostrado = false; }
+      } else if (!mostrado) programa(900);
+    });
+    if (enInicio()) programa(1200);
   } catch (e) {}
 })();
