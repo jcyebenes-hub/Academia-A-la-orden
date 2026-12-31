@@ -2,7 +2,7 @@
 (function () {
 "use strict";
 window.WEBURL = "https://micabo.es"; /* dirección oficial (28-dic-2026); alimenta pie de temario imprimible y documento PFU */
-window.APPV = "421" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
+window.APPV = "422" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
 const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -349,16 +349,32 @@ try { const tv = (store.get("state", {}).juegos || {}).temaVisual; if (tv) docum
 /* migración v78: la elección recordada antigua se libera UNA vez (todos vuelven a que se les pregunte tras actualizar) */
 (function () { const o = state.opts || (state.opts = {}); if (!o.v78) { delete o.recordarCurso; o.v78 = 1; save(); } })();
 
-/* v420: ?curso= solo manda como invitado confirmado o tras resolver la
-   sesión sin cuenta; con cuenta manda el curso de la cuenta (antes el
-   enlace pisaba el curso antes de /api/me y luego rebotaba). */
+/* v422 QA: ?qa=prueba reinicia la prueba de invitado (10 preguntas)
+   en este dispositivo, para reverificar el test fresco sin perfil nuevo.
+   No se anuncia en la interfaz; el contador ya era solo local. */
+(function () {
+  try {
+    const qa = new URLSearchParams(location.search).get("qa");
+    if (qa === "prueba" || qa === "reinicia-prueba") store.set("puertaUsadas", 0);
+  } catch (e) {}
+})();
+
+/* v420/v422: ?curso= manda tras resolver la sesión (antes el enlace
+   pisaba el curso antes de /api/me y luego rebotaba) y REPINTA la vista:
+   «Abrir el curso» Cabo 1º mostraba el curso anterior hasta recargar
+   porque cambiaCurso guardaba sin re-renderizar. Con cuenta, el clic
+   explícito también cambia el curso y se sincroniza (cambiaCurso). */
 (function () {
   try {
     const q = new URLSearchParams(location.search).get("curso");
     if (!q || !["cabo", "cabo1", "perm"].includes(q)) return;
     const aplica = () => {
-      const conCuenta = !!(window.cloudUser && window.cloudUser());
-      if (!conCuenta && state.course !== q) cambiaCurso(q);
+      if (state.course === q) return;
+      if (!window.render) { state.course = q; save(); return; } /* arranque aún sin montar: el primer render ya sale en q */
+      if (cambiaCurso(q)) {
+        try { paintChips(); } catch (e) {}
+        if (window.render) window.render(); /* sin recargar: vista ya en el curso del enlace */
+      }
     };
     if (window.cloudSesionPendiente && window.cloudSesionPendiente()) {
       if (window.cloudSesionLista) window.cloudSesionLista().then(aplica);
