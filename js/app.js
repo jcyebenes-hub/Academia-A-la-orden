@@ -2,7 +2,7 @@
 (function () {
 "use strict";
 window.WEBURL = "https://micabo.es"; /* dirección oficial (28-dic-2026); alimenta pie de temario imprimible y documento PFU */
-window.APPV = "426" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
+window.APPV = "427" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
 const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -531,7 +531,7 @@ function startTest(cfg) {
   if (esInvitadoPuerta()) { list = list.slice(0, puertaQuedan(cfg.course)); if (!list.length) { irA("#/puerta"); return; } }
   S = { cfg, list, puerta: esInvitadoPuerta(), idx: 0, ans: {}, flagged: {}, locked: {}, study: cfg.mode === "study", check: cfg.mode !== "study" && !cfg.simulacro && !cfg.perQ && state.opts.inmediata !== false, remaining: cfg.minutes ? cfg.minutes * 60 : null, timerId: null, capped };
   list.forEach(q => S.ans[q.id] = null);
-  if (refuerzos) { S.reinforced = refuerzos; toast("🔁 Este test incluye " + refuerzos + " refuerzos de tus fallos"); }
+  if (refuerzos) S.reinforced = refuerzos; /* v427: sin toast que tape la 1ª pregunta; aviso inline en vTest */
   irA("#/test"); /* v423: mismo hash también repinta (segunda vez no muerta) */
 }
 window.galonStart = cfg => startTest(cfg);
@@ -986,6 +986,7 @@ function vTest() {
     '<div class="view-head"><a class="back" href="#/entrenar" id="quitTest">✕</a><h1 style="font-size:1.1rem">' + esc(S.cfg.label) + "</h1>" +
     '<span class="badge" style="margin-left:auto">' + (S.idx + 1) + "/" + total + "</span></div>" +
     (S.capped && S.cfg.simulacro ? '<p class="small muted">Simulacro completo: ' + total + ' preguntas (todas las disponibles en el banco actual).</p>' : "") +
+    (S.reinforced ? '<p class="small muted" role="status">🔁 Este test incluye ' + S.reinforced + (S.reinforced === 1 ? " refuerzo" : " refuerzos") + ' de tus fallos</p>' : "") +
     '<div class="t-grid"><div class="t-side">' +
     '<div class="t-meta"><div style="flex:1"><div class="t-progress"><i style="width:' + pct + '%"></i></div></div>' + timerHtml + "</div>" +
     navHtml +
@@ -1010,8 +1011,14 @@ function vTest() {
   paintOpts();
   paintNav();
   $$("#opts .opt").forEach(b => b.onclick = () => answer(q, parseInt(b.getAttribute("data-o"), 10)));
-  $("#bPrev").onclick = () => { if (S.idx > 0 && navTestOk()) { S.idx--; vTest(); } };
-  const bn = $("#bNext"); if (bn) bn.onclick = () => { if (!navTestOk()) return; if (S.autoT) { clearTimeout(S.autoT); S.autoT = null; } S.idx++; vTest(); };
+  /* v427 QA: «Siguiente» saltaba de dos en dos en los 3 cursos (doble
+     handler/carrera con el avance automático: el segundo disparo caía
+     sobre el botón nuevo). Handler idempotente por pregunta renderizada:
+     solo avanza si seguimos en esa pregunta, y el botón se desactiva al
+     primer toque. Igual Anterior y números. */
+  const idxRender = S.idx;
+  $("#bPrev").onclick = e => { if (S.idx !== idxRender || S.idx <= 0 || !navTestOk()) return; e.currentTarget.disabled = true; S.idx--; vTest(); };
+  const bn = $("#bNext"); if (bn) bn.onclick = e => { if (S.idx !== idxRender || !navTestOk()) return; e.currentTarget.disabled = true; if (S.autoT) { clearTimeout(S.autoT); S.autoT = null; } S.idx++; vTest(); };
   const bf = $("#bFinish"); if (bf) bf.onclick = finishTest;
   $("#bFlag").onclick = () => { S.flagged[q.id] = !S.flagged[q.id]; toast(S.flagged[q.id] ? "Pregunta marcada 🚩" : "Marca quitada"); vTest(); };
   $("#bStar").onclick = () => { if (memVal(state.stars, q)) { delete state.stars[memClave(q)]; delete state.stars[q.id]; } else state.stars[memClave(q)] = 1; save(); toast(memVal(state.stars, q) ? "⭐ Guardada en Mi rincón" : "Estrella quitada"); vTest(); };
@@ -1022,7 +1029,7 @@ function vTest() {
       u.lang = "es-ES"; u.rate = 1; speechSynthesis.speak(u);
     } catch (e) { toast("Audio no disponible en este dispositivo"); }
   };
-  $$(".qnav .qn").forEach(b => b.onclick = () => { const i = parseInt(b.getAttribute("data-i"), 10); if (i === S.idx || !navTestOk()) return; S.idx = i; vTest(); });
+  $$(".qnav .qn").forEach(b => b.onclick = () => { const i = parseInt(b.getAttribute("data-i"), 10); if (S.idx !== idxRender || i === S.idx || !navTestOk()) return; S.idx = i; vTest(); });
   if (S.remaining !== null && !S.timerId) {
     S.timerId = setInterval(() => {
       S.remaining--;
@@ -1149,7 +1156,7 @@ function vResults() {
     "<div><b>" + verdict + "</b></div>" +
     '<div class="small" style="margin-top:8px;opacity:.85">✅ ' + r.RA + " · ❌ " + r.RE + " · ⚪ " + r.BL + " · Precisión " + r.acc + "%" + (dentroVisible() ? " · +" + r.xp + " XP" : "") + "</div>" +
     '<div class="small" style="opacity:.7">' + esc(r.formula) + "</div></div>" +
-    (r.RE > 0 ? '<div class="card" style="margin:12px 0"><b>🔁 Bucle de memoria activado</b><p class="small muted">Las ' + r.RE + ' falladas han entrado en tu repaso: volverán a salir en tus próximos tests y en el repaso espaciado 🧬 hasta que las domines (acierta una para liberarla).' + (r.refuerzos ? ' Este test ya traía ' + r.refuerzos + ' refuerzos de fallos anteriores.' : '') + '</p></div>' : '') +
+    (r.RE > 0 ? '<div class="card" style="margin:12px 0"><b>🔁 Bucle de memoria activado</b><p class="small muted">Las ' + r.RE + ' falladas han entrado en tu repaso: volverán a salir en tus próximos tests y en el repaso espaciado 🧬 hasta que las domines (acierta una para liberarla).' + (r.refuerzos ? ' Este test ya traía ' + r.refuerzos + (r.refuerzos === 1 ? ' refuerzo' : ' refuerzos') + ' de fallos anteriores.' : '') + '</p></div>' : '') +
     '<div class="t-nav" style="margin:0 0 14px"><a class="btn btn-green" href="#/entrenar">Otro test</a><button class="btn btn-gold" id="shareResultBtn">Compartir 📣</button><a class="btn btn-ghost" href="#/stats">Estadísticas</a></div>' +
     "<h3>Revisión de respuestas</h3>" +
     r.list.map((q, i) => {
@@ -3334,7 +3341,8 @@ function renderBOD() {
 function vAjustes() {
   view().innerHTML = '<div class="view-head"><a class="back" href="#/mas">←</a><h1>Ajustes</h1></div><div class="card">' +
     '<label class="f">Tu nombre o alias</label><input type="text" id="setName" value="' + esc(dentroVisible() ? state.name : "") + '" placeholder="Recluta" maxlength="24">' +
-    '<div class="switch-row"><span><b>🌙 Modo oscuro</b></span><button class="btn btn-ghost btn-sm" id="setDark">' + (document.documentElement.classList.contains("dark") ? "Desactivar" : "Activar") + "</button></div>" +
+    '<div class="switch-row"><span><b>🌓 Apariencia</b><br><span class="small muted">Claro u oscuro, se guarda en este dispositivo</span></span><span role="group" aria-label="Apariencia claro u oscuro">' +
+      [["claro", "☀️ Claro"], ["oscuro", "🌙 Oscuro"]].map(m => '<button type="button" class="btn btn-ghost btn-sm" data-apariencia="' + m[0] + '" aria-pressed="' + ((m[0] === "oscuro") === document.documentElement.classList.contains("dark")) + '">' + m[1] + "</button>").join(" ") + "</span></div>" +
     '<div class="switch-row"><span><b>🔊 Efectos de sonido</b></span><button class="btn btn-ghost btn-sm" id="setSound">' + (state.sound === false ? "Activar" : "Desactivar") + "</button></div>" +
     '<div class="switch-row"><span><b>✅ Corrección instantánea (estilo academia)</b><br><span class="small muted">En los tests: al contestar se corrige al momento (verde/rojo, explicación y tarjetas pintadas), como en la academia de tu amigo. Los SIMULACROS mantienen el modo examen real.</span></span><button class="btn btn-ghost btn-sm" id="setIns">' + (state.opts && state.opts.inmediata === false ? "Activar" : "Desactivar") + "</button></div>" +
     '<div class="switch-row"><span><b>⏩ Avanzar solo al acertar</b><br><span class="small muted">En estudio: acierto → siguiente en 1 s; fallo → pausa para leer. Los simulacros nunca avanzan solos.</span></span><button class="btn btn-ghost btn-sm" id="setAuto">' + (state.opts && state.opts.auto === false ? "Activar" : "Desactivar") + "</button></div>" +
@@ -3346,7 +3354,7 @@ function vAjustes() {
     '<div class="switch-row"><span><b>🔄 Actualizar la app</b><br><span class="small muted">Si ves una versión antigua: fuerza la descarga de la última</span></span><button class="btn btn-green btn-sm" id="setUpd">Actualizar</button></div>' +
     '<p class="small muted">MICABO v' + (window.APPV || "99") + ' · Banco auditado con 0 incidencias (acta pública). Sin anuncios. Tu progreso queda en tu dispositivo y, si creas cuenta, se sincroniza cifrado · <a href="mailto:academiamicabo@hotmail.com">✉️ academiamicabo@hotmail.com</a></p></div>';
   $("#setName").onchange = e => { state.name = e.target.value.trim() || "Recluta"; save(); toast("¡A sus órdenes, " + state.name + "!"); };
-  $("#setDark").onclick = () => { const d = document.documentElement.classList.toggle("dark"); store.set("dark", d); vAjustes(); };
+  $$("[data-apariencia]").forEach(b => b.onclick = () => { const d = b.getAttribute("data-apariencia") === "oscuro"; document.documentElement.classList.toggle("dark", d); store.set("dark", d); vAjustes(); });
   const su = $("#setUpd");
   if (su) su.onclick = async () => {
     su.textContent = "Actualizando…";
@@ -4414,8 +4422,10 @@ render(); /* v420: #/home directo nunca se queda en «Cargando tu academia» */
     const a = AVISOS[cursoActual] || AVISOS.cabo;
     if (!qaAviso && Date.now() > Date.parse(a.cad + "T23:59:59")) return;
     const clave = a.tit + "|" + a.cad;
-    let visto = ""; try { visto = JSON.parse(localStorage.getItem("galon_convoAviso") || '""'); } catch (e) {}
-    if (!qaAviso && visto === clave) return;
+    /* v427: visto POR CURSO en un objeto (antes un solo valor: al cambiar
+       de curso el aviso de novedades reaparecía y pisaba el anterior) */
+    let vistos = {}; try { const v = JSON.parse(localStorage.getItem("galon_convoAviso") || '""'); vistos = (v && typeof v === "object") ? v : (v ? { _legado: v } : {}); } catch (e) {}
+    if (!qaAviso && (vistos[cursoActual] === clave || vistos._legado === clave)) return;
     setTimeout(() => {
       if (document.getElementById("convoAviso")) return;
       const d = document.createElement("div");
@@ -4429,7 +4439,7 @@ render(); /* v420: #/home directo nunca se queda en «Cargando tu academia» */
         '<a class="btn btn-ghost btn-sm" href="' + a.tg + '" target="_blank" rel="noopener">' + a.tgTxt + '</a>' +
         '<button class="btn btn-ghost btn-sm" id="convoOk">Entendido</button></div>';
       document.body.appendChild(d);
-      const cerrar = () => { if (!qaAviso) { try { localStorage.setItem("galon_convoAviso", JSON.stringify(clave)); } catch (e) {} } d.remove(); };
+      const cerrar = () => { if (!qaAviso) { try { vistos[cursoActual] = clave; delete vistos._legado; localStorage.setItem("galon_convoAviso", JSON.stringify(vistos)); } catch (e) {} } d.remove(); };
       d.querySelector("#convoOk").onclick = cerrar;
       d.querySelector("#convoVer").onclick = cerrar;
     }, 1200);

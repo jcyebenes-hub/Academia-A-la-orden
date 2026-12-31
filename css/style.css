@@ -733,7 +733,7 @@ html.dark .conv-est{background:#33280f;border-color:#4d3d1c;color:#e8c07a}
 .conv-paso-n{flex:0 0 30px;height:30px;border-radius:50%;background:var(--green);color:#fff;
   display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.9rem}
 .conv-paso b{display:block;font-size:.95rem}
-.conv-paso span{display:block;font-size:.85rem;color:var(--muted);margin-top:2px;line-height:1.4}
+.conv-paso>div span{display:block;font-size:.85rem;color:var(--muted);margin-top:2px;line-height:1.4} /* v427: no pisar el círculo numerado (antes .conv-paso span lo descentraba/recortaba) */
 
 /* la nota de la cuenta atrás no queda bajo el botón de dudas en móvil */
 @media (max-width:520px){.conv-reloj{padding-bottom:26px}.conv-reloj-nota{padding:0 6px}}
@@ -1594,3 +1594,9 @@ html.dark .sesion-comprobando{background:var(--card2);color:var(--muted);border-
   body[data-ruta="cuenta"] .curso-cards{margin-right:72px}
   body[data-ruta="cuenta"] .up-curso{padding-right:12px}
 }
+
+/* v427 · números de convocatoria sin recorte + selector claro/oscuro */
+.conv-paso-n{width:32px;height:32px;flex:0 0 32px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:.95rem;line-height:1;margin:0}
+.conv-tl-dot{width:32px;height:32px;flex:0 0 32px;line-height:1}
+[data-apariencia][aria-pressed="true"]{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold) inset;font-weight:800}
+[data-apariencia]{min-height:44px}
