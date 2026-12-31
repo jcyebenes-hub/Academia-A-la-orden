@@ -62,19 +62,19 @@ const ids = new Map();
 let nPreguntas = 0;
 for (const f of fs.readdirSync(path.join(ROOT, "js")).filter(f => /^bank\d+\.js$/.test(f))) {
   const txt = fs.readFileSync(path.join(ROOT, "js", f), "utf8");
-  for (const m of txt.matchAll(/\bid:\s*["']([^"']+)["']/g)) {
+  for (const m of txt.matchAll(/\bid"?\s*:\s*["']([^"']+)["']/g)) { /* v426: también "id": JSON, antes invisible (3499 de 4848) */
     nPreguntas++;
     if (ids.has(m[1])) problemas.push(`DUPLICADO · id "${m[1]}" en js/${f} y js/${ids.get(m[1])}`);
     else ids.set(m[1], f);
   }
   // cada pregunta debe tener 4 opciones declaradas
-  const bloques = txt.split(/\bid:\s*["']/).slice(1);
+  const bloques = txt.split(/\bid"?\s*:\s*["']/).slice(1);
   bloques.forEach((b, i) => {
     /* contenedor de examen oficial (p. ej. id:"ofi24" con qs:[...] en bank3.js):
        no es una pregunta y no lleva opciones propias; sus preguntas se revisan
        como bloques siguientes. Sin esto, el aviso era un falso positivo. */
-    if (/\bqs:\s*\[/.test(b)) return;
-    const nOps = (b.match(/\b(?:o|opciones):\s*\[/g) || []).length;
+    if (/\bqs"?\s*:\s*\[/.test(b)) return;
+    const nOps = (b.match(/\b(?:o|opciones)"?\s*:\s*\[/g) || []).length;
     if (nOps !== 1) avisos.push(`BANCO · js/${f}: pregunta #${i + 1} sin array de opciones reconocible`);
   });
 }

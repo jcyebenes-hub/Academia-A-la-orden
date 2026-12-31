@@ -2,7 +2,7 @@
 (function () {
 "use strict";
 window.WEBURL = "https://micabo.es"; /* dirección oficial (28-dic-2026); alimenta pie de temario imprimible y documento PFU */
-window.APPV = "425" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
+window.APPV = "426" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
 const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -212,17 +212,26 @@ function misionesHtml() {
       '<div class="t-progress" style="margin-top:4px"><i style="width:' + Math.round(100 * m.prog / m.meta) + '%"></i></div></div>').join("") + "</div>";
 }
 /* ---- MAESTRÍA POR TEMA: estrellas según aciertos y fallos vivos ---- */
-/* v412: etiquetas residuales de Cabo fusionadas en su tema mayor
-   (Tiro/Armamento -> Armamento y tiro; NBQ/Escuadra/Orden Cerrado ->
-   Instrucción del combatiente), para que la vista por temas no salga
-   con temas de 1 pregunta. Solo Cabo: en Cabo 1º son temas propios. */
-const TEMA_MAYOR_CABO = { "Armamento": "Armamento y tiro", "Tiro": "Armamento y tiro",
-  "NBQ": "Instrucción del combatiente", "Escuadra y equipo": "Instrucción del combatiente",
-  "Orden Cerrado": "Instrucción del combatiente" };
-function temaMayor(course, t) { return course === "cabo" ? (TEMA_MAYOR_CABO[t] || t) : t; }
+/* v412/v426: etiquetas residuales fusionadas en su tema mayor, para que
+   la vista por temas no salga con temas de 1 pregunta. Cabo: Tiro/
+   Armamento -> Armamento y tiro; NBQ/Escuadra/Orden Cerrado ->
+   Instrucción del combatiente (en Cabo 1º son temas propios, sin fusionar).
+   Permanencia (v426, batería 50/curso): DyD -> Derechos y deberes,
+   RJSP -> PAC (pareja jurídico-social), Seguridad en las FAS ->
+   Seguridad Nacional, Primeros auxilios -> Físicas, Transmisiones ->
+   Doctrina (acción conjunta). */
+const TEMA_MAYOR = {
+  cabo: { "Armamento": "Armamento y tiro", "Tiro": "Armamento y tiro",
+    "NBQ": "Instrucción del combatiente", "Escuadra y equipo": "Instrucción del combatiente",
+    "Orden Cerrado": "Instrucción del combatiente" },
+  perm: { "DyD": "Derechos y deberes", "RJSP": "PAC",
+    "Seguridad en las FAS": "Seguridad Nacional",
+    "Primeros auxilios": "Físicas", "Transmisiones": "Doctrina" }
+};
+function temaMayor(course, t) { const m = TEMA_MAYOR[course]; return m ? (m[t] || t) : t; }
 function temasDe(course, t) {
-  if (course !== "cabo") return [t];
-  const alias = Object.keys(TEMA_MAYOR_CABO).filter(k => TEMA_MAYOR_CABO[k] === t);
+  const m = TEMA_MAYOR[course]; if (!m) return [t];
+  const alias = Object.keys(m).filter(k => m[k] === t);
   return [t].concat(alias);
 }
 function maestriaTema(t) {

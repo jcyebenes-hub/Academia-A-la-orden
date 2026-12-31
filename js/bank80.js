@@ -127,7 +127,7 @@ window.QUESTIONS80 = [
    "d": "MD",
    "q": "Señala la pareja NORMA–OBJETO correcta del bloque jurídico-social:",
    "o": [
-    "Ley 39/2015, de 1 de octubre — régimen jurídico del sector público",
+    "Ley 39/2015, de 26 de octubre — procedimiento administrativo común",
     "Ley 40/2015, de 26 de octubre — procedimiento administrativo común",
     "Ley 39/2015, de 1 de octubre — régimen jurídico del sector público",
     "Ley 40/2015, de 1 de octubre — régimen jurídico del sector público"
