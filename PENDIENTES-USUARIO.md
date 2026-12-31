@@ -1,3 +1,22 @@
+## 🧪 v427 — SIGUIENTE DE UNO EN UNO + QA (31-dic, batería 50/curso)
+
+- «Siguiente» saltaba de dos en dos en los 3 cursos (doble disparo /
+  carrera con el avance automático): handler idempotente por pregunta
+  renderizada (solo avanza si seguimos en ella), botón desactivado al
+  primer toque; igual Anterior y números.
+- Números de convocatoria recortados: la regla .conv-paso span pisaba
+  el círculo numerado (color/tamaño/margen) y lo descentraba; ahora
+  solo aplica al texto y el círculo es 32px centrado.
+- Toast de refuerzos tapaba la primera pregunta: pasa a aviso inline
+  en el test, con concordancia (1 refuerzo / N refuerzos, también en
+  resultados).
+- Aviso de novedades reaparecía al cambiar de curso (un solo valor
+  visto que se pisaba): ahora se guarda por curso.
+- Selector claro/oscuro explícito en Ajustes (☀️ Claro / 🌙 Oscuro,
+  aria-pressed, guardado en el dispositivo) en vez de Activar/
+  Desactivar ambiguo.
+- QA: tools/qa-siguiente-v427.js + npm run check.
+
 ## 🧪 v426 — IDS ÚNICOS + PV138 + ETIQUETAS (31-dic, batería 50/curso)
 
 - IDs duplicados c1e001-c1e012 (bank26 y bank325, preguntas distintas):
