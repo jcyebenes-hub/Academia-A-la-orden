@@ -256,7 +256,7 @@ function limpiarSesionLocal() {
   ["solicitud", "asistenteSolicitud", "duelo_toks", "trivial_toks", "retos_avisados"].forEach(k => store.del(k));
   aplicarEstadoLocal(estadoVacio("cabo")); /* XP, memoria/fallos, curso, notas, PFU, tramita… fuera */
   store.set("stateOwner", "guest");
-  store.del("puertaUsadas");
+  ["puertaUsadas","puertaUsadas_cabo","puertaUsadas_cabo1","puertaUsadas_perm"].forEach(k => store.del(k));
   try { localStorage.removeItem("trivialBest"); } catch (e) {}
   try { /* marcas por cuenta (cursoPreguntado_<id>) fuera: llevan id de cuenta */
     Object.keys(localStorage).filter(k => k.indexOf("galon_cursoPreguntado_") === 0).forEach(k => localStorage.removeItem(k));
@@ -279,7 +279,7 @@ function prepararEstadoParaCuenta(user, esRegistro, adoptarLegado) {
   /* otra cuenta, o invitado entrando en cuenta existente: nada de lo anterior entra
      (incl. galon_solicitud y tokens duelo/trivial de A) */
   limpiarDatosSolicitudLocal();
-  ["solicitud", "asistenteSolicitud", "duelo_toks", "trivial_toks", "retos_avisados", "puertaUsadas"].forEach(k => store.del(k));
+  ["solicitud", "asistenteSolicitud", "duelo_toks", "trivial_toks", "retos_avisados", "puertaUsadas", "puertaUsadas_cabo", "puertaUsadas_cabo1", "puertaUsadas_perm"].forEach(k => store.del(k));
   try { localStorage.removeItem("trivialBest"); } catch (e) {}
   window.soyCafetero = false;
   aplicarEstadoLocal(estadoVacio(user.cursoElegido ? user.curso : (["cabo", "cabo1", "perm"].includes(user.curso) ? user.curso : "cabo")));

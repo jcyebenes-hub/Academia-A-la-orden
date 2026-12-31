@@ -2,7 +2,7 @@
 (function () {
 "use strict";
 window.WEBURL = "https://micabo.es"; /* dirección oficial (28-dic-2026); alimenta pie de temario imprimible y documento PFU */
-window.APPV = "422" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
+window.APPV = "423" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
 const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -355,7 +355,7 @@ try { const tv = (store.get("state", {}).juegos || {}).temaVisual; if (tv) docum
 (function () {
   try {
     const qa = new URLSearchParams(location.search).get("qa");
-    if (qa === "prueba" || qa === "reinicia-prueba") store.set("puertaUsadas", 0);
+    if (qa === "prueba" || qa === "reinicia-prueba") { store.set("puertaUsadas", 0); ["cabo","cabo1","perm"].forEach(c => store.set("puertaUsadas_" + c, 0)); }
   } catch (e) {}
 })();
 
@@ -470,9 +470,24 @@ function diffLabel(d) { return d === "F" ? "Fácil" : d === "M" ? "Media" : "Dif
 let S = null; // {cfg, list, idx, ans:{}, flagged:{}, study, timerOn, remaining, timerId, locked:{}}
 let lastResult = null;
 
-function puertaQuedan() { return Math.max(0, (window.PUERTA_LIMITE || 10) - store.get("puertaUsadas", 0)); }
-function esInvitadoPuerta() { return !!(window.PUERTA_SUAVE && !(window.cloudUser && window.cloudUser())); }
+/* v423: la prueba es POR CURSO (10 en Cabo no agota Cabo 1º/Permanencia:
+   el contador global hacía que funcionara la primera vez y ya no en ningún
+   curso). El contador global antiguo no se migra: cada curso parte fresco. */
+function puertaHoy() { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); }
+function puertaUsadas(curso) { const v = store.get("puertaUsadas_" + (curso || state.course), 0); if (typeof v === "number") return 0; /* v423: contador viejo sin día no bloquea */ return v && v.d === puertaHoy() ? (v.n || 0) : 0; } /* prueba por curso Y día: mañana, 10 frescas */
+function puertaQuedan(curso) { return Math.max(0, (window.PUERTA_LIMITE || 10) - puertaUsadas(curso)); }
+function esInvitadoPuerta() {
+  if (!window.PUERTA_SUAVE || dentroVisible()) return false;
+  const est = window.cloudSesionEstado ? window.cloudSesionEstado() : "invitado";
+  return est === "invitado"; /* comprobando/sin-conexión: no castigar como invitado */
+}
 function startTest(cfg) {
+  /* v423: con la sesión aún comprobándose (recarga/despliegue) se espera a
+     /api/me antes de decidir: antes un registrado caía como invitado y el
+     test se truncaba o iba a la puerta a la segunda vez. */
+  if (window.PUERTA_SUAVE && window.cloudSesionPendiente && window.cloudSesionPendiente() && !dentroVisible() && window.cloudSesionLista) {
+    window.cloudSesionLista().then(() => startTest(cfg)); return;
+  }
   let list, capped = false, refuerzos = 0;
   if (cfg.fixed) list = cfg.fixed.slice();
   else {
@@ -504,11 +519,11 @@ function startTest(cfg) {
   if (!list.length) { toast("No hay preguntas disponibles para ese filtro"); return; }
   /* v421: la prueba se cuenta al RESPONDER, no al abrir (abandonar no quema
      las 10 y el botón no promete lo que ya no queda). Sin quedan: puerta. */
-  if (esInvitadoPuerta()) { list = list.slice(0, puertaQuedan()); if (!list.length) { if (location.hash === "#/puerta") render(); else location.hash = "#/puerta"; return; } }
+  if (esInvitadoPuerta()) { list = list.slice(0, puertaQuedan(cfg.course)); if (!list.length) { irA("#/puerta"); return; } }
   S = { cfg, list, puerta: esInvitadoPuerta(), idx: 0, ans: {}, flagged: {}, locked: {}, study: cfg.mode === "study", check: cfg.mode !== "study" && !cfg.simulacro && !cfg.perQ && state.opts.inmediata !== false, remaining: cfg.minutes ? cfg.minutes * 60 : null, timerId: null, capped };
   list.forEach(q => S.ans[q.id] = null);
   if (refuerzos) { S.reinforced = refuerzos; toast("🔁 Este test incluye " + refuerzos + " refuerzos de tus fallos"); }
-  location.hash = "#/test";
+  irA("#/test"); /* v423: mismo hash también repinta (segunda vez no muerta) */
 }
 window.galonStart = cfg => startTest(cfg);
 function stopTimer() { if (S && S.timerId) { clearInterval(S.timerId); S.timerId = null; } if (S && S.perQId) { clearInterval(S.perQId); S.perQId = null; } }
@@ -605,7 +620,10 @@ function cursoGuardado() {
   return !!(state.history && state.history.length) || !!(state.seguimiento && Object.keys(state.seguimiento).length);
 }
 function empezarYa() {
-  if (cursoGuardado()) { location.hash = "#/entrenar"; return; }
+  /* v423 segunda vez: con curso guardado entra directo, salvo invitado con
+     la prueba de ese curso agotada: entonces reabre la ventana para probar
+     otro curso (10 frescas), ver convocatoria o crear cuenta, sin callejón. */
+  if (cursoGuardado() && !(esInvitadoPuerta() && puertaQuedan(state.course) === 0)) { irA("#/entrenar"); return; }
   const old = $("#empezarBg"); if (old) old.remove();
   const bg = document.createElement("div");
   bg.id = "empezarBg"; bg.className = "sheet-bg";
@@ -622,15 +640,15 @@ function empezarYa() {
   };
   const paso2 = curso => {
     cambiaCurso(curso); store.set("cursoElegidoLocal", 1); save();
-    const quedan = puertaQuedan();
+    const quedan = puertaQuedan(curso);
     bg.innerHTML = '<div class="sheet empezar-sheet" role="dialog" aria-modal="true" aria-labelledby="empezarTit2"><h3 id="empezarTit2">' + nombres[curso] + ' · ¿por dónde empezamos?</h3>' +
       '<p class="small muted" style="padding:0 18px 8px;margin:0">Curso guardado. Simulacro tipo oficial: ' + formatoExamen(curso) + '.</p>' +
       '<div class="empezar-lista">' +
       '<button type="button" class="empezar-curso" id="empezarTest"><span aria-hidden="true">📝</span><span><b>Hacer un test</b><small>' + (esInvitadoPuerta() ? (quedan > 0 ? "Prueba gratuita de " + quedan + " preguntas" : "Prueba agotada: cuenta gratis para seguir") : "Test rápido de 10 preguntas") + '</small></span><span aria-hidden="true">›</span></button>' +
       '<button type="button" class="empezar-curso" id="empezarConv"><span aria-hidden="true">📢</span><span><b>Ver la convocatoria</b><small>Estado, fecha clave y siguiente paso</small></span><span aria-hidden="true">›</span></button>' +
       '</div><button type="button" class="btn btn-ghost empezar-cerrar" id="empezarCambiar">← Cambiar de curso</button></div>';
-    $("#empezarTest").onclick = () => { bg.remove(); if (esInvitadoPuerta()) startTest({ course: curso, filter: "all", n: Math.max(1, quedan), mode: "study", label: "Prueba gratuita" }); else startTest({ course: curso, filter: "all", n: 10, mode: "study", label: "Test rápido" }); };
-    $("#empezarConv").onclick = () => { bg.remove(); location.hash = "#/convocatoria"; };
+    $("#empezarTest").onclick = () => { bg.remove(); cambiaCurso(curso); if (esInvitadoPuerta()) startTest({ course: curso, filter: "all", n: Math.max(1, puertaQuedan(curso)), mode: "study", label: "Prueba gratuita" }); else startTest({ course: curso, filter: "all", n: 10, mode: "study", label: "Test rápido" }); };
+    $("#empezarConv").onclick = () => { bg.remove(); cambiaCurso(curso); irA("#/convocatoria/" + curso); }; /* exacto el curso marcado, las dos veces */
     $("#empezarCambiar").onclick = paso1;
     const f = $("#empezarTest"); if (f) f.focus();
   };
@@ -1014,7 +1032,7 @@ function paintNav() {
 }
 function answer(q, i) {
   if ((S.study || S.check) && S.locked[q.id]) return;
-  if (S.puerta && S.ans[q.id] === null) store.set("puertaUsadas", Math.min(window.PUERTA_LIMITE || 10, store.get("puertaUsadas", 0) + 1));
+  if (S.puerta && S.ans[q.id] === null) store.set("puertaUsadas_" + S.cfg.course, { d: puertaHoy(), n: Math.min(window.PUERTA_LIMITE || 10, puertaUsadas(S.cfg.course) + 1) });
   state.seen[memClave(q)] = 1;
   S.ans[q.id] = i;
   if (S.study || S.check) S.locked[q.id] = true;
@@ -1066,7 +1084,7 @@ function finishTest() {
   save();
   checkAch();
   if (window.cloudSync) { try { window.cloudSync(false); } catch (e) {} }
-  lastResult = { course: S.cfg.course, label: S.cfg.label, list: S.list.slice(), ans: Object.assign({}, S.ans), RA, RE, BL, score, acc, xp, max: c.exam.max, formula: c.exam.formula, refuerzos: S.reinforced || 0 };
+  lastResult = { puerta: !!S.puerta, course: S.cfg.course, label: S.cfg.label, list: S.list.slice(), ans: Object.assign({}, S.ans), RA, RE, BL, score, acc, xp, max: c.exam.max, formula: c.exam.formula, refuerzos: S.reinforced || 0 };
   S = null;
   location.hash = "#/results";
 }
@@ -1092,6 +1110,26 @@ function vResults() {
         "<p><b>" + esc(q.q) + "</b></p>" + panelCorreccion(q, a, false) + "</div>";
     }).join("");
   const sb = $("#shareResultBtn"); if (sb) sb.onclick = () => window.shareResult(); /* lote 4 CSP: sin onclick inline */
+  /* v423 popup final invitado: enhorabuena + progreso al registrarse */
+  if (r.puerta && esInvitadoPuerta() && !r.popupHecho) { r.popupHecho = 1; setTimeout(() => {
+    if (location.hash !== "#/results" || $("#puertaFinBg")) return;
+    const quedan = puertaQuedan(r.course);
+    const bg = document.createElement("div"); bg.id = "puertaFinBg"; bg.className = "sheet-bg";
+    bg.innerHTML = '<div class="sheet empezar-sheet" role="dialog" aria-modal="true" aria-labelledby="puertaFinTit"><h3 id="puertaFinTit">🎉 ¡Enhorabuena, Recluta!</h3>' +
+      '<p class="small muted" style="padding:0 18px 8px;margin:0">Has terminado tu prueba de ' + esc(c.badge) + ': <b>' + r.RA + ' aciertos de ' + r.list.length + '</b> (' + r.acc + '%). Tu progreso se guarda al registrarte: <b>gratis, registro en 1 minuto</b>, y se abre todo MICABO.</p>' +
+      '<div class="empezar-lista">' +
+      '<a class="empezar-curso" href="#/cuenta" id="puertaFinCuenta" style="text-decoration:none;color:inherit"><span aria-hidden="true">🎖️</span><span><b>Crear cuenta gratis</b><small>Guarda tu progreso · 1 minuto · 0 €</small></span><span aria-hidden="true">›</span></a>' +
+      '<button type="button" class="empezar-curso" id="puertaFinSeguir"><span aria-hidden="true">📝</span><span><b>Seguir probando</b><small>' + (quedan > 0 ? quedan + ' preguntas más hoy en ' + esc(c.badge) : 'Otro curso con 10 preguntas hoy, o mañana 10 frescas aquí') + '</small></span><span aria-hidden="true">›</span></button>' +
+      '</div><button type="button" class="btn btn-ghost empezar-cerrar" id="puertaFinCerrar">Ver mi revisión</button></div>';
+    document.body.appendChild(bg);
+    const cierra = () => bg.remove();
+    bg.onclick = e => { if (e.target === bg) cierra(); };
+    bg.onkeydown = e => { if (e.key === "Escape") cierra(); };
+    $("#puertaFinCerrar").onclick = cierra;
+    $("#puertaFinCuenta").onclick = cierra;
+    $("#puertaFinSeguir").onclick = () => { cierra(); if (puertaQuedan(r.course) > 0) startTest({ course: r.course, filter: "all", n: puertaQuedan(r.course), mode: "study", label: "Prueba gratuita" }); else empezarYa(); };
+    const f = $("#puertaFinCuenta"); if (f) f.focus();
+  }, 600); }
 }
 
 /* ---- STATS ---- */
@@ -4113,7 +4151,7 @@ function puertaBloquea(h) {
   const est = window.cloudSesionEstado ? window.cloudSesionEstado() : "";
   if (est === "comprobando" || est === "sin-conexion") return false; /* sin saber, no se castiga como invitado */
   const conCuenta = dentroVisible();
-  return window.puertaDecision(h, conCuenta, store.get("puertaUsadas", 0)) === "puerta";
+  return window.puertaDecision(h, conCuenta, puertaUsadas(state.course)) === "puerta";
 }
 function vSeguimiento() {
   const nombres = { cabo: "Cabo", cabo1: "Cabo 1º", perm: "Permanencia" };
@@ -4166,13 +4204,13 @@ function render() {
     return;
   }
   if (window.PUERTA_SUAVE && window.cloudSesionPendiente && window.cloudSesionPendiente() && !dentroVisible()
-      && window.puertaDecision && window.puertaDecision(h, false, store.get("puertaUsadas", 0)) !== "libre") {
+      && window.puertaDecision && window.puertaDecision(h, false, puertaUsadas(state.course)) !== "libre") {
     view().innerHTML = '<div class="card" style="margin-top:16px"><p>Comprobando tu sesión…</p></div>';
     window.cloudSesionLista().then(() => render());
     return;
   }
   if (puertaBloquea(h)) { vPuerta(); return; }
-  if (h === "empezar") { if (cursoGuardado()) { location.hash = "#/entrenar"; return; } vHome(); setTimeout(empezarYa, 60); }
+  if (h === "empezar") { if (cursoGuardado() && !(esInvitadoPuerta() && puertaQuedan(state.course) === 0)) { irA("#/entrenar"); return; } vHome(); setTimeout(empezarYa, 60); }
   else if (h === "puerta") vPuerta();
   else if (h === "home") vHome();
   else if (h.indexOf("entrenar/") === 0) vTrainSec(h.split("entrenar/")[1]);
@@ -4291,7 +4329,10 @@ render(); /* v420: #/home directo nunca se queda en «Cargando tu academia» */
     const h = location.hash || "";
     if (h.indexOf("#/test") === 0 || h.indexOf("#/results") === 0 || h.indexOf("#/duelo") === 0) {
       try { toast("🔄 Versión nueva lista: se aplica al salir del test"); } catch (e) {}
-      window.addEventListener("hashchange", () => location.reload(), { once: true });
+      /* v423: no recargar al pasar test→resultados (lastResult vive en
+         memoria y se perdía: la segunda vez parecía no funcionar) */
+      const espera = () => { const hh = location.hash || ""; if (hh.indexOf("#/test") === 0 || hh.indexOf("#/results") === 0 || hh.indexOf("#/duelo") === 0) { window.addEventListener("hashchange", espera, { once: true }); return; } location.reload(); };
+      window.addEventListener("hashchange", espera, { once: true });
     } else location.reload();
   };
   navigator.serviceWorker.addEventListener("controllerchange", aplica);
