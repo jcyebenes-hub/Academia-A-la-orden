@@ -1,3 +1,25 @@
+## 📅 v430 — PUERTA SUAVE EN TODO EL MENÚ (31-dic, orden Juan)
+
+- Juan, con captura del menú: sin registrar se podía entrar a
+  cualquier opción como si estuviese registrado. «Eso habría que
+  bloquearlo hasta que se registre. Con empezar ya la prueba esa
+  sería más que suficiente. Lo único que sí dejar activado es
+  apoyar el proyecto, siempre.»
+- Invitado solo: portada/inicio, convocatorias públicas, clases de
+  muestra (3 por curso en Temario/Clases; lección que no es de
+  muestra pide registro), prueba de 10 por curso/día vía
+  «Empezar ya» y Apoya SIEMPRE abierto. Todo lo demás del menú
+  (Cursos, Estudiar, Progreso, Recursos, Entrenar, Más, Stats,
+  ranking, asistente, juegos, ajustes…) va a ventana amable de
+  registro gratis en 1 minuto, con salidas a Empezar ya,
+  convocatorias, muestra y Apoya, y selector claro/oscuro.
+- El test de invitado ya no entra truncado desde tema/simulacro/
+  chat/lección: solo la prueba marcada de Empezar ya. Registrado:
+  todo abierto como antes; sesión comprobándose espera sin
+  destello muestra/entero.
+- QA: tools/qa-puerta-menu-v430.js (2 vueltas, todas las rutas,
+  invitado/registrado) + npm run check.
+
 ## 📅 v429 — AVISO: NI ASOMA TRAS LA HOJA NI SE PIERDE EN INICIO (31-dic, QA)
 
 - Reverificación v428 de Alumnos de prueba, dos menores: (1) en el

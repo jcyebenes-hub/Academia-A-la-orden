@@ -2,7 +2,7 @@
 const assert = require("assert");
 const fs = require("fs");
 const { decision } = require("../js/puerta.js");
-assert.strictEqual(decision("entrenar", false, 10), "libre", "Tests visible invitado aun agotada");
+assert.strictEqual(decision("entrenar", false, 10), "puerta", "v430: Entrenar pide registro (prueba solo Empezar ya)");
 assert.strictEqual(decision("puerta", false, 10), "libre");
 assert.strictEqual(decision("test", false, 0), "prueba");
 assert.strictEqual(decision("test", false, 9), "prueba");
