@@ -1,3 +1,27 @@
+## 📅 v429 — AVISO: NI ASOMA TRAS LA HOJA NI SE PIERDE EN INICIO (31-dic, QA)
+
+- Reverificación v428 de Alumnos de prueba, dos menores: (1) en el
+  flujo rápido se vio un instante una franja de la tarjeta
+  «Permanencia 2026» detrás de la hoja de cursos de Empezar ya
+  (aviso z90 bajo el fondo translúcido de la hoja z1300); (2) al
+  recargar y quedarse en Inicio 6 s no reapareció aviso alguno.
+- Causas de (2): v428 cancelaba el aviso con cualquier
+  pointerdown/keydown y, si al disparar había una hoja abierta o
+  la sesión seguía comprobando, no reintentaba nunca en esa
+  sesión. Si constaba visto por curso, no salir era lo correcto.
+- Arreglo: tocar/deslizar en Inicio ya no lo cancela; con hoja/
+  modal abierto o sesión comprobando reintenta (espera a /api/me
+  con tope de 4 s, pasado manda el curso local visible); al
+  volver a Inicio se reprograma. En sesión nueva/recarga
+  quedándose en Inicio sale una vez por curso no visto, con
+  «Entendido» marcando visto como antes.
+- Para (1): un observador retira el aviso en el acto en cuanto se
+  abre cualquier hoja/modal, sin marcar visto; saldrá en Inicio
+  al cerrarse la hoja si sigue ahí, o en otra sesión. Navegar
+  fuera de Inicio (test/duelo) sigue retirándolo y cortando el
+  temporizador: nunca encima del test.
+- QA: tools/qa-aviso-v429.js + npm run check.
+
 ## 📅 v428 — AVISO DE NOVEDADES SOLO EN INICIO (31-dic, captura Juan)
 
 - Juan abrió Cabo → test y le saltó encima la ventana «Permanencia
