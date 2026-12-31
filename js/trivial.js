@@ -160,6 +160,7 @@
   function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
   let G = null, SV = null;
+  window.__trivialReset = () => { if (G && G.pollT) clearInterval(G.pollT); G = null; SV = null; }; /* v417: cambiar de curso cierra la partida */
 
   /* Avatares de ficha (Juan 30-dic): se desbloquean con la experiencia (XP),
      mismos umbrales que los niveles. El elegido vale para trivial y torre. */
@@ -436,7 +437,7 @@
     const msg = gano ? "🏆 ¡VICTORIA! Tablero completo en " + G.tirada + " tiradas" : (cap ? "⏱️ Fin: 60 tiradas · " + Object.keys(G.wedges).length + "/6 quesitos" : "😞 La final te ha caído… ¡otra ronda!");
     const lg = $("#tvLog"); if (lg) lg.innerHTML = "<b>" + msg + "</b>";
     const btn = $("#tvDado"); if (btn) btn.disabled = true;
-    if (gano && !G.misionContada) { G.misionContada = 1; const A = AOg(); if (A.sumaSemana) A.sumaSemana("trivial"); if (A.unlock) A.unlock("trivial1"); }
+    if (gano && !G.misionContada) { G.misionContada = 1; const A = AOg(); if (A.sumaSemana) A.sumaSemana("trivial", 1, G.curso); if (A.unlock) A.unlock("trivial1"); }
     const A = AOg();
     let xpTv = 0;
     if (A.awardXP) xpTv = gano ? A.awardXP(40, "trivial", 40) : A.awardXP(5, "trivialDerrota", 5);

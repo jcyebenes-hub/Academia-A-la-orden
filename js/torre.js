@@ -59,6 +59,7 @@
   }
 
   let T = null; // partida
+  window.__torreReset = () => { if (T && T.timer) clearInterval(T.timer); T = null; }; /* v417: cambiar de curso cierra la subida */
   function record() { const s = st(); return ((s.juegos || {}).torre || {}).record || 0; }
   function preguntaPara(piso) {
     const A = AOg(), s = st(), z = zonaDe(piso);
@@ -67,15 +68,16 @@
     const esJefe = piso % 10 === 0;
     let fuente;
     if (piso >= 21) { // arriba: tus fallos y SRS mandan
-      const fallos = pool.filter(q => (s.fails[q.id] || 0) > 0);
-      const due = pool.filter(q => s.srs[q.id] && s.srs[q.id].due <= Date.now());
+      const mv = (map, q) => A.memVal ? A.memVal(map, q) : (map || {})[q.id];
+      const fallos = pool.filter(q => (mv(s.fails, q) || 0) > 0);
+      const due = pool.filter(q => { const r = mv(s.srs, q); return r && r.due <= Date.now(); });
       fuente = fallos.length && Math.random() < 0.6 ? fallos : due.length && Math.random() < 0.5 ? due : null;
     }
     if (!fuente) {
       const difs = esJefe ? [z.dif[z.dif.length - 1]] : z.dif;
       fuente = pool.filter(q => difs.includes(q.d || "M"));
       if (!fuente.length) fuente = pool;
-      const nuevas = fuente.filter(q => !s.seen[q.id]);
+      const nuevas = fuente.filter(q => !(A.memVal ? A.memVal(s.seen, q) : s.seen[q.id]));
       if (nuevas.length && piso < 21) fuente = nuevas;
     }
     const q = fuente[Math.floor(Math.random() * fuente.length)];
