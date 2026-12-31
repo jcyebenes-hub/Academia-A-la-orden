@@ -1,3 +1,20 @@
+## 📅 v428 — AVISO DE NOVEDADES SOLO EN INICIO (31-dic, captura Juan)
+
+- Juan abrió Cabo → test y le saltó encima la ventana «Permanencia
+  2026 · efectos 31-dic» sobre la Prueba gratuita 1/10: «esa ventana
+  no puede salir». Causa: el aviso se programaba a los 1200 ms con
+  el curso leído al cargar (Permanencia guardado), sin rechequear al
+  disparar; entrando rápido por Empezar ya → Cabo → test aterrizaba
+  sobre el test y encima de otro curso.
+- Arreglo: el aviso solo se programa entrando en Inicio; cualquier
+  navegación o interacción antes de disparar lo cancela en esa
+  sesión; al disparar rechequea ruta (solo #/home), modal/hoja
+  abierta y curso actual en ese momento, esperando a /api/me si la
+  sesión aún se comprueba. Si con el aviso visible el alumno navega,
+  se retira al instante sin marcar visto y no le sigue al test.
+  En Inicio quieto sigue saliendo una vez por curso con «Entendido».
+- QA: tools/qa-aviso-v428.js + npm run check.
+
 ## 🧪 v427 — SIGUIENTE DE UNO EN UNO + QA (31-dic, batería 50/curso)
 
 - «Siguiente» saltaba de dos en dos en los 3 cursos (doble disparo /

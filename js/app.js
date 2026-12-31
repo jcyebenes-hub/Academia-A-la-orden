@@ -2,7 +2,7 @@
 (function () {
 "use strict";
 window.WEBURL = "https://micabo.es"; /* dirección oficial (28-dic-2026); alimenta pie de temario imprimible y documento PFU */
-window.APPV = "427" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
+window.APPV = "428" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
 const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -4418,16 +4418,36 @@ render(); /* v420: #/home directo nunca se queda en «Cargando tu academia» */
         txt: "La condición de militar de carrera tiene efectos del 31-dic-2026 (Res. 452/08724/26 · BOD nº 116). Seleccionados anunciados por ATME el 22-dic: PENDIENTE de contraste oficial." }
     };
     const qaAviso = new URLSearchParams(location.search).get("qa") === "aviso";
-    const cursoActual = (window.AO && window.AO.stateRef && window.AO.stateRef().course) || "cabo";
-    const a = AVISOS[cursoActual] || AVISOS.cabo;
-    if (!qaAviso && Date.now() > Date.parse(a.cad + "T23:59:59")) return;
-    const clave = a.tit + "|" + a.cad;
-    /* v427: visto POR CURSO en un objeto (antes un solo valor: al cambiar
-       de curso el aviso de novedades reaparecía y pisaba el anterior) */
-    let vistos = {}; try { const v = JSON.parse(localStorage.getItem("galon_convoAviso") || '""'); vistos = (v && typeof v === "object") ? v : (v ? { _legado: v } : {}); } catch (e) {}
-    if (!qaAviso && (vistos[cursoActual] === clave || vistos._legado === clave)) return;
-    setTimeout(() => {
-      if (document.getElementById("convoAviso")) return;
+    /* v428 (captura Juan 31-dic): el aviso NUNCA encima de un test, un
+       duelo o el modal Empezar, ni tras navegar. Antes se programaba a
+       los 1200 ms con el curso leído al cargar y aterrizaba sobre la
+       Prueba gratuita de otro curso si el alumno entraba rápido por
+       Empezar ya → Cabo → test. Ahora: solo se programa entrando en
+       Inicio, cualquier navegación o interacción antes de disparar lo
+       cancela en esta sesión, y al disparar se rechequea ruta, modal
+       abierto y curso ACTUAL en ese momento. Si ya visible el alumno
+       navega, se retira sin marcar visto. */
+    const enInicio = () => { const h = location.hash || ""; return h === "" || h === "#/home"; };
+    if (!enInicio()) return;
+    let cancelado = false;
+    const cancela = () => { cancelado = true; };
+    window.addEventListener("hashchange", cancela, { once: true });
+    document.addEventListener("pointerdown", cancela, { once: true, capture: true });
+    document.addEventListener("keydown", cancela, { once: true, capture: true });
+    const intenta = () => {
+      if (cancelado || !enInicio()) return;
+      /* si la sesión aún se comprueba, el curso puede cambiar al
+         resolver /api/me: esperar y rechequear todo entonces */
+      if (typeof sesionComprobando === "function" && sesionComprobando() && window.cloudSesionLista) { window.cloudSesionLista().then(() => setTimeout(intenta, 300)); return; }
+      if (document.getElementById("convoAviso") || document.querySelector(".sheet-bg, [role='dialog'], [role='alertdialog']")) return;
+      const cursoActual = (window.AO && window.AO.stateRef && window.AO.stateRef().course) || "cabo";
+      const a = AVISOS[cursoActual] || AVISOS.cabo;
+      if (!qaAviso && Date.now() > Date.parse(a.cad + "T23:59:59")) return;
+      const clave = a.tit + "|" + a.cad;
+      /* v427: visto POR CURSO en un objeto (antes un solo valor: al cambiar
+         de curso el aviso de novedades reaparecía y pisaba el anterior) */
+      let vistos = {}; try { const v = JSON.parse(localStorage.getItem("galon_convoAviso") || '""'); vistos = (v && typeof v === "object") ? v : (v ? { _legado: v } : {}); } catch (e) {}
+      if (!qaAviso && (vistos[cursoActual] === clave || vistos._legado === clave)) return;
       const d = document.createElement("div");
       d.id = "convoAviso"; d.setAttribute("role", "dialog"); d.setAttribute("aria-label", "Novedades de convocatorias");
       d.style.cssText = "position:fixed;left:12px;right:12px;bottom:76px;z-index:90;max-width:520px;margin:0 auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-top:5px solid var(--gold);border-radius:18px;box-shadow:0 18px 44px rgba(0,0,0,.3);padding:16px";
@@ -4439,9 +4459,15 @@ render(); /* v420: #/home directo nunca se queda en «Cargando tu academia» */
         '<a class="btn btn-ghost btn-sm" href="' + a.tg + '" target="_blank" rel="noopener">' + a.tgTxt + '</a>' +
         '<button class="btn btn-ghost btn-sm" id="convoOk">Entendido</button></div>';
       document.body.appendChild(d);
-      const cerrar = () => { if (!qaAviso) { try { vistos[cursoActual] = clave; delete vistos._legado; localStorage.setItem("galon_convoAviso", JSON.stringify(vistos)); } catch (e) {} } d.remove(); };
+      /* v428: si navega con el aviso visible (p. ej. Empezar → test),
+         se retira al instante y no le sigue encima; sin marcar visto,
+         podrá salir en Inicio en otra sesión. */
+      const retira = () => { window.removeEventListener("hashchange", retira); d.remove(); };
+      window.addEventListener("hashchange", retira);
+      const cerrar = () => { window.removeEventListener("hashchange", retira); if (!qaAviso) { try { vistos[cursoActual] = clave; delete vistos._legado; localStorage.setItem("galon_convoAviso", JSON.stringify(vistos)); } catch (e) {} } d.remove(); };
       d.querySelector("#convoOk").onclick = cerrar;
       d.querySelector("#convoVer").onclick = cerrar;
-    }, 1200);
+    };
+    setTimeout(intenta, 1200);
   } catch (e) {}
 })();
