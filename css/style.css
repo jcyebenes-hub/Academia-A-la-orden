@@ -1583,3 +1583,14 @@ html.dark .sesion-comprobando{background:var(--card2);color:var(--muted);border-
 .empezar-curso small{color:var(--muted)}
 .empezar-curso:focus-visible,.empezar-cerrar:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .empezar-cerrar{margin:6px 16px 10px;min-height:48px}
+
+/* v422 · FAB Dudas no toca la tarjeta Cabo 1º de Crear cuenta: el hueco
+   de la v421 solo valía a <=560px; entre 561 y 900px el FAB píldora
+   (con texto) llegaba al borde de la tarjeta. Compacto + hueco hasta
+   900px, claro/oscuro (sin colores nuevos). */
+@media(max-width:900px){
+  body[data-ruta="cuenta"] #chatFab{padding:5px;min-height:54px;border-radius:50%}
+  body[data-ruta="cuenta"] .chat-fab-txt{display:none}
+  body[data-ruta="cuenta"] .curso-cards{margin-right:72px}
+  body[data-ruta="cuenta"] .up-curso{padding-right:12px}
+}

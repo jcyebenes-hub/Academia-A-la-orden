@@ -1,3 +1,17 @@
+## 🎓 v422 — QA CURSO/PRUEBA/FAB (31-dic, reverificación Alumnos de prueba)
+
+- Vía QA para reverificar la prueba de invitado sin perfil limpio:
+  `app.html?qa=prueba#/home` reinicia el contador local de la prueba
+  (10 preguntas frescas; no se anuncia en la interfaz).
+- «Abrir el curso» (?curso=cabo1) ya aplica SIN recargar: tras resolver
+  la sesión cambia el curso y repinta la vista (antes guardaba el curso
+  pero seguía mostrando el anterior, p. ej. Permanencia, hasta recargar).
+  Con cuenta, el clic explícito también cambia y se sincroniza.
+- FAB Dudas ya no toca el borde de la tarjeta Cabo 1º en Crear cuenta:
+  compacto solo avatar y hueco de 72px en las tarjetas hasta 900px
+  (la v421 solo cubría <=560px y la píldora con texto llegaba al borde).
+- QA: tools/qa-curso-v422.js + tools/qa-puerta-v421.js + npm run check.
+
 ## 🚪 v421 — QA PUERTA SUAVE (31-dic, reverificación Alumnos de prueba)
 
 - «Seguir probando» abre el test directo: la prueba de 10 se cuenta al
