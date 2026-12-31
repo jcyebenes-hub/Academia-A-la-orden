@@ -1,3 +1,24 @@
+## 🚪 v423 — PUERTA SEGUNDA VEZ (31-dic, Juan: «funcionó la primera vez y ya no»)
+
+- Causa raíz: el contador de la prueba de invitado era GLOBAL: responder
+  las 10 en un curso agotaba la prueba en los tres y «Empezar ya» con
+  curso guardado llevaba a Entrenar sin salida. Ahora la prueba es
+  POR CURSO Y DÍA (10 hoy en Cabo, 10 en Cabo 1º, 10 en Permanencia;
+  mañana 10 frescas; el contador global antiguo no bloquea) y, agotada en tu curso, «Empezar ya»
+  reabre la ventana para probar otro curso, ver convocatoria o cuenta.
+- Registrado a la segunda vez: startTest trataba como invitado a quien
+  aún se estaba comprobando la sesión (recarga/despliegue) y truncaba
+  el test o lo mandaba a la puerta. Ahora espera a /api/me y solo el
+  invitado CONFIRMADO cuenta contra la prueba.
+- Navegación al mismo hash repinta (test/entrenar segunda vez no muerta)
+  y la auto-actualización del service worker ya no recarga al pasar de
+  test a resultados (se perdía el resultado en memoria).
+- Último paso de «Empezar ya» lanza EXACTO el curso marcado (test de
+  ese curso / #/convocatoria/<curso>), también la segunda vez.
+- Popup final de la prueba: enhorabuena con resultado, progreso que se
+  guarda al registrarse gratis en 1 minuto, y «Seguir probando».
+- QA: tools/qa-puerta-v423.js (flujo repetido dos veces) + npm run check.
+
 ## 🎓 v422 — QA CURSO/PRUEBA/FAB (31-dic, reverificación Alumnos de prueba)
 
 - Vía QA para reverificar la prueba de invitado sin perfil limpio:
