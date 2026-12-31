@@ -1,18 +1,19 @@
-/* MICABO · Puerta suave de registro (preparada 23-dic-2026, APAGADA).
-   ACTIVAR solo cuando Acceso y cuentas verifique que las cuentas
-   sobreviven a un despliegue (persistencia privada en Render):
-   cambiar PUERTA_SUAVE a true y publicar un lote normal.
-   Sin registro: portada, convocatorias, asistente de solicitud,
-   clases de muestra y test corto de prueba (10 preguntas).
-   Con registro gratuito: banco completo, exámenes, progreso/racha,
-   repaso de fallos, ranking y avisos. El progreso de invitado vive
-   en este dispositivo y se fusiona con la cuenta al registrarse
-   (mergeStates en cloud.js). */
+/* MICABO · Puerta suave de registro (ACTIVA).
+   Orden Juan 31-dic-2026: en el menú, sin registro no se entra como
+   registrado. Invitado solo: portada/inicio, convocatorias públicas,
+   clases de muestra (temario/clases/lección limitados en app.js a
+   3 clases por curso), test de prueba de 10 por curso/día vía
+   «Empezar ya» y Apoya SIEMPRE abierto. Todo lo demás (entrenar,
+   más, stats, ranking, asistente, juegos, ajustes…) pide registro
+   con ventana amable. Con registro gratuito: todo abierto.
+   El progreso de invitado se fusiona al registrarse (cloud.js). */
 (function (g) {
   "use strict";
   var PUERTA_SUAVE = true; /* <-- INTERRUPTOR ÚNICO */
   var LIMITE_PRUEBA = 10;
-  var LIBRES = ["home", "convocatoria", "asistente", "tramita", "temario", "clases", "leccion", "ranking", "cuenta", "apoya", "consulta", "mas", "ajustes", "results", "puerta", "entrenar", "empezar"]; /* v421: Entrenar se ve como invitado (banner prueba + formato simulacro); los modos se cortan al arrancar */
+  /* temario/clases/leccion van libres SOLO porque app.js los limita
+     a las clases de muestra para el invitado confirmado. */
+  var LIBRES = ["home", "convocatoria", "temario", "clases", "leccion", "cuenta", "apoya", "puerta", "empezar"];
   function decision(ruta, conCuenta, preguntasUsadas, activa) {
     if (activa === undefined) activa = PUERTA_SUAVE;
     if (!activa || conCuenta) return "libre";
@@ -24,5 +25,6 @@
   g.PUERTA_SUAVE = PUERTA_SUAVE;
   g.puertaDecision = decision;
   g.PUERTA_LIMITE = LIMITE_PRUEBA;
-  if (typeof module !== "undefined" && module.exports) module.exports = { PUERTA_SUAVE: PUERTA_SUAVE, decision: decision, LIMITE_PRUEBA: LIMITE_PRUEBA };
+  g.PUERTA_LIBRES = LIBRES.slice();
+  if (typeof module !== "undefined" && module.exports) module.exports = { PUERTA_SUAVE: PUERTA_SUAVE, decision: decision, LIMITE_PRUEBA: LIMITE_PRUEBA, LIBRES: LIBRES };
 })(typeof window !== "undefined" ? window : globalThis);

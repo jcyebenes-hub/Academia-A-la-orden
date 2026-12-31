@@ -24,12 +24,29 @@ const AVATAR = '<svg class="chat-avatar-svg" viewBox="0 0 48 48" aria-hidden="tr
   '<circle cx="27" cy="35" r="1.9" fill="#c9971f"/></svg>';
 const CHIPS = ["¿Cómo es el examen de Cabo?", "¿Cómo apoyo al proyecto?", "¿Qué es un centinela?", "Hablar con vosotros"];
 
+/* v430: Consulta/Dudas también tras registro para el invitado
+   confirmado (ruta #/consulta y FAB Sargento). Comprobando sesión
+   se espera a /api/me; sin conexión no se castiga. */
+function chatInvitado() {
+  if (!window.PUERTA_SUAVE) return false;
+  if (window.cloudDentroVisible && window.cloudDentroVisible()) return false;
+  return !!(window.cloudSesionEstado && window.cloudSesionEstado() === "invitado");
+}
+function chatEsperaSesion(cb) {
+  if (window.cloudSesionEstado && window.cloudSesionEstado() === "comprobando" && window.cloudSesionLista) {
+    window.cloudSesionLista().then(cb); return true;
+  }
+  return false;
+}
 function monta() {
   const fab = document.createElement("button");
   fab.id = "chatFab"; fab.type = "button"; fab.setAttribute("aria-label", "Abrir chat de ayuda del Sargento MICABO");
   fab.setAttribute("aria-expanded", "false"); fab.setAttribute("aria-controls", "chatWin");
   fab.innerHTML = '<span class="chat-fab-avatar">' + AVATAR + '</span><span class="chat-fab-txt">Dudas</span>';
-  fab.onclick = () => { ocultaBocadillo(true); abierto = !abierto; fab.setAttribute("aria-expanded", abierto ? "true" : "false"); if (abierto) { $("#chatWin").classList.add("on"); const i = $("#chatIn"); if (i) i.focus(); } else $("#chatWin").classList.remove("on"); };
+  fab.onclick = () => { ocultaBocadillo(true);
+    if (!abierto && chatEsperaSesion(() => fab.click())) return;
+    if (!abierto && chatInvitado()) { location.hash = "#/puerta"; return; }
+    abierto = !abierto; fab.setAttribute("aria-expanded", abierto ? "true" : "false"); if (abierto) { $("#chatWin").classList.add("on"); const i = $("#chatIn"); if (i) i.focus(); } else $("#chatWin").classList.remove("on"); };
   document.body.appendChild(fab);
   montaBocadillo();
 
@@ -91,7 +108,7 @@ function programaBocadillo() {
 }
 function muestraBocadillo() {
   const b = document.getElementById("chatBubble");
-  if (!b || abierto || OCULTO_EN.test(location.hash || "")) { programaBocadillo(); return; }
+  if (!b || abierto || chatInvitado() || OCULTO_EN.test(location.hash || "")) { programaBocadillo(); return; }
   b.classList.add("on");
   try { localStorage.setItem(BOCA_KEY, String(Date.now())); } catch (e) {}
   clearTimeout(bocaAutoTimer);
@@ -131,6 +148,8 @@ window.__chatAplicaVisibilidad = aplicaVisibilidad;
 window.abrirChat = function (texto) {
   const w = document.getElementById("chatWin");
   if (!w) return;
+  if (chatEsperaSesion(() => window.abrirChat(texto))) return;
+  if (chatInvitado()) { location.hash = "#/puerta"; return; }
   ocultaBocadillo(true);
   abierto = true;
   w.classList.add("on");
