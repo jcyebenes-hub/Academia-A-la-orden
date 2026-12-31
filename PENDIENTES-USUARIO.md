@@ -1,3 +1,20 @@
+## 🔐 v419 — SESIÓN: UNA SOLA FUENTE DE VERDAD (31-dic, Juan)
+
+- Causa raíz: la cabecera pintaba «Entrar» antes de que /api/me
+  respondiera, mientras Inicio ya pintaba nombre/XP/misiones locales.
+- Ahora /api/me manda y la pista de sesión confirmada pinta avatar al
+  instante al cargar/recargar/volver (nunca «Entrar» estando dentro);
+  sin pista, cabecera neutra «…» y superficies personales en
+  «Comprobando tu sesión…» hasta saber. Invitado confirmado: Entrar
+  limpio e Inicio/Más/perfil genéricos, sin nombre, XP, racha ni
+  misiones personales. Logout y sesión caducada limpian todo junto.
+- Revalidación al volver a la pestaña (pageshow/visible), al recuperar
+  red y entre pestañas (storage); sin red no se inventa un logout.
+- Sesión persistente sin autocierre de 30 min: cookie 30 días,
+  inactividad 14 días, rotación 24 h (servidor, sin cambios).
+- Batería QA de estados en tools/qa-sesion-v419.js (claro/oscuro
+  comparten la misma lógica; sin colores nuevos).
+
 ## 🧠 v418 — TRUCO SOLO EN VENTANA EMERGENTE (31-dic, Juan)
 
 - En temarios el truco ya no sale incrustado en la fila (salía
