@@ -1,0 +1,21 @@
+/* QA v421 puerta suave: decisión de rutas + conteo al responder */
+const assert = require("assert");
+const fs = require("fs");
+const { decision } = require("../js/puerta.js");
+assert.strictEqual(decision("entrenar", false, 10), "libre", "Tests visible invitado aun agotada");
+assert.strictEqual(decision("puerta", false, 10), "libre");
+assert.strictEqual(decision("test", false, 0), "prueba");
+assert.strictEqual(decision("test", false, 9), "prueba");
+assert.strictEqual(decision("test", false, 10), "puerta");
+assert.strictEqual(decision("exams", false, 0), "puerta", "simulacro tras puerta con formato");
+assert.strictEqual(decision("exams", true, 10), "libre");
+const app = fs.readFileSync("js/app.js", "utf8");
+assert.ok(!app.includes('store.set("puertaUsadas", store.get("puertaUsadas", 0) + list.length)'), "no quema al abrir");
+assert.ok(app.includes('if (S.puerta && S.ans[q.id] === null) store.set("puertaUsadas"'), "cuenta al responder");
+assert.ok(app.includes("goPruebaEntrenar"), "opción prueba en Entrenar");
+assert.ok(app.includes("Simulacro tipo oficial · ' + esc(cP.name)"), "formato en puerta");
+assert.ok(app.includes('h === "puerta") vPuerta()'), "ruta puerta");
+const css = fs.readFileSync("css/style.css", "utf8");
+assert.ok(css.includes(".sheet-bg{z-index:1300}"), "hoja cursos sobre FAB");
+assert.ok(css.includes('body[data-ruta="cuenta"] .curso-cards{margin-right:64px}'), "radios sin FAB encima");
+console.log("qa-puerta-v421 OK");

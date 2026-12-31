@@ -1565,3 +1565,13 @@ html.dark .sesion-comprobando{background:var(--card2);color:var(--muted);border-
   body[data-ruta="convocatoria"] #view,body[data-ruta="cuenta"] #view{padding-bottom:190px}
   .conv-sel,.seg-selector{margin-right:64px}
 }
+
+/* v421 · FAB Dudas no tapa selector de curso ni radios de Crear cuenta:
+   la hoja de cursos va por encima del FAB y en móvil el contenido con
+   marca a la derecha deja hueco al avatar compacto. Claro/oscuro. */
+.sheet-bg{z-index:1300}
+@media(max-width:560px){
+  .course-pill{max-width:calc(100% - 64px)}
+  body[data-ruta="cuenta"] .curso-cards{margin-right:64px}
+  body[data-ruta="cuenta"] .up-curso{padding-right:12px}
+}
