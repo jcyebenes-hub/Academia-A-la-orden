@@ -55,7 +55,6 @@
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function(){ estado(ok); }, fallo);
       else fallo();
     }
-    var tg = D.telegram || "https://t.me/galon_alertas";
     sheet.innerHTML =
       '<div class="bz-head"><img src="img/bizum-logo.png" alt="Bizum"><h3 id="bzTitle">☕ Tu café de ' + fmt(n) + ' €</h3>' +
       '<button type="button" class="bz-x" id="bzX2" aria-label="Cerrar">✕</button></div>' +
@@ -68,7 +67,7 @@
       '<li><span class="bz-num">3</span><div class="bz-cuerpo"><b>Revisa y aprueba en tu banco</b>' +
       '<p>Comprueba destinatario e importe y confirma tú el envío. Sin tu aprobación en tu banco no se mueve ni un euro.</p></div></li></ol>' +
       '<p class="bz-estado" id="bzEstado" aria-live="polite"></p>' +
-      '<a class="btn btn-ghost bz-volver" href="' + tg + '" target="_blank" rel="noopener">📨 Enviar justificante por Telegram (opcional)</a>' +
+    '<p class="bz-sub center">☕ ¡Gracias, compañero! Con enviar el Bizum basta.</p>' +
       '<button type="button" class="btn btn-ghost bz-volver" id="bzVolver">← Cambiar importe</button>';
     document.getElementById("bzX2").onclick = cerrar;
     document.getElementById("bzVolver").onclick = abrirBizum;

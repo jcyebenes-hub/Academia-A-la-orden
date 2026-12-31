@@ -2,7 +2,7 @@
 (function () {
 "use strict";
 window.WEBURL = "https://micabo.es"; /* dirección oficial (28-dic-2026); alimenta pie de temario imprimible y documento PFU */
-window.APPV = "432" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
+window.APPV = "433" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
 const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -3186,7 +3186,6 @@ function paso2Bizum(n) {
     try { await navigator.clipboard.writeText(t); estado(ok); toast(ok); }
     catch (e) { estado("No se pudo copiar 🙈 · escríbenos a academiamicabo@hotmail.com y te lo pasamos."); }
   };
-  const tg = D0.telegram || "https://t.me/galon_alertas";
   sheet.innerHTML =
     '<div class="bz-head"><img src="img/bizum-logo.png" alt="Bizum"><h3 id="bzTitle">☕ Tu café de ' + bzFmt(n) + ' €</h3>' +
     '<button type="button" class="bz-x" id="bzX2" aria-label="Cerrar">✕</button></div>' +
@@ -3199,7 +3198,7 @@ function paso2Bizum(n) {
     '<li><span class="bz-num">3</span><div class="bz-cuerpo"><b>Revisa y aprueba en tu banco</b>' +
     '<p>Comprueba destinatario e importe y confirma tú el envío. Sin tu aprobación en tu banco no se mueve ni un euro.</p></div></li></ol>' +
     '<p class="bz-estado" id="bzEstado" aria-live="polite"></p>' +
-    '<a class="btn btn-ghost bz-volver" href="' + esc(tg) + '" target="_blank" rel="noopener">📨 Enviar justificante por Telegram (opcional)</a>' +
+    '<p class="bz-sub center">☕ ¡Gracias, compañero! Con enviar el Bizum basta.</p>' +
     '<button type="button" class="btn btn-ghost bz-volver" id="bzVolver">← Cambiar importe</button>';
   $("#bzX2").onclick = () => bg._bzCerrar();
   $("#bzVolver").onclick = () => abrirBizum(D0);

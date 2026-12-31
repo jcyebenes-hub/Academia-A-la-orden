@@ -1,3 +1,10 @@
+## 📅 v433 — APOYA SIN JUSTIFICANTE (31-dic, Juan)
+
+- Fuera «Enviar justificante por Telegram» del modal Bizum
+  en Apoya y portada. Flujo simple: importe, copiar número,
+  enviar Bizum y gracias; sin pedir justificante.
+- QA: sin restos en código servido + check.
+
 ## 📅 v432 — APOYA SOLO BIZUM (31-dic, decisión Juan)
 
 - Retirada entera la transferencia con QR: botón, modal,
