@@ -1,3 +1,13 @@
+## 📚 v449 — BANCO 452-459 (1-ene-2027, Temario/test)
+
+- Integrados bank452-459: 96 preguntas de Permanencia
+  contrastadas (ESN, FAS, Físicas, Misiones, Igualdad, OTAN,
+  Tropa y marinería e Iniciativas y quejas), ids únicos
+  verificados por el check.
+- Inventario: 6.365 preguntas; portada y páginas por curso
+  dicen «+6.300 preguntas». Corpus del Sargento y
+  tema-tags regenerados.
+
 ## 📚 v448 — BANCO 444-451 (1-ene-2027, Temario/test)
 
 - Integrados bank444-451: 96 preguntas de Permanencia
