@@ -1,3 +1,13 @@
+## 📚 v451 — BANCO 468-475 (1-ene-2027, Temario/test)
+
+- Integrados bank468-475: 96 preguntas de Permanencia
+  contrastadas (Régimen Disciplinario, Defensa Nacional,
+  Carrera militar, ESN, FAS, Físicas, Misiones e Igualdad),
+  ids únicos verificados por el check.
+- Inventario: 6.557 preguntas; portada y páginas por curso
+  dicen «+6.500 preguntas». Corpus del Sargento y
+  tema-tags regenerados.
+
 ## 📚 v450 — BANCO 460-467 + TEORÍA PERM/CABO1 (1-ene-2027)
 
 - Integrados bank460-467: 96 preguntas de Permanencia
