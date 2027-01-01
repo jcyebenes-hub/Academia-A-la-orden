@@ -20,6 +20,7 @@ window.TEMARIO_PERM26 = {
   bloques: [
     {
       id: "B1", n: 1,
+      teoriaKey: "perm:1",
       titulo: "Organización",
       teoria: null,
       temas: [
@@ -124,6 +125,7 @@ window.TEMARIO_PERM26 = {
     },
     {
       id: "B2", n: 2,
+      teoriaKey: "perm:2",
       titulo: "Jurídico-social",
       teoria: null,
       temas: [
@@ -264,6 +266,7 @@ window.TEMARIO_PERM26 = {
     },
     {
       id: "B3", n: 3,
+      teoriaKey: "perm:3",
       titulo: "Seguridad nacional, acción conjunta y organizaciones internacionales",
       teoria: null,
       temas: [

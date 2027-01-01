@@ -2,7 +2,7 @@
 (function () {
 "use strict";
 window.WEBURL = "https://micabo.es"; /* dirección oficial (28-dic-2026); alimenta pie de temario imprimible y documento PFU */
-window.APPV = "448" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
+window.APPV = "449" /* v127: ventana Bizum con importe + guía (número nunca visible) */; /* v106: acceso con Google (listo para activar), login/registro rediseñado, Lote 8 Bloque II */ /* versión visible en Ajustes y en la biblioteca */
 const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1586,12 +1586,14 @@ function vLeccion(clave) {
   const nota = tema.nota ? '<p class="lec-norm" style="font-style:italic">' + esc(tema.nota) + '</p>' : "";
 
   const teoBloque = (window.TEORIA || {})[bloque.teoriaKey] || {};
-  /* la teoría pesa 480 KB: se trae solo al abrir una ficha y se queda en caché */
-  if (!window.TEORIA && !window.__teoCargando) {
-    window.__teoCargando = true;
+  /* la teoría pesa: se trae solo la del curso al abrir una ficha y se queda en caché */
+  const teoFile = { cabo: "js/teoria-cabo.js", cabo1: "js/teoria-cabo1.js", perm: "js/teoria-perm.js" }[courseId];
+  window.__teoCargados = window.__teoCargados || {};
+  if (teoFile && !teoBloque[tema.n] && !window.__teoCargados[courseId] && !window.__teoCargando) {
+    window.__teoCargando = courseId;
     const sc = document.createElement("script");
-    sc.src = "js/teoria-cabo.js";
-    sc.onload = () => { window.__teoCargando = false; if (location.hash.indexOf("#/leccion/") === 0) render(); };
+    sc.src = teoFile;
+    sc.onload = () => { window.__teoCargados[courseId] = true; window.__teoCargando = false; if (location.hash.indexOf("#/leccion/") === 0) render(); };
     sc.onerror = () => { window.__teoCargando = false; };
     document.head.appendChild(sc);
   }
