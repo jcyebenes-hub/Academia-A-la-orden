@@ -1,3 +1,19 @@
+## 📚 v454 — BANCO 484-491 PERMANENCIA (1-ene-2027)
+
+- bank484-491 integrados: 96 preguntas de Permanencia
+  contrastadas de Temario/test (12 por banco): Doctrina,
+  Organización del ET, PAC, Régimen Disciplinario, Defensa
+  Nacional, Carrera militar, ESN y FAS. Ids únicos
+  verificados por el check, sin colisiones.
+- Inventario: 6.749 preguntas; portada y páginas por curso
+  dicen «+6.700 preguntas». Corpus del Sargento regenerado
+  (6.749) y tema-tags regenerado.
+- Versión completa: APPV 454, alaorden-v454,
+  style.css?v=454 en portada/app/páginas por curso,
+  app.js?v=454 con QUESTIONS491 en BANK_ALL.
+- npm run check VERDE. Lote agrupado sobre main v453:
+  rama agente/banco-484, un push + un PR + una mezcla.
+
 ## 📚 v453 — TEORÍA PERM 3 TEMAS BOE + BANCO 476-483 (1-ene-2027)
 
 - Teoría Permanencia ampliada con literal contrastado en BOE
