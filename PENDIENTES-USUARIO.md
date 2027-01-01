@@ -1,3 +1,12 @@
+## 📚 v435 — BANCO 340-347 CABO (1-ene-2027, Temario/test)
+
+- Integrados bank340-347: 96 preguntas Cabo contrastadas
+  (Enseñanza militar, Instrucción cívica, Organización de la
+  Defensa, Primeros auxilios, Logística, OTAN y UE, Liderazgo
+  y El examen), ids únicos verificados.
+- Inventario: 5.021 preguntas; portada y páginas por curso
+  dicen «+5.000 preguntas». Corpus del Sargento regenerado.
+
 ## 📅 v434 — CONVOCATORIAS: PERMANENCIA 2026 CERRADA (1-ene-2027, Convocatorias)
 
 - Comprobación diaria 1-ene-2027 sin resoluciones oficiales nuevas
