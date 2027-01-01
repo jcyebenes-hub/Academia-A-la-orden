@@ -1,3 +1,19 @@
+## 📚 v458 — BANCO 516-523 CABO 1º (1-ene-2027)
+
+- bank516-523 integrados: 96 preguntas de Cabo 1º
+  contrastadas de Temario/test (12 por banco): Inglés,
+  Técnicas de mando, Documentación, El examen, Régimen
+  Disciplinario, Topografía, Geografía e Historia. Ids
+  únicos verificados por el check, sin colisiones.
+- Inventario: 7.133 preguntas; portada y páginas por curso
+  dicen «+7.100 preguntas». Corpus del Sargento regenerado
+  (7.133) y tema-tags regenerado.
+- Versión completa: APPV 458, alaorden-v458,
+  style.css?v=458 en portada/app/páginas por curso,
+  app.js?v=458 con QUESTIONS523 en BANK_ALL.
+- npm run check VERDE. Lote agrupado sobre main v457:
+  rama agente/banco-516, un push + un PR + una mezcla.
+
 ## 📚 v457 — BANCO 508-515 CABO (1-ene-2027)
 
 - bank508-515 integrados: 96 preguntas de Cabo
