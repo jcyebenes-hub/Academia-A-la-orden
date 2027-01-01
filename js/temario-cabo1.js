@@ -3,10 +3,10 @@
    Estructura y contenidos tal como los entregó el responsable del proyecto
    (20-oct-2026). 4 bloques · 16 temas.
 
-   CÓMO SE AÑADE LA TEORÍA
-   Cada tema tiene un campo `teoria` y cada bloque otro. Se rellenan con HTML
-   simple (<p>, <ul>, <li>, <b>) y la app los pinta dentro del tema, con la
-   barra dorada. Mientras estén a null, la ficha muestra «teoría en preparación».
+   TEORÍA
+   La teoría de cada tema vive en js/teoria-perm.js / js/teoria-cabo1.js,
+   indexada por la teoriaKey del bloque y el n del tema; la app la carga
+   por curso al abrir la ficha. Cobertura completa desde v450.
    El campo `video` de cada tema admite la URL de YouTube; mientras esté vacío
    la ficha muestra «Vídeo: próximamente».
 
@@ -22,7 +22,6 @@ window.TEMARIO_CABO1 = {
       id: "B1", n: 1,
       teoriaKey: "cabo1:1",
       titulo: "Formación militar",
-      teoria: null,
       aviso: "Los temas 1 a 7 son una propuesta de organización didáctica: hay que confirmar sus apartados con el programa vigente del curso de acceso a cabo primero.",
       temas: [
         {
@@ -41,7 +40,6 @@ window.TEMARIO_CABO1 = {
             "Cumplimiento de las órdenes."
           ],
           banco: ["Reales Ordenanzas"],
-          teoria: null
         },
         {
           n: 2,
@@ -56,7 +54,6 @@ window.TEMARIO_CABO1 = {
             "Limitaciones específicas derivadas de la condición militar."
           ],
           banco: ["Derechos y deberes"],
-          teoria: null
         },
         {
           n: 3,
@@ -71,7 +68,6 @@ window.TEMARIO_CABO1 = {
             "Recursos."
           ],
           banco: ["Régimen disciplinario"],
-          teoria: null
         },
         {
           n: 4,
@@ -86,7 +82,6 @@ window.TEMARIO_CABO1 = {
             "Penas previstas en la legislación militar."
           ],
           banco: ["Código Penal Militar"],
-          teoria: null
         },
         {
           n: 5,
@@ -100,7 +95,6 @@ window.TEMARIO_CABO1 = {
             "Funciones generales de los mandos y escalones orgánicos."
           ],
           banco: ["Organización"],
-          teoria: null
         },
         {
           n: 6,
@@ -115,7 +109,6 @@ window.TEMARIO_CABO1 = {
             "Normas de seguridad."
           ],
           banco: ["Seguridad"],
-          teoria: null
         },
         {
           n: 7,
@@ -132,7 +125,6 @@ window.TEMARIO_CABO1 = {
             "Resolución de incidencias."
           ],
           banco: ["Mando y liderazgo", "Técnicas de mando"],
-          teoria: null
         }
       ]
     },
@@ -140,7 +132,6 @@ window.TEMARIO_CABO1 = {
       id: "B2", n: 2,
       teoriaKey: "cabo1:2",
       titulo: "Formación sociocultural",
-      teoria: null,
       aviso: "Estos contenidos deben tratarse como orientación hasta comprobar el índice exacto del curso de actualización.",
       temas: [
         {
@@ -157,7 +148,6 @@ window.TEMARIO_CABO1 = {
             "Organización territorial."
           ],
           banco: ["Constitución"],
-          teoria: null
         },
         {
           n: 9,
@@ -171,7 +161,6 @@ window.TEMARIO_CABO1 = {
             "Principales funciones de las instituciones."
           ],
           banco: ["Administración"],
-          teoria: null
         },
         {
           n: 10,
@@ -184,7 +173,6 @@ window.TEMARIO_CABO1 = {
             "Conceptos básicos de cultura general."
           ],
           banco: [],
-          teoria: null
         }
       ]
     },
@@ -192,7 +180,6 @@ window.TEMARIO_CABO1 = {
       id: "B3", n: 3,
       teoriaKey: "cabo1:3",
       titulo: "Geografía e historia de España",
-      teoria: null,
       temas: [
         {
           n: 11,
@@ -209,7 +196,6 @@ window.TEMARIO_CABO1 = {
           ],
           banco: ["Geografía"],
           notaBanco: "El banco no está subdividido por apartados: el test cubre toda la geografía.",
-          teoria: null
         },
         {
           n: 12,
@@ -224,7 +210,6 @@ window.TEMARIO_CABO1 = {
           ],
           banco: ["Geografía"],
           notaBanco: "Comparte banco con el tema 11: el test es el mismo.",
-          teoria: null
         },
         {
           n: 13,
@@ -242,7 +227,6 @@ window.TEMARIO_CABO1 = {
             "Constitución de 1978."
           ],
           banco: ["Historia"],
-          teoria: null
         }
       ]
     },
@@ -250,7 +234,6 @@ window.TEMARIO_CABO1 = {
       id: "B4", n: 4,
       teoriaKey: "cabo1:4",
       titulo: "Inglés básico",
-      teoria: null,
       temas: [
         {
           n: 14,
@@ -270,7 +253,6 @@ window.TEMARIO_CABO1 = {
           ],
           banco: ["Inglés"],
           notaBanco: "El banco de inglés no está dividido por destrezas: el test cubre los tres temas del bloque.",
-          teoria: null
         },
         {
           n: 15,
@@ -286,7 +268,6 @@ window.TEMARIO_CABO1 = {
           ],
           banco: ["Inglés"],
           notaBanco: "Comparte banco con los temas 14 y 16.",
-          teoria: null
         },
         {
           n: 16,
@@ -301,7 +282,6 @@ window.TEMARIO_CABO1 = {
           ],
           banco: ["Inglés"],
           notaBanco: "Comparte banco con los temas 14 y 15.",
-          teoria: null
         }
       ]
     }

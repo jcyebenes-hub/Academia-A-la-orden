@@ -1,3 +1,34 @@
+## 📚 v453 — TEORÍA PERM 3 TEMAS BOE + BANCO 476-483 (1-ene-2027)
+
+- Teoría Permanencia ampliada con literal contrastado en BOE
+  (2027-01-01) en los 3 temas pendientes: perm 1:2 Defensa
+  Nacional (LO 5/2005, BOE-A-2005-18933, art. 2 finalidad),
+  1:3 Régimen Jurídico del Sector Público (Ley 40/2015,
+  BOE-A-2015-10566, art. 1 literal y estructura) y 2:6
+  Igualdad (LO 3/2007, BOE-A-2007-6115, art. 1 literal,
+  acoso y acciones positivas). Sin inventar: solo literal
+  verificado en texto consolidado BOE.
+- Barrido de placeholders: fuera los `teoria: null`
+  heredados de temario-perm.js y temario-cabo1.js (la
+  teoría vive en teoria-perm/cabo1.js por teoriaKey);
+  cobertura sin «en preparación»: Permanencia 21/21,
+  Cabo 1º 16/16 y Cabo sin restos. QA
+  tools/qa-teoria-v453.js verde.
+- Incluye bank476-483 (96 preguntas de Permanencia,
+  inventario 6.653, portada «+6.600 preguntas») del lote
+  v452/PR 188, cuya mezcla caducó sin aprobación: un solo
+  lote v453 sobre main v451 lo sustituye.
+
+## 📚 v452 — BANCO 476-483 (1-ene-2027, Temario/test)
+
+- Integrados bank476-483: 96 preguntas de Permanencia
+  contrastadas (OTAN, Tropa y marinería, Iniciativas y
+  quejas, MINISDEF, Situaciones, ONU, Constitución y
+  Derechos y deberes), ids únicos verificados por el check.
+- Inventario: 6.653 preguntas; portada y páginas por curso
+  dicen «+6.600 preguntas». Corpus del Sargento y
+  tema-tags regenerados.
+
 ## 📚 v451 — BANCO 468-475 (1-ene-2027, Temario/test)
 
 - Integrados bank468-475: 96 preguntas de Permanencia
