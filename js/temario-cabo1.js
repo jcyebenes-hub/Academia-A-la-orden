@@ -20,6 +20,7 @@ window.TEMARIO_CABO1 = {
   bloques: [
     {
       id: "B1", n: 1,
+      teoriaKey: "cabo1:1",
       titulo: "Formación militar",
       teoria: null,
       aviso: "Los temas 1 a 7 son una propuesta de organización didáctica: hay que confirmar sus apartados con el programa vigente del curso de acceso a cabo primero.",
@@ -137,6 +138,7 @@ window.TEMARIO_CABO1 = {
     },
     {
       id: "B2", n: 2,
+      teoriaKey: "cabo1:2",
       titulo: "Formación sociocultural",
       teoria: null,
       aviso: "Estos contenidos deben tratarse como orientación hasta comprobar el índice exacto del curso de actualización.",
@@ -188,6 +190,7 @@ window.TEMARIO_CABO1 = {
     },
     {
       id: "B3", n: 3,
+      teoriaKey: "cabo1:3",
       titulo: "Geografía e historia de España",
       teoria: null,
       temas: [
@@ -245,6 +248,7 @@ window.TEMARIO_CABO1 = {
     },
     {
       id: "B4", n: 4,
+      teoriaKey: "cabo1:4",
       titulo: "Inglés básico",
       teoria: null,
       temas: [
