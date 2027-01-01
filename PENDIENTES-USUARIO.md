@@ -1,3 +1,17 @@
+## v465 — Banco 572-579 Cabo 1º (1-ene-2027)
+
+- bank572-579 integrados: 96 preguntas de Cabo 1º
+  contrastadas de Temario/test — NBQ, Constitución,
+  Técnicas de mando, Inglés, Documentación, El examen
+  y Régimen Disciplinario (12 por banco). Ids únicos
+  verificados por el check.
+- Inventario: 7.805 preguntas; portada y páginas por
+  curso dicen «+7.800 preguntas». Corpus del Sargento
+  regenerado (7.805) y tema-tags regenerado.
+- Versión completa: APPV 465, alaorden-v465,
+  style.css?v=465 en portada/app/páginas por curso,
+  app.js?v=465 con QUESTIONS579 en BANK_ALL.
+
 ## v464 — Banco 564-571 Cabo 1º (1-ene-2027)
 
 - bank564-571 integrados: 96 preguntas de Cabo 1º
