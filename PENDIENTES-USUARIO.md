@@ -1,3 +1,14 @@
+## 📚 v439 — BANCO 372-379 (1-ene-2027, Temario/test)
+
+- Integrados bank372-379: 96 preguntas contrastadas
+  (Cabo: Código Penal Militar y Carrera militar; Cabo 1º:
+  Organización, Seguridad, Mando y liderazgo y Constitución;
+  Permanencia: Régimen Disciplinario y ESN), ids únicos
+  verificados.
+- Inventario: 5.405 preguntas; portada y páginas por curso
+  dicen «+5.400 preguntas». Corpus del Sargento y
+  tema-tags regenerados.
+
 ## 📚 v438 — BANCO 364-371 (1-ene-2027, Temario/test)
 
 - Integrados bank364-371: 96 preguntas contrastadas
