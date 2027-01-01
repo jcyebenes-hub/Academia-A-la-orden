@@ -1,3 +1,20 @@
+## 📚 v460 — BANCO 532-539 CABO 1º (1-ene-2027)
+
+- bank532-539 integrados: 96 preguntas de Cabo 1º
+  contrastadas de Temario/test (12 por banco): Mando y
+  liderazgo, NBQ, Constitución, Inglés, Técnicas de
+  mando, Documentación, El examen y Régimen
+  disciplinario. Ids únicos verificados por el check, sin
+  colisiones.
+- Inventario: 7.325 preguntas; portada y páginas por curso
+  dicen «+7.300 preguntas». Corpus del Sargento regenerado
+  (7.325) y tema-tags regenerado.
+- Versión completa: APPV 460, alaorden-v460,
+  style.css?v=460 en portada/app/páginas por curso,
+  app.js?v=460 con QUESTIONS539 en BANK_ALL.
+- npm run check VERDE. Lote agrupado sobre main v459:
+  rama agente/banco-532, un push + un PR + una mezcla.
+
 ## 📚 v459 — BANCO 524-531 CABO 1º (1-ene-2027)
 
 - bank524-531 integrados: 96 preguntas de Cabo 1º
