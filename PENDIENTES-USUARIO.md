@@ -1,3 +1,17 @@
+## v466 — Banco 580-587 Cabo 1º (1-ene-2027)
+
+- bank580-587 integrados: 96 preguntas de Cabo 1º
+  contrastadas de Temario/test — Topografía, Geografía,
+  Historia, Administración, Logística, Código Penal
+  Militar, Reales Ordenanzas y Tiro (12 por banco).
+  Ids únicos verificados por el check.
+- Inventario: 7.901 preguntas; portada y páginas por
+  curso dicen «+7.900 preguntas». Corpus del Sargento
+  regenerado (7.901) y tema-tags regenerado.
+- Versión completa: APPV 466, alaorden-v466,
+  style.css?v=466 en portada/app/páginas por curso,
+  app.js?v=466 con QUESTIONS587 en BANK_ALL.
+
 ## v465 — Banco 572-579 Cabo 1º (1-ene-2027)
 
 - bank572-579 integrados: 96 preguntas de Cabo 1º
