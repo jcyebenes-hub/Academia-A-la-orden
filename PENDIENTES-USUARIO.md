@@ -1,3 +1,15 @@
+## 📚 v437 — BANCO 356-363 (1-ene-2027, Temario/test)
+
+- Integrados bank356-363: 96 preguntas contrastadas
+  (Cabo 1º: Geografía, Historia, Logística y El examen;
+  Cabo: Enseñanza militar e Instrucción cívica;
+  Permanencia: Constitución y PAC), ids únicos verificados (cazados al integrar: c1e013-024 y
+  c1g001-010 ya existían; renumerados a c1e401-412 y
+  c1g101-112 en los ficheros servidos).
+- Inventario: 5.213 preguntas; portada y páginas por curso
+  dicen «+5.200 preguntas». Corpus del Sargento y
+  tema-tags regenerados.
+
 ## 📚 v436 — BANCO 348-355 (1-ene-2027, Temario/test)
 
 - Integrados bank348-355: 96 preguntas contrastadas
