@@ -1,3 +1,14 @@
+## 📚 v445 — BANCO 420-427 (1-ene-2027, Temario/test)
+
+- Integrados bank420-427: 96 preguntas contrastadas
+  (Cabo: Constitución, Organización del ET, El examen;
+  Cabo 1º: Reales Ordenanzas, Tiro, NBQ;
+  Permanencia: MINISDEF, ONU), ids únicos verificados por el
+  check.
+- Inventario: 5.981 preguntas; portada y páginas por curso
+  dicen «+5.900 preguntas». Corpus del Sargento y
+  tema-tags regenerados.
+
 ## 📚 v444 — BANCO 412-419 (1-ene-2027, Temario/test)
 
 - Integrados bank412-419: 96 preguntas contrastadas
