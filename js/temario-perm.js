@@ -3,10 +3,10 @@
    Estructura y contenidos tal como los entregó el responsable del proyecto
    (20-oct-2026). 3 bloques · 21 temas.
 
-   CÓMO SE AÑADE LA TEORÍA
-   Cada tema tiene un campo `teoria` y cada bloque otro. Se rellenan con HTML
-   simple (<p>, <ul>, <li>, <b>) y la app los pinta dentro del tema, con la
-   barra dorada. Mientras estén a null, la ficha muestra «teoría en preparación».
+   TEORÍA
+   La teoría de cada tema vive en js/teoria-perm.js / js/teoria-cabo1.js,
+   indexada por la teoriaKey del bloque y el n del tema; la app la carga
+   por curso al abrir la ficha. Cobertura completa desde v450.
    El campo `video` de cada tema admite la URL de YouTube; mientras esté vacío
    la ficha muestra «Vídeo: próximamente».
 
@@ -22,7 +22,6 @@ window.TEMARIO_PERM26 = {
       id: "B1", n: 1,
       teoriaKey: "perm:1",
       titulo: "Organización",
-      teoria: null,
       temas: [
         {
           n: 1,
@@ -42,7 +41,6 @@ window.TEMARIO_PERM26 = {
             "Principios de la organización territorial."
           ],
           banco: ["Constitución"],
-          teoria: null
         },
         {
           n: 2,
@@ -58,7 +56,6 @@ window.TEMARIO_PERM26 = {
             "Control parlamentario de la Defensa."
           ],
           banco: ["Defensa Nacional"],
-          teoria: null
         },
         {
           n: 3,
@@ -75,7 +72,6 @@ window.TEMARIO_PERM26 = {
             "Relaciones entre administraciones públicas."
           ],
           banco: ["RJSP"],
-          teoria: null
         },
         {
           n: 4,
@@ -89,7 +85,6 @@ window.TEMARIO_PERM26 = {
             "Competencias generales de sus órganos."
           ],
           banco: ["MINISDEF"],
-          teoria: null
         },
         {
           n: 5,
@@ -104,7 +99,6 @@ window.TEMARIO_PERM26 = {
             "Relaciones orgánicas y funcionales."
           ],
           banco: ["FAS"],
-          teoria: null
         },
         {
           n: 6,
@@ -119,7 +113,6 @@ window.TEMARIO_PERM26 = {
             "Principales órganos y estructuras de mando."
           ],
           banco: ["Organización del ET"],
-          teoria: null
         }
       ]
     },
@@ -127,7 +120,6 @@ window.TEMARIO_PERM26 = {
       id: "B2", n: 2,
       teoriaKey: "perm:2",
       titulo: "Jurídico-social",
-      teoria: null,
       temas: [
         {
           n: 1,
@@ -144,7 +136,6 @@ window.TEMARIO_PERM26 = {
             "Régimen específico de tropa y marinería."
           ],
           banco: ["Carrera militar", "Tropa y marinería", "Situaciones"],
-          teoria: null
         },
         {
           n: 2,
@@ -162,7 +153,6 @@ window.TEMARIO_PERM26 = {
             "Actuación en operaciones."
           ],
           banco: ["ROFAS"],
-          teoria: null
         },
         {
           n: 3,
@@ -178,7 +168,6 @@ window.TEMARIO_PERM26 = {
             "Limitaciones derivadas de la condición militar."
           ],
           banco: ["Derechos y deberes"],
-          teoria: null
         },
         {
           n: 4,
@@ -194,7 +183,6 @@ window.TEMARIO_PERM26 = {
             "Recursos."
           ],
           banco: ["Régimen Disciplinario"],
-          teoria: null
         },
         {
           n: 5,
@@ -209,7 +197,6 @@ window.TEMARIO_PERM26 = {
             "Derechos del militar durante el procedimiento."
           ],
           banco: ["Iniciativas y quejas"],
-          teoria: null
         },
         {
           n: 6,
@@ -225,7 +212,6 @@ window.TEMARIO_PERM26 = {
           ],
           banco: ["Igualdad"],
           notaBanco: "El banco no separa la LO 3/2007 del Observatorio: el test de los temas 6 y 7 es el mismo.",
-          teoria: null
         },
         {
           n: 7,
@@ -242,7 +228,6 @@ window.TEMARIO_PERM26 = {
           ],
           banco: ["Igualdad"],
           notaBanco: "Comparte banco con el tema 6.",
-          teoria: null
         },
         {
           n: 8,
@@ -260,7 +245,6 @@ window.TEMARIO_PERM26 = {
             "Recursos administrativos."
           ],
           banco: ["PAC"],
-          teoria: null
         }
       ]
     },
@@ -268,7 +252,6 @@ window.TEMARIO_PERM26 = {
       id: "B3", n: 3,
       teoriaKey: "perm:3",
       titulo: "Seguridad nacional, acción conjunta y organizaciones internacionales",
-      teoria: null,
       temas: [
         {
           n: 1,
@@ -283,7 +266,6 @@ window.TEMARIO_PERM26 = {
             "Estrategia de Seguridad Nacional."
           ],
           banco: ["Seguridad Nacional", "ESN"],
-          teoria: null
         },
         {
           n: 2,
@@ -298,7 +280,6 @@ window.TEMARIO_PERM26 = {
             "Coordinación de capacidades."
           ],
           banco: ["Doctrina"],
-          teoria: null
         },
         {
           n: 3,
@@ -315,7 +296,6 @@ window.TEMARIO_PERM26 = {
             "Participación española en operaciones y misiones."
           ],
           banco: ["ONU"],
-          teoria: null
         },
         {
           n: 4,
@@ -332,7 +312,6 @@ window.TEMARIO_PERM26 = {
             "Participación española en la Alianza."
           ],
           banco: ["OTAN"],
-          teoria: null
         },
         {
           n: 5,
@@ -347,7 +326,6 @@ window.TEMARIO_PERM26 = {
             "Relación de España con la OSCE."
           ],
           banco: ["OSCE"],
-          teoria: null
         },
         {
           n: 6,
@@ -364,7 +342,6 @@ window.TEMARIO_PERM26 = {
             "Relación de España con la UE."
           ],
           banco: ["UE"],
-          teoria: null
         },
         {
           n: 7,
@@ -379,7 +356,6 @@ window.TEMARIO_PERM26 = {
             "Misiones realizadas y en curso."
           ],
           banco: ["Misiones"],
-          teoria: null
         }
       ]
     }
