@@ -1,3 +1,14 @@
+## 📚 v448 — BANCO 444-451 (1-ene-2027, Temario/test)
+
+- Integrados bank444-451: 96 preguntas de Permanencia
+  contrastadas (Constitución, Derechos y deberes, Doctrina,
+  Organización del ET, PAC, Régimen Disciplinario, Defensa
+  Nacional y Carrera militar), ids únicos verificados por
+  el check.
+- Inventario: 6.269 preguntas; portada y páginas por curso
+  dicen «+6.200 preguntas». Corpus del Sargento y
+  tema-tags regenerados.
+
 ## 📚 v447 — BANCO 436-443 (1-ene-2027, Temario/test)
 
 - Integrados bank436-443: 96 preguntas de Permanencia
