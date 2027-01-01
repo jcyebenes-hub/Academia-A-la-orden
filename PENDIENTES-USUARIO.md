@@ -1,3 +1,19 @@
+## 📚 v461 — BANCO 540-547 CABO 1º (1-ene-2027)
+
+- bank540-547 integrados: 96 preguntas de Cabo 1º
+  contrastadas de Temario/test (12 por banco): Topografía,
+  Geografía, Historia, Administración, Logística, Código
+  Penal Militar, Reales Ordenanzas y Tiro. Ids únicos
+  verificados por el check, sin colisiones.
+- Inventario: 7.421 preguntas; portada y páginas por curso
+  dicen «+7.400 preguntas». Corpus del Sargento regenerado
+  (7.421) y tema-tags regenerado.
+- Versión completa: APPV 461, alaorden-v461,
+  style.css?v=461 en portada/app/páginas por curso,
+  app.js?v=461 con QUESTIONS547 en BANK_ALL.
+- npm run check VERDE. Lote agrupado sobre main v460:
+  rama agente/banco-540, un push + un PR + una mezcla.
+
 ## 📚 v460 — BANCO 532-539 CABO 1º (1-ene-2027)
 
 - bank532-539 integrados: 96 preguntas de Cabo 1º
