@@ -1,3 +1,16 @@
+## 📖 v449 — TEORÍA PERMANENCIA Y CABO 1º (1-ene-2027, Tutor)
+
+- Teoría de Permanencia (21/21 temas, bloques perm:1/2/3) y
+  Cabo 1º (16/16 temas, cabo1:1-4) desde las clases Tutor
+  verificadas, con literal y fuente oficial por tema
+  (síntesis teórica; PENDIENTE marcado donde no hay literal
+  completo). Ningún tema de esos cursos dice ya
+  «en preparación».
+- Carga perezosa por curso (teoria-perm.js / teoria-cabo1.js,
+  como teoria-cabo.js), teoriaKey en los bloques de
+  temario-perm.js/temario-cabo1.js e índice en teoria-idx.js
+  (📖 en el temario).
+
 ## 📚 v448 — BANCO 444-451 (1-ene-2027, Temario/test)
 
 - Integrados bank444-451: 96 preguntas de Permanencia
