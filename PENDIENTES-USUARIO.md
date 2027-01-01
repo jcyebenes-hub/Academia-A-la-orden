@@ -1,3 +1,14 @@
+## 📚 v441 — BANCO 388-395 (1-ene-2027, Temario/test)
+
+- Integrados bank388-395: 96 preguntas contrastadas
+  (Cabo: Código Penal Militar, Carrera militar y Enseñanza
+  militar; Cabo 1º: Topografía, Geografía e Historia;
+  Permanencia: Igualdad y OTAN), ids únicos verificados
+  por el check, sin colisiones ni renumeraciones.
+- Inventario: 5.597 preguntas; portada y páginas por curso
+  dicen «+5.500 preguntas». Corpus del Sargento y
+  tema-tags regenerados.
+
 ## 📚 v440 — BANCO 380-387 (1-ene-2027, Temario/test)
 
 - Integrados bank380-387: 96 preguntas contrastadas
