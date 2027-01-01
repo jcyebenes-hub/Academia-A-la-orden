@@ -1,0 +1,132 @@
+/* bank423 · TIRO — CABO 1º · 12 preguntas (cti037-cti048)
+   FUENTE: temario oficial Cabo ET nov-2025, cabo:2.3 tema 5 Teoría del tiro
+   (galon/js/teoria-cabo.js). Solo literal; sin duplicar bank371
+   (cti025-cti036) ni bank324/bank352. Bloque b:"B2" según encargo
+   (los bancos cti anteriores van en B1).
+   Auditoría: F4/M6/D2 · correctas A3/B3/C3/D3 · fuga ≤3/12. */
+"use strict";
+window.QUESTIONS423 = [
+ {c:"cabo1",b:"B2",t:"Tiro",d:"F",id:"cti037",
+  q:"Entendemos por disparo el conjunto de elementos con los que se logra la acción sobre el objetivo, formados por…",
+  o:["el proyectil, la carga de proyección y el artificio de fuego que la activa.",
+     "la vaina, la cápsula fulminante y el culote que cierra el cartucho empleado.",
+     "el arma, los elementos de puntería y la línea de mira dirigida al objetivo.",
+     "la trayectoria, el vértice y el punto de llegada o impacto sobre el blanco."],
+  a:0,
+  x:"«Entendemos por disparo el conjunto de elementos con los que se logra la acción sobre el objetivo. Estos elementos son el proyectil o sólido que se lanza, la carga de proyección (que proporciona la energía necesaria para el desplazamiento) y el artificio de fuego que activa la carga de proyección».",
+  r:"Teoría del tiro · balística interior"},
+ {c:"cabo1",b:"B2",t:"Tiro",d:"F",id:"cti038",
+  q:"Los proyectiles macizos y de pequeño calibre o balas logran su efecto…",
+  o:["por los fragmentos que se producen al detonar su carga explosiva interna.",
+     "exclusivamente por la fuerza de choque, con la vaina engarzada a la bala.",
+     "atravesando blindajes gracias a su carga interior de balines esféricos duros.",
+     "por la mezcla química que se inflama al contacto con el aire o por impacto."],
+  a:1,
+  x:"«Macizos y de pequeño calibre o balas: que logran su efecto exclusivamente por la fuerza de choque. En este tipo de proyectiles la vaina va engarzada a la bala y al conjunto bala más vaina se llama cartucho».",
+  r:"Teoría del tiro · balística interior, proyectiles"},
+ {c:"cabo1",b:"B2",t:"Tiro",d:"F",id:"cti039",
+  q:"Hay tiro con puntería directa cuando…",
+  o:["no se ve el blanco desde el asentamiento y se apunta con una referencia.",
+     "el plano de tiro contiene al eje mayor del objetivo que se quiere batir.",
+     "el blanco se ve desde el asentamiento del arma que efectúa el disparo.",
+     "los disparos se producen sin solución de continuidad sobre el disparador."],
+  a:2,
+  x:"«Tiro con puntería directa, cuando el blanco se ve desde el asentamiento». Con puntería indirecta no se ve el blanco y es preciso apuntar mediante una referencia de puntería.",
+  r:"Teoría del tiro · clasificación según la puntería"},
+ {c:"cabo1",b:"B2",t:"Tiro",d:"F",id:"cti040",
+  q:"Hay tiro de frente cuando el plano de tiro incide perpendicularmente sobre…",
+  o:["el plano posterior del objetivo que se pretende batir con el fuego del arma.",
+     "el eje mayor del objetivo, conteniéndolo dentro del propio plano de tiro.",
+     "una referencia de puntería, al no verse el blanco desde el asentamiento.",
+     "el plano anterior del objetivo que se pretende batir con el fuego del arma."],
+  a:3,
+  x:"«Tiro de frente, cuando el plano de tiro incide perpendicularmente sobre el plano anterior del objetivo». De flanco incide sobre el plano posterior.",
+  r:"Teoría del tiro · clasificación según el objetivo"},
+ {c:"cabo1",b:"B2",t:"Tiro",d:"M",id:"cti041",
+  q:"La línea de situación (LS) es la que une…",
+  o:["el origen de tiro con el objetivo que se desea batir con el arma empleada.",
+     "los elementos de puntería del arma con el punto visado sobre el objetivo.",
+     "el origen de la trayectoria con el punto de caída sobre el plano horizontal.",
+     "el centro de la boca del arma con el vértice o punto de ordenada máxima."],
+  a:0,
+  x:"«Línea de situación (LS) es la que une el origen de tiro con el objetivo que se desea batir».",
+  r:"Teoría del tiro · líneas y ángulos"},
+ {c:"cabo1",b:"B2",t:"Tiro",d:"M",id:"cti042",
+  q:"El ángulo de tiro (FI), formado por las líneas de tiro y horizontal de referencia, es igual a…",
+  o:["la diferencia entre los ángulos de mira y de situación del tiro efectuado.",
+     "la suma algebraica de los ángulos de elevación y situación del tiro dado.",
+     "el ángulo formado por las líneas de situación y de proyección del arma.",
+     "la suma de los ángulos de incidencia y de arribada sobre el objetivo dado."],
+  a:1,
+  x:"«Ángulo de tiro (FI) es el formado por las líneas de tiro y horizontal de referencia. Es igual a la suma algebraica de los ángulos de elevación y situación».",
+  r:"Teoría del tiro · líneas y ángulos"},
+ {c:"cabo1",b:"B2",t:"Tiro",d:"M",id:"cti043",
+  q:"Se denomina tiro exacto a aquel que es…",
+  o:["preciso, por corresponder a un agrupamiento de pequeña magnitud total.",
+     "correcto, porque su centro de impactos coincide con el centro del blanco.",
+     "correcto y preciso a la vez, reuniendo ambas condiciones en el agrupamiento.",
+     "rasante, por ser escasa la separación de la trayectoria respecto al terreno."],
+  a:2,
+  x:"«Tiro exacto es aquel que es correcto y preciso». El preciso corresponde a un agrupamiento de pequeña magnitud y el correcto o corregido, a aquel cuyo centro de impactos coincide con el centro del blanco.",
+  r:"Teoría del tiro · balística exterior, agrupamiento"},
+ {c:"cabo1",b:"B2",t:"Tiro",d:"M",id:"cti044",
+  q:"Un arma de un solo tiro es el arma de fuego sin depósito de municiones que se carga antes de cada disparo…",
+  o:["automáticamente, permitiendo varios disparos sucesivos con una sola presión.",
+     "mediante un mecanismo accionado por el tirador tras cada disparo efectuado.",
+     "automáticamente, pero solo permite un disparo cada vez que se acciona el gatillo.",
+     "mediante la introducción manual de un cartucho en la recámara o alojamiento."],
+  a:3,
+  x:"«Arma de un solo tiro: el arma de fuego sin depósito de municiones, que se carga antes de cada disparo mediante la introducción manual de un cartucho en la recámara o en un alojamiento especial a la entrada del cañón».",
+  r:"Teoría del tiro · tipos de armas de fuego"},
+ {c:"cabo1",b:"B2",t:"Tiro",d:"M",id:"cti045",
+  q:"La munición con balas explosivas es la de uso militar con balas…",
+  o:["que contienen una carga que explota por impacto al alcanzar el blanco.",
+     "blindadas de núcleo duro perforante, previstas para atravesar blindajes.",
+     "con una mezcla química que se inflama al contacto con el aire o impacto.",
+     "macizas de pequeño calibre que actúan solo por la fuerza de choque dada."],
+  a:0,
+  x:"«Munición con balas explosivas: la munición de uso militar con balas que contengan una carga que explota por impacto».",
+  r:"Teoría del tiro · tipos de munición"},
+ {c:"cabo1",b:"B2",t:"Tiro",d:"M",id:"cti046",
+  q:"La vulnerabilidad de un blanco es la probabilidad de conseguir impactos sobre él y se mide en…",
+  o:["impactos obtenidos en el blanco durante un minuto de fuego continuado.",
+     "porcentaje de proyectiles que el blanco es susceptible de recibir en total.",
+     "relación entre impactos obtenidos sobre el blanco y disparos efectuados.",
+     "distancia máxima a la que el proyectil consigue los efectos previstos."],
+  a:1,
+  x:"«Vulnerabilidad de un blanco es la probabilidad de conseguir impactos sobre él. Se mide en % de proyectiles que es susceptible de recibir».",
+  r:"Teoría del tiro · balística exterior"},
+ {c:"cabo1",b:"B2",t:"Tiro",d:"D",id:"cti047",
+  q:"El ángulo de arribada (Ω) está formado por la línea de situación y…",
+  o:["la línea horizontal de referencia en el punto de caída de la trayectoria.",
+     "el terreno, en el punto de incidencia o llegada sobre el objetivo batido.",
+     "la tangente a la trayectoria en el punto de arribada sobre el objetivo.",
+     "la línea de proyección, tangente a la trayectoria en su punto de origen."],
+  a:2,
+  x:"«Ángulo de arribada (Ω) es el formado por la tangente a la trayectoria en el punto de arribada con la línea de situación».",
+  r:"Teoría del tiro · líneas y ángulos"},
+ {c:"cabo1",b:"B2",t:"Tiro",d:"D",id:"cti048",
+  q:"La pendiente topográfica (Pt) es el ángulo formado por el terreno con…",
+  o:["la línea de situación que une el origen de tiro con el objetivo a batir.",
+     "la tangente a la trayectoria en el punto de incidencia sobre el objetivo.",
+     "la línea de tiro, prolongación del eje del tubo dispuesta para disparar.",
+     "la horizontal, mientras la pendiente balística se forma con la de situación."],
+  a:3,
+  x:"«Pendiente topográfica (Pt) es el ángulo formado por el terreno con la horizontal. Pendiente balística (Pb) es el ángulo formado por el terreno con la línea de situación».",
+  r:"Teoría del tiro · líneas y ángulos"}
+];
+/* Contraste id → fuente → literal (cabo:2.3 tema 5, teoria-cabo.js):
+   cti037 «estos elementos son el proyectil… la carga de proyección… y el artificio de fuego»
+   cti038 «logran su efecto exclusivamente por la fuerza de choque… la vaina va engarzada a la bala»
+   cti039 «Tiro con puntería directa, cuando el blanco se ve desde el asentamiento»
+   cti040 «Tiro de frente, cuando el plano de tiro incide perpendicularmente sobre el plano anterior»
+   cti041 «Línea de situación (LS) es la que une el origen de tiro con el objetivo»
+   cti042 «es igual a la suma algebraica de los ángulos de elevación y situación»
+   cti043 «Tiro exacto es aquel que es correcto y preciso»
+   cti044 «sin depósito de municiones… introducción manual de un cartucho en la recámara»
+   cti045 «balas que contengan una carga que explota por impacto»
+   cti046 «Se mide en % de proyectiles que es susceptible de recibir»
+   cti047 «tangente a la trayectoria en el punto de arribada con la línea de situación»
+   cti048 «Pendiente topográfica (Pt) es el ángulo formado por el terreno con la horizontal»
+   Sin duplicar bank371 (cti025-cti036), bank324 (cti001-cti012)
+   ni bank352 (cti013-cti024). */
