@@ -1,3 +1,17 @@
+## v463 — Banco 556-563 Cabo 1º (1-ene-2027)
+
+- bank556-563 integrados: 96 preguntas de Cabo 1º
+  contrastadas de Temario/test — Inglés, Documentación,
+  El examen, Régimen Disciplinario, Topografía,
+  Geografía, Historia y Administración (12 por banco).
+  Ids únicos verificados por el check.
+- Inventario: 7.613 preguntas; portada y páginas por
+  curso dicen «+7.600 preguntas». Corpus del Sargento
+  regenerado (7.613) y tema-tags regenerado.
+- Versión completa: APPV 463, alaorden-v463,
+  style.css?v=463 en portada/app/páginas por curso,
+  app.js?v=463 con QUESTIONS563 en BANK_ALL.
+
 ## 📚 v462 — BANCO 548-555 CABO 1º (1-ene-2027)
 
 - bank548-555 integrados: 96 preguntas de Cabo 1º
