@@ -1,3 +1,20 @@
+## 📚 v456 — BANCO 500-507 CABO (1-ene-2027)
+
+- bank500-507 integrados: 96 preguntas de Cabo
+  contrastadas de Temario/test (12 por banco): Instrucción
+  del combatiente, Régimen Disciplinario, Seguridad en las
+  FAS, Transmisiones, Código Penal Militar, Régimen
+  Interior, Carrera militar y Constitución. Ids únicos
+  verificados por el check, sin colisiones.
+- Inventario: 6.941 preguntas; portada y páginas por curso
+  dicen «+6.900 preguntas». Corpus del Sargento regenerado
+  (6.941) y tema-tags regenerado.
+- Versión completa: APPV 456, alaorden-v456,
+  style.css?v=456 en portada/app/páginas por curso,
+  app.js?v=456 con QUESTIONS507 en BANK_ALL.
+- npm run check VERDE. Lote agrupado sobre main v455:
+  rama agente/banco-500, un push + un PR + una mezcla.
+
 ## 📚 v455 — BANCO 492-499 PERMANENCIA (1-ene-2027)
 
 - bank492-499 integrados: 96 preguntas de Permanencia
