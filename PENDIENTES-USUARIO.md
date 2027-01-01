@@ -1,3 +1,19 @@
+## 📚 v443 — BANCO 404-411 (1-ene-2027, Temario/test)
+
+- Integrados bank404-411: 96 preguntas contrastadas
+  (Cabo: Logística, OTAN y UE, Liderazgo; Cabo 1º:
+  Constitución, Derechos y deberes, El examen;
+  Permanencia: Derechos y deberes, Doctrina), ids
+  únicos verificados por el check.
+- Cazado al integrar: ids c1e025-031 de bank411 ya
+  existían (bank26/bank75) → renumerados a
+  c1e501-c1e512. BANK_ALL se quedó en bank395 en
+  v442 (bank396-403 cargaban pero no entraban en la
+  app); extendido ahora hasta bank411.
+- Inventario: 5.789 preguntas; portada y páginas por curso
+  dicen «+5.700 preguntas». Corpus del Sargento y
+  tema-tags regenerados.
+
 ## 📚 v442 — BANCO 396-403 (1-ene-2027, Temario/test)
 
 - Integrados bank396-403: 96 preguntas contrastadas
