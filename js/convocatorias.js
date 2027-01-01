@@ -1,4 +1,4 @@
-/* MICABO · Próximas convocatorias oficiales — datos curados (última revisión: 30-dic-2026)
+/* MICABO · Próximas convocatorias oficiales — datos curados (última revisión: 1-ene-2027)
    Regla de honestidad: est:true = FECHA PREVISTA según el calendario de años anteriores
    (se muestra con "~"); est:false = dato oficial publicado. Cuando salga una convocatoria
    oficial, actualizar aquí y en tools/bod-seed.js. El panel la pinta en #convos si existe.
@@ -7,7 +7,7 @@
    ATME pasó a «solo socios» y ya no sirve de contraste público. Lo que solo consta en
    intranet/BOD restringido se marca PENDIENTE, no se rellena de memoria. */
 window.GALON_CONVOS = {
-  actualizado: "30-dic-2026",
+  actualizado: "1-ene-2027",
   cursos: [
     {
       id: "cabo",
@@ -19,7 +19,7 @@ window.GALON_CONVOS = {
         clave: "en_curso",
         titulo: "Convocatoria I/26 en curso",
         cuando: "curso preparatorio desde el 4-ene-2027",
-        detalle: "Si presentaste tu solicitud, ya estás dentro: el curso preparatorio en tu UCO es del 4 de enero al 19 de febrero de 2027 (2 h diarias, bases I/26). La fecha, hora y sede del examen se publicarán en Rincón de Tropa tras la fase de evaluación/concurso; a 30-dic-2026 no consta fecha oficial pública. Si no llegaste al plazo, tu siguiente oportunidad es la I/27 (previsión: septiembre de 2027)."
+        detalle: "Si presentaste tu solicitud, ya estás dentro: el curso preparatorio en tu UCO es del 4 de enero al 19 de febrero de 2027 (2 h diarias, bases I/26). La fecha, hora y sede del examen se publicarán en Rincón de Tropa tras la fase de evaluación/concurso; a 1-ene-2027 no consta fecha oficial pública. Si no llegaste al plazo, tu siguiente oportunidad es la I/27 (previsión: septiembre de 2027)."
       },
       cuenta: {
         etiqueta: "Inicio del curso preparatorio",
@@ -52,7 +52,7 @@ window.GALON_CONVOS = {
         clave: "cerrado",
         titulo: "Curso I/26 finalizado",
         cuando: "fase presencial terminó el 9-oct-2026",
-        detalle: "La fase presencial del I/26 en las Academias terminó el 9 de octubre de 2026. Los ascensos de quienes superaron el curso se producen con ocasión de vacante según el orden del curso; a 30-dic-2026 no consta en fuente pública una resolución única de nombramientos que podamos citar (PENDIENTE de contraste en BOD). La siguiente oportunidad es la I/27, prevista para el primer trimestre de 2027 y aún sin publicar."
+        detalle: "La fase presencial del I/26 en las Academias terminó el 9 de octubre de 2026. Los ascensos de quienes superaron el curso se producen con ocasión de vacante según el orden del curso; a 1-ene-2027 no consta en fuente pública una resolución única de nombramientos que podamos citar (PENDIENTE de contraste en BOD). La siguiente oportunidad es la I/27, prevista para el primer trimestre de 2027 y aún sin publicar."
       },
       cuenta: {
         etiqueta: "Próxima convocatoria (I/27)",
@@ -78,32 +78,32 @@ window.GALON_CONVOS = {
     {
       id: "perm",
       nombre: "Permanencia (Tropa y Marinería)",
-      badge: "2026 · EFECTOS 31-DIC",
+      badge: "2026 CERRADO · 2027 ~JUNIO",
       badgeClass: "badge badge-green",
-      resumen: "1.000 plazas convocadas (ET 540 · AR 211 · EA 249, Res. 452/08724/26 · BOD nº 116). La condición de militar de carrera se adquiere con efectos del 31-dic-2026. Citación y resultados del examen: PENDIENTE de contraste en fuente pública. ATME anunció seleccionados del Ejército del Aire en el BOD del 22-dic y de la Armada en el BOD del 24-dic: PENDIENTE de contraste oficial, sin resolución ni listas confirmadas; Ejército de Tierra, PENDIENTE de contraste.",
+      resumen: "1.000 plazas convocadas (ET 540 · AR 211 · EA 249, Res. 452/08724/26 · BOD nº 116). La condición de militar de carrera tuvo efectos del 31-dic-2026 (fecha ya cumplida). Citación y resultados del examen: PENDIENTE de contraste en fuente pública. ATME anunció seleccionados del Ejército del Aire en el BOD del 22-dic y de la Armada en el BOD del 24-dic: PENDIENTE de contraste oficial, sin resolución ni listas confirmadas; Ejército de Tierra, PENDIENTE de contraste.",
       estado: {
-        clave: "pendiente",
-        titulo: "Proceso 2026 en su tramo final",
-        cuando: "efectos de carrera el 31-dic-2026",
-        detalle: "Las solicitudes cerraron el 7-jul-2026 y la adquisición de la condición de militar de carrera tiene efectos del 31 de diciembre de 2026 (base común Undécima). La citación del examen y los listados se publican en la intranet de cada Ejército/Armada y en el BOD; a 30-dic-2026 no hemos podido verificar en fuente pública abierta la fecha del examen ni los seleccionados, así que queda PENDIENTE y no lo damos por hecho en ningún sentido. ATME anunció seleccionados del Ejército del Aire en el BOD del 22-dic y de la Armada en el BOD del 24-dic: PENDIENTE de contraste oficial, sin resolución ni listas confirmadas; Ejército de Tierra, PENDIENTE de contraste."
+        clave: "cerrado",
+        titulo: "Proceso 2026 cerrado",
+        cuando: "efectos de carrera desde el 31-dic-2026",
+        detalle: "Las solicitudes cerraron el 7-jul-2026 y la adquisición de la condición de militar de carrera tuvo efectos del 31 de diciembre de 2026 (base común Undécima), fecha ya cumplida a 1-ene-2027. La citación del examen y los listados se publican en la intranet de cada Ejército/Armada y en el BOD; a 1-ene-2027 no hemos podido verificar en fuente pública abierta la fecha del examen ni los seleccionados, así que queda PENDIENTE y no lo damos por hecho en ningún sentido. ATME anunció seleccionados del Ejército del Aire en el BOD del 22-dic y de la Armada en el BOD del 24-dic: PENDIENTE de contraste oficial, sin resolución ni listas confirmadas; Ejército de Tierra, PENDIENTE de contraste."
       },
       cuenta: {
-        etiqueta: "Condición de militar de carrera",
-        fecha: "2026-12-31",
-        oficial: true,
-        nota: "Fecha oficial de efectos de la convocatoria 2026 (Res. 452/08724/26, base común Undécima)."
+        etiqueta: "Próxima convocatoria (2027)",
+        fecha: "2027-06-01",
+        oficial: false,
+        nota: "Previsión según el calendario de años anteriores (la de 2026 se publicó el 17-jun-2026, BOD nº 116). La oficial la publica el BOD."
       },
       pasos: [
         { k: "Solicitud y plazas", d: "1.000 plazas (ET 540 · AR 211 · EA 249). Plazo del 18-jun al 7-jul-2026 (20 días naturales, Res. 452/08724/26 · BOD nº 116 de 17-jun-2026)." },
         { k: "Examen de conocimientos", d: "100 preguntas en 120 minutos. Citación y resultados: PENDIENTE de contraste en fuente pública (se publican en intranet/BOD)." },
         { k: "Documentación", d: "La de la base de la convocatoria. Cualquier duda concreta, pregúntasela al Sargento." },
-        { k: "Resultado", d: "La condición de militar de carrera se adquiere con efectos de 31-dic-2026, mediante resoluciones en el BOD." }
+        { k: "Resultado", d: "La condición de militar de carrera tuvo efectos de 31-dic-2026, mediante resoluciones en el BOD." }
       ],
       hitos: [
         { k: "Convocatoria y solicitudes", d: "18-jun → 7-jul-2026 · cerrado", est: false, ref: "Res. 452/08724/26 · BOD nº 116 de 17-jun-2026" },
         { k: "Examen de conocimientos · 100 preg. / 120 min", d: "citación y resultados PENDIENTES de contraste público", est: false, extra: "Se publican en la intranet de cada Ejército/Armada y en el BOD. Lo actualizamos en cuanto conste oficialmente." },
         { k: "Seleccionados EA y Armada anunciados por ATME", d: "EA BOD 22-dic · Armada BOD 24-dic-2026", est: false, extra: "PENDIENTE de contraste oficial: sin nº de resolución ni listas confirmadas en fuente pública. Ejército de Tierra: PENDIENTE de contraste." },
-        { k: "Condición de militar de carrera", d: "31-dic-2026", est: false, ahora: true },
+        { k: "Condición de militar de carrera", d: "31-dic-2026 · efectos cumplidos", est: false },
         { k: "Próxima convocatoria 2027", d: "~ junio 2027 · PENDIENTE de publicar", est: true }
       ]
     }
