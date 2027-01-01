@@ -1,3 +1,28 @@
+## 📚 v450 — BANCO 460-467 + TEORÍA PERM/CABO1 (1-ene-2027)
+
+- Integrados bank460-467: 96 preguntas de Permanencia
+  contrastadas (MINISDEF, Situaciones, ONU, Constitución,
+  Derechos y deberes, Doctrina, Organización del ET y PAC),
+  ids únicos verificados por el check.
+- Inventario: 6.461 preguntas; portada y páginas por curso
+  dicen «+6.400 preguntas». Corpus del Sargento y
+  tema-tags regenerados.
+- Teoría Permanencia 21/21 y Cabo 1º 16/16 (ver entrada
+  siguiente; lote conjunto por choque de versión con v449).
+
+## 📖 TEORÍA PERMANENCIA Y CABO 1º (Tutor)
+
+- Teoría de Permanencia (21/21 temas, bloques perm:1/2/3) y
+  Cabo 1º (16/16 temas, cabo1:1-4) desde las clases Tutor
+  verificadas, con literal y fuente oficial por tema
+  (síntesis teórica; PENDIENTE marcado donde no hay literal
+  completo). Ningún tema de esos cursos dice ya
+  «en preparación».
+- Carga perezosa por curso (teoria-perm.js / teoria-cabo1.js,
+  como teoria-cabo.js), teoriaKey en los bloques de
+  temario-perm.js/temario-cabo1.js e índice en teoria-idx.js
+  (📖 en el temario).
+
 ## 📚 v449 — BANCO 452-459 (1-ene-2027, Temario/test)
 
 - Integrados bank452-459: 96 preguntas de Permanencia
