@@ -1,3 +1,13 @@
+## 📚 v447 — BANCO 436-443 (1-ene-2027, Temario/test)
+
+- Integrados bank436-443: 96 preguntas de Permanencia
+  contrastadas (Misiones, Igualdad, OTAN, Tropa y marinería,
+  Iniciativas y quejas, MINISDEF, Situaciones y ONU),
+  ids únicos verificados por el check.
+- Inventario: 6.173 preguntas; portada y páginas por curso
+  dicen «+6.100 preguntas». Corpus del Sargento y
+  tema-tags regenerados.
+
 ## 📚 v446 — BANCO 420-435 (1-ene-2027, Temario/test)
 
 - Integrados bank420-435: 192 preguntas contrastadas
