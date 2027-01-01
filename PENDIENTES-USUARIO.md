@@ -1,3 +1,14 @@
+## 📚 v436 — BANCO 348-355 (1-ene-2027, Temario/test)
+
+- Integrados bank348-355: 96 preguntas contrastadas
+  (Cabo: Enseñanza militar, Instrucción cívica, Organización
+  de la Defensa y Primeros auxilios; Cabo 1º: Tiro y
+  Topografía; Permanencia: ONU y Organización del ET),
+  ids únicos verificados.
+- Inventario: 5.117 preguntas; portada y páginas por curso
+  dicen «+5.100 preguntas». Corpus del Sargento y
+  tema-tags regenerados.
+
 ## 📚 v435 — BANCO 340-347 CABO (1-ene-2027, Temario/test)
 
 - Integrados bank340-347: 96 preguntas Cabo contrastadas
