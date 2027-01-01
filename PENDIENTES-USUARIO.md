@@ -1,3 +1,16 @@
+## 📚 v440 — BANCO 380-387 (1-ene-2027, Temario/test)
+
+- Integrados bank380-387: 96 preguntas contrastadas
+  (Cabo: Constitución y Organización del ET; Cabo 1º: NBQ,
+  Técnicas de mando, Documentación y Régimen disciplinario;
+  Permanencia: Físicas y Misiones).
+- Cazado al integrar: ids pfi013-016 de bank385 ya existían
+  en bank24 → renumerados a pfk001-pfk012; ids únicos
+  verificados por el check.
+- Inventario: 5.501 preguntas; portada y páginas por curso
+  dicen «+5.500 preguntas». Corpus del Sargento y
+  tema-tags regenerados.
+
 ## 📚 v439 — BANCO 372-379 (1-ene-2027, Temario/test)
 
 - Integrados bank372-379: 96 preguntas contrastadas
