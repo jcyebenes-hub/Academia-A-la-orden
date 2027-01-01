@@ -1,3 +1,14 @@
+## 📚 v438 — BANCO 364-371 (1-ene-2027, Temario/test)
+
+- Integrados bank364-371: 96 preguntas contrastadas
+  (Cabo: Organización de la Defensa, Primeros auxilios y
+  Logística; Cabo 1º: Código Penal Militar, Reales
+  Ordenanzas y Tiro; Permanencia: Derechos y deberes y
+  Doctrina), ids únicos verificados.
+- Inventario: 5.309 preguntas; portada y páginas por curso
+  dicen «+5.300 preguntas». Corpus del Sargento y
+  tema-tags regenerados.
+
 ## 📚 v437 — BANCO 356-363 (1-ene-2027, Temario/test)
 
 - Integrados bank356-363: 96 preguntas contrastadas
