@@ -1,3 +1,19 @@
+## 📚 v455 — BANCO 492-499 PERMANENCIA (1-ene-2027)
+
+- bank492-499 integrados: 96 preguntas de Permanencia
+  contrastadas de Temario/test (12 por banco): Físicas,
+  Misiones, Igualdad, OTAN, Tropa y marinería,
+  Iniciativas y quejas, MINISDEF y Situaciones. Ids únicos
+  verificados por el check, sin colisiones.
+- Inventario: 6.845 preguntas; portada y páginas por curso
+  dicen «+6.800 preguntas». Corpus del Sargento regenerado
+  (6.845) y tema-tags regenerado.
+- Versión completa: APPV 455, alaorden-v455,
+  style.css?v=455 en portada/app/páginas por curso,
+  app.js?v=455 con QUESTIONS499 en BANK_ALL.
+- npm run check VERDE. Lote agrupado sobre main v454:
+  rama agente/banco-492, un push + un PR + una mezcla.
+
 ## 📚 v454 — BANCO 484-491 PERMANENCIA (1-ene-2027)
 
 - bank484-491 integrados: 96 preguntas de Permanencia
