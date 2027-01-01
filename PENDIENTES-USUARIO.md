@@ -1,3 +1,19 @@
+## 📅 v434 — CONVOCATORIAS: PERMANENCIA 2026 CERRADA (1-ene-2027, Convocatorias)
+
+- Comprobación diaria 1-ene-2027 sin resoluciones oficiales nuevas
+  (DIAPER ET sin actualización; ATME extracto BOD solo socios, sin
+  anuncio nuevo; búsqueda BOD/BOE/Defensa 31-dic–1-ene sin novedades
+  de Cabo I/26, Cabo 1º I/27 ni Permanencia ET).
+- Estado caducado corregido: Permanencia 2026 pasa a CERRADO, efectos
+  de carrera 31-dic-2026 ya cumplidos (Res. 452/08724/26, BOD nº 116);
+  cuenta atrás a la próxima convocatoria ~junio 2027 (previsión).
+  Seleccionados EA (BOD 22-dic) y Armada (BOD 24-dic) anunciados por
+  ATME siguen PENDIENTE de contraste oficial; ET, PENDIENTE.
+- Cabo I/26: curso preparatorio UCO 4-ene→19-feb-2027, examen fecha/
+  hora/sede PENDIENTE en Rincón de Tropa. Cabo 1º I/27 sin publicar.
+- Revisión 1-ene-2027 en js/convocatorias.js; el fijado de Telegram
+  se actualiza en la próxima pasada de agenda en Render.
+
 ## 📅 v433 — APOYA SIN JUSTIFICANTE (31-dic, Juan)
 
 - Fuera «Enviar justificante por Telegram» del modal Bizum
