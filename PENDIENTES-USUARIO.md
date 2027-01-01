@@ -1,3 +1,15 @@
+## 📚 v442 — BANCO 396-403 (1-ene-2027, Temario/test)
+
+- Integrados bank396-403: 96 preguntas contrastadas
+  (Cabo: Instrucción cívica, Organización de la Defensa y
+  Primeros auxilios; Cabo 1º: Organización, Seguridad y
+  Mando y liderazgo; Permanencia: Situaciones y
+  Constitución), ids únicos verificados por el check,
+  sin colisiones ni renumeraciones.
+- Inventario: 5.693 preguntas; portada y páginas por curso
+  dicen «+5.600 preguntas». Corpus del Sargento y
+  tema-tags regenerados.
+
 ## 📚 v441 — BANCO 388-395 (1-ene-2027, Temario/test)
 
 - Integrados bank388-395: 96 preguntas contrastadas
