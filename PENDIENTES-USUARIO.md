@@ -1,3 +1,15 @@
+## 📚 v444 — BANCO 412-419 (1-ene-2027, Temario/test)
+
+- Integrados bank412-419: 96 preguntas contrastadas
+  (Cabo: Régimen Disciplinario, Seguridad en las FAS,
+  Transmisiones; Cabo 1º: Administración, Logística,
+  Código Penal Militar; Permanencia: Tropa y marinería,
+  Iniciativas y quejas), ids únicos verificados por el
+  check, sin colisiones ni renumeraciones.
+- Inventario: 5.885 preguntas; portada y páginas por curso
+  dicen «+5.800 preguntas». Corpus del Sargento y
+  tema-tags regenerados.
+
 ## 📚 v443 — BANCO 404-411 (1-ene-2027, Temario/test)
 
 - Integrados bank404-411: 96 preguntas contrastadas
