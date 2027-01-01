@@ -1,3 +1,18 @@
+## v464 — Banco 564-571 Cabo 1º (1-ene-2027)
+
+- bank564-571 integrados: 96 preguntas de Cabo 1º
+  contrastadas de Temario/test — Logística, Código
+  Penal Militar, Reales Ordenanzas, Tiro,
+  Organización, Derechos y deberes, Seguridad y
+  Mando y liderazgo (12 por banco). Ids únicos
+  verificados por el check.
+- Inventario: 7.709 preguntas; portada y páginas por
+  curso dicen «+7.700 preguntas». Corpus del Sargento
+  regenerado (7.709) y tema-tags regenerado.
+- Versión completa: APPV 464, alaorden-v464,
+  style.css?v=464 en portada/app/páginas por curso,
+  app.js?v=464 con QUESTIONS571 en BANK_ALL.
+
 ## v463 — Banco 556-563 Cabo 1º (1-ene-2027)
 
 - bank556-563 integrados: 96 preguntas de Cabo 1º
