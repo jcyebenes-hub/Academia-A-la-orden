@@ -1,3 +1,26 @@
+## 📚 v446 — BANCO 420-435 (1-ene-2027, Temario/test)
+
+- Integrados bank420-435: 192 preguntas contrastadas
+  (bank420-427 del lote v445/PR 180, que quedó sin mezclar
+  por caducar la tarjeta, más bank428-435 de Permanencia:
+  Organización del ET, PAC, Régimen Disciplinario, Defensa,
+  Carrera, ESN, FAS y Físicas), ids únicos verificados por
+  el check. El PR 180 queda sustituido por este lote.
+- Inventario: 6.077 preguntas; portada y páginas por curso
+  dicen «+6.000 preguntas». Corpus del Sargento y
+  tema-tags regenerados.
+
+## 📚 v445 — BANCO 420-427 (1-ene-2027, Temario/test)
+
+- Integrados bank420-427: 96 preguntas contrastadas
+  (Cabo: Constitución, Organización del ET, El examen;
+  Cabo 1º: Reales Ordenanzas, Tiro, NBQ;
+  Permanencia: MINISDEF, ONU), ids únicos verificados por el
+  check.
+- Inventario: 5.981 preguntas; portada y páginas por curso
+  dicen «+5.900 preguntas». Corpus del Sargento y
+  tema-tags regenerados.
+
 ## 📚 v444 — BANCO 412-419 (1-ene-2027, Temario/test)
 
 - Integrados bank412-419: 96 preguntas contrastadas
