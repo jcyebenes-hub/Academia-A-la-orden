@@ -1,3 +1,20 @@
+## 📚 v457 — BANCO 508-515 CABO (1-ene-2027)
+
+- bank508-515 integrados: 96 preguntas de Cabo
+  contrastadas de Temario/test (12 por banco): OTAN y UE,
+  Organización del ET, Formación Cívica y Humana, Liderazgo,
+  Instrucción del combatiente, Régimen Disciplinario,
+  Seguridad en las FAS y Transmisiones. Ids únicos
+  verificados por el check, sin colisiones.
+- Inventario: 7.037 preguntas; portada y páginas por curso
+  dicen «+7.000 preguntas». Corpus del Sargento regenerado
+  (7.037) y tema-tags regenerado.
+- Versión completa: APPV 457, alaorden-v457,
+  style.css?v=457 en portada/app/páginas por curso,
+  app.js?v=457 con QUESTIONS515 en BANK_ALL.
+- npm run check VERDE. Lote agrupado sobre main v456:
+  rama agente/banco-508, un push + un PR + una mezcla.
+
 ## 📚 v456 — BANCO 500-507 CABO (1-ene-2027)
 
 - bank500-507 integrados: 96 preguntas de Cabo
