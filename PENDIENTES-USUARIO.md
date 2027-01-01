@@ -1,3 +1,17 @@
+## v467 — Banco 588-591 (1-ene-2027)
+
+- bank588-591 integrados: 48 preguntas contrastadas
+  de Temario/test — Cabo: Código Penal Militar;
+  Cabo 1º: Organización, Derechos y deberes y
+  Seguridad (12 por banco). Ids únicos verificados
+  por el check. Cierre 100+/tema.
+- Inventario: 7.949 preguntas; portada y páginas por
+  curso dicen «+7.900 preguntas». Corpus del Sargento
+  regenerado (7.949) y tema-tags regenerado.
+- Versión completa: APPV 467, alaorden-v467,
+  style.css?v=467 en portada/app/páginas por curso,
+  app.js?v=467 con QUESTIONS591 en BANK_ALL.
+
 ## v466 — Banco 580-587 Cabo 1º (1-ene-2027)
 
 - bank580-587 integrados: 96 preguntas de Cabo 1º
